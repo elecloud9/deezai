@@ -97,8 +97,9 @@ class DataCipher:
 
     # JSON files
     def dump(self, path, obj):
+        from .core import private_open
         tmp = path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as fh:
+        with private_open(tmp) as fh:
             fh.write(self.encrypt(json.dumps(obj), context=os.path.basename(path).encode()))
         os.replace(tmp, path)
 

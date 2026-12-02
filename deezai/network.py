@@ -159,13 +159,13 @@ def default_gateway():
     sysname = platform.system()
     try:
         if sysname == "Windows":
-            out = subprocess.run(["route", "print", "0.0.0.0"], capture_output=True, text=True).stdout
+            out = subprocess.run(["route", "print", "0.0.0.0"], capture_output=True, text=True, timeout=10).stdout
             m = re.search(r"0\.0\.0\.0\s+0\.0\.0\.0\s+(\d+\.\d+\.\d+\.\d+)", out)
         elif sysname == "Darwin":
-            out = subprocess.run(["route", "-n", "get", "default"], capture_output=True, text=True).stdout
+            out = subprocess.run(["route", "-n", "get", "default"], capture_output=True, text=True, timeout=10).stdout
             m = re.search(r"gateway:\s*(\S+)", out)
         else:
-            out = subprocess.run(["ip", "route"], capture_output=True, text=True).stdout
+            out = subprocess.run(["ip", "route"], capture_output=True, text=True, timeout=10).stdout
             m = re.search(r"default via (\S+)", out)
         return m.group(1) if m else None
     except Exception:
@@ -188,7 +188,7 @@ def arp_table():
         out = subprocess.run(["arp", "-a"], capture_output=True, text=True, timeout=10).stdout
     except Exception:
         try:
-            out = subprocess.run(["ip", "neigh"], capture_output=True, text=True).stdout
+            out = subprocess.run(["ip", "neigh"], capture_output=True, text=True, timeout=10).stdout
         except Exception:
             return {}
     table = {}

@@ -179,7 +179,7 @@ def main():
     if a.once:
         once_mode(a)
         return
-    os.makedirs(core.LOG_DIR, exist_ok=True)
+    core.private_dir(core.LOG_DIR)
     if a.install_service or a.uninstall_service or a.service_status:
         from . import service
         if a.service_status:

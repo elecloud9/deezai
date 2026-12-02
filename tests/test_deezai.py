@@ -410,3 +410,18 @@ def test_ai_content_evidence_only(tmp_path):
     (tmp_path / "b.txt").write_text("Ordinary notes.")
     res = {os.path.basename(r["source"]): r["verdict"] for r in aicontent.check_path(str(tmp_path), quiet=True, record=False)}
     assert res == {"a.txt": "traces", "b.txt": "none"}
+
+
+def test_private_files_and_public_only_fetch(tmp_path):
+    from deezai import online
+    core.CIPHER = None
+    core.LOG_DIR = str(tmp_path / "data")
+    core.private_dir(core.LOG_DIR)
+    p = os.path.join(core.LOG_DIR, "secret.json")
+    core._jdump(p, {"key": "x"})
+    if os.name != "nt":
+        assert oct(os.stat(p).st_mode & 0o777) == "0o600"
+        assert oct(os.stat(core.LOG_DIR).st_mode & 0o777) == "0o700"
+    for bad in ("http://127.0.0.1:8765/api/state", "http://192.168.1.1/", "http://169.254.169.254/latest/meta-data/",
+                "http://localhost/", "file:///etc/passwd", "ftp://example.com/", "http://user:pw@example.com/", "http://[::1]/"):
+        assert not online.public_url(bad), bad

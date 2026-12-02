@@ -13,6 +13,9 @@ An **awareness** app that shows, in plain English, what AI is on your devices an
 
 DeezAI is **not** antivirus or security software. It never blocks, deletes or attacks anything on its own. The only action it can take is freezing an AI program on your own computer, and only when you press Freeze.
 
+
+> **Status: early-stage personal project.** DeezAI is a passive awareness tool: it shows what it can see and never blocks, deletes or changes anything on its own. It is not antivirus or security software, comes with no warranty or support, and is provided as is. See [LICENSE](LICENSE).
+
 ## Quick start
 
 **Just want a one-time check?** Download only `deezai.py` and run:

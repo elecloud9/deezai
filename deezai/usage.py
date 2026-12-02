@@ -48,7 +48,7 @@ def set_budget(agent, max_requests):
         b[agent] = {"max_requests_per_day": int(max_requests)}
     else:
         b.pop(agent, None)
-    with open(budgets_path(), "w", encoding="utf-8") as fh:
+    with core.private_open(budgets_path()) as fh:
         json.dump(b, fh, indent=1)
     return b
 

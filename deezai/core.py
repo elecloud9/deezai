@@ -21,7 +21,9 @@ except ImportError:
         # Quick-check mode: fetch what we need into a temporary folder that is removed afterwards
         import tempfile
         ONCE_TMP = tempfile.mkdtemp(prefix="deezai_once_")
-        print("Fetching psutil and openpyxl into a temporary folder for this one check...")
+        print("Quick check needs two Python packages (psutil, openpyxl) from the Python Package Index.")
+        if "--yes" not in sys.argv and input("Download them into a temporary folder that is removed afterwards? [y/N] ").strip().lower() != "y":
+            sys.exit("Nothing downloaded. Install them yourself with:  pip install psutil openpyxl")
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", ONCE_TMP, "psutil", "openpyxl"],
                        check=False)
         sys.path.insert(0, ONCE_TMP)
@@ -83,12 +85,33 @@ LOG_FIELDS = ["time", "run_id", "host", "section", "risk", "title", "detail"]
 CIPHER = None      # secure_store.DataCipher when encrypted data mode is on
 
 
+def private_open(path, mode="w", newline=None):
+    """Open a file that only this user can read (0600 on macOS/Linux; Windows user folders are already private)."""
+    flags = os.O_WRONLY | os.O_CREAT | (os.O_APPEND if "a" in mode else os.O_TRUNC) | getattr(os, "O_BINARY", 0)
+    fd = os.open(path, flags, 0o600)
+    try:
+        os.chmod(path, 0o600)                 # also tightens files created by older versions
+    except OSError:
+        pass
+    return os.fdopen(fd, mode, **({} if "b" in mode else {"encoding": "utf-8", "newline": newline}))
+
+
+def private_dir(path):
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    try:
+        os.chmod(path, 0o700)
+    except OSError:
+        pass
+
+
 def _jdump(path, obj):
     if CIPHER:
         CIPHER.dump(path, obj)
     else:
-        with open(path, "w", encoding="utf-8") as fh:
+        tmp = path + ".tmp"
+        with private_open(tmp) as fh:
             json.dump(obj, fh, indent=1)
+        os.replace(tmp, path)
 
 
 def _jload(path, default):
@@ -149,11 +172,11 @@ def log_event(f):
     day = f["time"][:10]
     base = _log_base(day)
     line = json.dumps(f)
-    with open(base + ".jsonl", "a", encoding="utf-8") as fh:
+    with private_open(base + ".jsonl", "a") as fh:
         fh.write((CIPHER.encrypt(line) if CIPHER else line) + "\n")
         fh.flush()
     if not CIPHER:          # no readable copy in encrypted mode
-        with open(base + ".log", "a", encoding="utf-8") as fh:
+        with private_open(base + ".log", "a") as fh:
             fh.write(f"{f['time']} [{f['risk']:<6}] {f['section']:<10} {f['title']} | {f['detail']}\n")
 
 

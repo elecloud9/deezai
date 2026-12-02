@@ -11,11 +11,39 @@ from . import core
 from .core import add, now
 
 
+def public_url(url):
+    """True only for http(s) addresses on the public internet: never this computer, the home network, the router
+    or cloud metadata addresses (so a page or a model's answer can't make DeezAI fetch something private)."""
+    import socket
+    from urllib.parse import urlparse
+    u = urlparse(url)
+    if u.scheme not in ("http", "https") or not u.hostname or u.username or u.password:
+        return False
+    try:
+        infos = socket.getaddrinfo(u.hostname, u.port or (443 if u.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
+    except (OSError, UnicodeError):
+        return False
+    for *_, addr in infos:
+        a = ipaddress.ip_address(addr[0].split("%")[0])
+        if not a.is_global or a.is_multicast:
+            return False
+    return True
+
+
 def _get(url, limit=200_000, timeout=8):
     import urllib.request
+
+    class _Safe(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            if not public_url(newurl):
+                raise urllib.error.URLError("redirected to a private or local address; not followed")
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+    import urllib.error
+    if not public_url(url):
+        raise urllib.error.URLError("only public web addresses are allowed")
     req = urllib.request.Request(url, headers={"User-Agent": "DeezAI/1.0 (personal awareness tool)",
                                                "Accept": "application/rdap+json, application/json, text/html;q=0.9, */*;q=0.5"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.build_opener(_Safe).open(req, timeout=timeout) as r:
         return r.read(limit).decode(r.headers.get_content_charset() or "utf-8", "replace")
 
 
@@ -99,7 +127,7 @@ def update_whoiswho(limit=200):
                 models[mid] = {"id": mid, "task": task, "downloads": m.get("downloads"), "likes": m.get("likes"),
                                "url": f"https://huggingface.co/{mid}"}
     ww = {"updated": now(), "source": "https://huggingface.co/models", "models": models}
-    with open(whoiswho_path(), "w", encoding="utf-8") as fh:
+    with core.private_open(whoiswho_path()) as fh:
         json.dump(ww, fh)
     add("whoiswho", "INFO", f"Who's who updated from Hugging Face: {len(models)} models", "top models by downloads, 4 tasks")
     return {"updated": ww["updated"], "count": len(models)}
@@ -146,7 +174,7 @@ def cve_watch(products=None, per=8):
     n = sum(len(p.get("items", [])) for p in res["products"].values())
     add("security", "MEDIUM" if res["kev"] else "LOW", f"CVE watch: {n} CVEs listed for installed AI software",
         f"known exploited (CISA KEV): {', '.join(res['kev']) or 'none'}")
-    with open(os.path.join(core.LOG_DIR, "cve_watch.json"), "w", encoding="utf-8") as fh:
+    with core.private_open(os.path.join(core.LOG_DIR, "cve_watch.json")) as fh:
         json.dump(res, fh)
     return res
 

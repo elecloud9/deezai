@@ -22,7 +22,7 @@ def write_report(path):
     for f in findings:
         counts[f["risk"]] += 1
     if path.lower().endswith(".json"):
-        with open(path, "w", encoding="utf-8") as fh:
+        with core.private_open(path) as fh:
             json.dump({"host": socket.gethostname(), "generated": now(), "findings": findings}, fh, indent=2)
         return
     colour = {"HIGH": "#c62828", "MEDIUM": "#ef6c00", "LOW": "#00838f", "INFO": "#607d8b"}
@@ -43,7 +43,7 @@ th{{background:#f4f4f4}}code{{font-size:12px;white-space:pre-wrap}}.k{{display:i
 <li><b>HIGH</b> - AI that can see your screen or act on its own, AI services open to the network, or someone probing this device. Check you recognise it.</li>
 <li><b>MEDIUM</b> - AI coding agents/automation or live AI traffic. Normal if you use these tools.</li>
 <li><b>LOW / INFO</b> - for awareness.</li></ul></body></html>"""
-    with open(path, "w", encoding="utf-8") as fh:
+    with core.private_open(path) as fh:
         fh.write(doc)
 
 
@@ -88,7 +88,7 @@ def write_spreadsheet(path, events):
     except ImportError:
         csv_path = os.path.splitext(path)[0] + ".csv"
         import csv
-        with open(csv_path, "w", newline="", encoding="utf-8") as fh:
+        with core.private_open(csv_path, newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=LOG_FIELDS, extrasaction="ignore")
             w.writeheader()
             w.writerows(events)
@@ -289,7 +289,7 @@ def report_folder():
 
 
 def new_report_path():
-    os.makedirs(core.REPORT_DIR, exist_ok=True)
+    core.private_dir(core.REPORT_DIR)
     return os.path.join(core.REPORT_DIR, f"DeezAI_Report_{dt.datetime.now().strftime('%Y-%m-%d_%H%M')}.xlsx")
 
 
