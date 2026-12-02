@@ -88,6 +88,7 @@ def test_memory_bounds(tmp_path):
     security.sec_ok("nope")
     assert len(security.SEC_SESSIONS) <= 20
     assert tripwire._token_ip("ffffffffffff") is None          # unknown/expired tokens are refused
+    core.findings.clear()                                         # leave shared state clean for other tests
 
 
 def test_keys_are_wiped_on_lock(tmp_path):
@@ -169,4 +170,4 @@ def test_container_risks_with_fake_docker(tmp_path, monkeypatch):
     assert cs[0]["ai"] == ["Ollama local LLM"]
     assert any("privileged" in r for r in cs[0]["risks"]) and any("socket" in r for r in cs[0]["risks"])
     environment.check_environment()
-    assert any(f["section"] == "containers" and f["risk"] == "HIGH" for f in core.findings)
+    assert any(f.get("section") == "containers" and f.get("risk") == "HIGH" for f in core.findings)
