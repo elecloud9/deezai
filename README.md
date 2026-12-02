@@ -148,6 +148,7 @@ Everything stays on your device. No message, page or file content is ever read. 
 - [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md): 101 functional and 43 non-functional requirements (MoSCoW), acceptance checks, edge cases and traceability. Generated from `docs/catalogue.py`.
 - [`docs/android-flip-tiles.md`](docs/android-flip-tiles.md): the Android flip-tile ("fidget") layout spec.
 - [`docs/enterprise.md`](docs/enterprise.md): DeezAI Enterprise design (organisation, hub, admin console, policies, DPIA, opt-out).
+- [`docs/install-deezai.html`](docs/install-deezai.html): how to install DeezAI on Windows, macOS or Linux, step by step with copy buttons.
 - [`docs/install-lookyai-windows.html`](docs/install-lookyai-windows.html): LookyAI on two Windows VMs, step by step.
 - [`docs/your-next-steps.md`](docs/your-next-steps.md): the steps only the owner can take (test on Windows, showcase repo, rename, trade mark, domain, hosting).
 - [`showcase/`](showcase/): the public, code-free showcase for a CV.
