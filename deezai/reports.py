@@ -31,11 +31,11 @@ def write_report(path):
         f"<td>{html.escape(f['title'])}</td><td><code>{html.escape(f['detail'])}</code></td></tr>"
         for f in sorted(findings, key=lambda x: ["HIGH", "MEDIUM", "LOW", "INFO"].index(x["risk"])
                         if x["risk"] in colour else 9))
-    doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>AI Watch report</title>
+    doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>DeezAI report</title>
 <style>body{{font-family:system-ui,sans-serif;margin:2rem;color:#222}}table{{border-collapse:collapse;width:100%}}
 td,th{{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top;font-size:14px}}
 th{{background:#f4f4f4}}code{{font-size:12px;white-space:pre-wrap}}.k{{display:inline-block;margin-right:1.5rem}}</style></head>
-<body><h1>AI Watch report</h1><p>Device <b>{html.escape(socket.gethostname())}</b> &middot; {now()}</p>
+<body><h1>DeezAI report</h1><p>Device <b>{html.escape(socket.gethostname())}</b> &middot; {now()}</p>
 <p>{''.join(f"<span class='k'><b style='color:{colour[k]}'>{k}</b>: {counts.get(k, 0)}</span>" for k in colour)}</p>
 <table><tr><th>Time</th><th>Area</th><th>Risk</th><th>Finding</th><th>Detail</th></tr>{rows}</table>
 <h3>What the risk levels mean</h3><ul>
@@ -121,7 +121,7 @@ def write_spreadsheet(path, events):
     s.title = "Summary"
     status, reason = verdict(events)
     times = sorted(e["time"] for e in events) or [now()]
-    s["A1"] = "AI Watch - conclusive report"
+    s["A1"] = "DeezAI - conclusive report"
     s["A1"].font = Font(bold=True, size=16)
     info = [("Device(s)", ", ".join(sorted({e.get("host", "?") for e in events}))),
             ("Period covered", f"{times[0]}  to  {times[-1]}"),
@@ -286,7 +286,7 @@ def report_folder():
 
 def new_report_path():
     os.makedirs(core.REPORT_DIR, exist_ok=True)
-    return os.path.join(core.REPORT_DIR, f"AI_Watch_Report_{dt.datetime.now().strftime('%Y-%m-%d_%H%M')}.xlsx")
+    return os.path.join(core.REPORT_DIR, f"DeezAI_Report_{dt.datetime.now().strftime('%Y-%m-%d_%H%M')}.xlsx")
 
 
 def export_data(zip_path):
@@ -295,5 +295,5 @@ def export_data(zip_path):
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for name in sorted(os.listdir(core.LOG_DIR)):
             if name.endswith((".jsonl", ".log", ".json")) and name not in ("security.json",):
-                z.write(os.path.join(core.LOG_DIR, name), arcname=f"ai_watch_data/{name}")
+                z.write(os.path.join(core.LOG_DIR, name), arcname=f"deezai_data/{name}")
     return zip_path

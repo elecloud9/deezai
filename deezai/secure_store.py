@@ -1,4 +1,4 @@
-"""Encryption at rest for AI Watch data (logs, holding area, board, choices).
+"""Encryption at rest for DeezAI data (logs, holding area, board, choices).
 
 - A random 256-bit data key encrypts every record with AES-256-GCM (authenticated, tamper-evident).
 - The data key is wrapped by a key derived from your passphrase with scrypt at a high cost

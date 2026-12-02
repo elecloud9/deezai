@@ -46,7 +46,7 @@ def scan_processes():
 # --------------------------------------------------------------------------
 # Agent states: Active / Sleeping / In stasis, plus the person's choices
 # (Allow = quiet; Hold back for now = alert the moment it wakes). Read-only:
-# AI Watch never pauses, resumes or stops anything itself.
+# DeezAI never pauses, resumes or stops anything itself.
 # --------------------------------------------------------------------------
 def choices_path():
     return os.path.join(core.LOG_DIR or ".", "choices.json")

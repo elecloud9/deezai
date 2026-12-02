@@ -3,8 +3,8 @@
   python tools/sign_signatures.py --new-key            # once: makes your signing key pair
   python tools/sign_signatures.py update.json          # writes update.json.sig
 
-The PRIVATE key is written to ~/.aiwatch_signing_key (owner-only). Keep it off GitHub and back it up.
-The PUBLIC key goes to aiwatch/publisher_key.pub, which you commit, so every copy of AI Watch
+The PRIVATE key is written to ~/.deezai_signing_key (owner-only). Keep it off GitHub and back it up.
+The PUBLIC key goes to deezai/publisher_key.pub, which you commit, so every copy of DeezAI
 can check that updates really come from you.
 """
 import os
@@ -14,8 +14,8 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PRIV = os.path.expanduser("~/.aiwatch_signing_key")
-PUB = os.path.join(HERE, "aiwatch", "publisher_key.pub")
+PRIV = os.path.expanduser("~/.deezai_signing_key")
+PUB = os.path.join(HERE, "deezai", "publisher_key.pub")
 
 
 def new_key():

@@ -1,8 +1,8 @@
-ai_watch_logs/
-ai_watch_data/
-ai_watch_reports/
-AI_Watch_*.html
-AI_Watch_*.xlsx
+deezai_logs/
+deezai_data/
+deezai_reports/
+DeezAI_*.html
+DeezAI_*.xlsx
 *.xlsx
 __pycache__/
 .pytest_cache/

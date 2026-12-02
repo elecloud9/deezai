@@ -1,4 +1,4 @@
-# AI Watch requirements
+# DeezAI requirements
 
 Status shows what the desktop prototype meets today. Desktop = Windows, macOS and Linux; Android = phones and tablets; Network = router, switch and other devices, surveyed from a desktop or tablet.
 
@@ -89,7 +89,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-72 | Personal greeting and agent dock | Greet the device owner by name; floating dock of installed and running agents with state colours and quick choices. | Should | All | Done |
 | FR-73 | Security lab | Separate page behind a local passcode for security agents, prober handshakes and security resources. | Should | Desktop | Done |
 | FR-74 | CVE watch | On request, check installed AI software against NIST NVD and CISA KEV, with links. | Should | Desktop | Partial |
-| FR-75 | OWASP and agency resources | OWASP Top 10 for LLM Applications mapped to AI Watch features; links to NCSC, CISA, NIST, MITRE ATLAS, AISI, ENISA, CVE. | Could | All | Done |
+| FR-75 | OWASP and agency resources | OWASP Top 10 for LLM Applications mapped to DeezAI features; links to NCSC, CISA, NIST, MITRE ATLAS, AISI, ENISA, CVE. | Could | All | Done |
 | FR-76 | Key repository and vault | Encrypted store for AI API keys (provider detected, masked, rotation reminders, agent usage by variable name) and passwords, with generator and encrypted backup. | Should | Desktop | Done |
 | FR-77 | Encrypted data mode | All kept data (logs, holding area, board, choices) encrypted at rest with a passphrase; no plain copies. | Must | All | Done |
 | FR-78 | Pseudonymised hardware addresses | MAC addresses shortened in spreadsheets unless the person asks for full ones. | Must | All | Done |
@@ -119,7 +119,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | NFR-13 | Service naming | Connections to listed AI services correctly named | >= 90% | Must |
 | **Trust and privacy** |  |  |  |  |
 | NFR-14 | No automatic action | Changes made without the person pressing Freeze | None | Must |
-| NFR-32 | Safe freeze | Freeze applies only to processes identified as AI; never system processes (PID <= 4), AI Watch or its parent; always reversible | 100% of freezes | Must |
+| NFR-32 | Safe freeze | Freeze applies only to processes identified as AI; never system processes (PID <= 4), DeezAI or its parent; always reversible | 100% of freezes | Must |
 | NFR-33 | Dashboard access | Dashboard bound to this computer by default; network access needs a one-off key | 100% of requests | Must |
 | NFR-15 | Stays at home | Data sent off the home network (helper cloud option off) | None | Must |
 | NFR-16 | Metadata only | Message, page or file content stored | None | Must |
@@ -153,7 +153,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 
 | ID | Item | Reason |
 | --- | --- | --- |
-| W-01 | Automatically blocking, stopping or removing programs | AI Watch is for awareness; only a person-initiated, reversible Freeze is offered. |
+| W-01 | Automatically blocking, stopping or removing programs | DeezAI is for awareness; only a person-initiated, reversible Freeze is offered. |
 | W-02 | Reading message or traffic content | Privacy and the Investigatory Powers Act 2016; metadata is enough for awareness. |
 | W-03 | Scanning networks the person does not own, or the internet | Computer Misuse Act 1990 and dual-use risk. |
 | W-04 | Hacking back or misleading probers | Unlawful and unethical; the agent notice stays factual. |
@@ -196,7 +196,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 
 ### A.5 Edge cases
 
-| ID | Edge case | What AI Watch does | Links |
+| ID | Edge case | What DeezAI does | Links |
 | --- | --- | --- | --- |
 | EC-01 | Not run as administrator | Warns that some programs and connections may be hidden, then continues. | FR-45, NFR-29 |
 | EC-02 | Tripwire port already in use | Skips that port and lists which tripwires opened. | FR-18 |
@@ -206,7 +206,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | EC-06 | Damaged line in a log file | Skips that line and builds the spreadsheet from the rest. | FR-31 |
 | EC-07 | Very large network (e.g. /16) | Surveys only the device's own /24. | FR-26 |
 | EC-08 | Router address unknown (e.g. on a VPN) | Skips the router view and says why. | FR-24 |
-| EC-09 | AI Watch matches its own signatures | Ignores its own process. | FR-01 |
+| EC-09 | DeezAI matches its own signatures | Ignores its own process. | FR-01 |
 | EC-10 | Short tool names match unrelated programs | Short names match whole words only. | FR-01, NFR-10 |
 | EC-11 | Android VPN slot already used by another VPN | Falls back to permission checks and explains why traffic labels are off. | FR-15 |
 | EC-12 | Prober ignores the agent notice | Still logs the tripwire touch; no conclusion drawn from silence. | FR-49, FR-50 |
@@ -215,12 +215,12 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | EC-15 | Bluetooth library or adapter missing | Explains what is needed; nothing else changes. | FR-59 |
 | EC-16 | Computer is on a public network | Refuses the network scan and says why. | FR-26 |
 | EC-17 | Wrong vault or data passphrase | Nothing is decrypted; Security lab logs the attempt; data passphrase allows 3 tries. | FR-76, FR-77 |
-| EC-18 | Encrypted data but no passphrase given | Encrypted records are skipped, never shown garbled; AI Watch asks for the passphrase. | FR-77 |
+| EC-18 | Encrypted data but no passphrase given | Encrypted records are skipped, never shown garbled; DeezAI asks for the passphrase. | FR-77 |
 | EC-19 | Serial port busy or device resets on open | Reports it could not open; DTR is held low so boards are not reset. | FR-80 |
 
 ### A.6 Prototype traceability
 
-| Area | Requirements | Prototype evidence (ai_watch.py) | Status |
+| Area | Requirements | Prototype evidence (deezai.py) | Status |
 | --- | --- | --- | --- |
 | Seeing AI on the device | FR-01 to FR-08 | scan_processes(), PROCESS_SIGNATURES, RISK | Covered (desktop) |
 | Android and tablet | FR-09 to FR-12, FR-15, FR-21, FR-46 | Design only (section 5.3) | Planned |

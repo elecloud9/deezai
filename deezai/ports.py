@@ -72,5 +72,5 @@ def port_safety(own_ports=()):
             add("ports", level, f"Port {port}/{proto} open{' to the network' if exposed else ''}: {name or pname}",
                 f"program={pname}; bound to {ip}" + (f"; {why}" if why else ""))
     if not any(p["exposed"] for p in seen.values()):
-        print("  Nothing on this computer is listening to the network (apart from AI Watch's tripwires).")
+        print("  Nothing on this computer is listening to the network (apart from DeezAI's tripwires).")
     return sorted(seen.values(), key=lambda p: (not p["exposed"], p["port"]))

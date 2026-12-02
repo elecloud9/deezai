@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Watch</title>
+<title>DeezAI</title>
 <style>
 :root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--teal:#16606B;--teal-d:#0E434B;--teal-t:#E4F0F1;
 --red:#C0392B;--red-t:#FBE9E7;--red-d:#9A2318;--amb:#D98A00;--amb-t:#FDF1DE;--amb-d:#8A4B00;--info:#2F8A96;--moon:#4A4F8C;--moon-t:#ECEDF7;--ice:#2C6E9E;--ice-t:#E3EEF6}
@@ -108,7 +108,7 @@ main{padding-bottom:140px!important}
 </defs></svg>
 <div class="app">
   <nav aria-label="Main">
-    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="#16606B" stroke-width="2.5"/><circle cx="14" cy="14" r="4.5" fill="#16606B"/></svg>AI Watch</div>
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="#16606B" stroke-width="2.5"/><circle cx="14" cy="14" r="4.5" fill="#16606B"/></svg>DeezAI</div>
     <a class="on" href="#top">Overview</a><a href="#family">Family audit</a><a href="#holding">Holding area</a><a href="#board">Agent message board</a><a href="#paid">Free and paid AI</a><a href="#agents">AI agents</a><a href="#touched">Who touched my device</a>
     <a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a>
     <a href="/security" id="seclink" style="margin-top:12px;border:1px solid var(--line)">🔒 Security lab</a>
@@ -142,7 +142,7 @@ main{padding-bottom:140px!important}
         <div class="state"><div class="hd"><span class="ic" style="background:var(--moon-t)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A4F8C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><div><b>Sleeping</b><div class="sub">Waiting, will wake on their own</div></div><span class="n" id="n-sleeping" style="color:var(--moon)">0</span></div><div id="l-sleeping"></div></div>
         <div class="state"><div class="hd"><span class="ic" style="background:var(--ice-t)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C6E9E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 4l3 2 3-2M9 20l3-2 3 2"/></svg></span><div><b>In stasis</b><div class="sub">Frozen, using no power</div></div><span class="n" id="n-stasis" style="color:var(--ice)">0</span></div><div id="l-stasis"></div></div>
       </div>
-      <p class="sub" style="margin:14px 0 0;line-height:1.5;color:var(--ink2)">Sleeping and frozen agents keep their permissions and can start again without asking. <b>Allow</b> quietens notices. <b>Hold back for now</b> alerts you the moment it wakes. AI Watch only pauses a program if you press Freeze in the holding area.</p>
+      <p class="sub" style="margin:14px 0 0;line-height:1.5;color:var(--ink2)">Sleeping and frozen agents keep their permissions and can start again without asking. <b>Allow</b> quietens notices. <b>Hold back for now</b> alerts you the moment it wakes. DeezAI only pauses a program if you press Freeze in the holding area.</p>
     </section>
 
     <section class="card" id="family" aria-label="Family AI audit" hidden>
@@ -170,7 +170,7 @@ main{padding-bottom:140px!important}
     <div class="grid">
       <section class="card" id="containers" aria-label="Containers and virtual machines">
         <div class="row" style="justify-content:space-between"><h2>Containers and virtual machines</h2><button class="btn s" id="cvCheck">Check now</button></div>
-        <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">AI can run inside containers and VMs out of sight. AI Watch lists them and explains risky settings. It never starts or stops anything.</p>
+        <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">AI can run inside containers and VMs out of sight. DeezAI lists them and explains risky settings. It never starts or stops anything.</p>
         <div id="cvList"><div class="empty">Not checked yet.</div></div>
       </section>
       <section class="card" id="portsCard" aria-label="Port safety">
@@ -185,7 +185,7 @@ main{padding-bottom:140px!important}
       <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:640px">
         <thead><tr style="text-align:left;color:var(--quiet);font-size:12.5px"><th style="padding:8px 6px">Agent → service</th><th>Type</th><th>Requests</th><th>Minutes</th><th>Daily limit</th><th></th></tr></thead>
         <tbody id="usage"></tbody></table></div>
-      <p class="sub" style="margin:10px 0 0;line-height:1.5;color:var(--ink2)"><b>Pay per use</b> APIs bill per token, so a busy agent can cost money fast. Set a daily request limit to get an over-usage alert, then hold it back or freeze it if needed. AI Watch's own helper is free and local.</p>
+      <p class="sub" style="margin:10px 0 0;line-height:1.5;color:var(--ink2)"><b>Pay per use</b> APIs bill per token, so a busy agent can cost money fast. Set a daily request limit to get an over-usage alert, then hold it back or freeze it if needed. DeezAI's own helper is free and local.</p>
     </section>
 
     <section class="card" id="board" aria-label="Agent message board">
@@ -218,7 +218,7 @@ main{padding-bottom:140px!important}
     <div class="grid">
       <section class="card" id="nearby" aria-label="Nearby devices">
         <h2>Nearby devices</h2>
-        <p style="margin:0 0 12px;font-size:14px;color:var(--ink2);line-height:1.5">Scan your own network, or listen for Bluetooth devices around you, including AI glasses and recording pendants. AI Watch asks first every time.</p>
+        <p style="margin:0 0 12px;font-size:14px;color:var(--ink2);line-height:1.5">Scan your own network, or listen for Bluetooth devices around you, including AI glasses and recording pendants. DeezAI asks first every time.</p>
         <div class="row"><button class="btn" id="scanNet">Scan my network</button><button class="btn" id="scanBt">Listen for Bluetooth</button><button class="btn" id="scanSer">USB / serial devices</button></div>
         <div id="serialList"></div>
         <div id="devices" style="margin-top:8px"></div>
@@ -358,7 +358,7 @@ function render(s) {
     el('div', {}, el('div', {class: 't'}, f.title), el('div', {class: 'm'}, `${f.time.slice(11, 16)} · ${f.detail}`)))) : [el('div', {class: 'empty'}, 'Nothing has touched this device today.')]));
   $('famban').hidden = $('family').hidden = !s.family;
   if (s.family) {
-    $('famban').textContent = `Family AI audit is on for ${s.family.child}. This message always shows on this device. AI Watch records which AI services are used and for how long, never what is typed or read.`;
+    $('famban').textContent = `Family AI audit is on for ${s.family.child}. This message always shows on this device. DeezAI records which AI services are used and for how long, never what is typed or read.`;
     $('famT').textContent = `Family AI audit · ${s.family.child}`;
     const live = Object.entries(s.family.live).sort((a, b) => b[1].minutes - a[1].minutes);
     $('famList').replaceChildren(...(live.length ? live.map(([svc, v]) => el('div', {class: 'item'},
@@ -416,7 +416,7 @@ function render(s) {
   $('devices').replaceChildren(...dv.map(f => el('div', {class: 'item'}, el('span', {class: 'dot d-' + lv(f.level)}),
     el('div', {}, el('div', {class: 't'}, f.title), el('div', {class: 'm'}, f.detail)))));
 }
-function load() { return fetch('/api/state', {headers: H}).then(r => r.json()).then(render).catch(() => { $('host').textContent = 'Lost connection to AI Watch'; }); }
+function load() { return fetch('/api/state', {headers: H}).then(r => r.json()).then(render).catch(() => { $('host').textContent = 'Lost connection to DeezAI'; }); }
 
 $('check').onclick = () => post('/api/check').then(() => setTimeout(load, 2500));
 $('notice').onchange = e => post('/api/notice', {on: e.target.checked});
@@ -430,8 +430,8 @@ function whoOwns(ip, box) {
 let pending = null;
 function ask(kind) {
   pending = kind; $('pok').checked = false; $('pyes').disabled = true;
-  if (kind === 'net') { $('ptitle').textContent = 'Scan your network?'; $('ptext').textContent = 'AI Watch will check the devices on your local network (up to 254 addresses) for AI services and open router doors. It only looks; it never logs in.'; $('plabel').textContent = 'This is my network, or I have permission to scan it.'; $('pyes').textContent = 'Scan'; }
-  else { $('ptitle').textContent = 'Listen for Bluetooth devices?'; $('ptext').textContent = 'For about 8 seconds AI Watch will listen to signals nearby devices already broadcast. It never connects or pairs, and does not store their addresses.'; $('plabel').textContent = 'I understand this may include devices that are not mine.'; $('pyes').textContent = 'Listen'; }
+  if (kind === 'net') { $('ptitle').textContent = 'Scan your network?'; $('ptext').textContent = 'DeezAI will check the devices on your local network (up to 254 addresses) for AI services and open router doors. It only looks; it never logs in.'; $('plabel').textContent = 'This is my network, or I have permission to scan it.'; $('pyes').textContent = 'Scan'; }
+  else { $('ptitle').textContent = 'Listen for Bluetooth devices?'; $('ptext').textContent = 'For about 8 seconds DeezAI will listen to signals nearby devices already broadcast. It never connects or pairs, and does not store their addresses.'; $('plabel').textContent = 'I understand this may include devices that are not mine.'; $('pyes').textContent = 'Listen'; }
   $('perm').showModal();
 }
 $('pok').onchange = e => { $('pyes').disabled = !e.target.checked; };
@@ -443,7 +443,7 @@ $('scanSer').onclick = () => post('/api/serial').then(r => {
   $('serialList').replaceChildren(...(r.devices.length ? r.devices.map(dv => {
     const out = el('pre', {style: 'white-space:pre-wrap;font-size:12px;max-height:180px;overflow:auto;background:var(--bg);padding:8px;border-radius:8px', hidden: ''});
     const listen = el('button', {class: 'btn s', onclick: () => {
-      if (!confirm(`Listen to ${dv.port} for 5 seconds? AI Watch only reads what the device prints and never sends anything. Only do this for devices you own or have permission to inspect.`)) return;
+      if (!confirm(`Listen to ${dv.port} for 5 seconds? DeezAI only reads what the device prints and never sends anything. Only do this for devices you own or have permission to inspect.`)) return;
       listen.disabled = true; listen.textContent = 'Listening…';
       post('/api/serial-listen', {permission: true, port: dv.port, baud: 115200, seconds: 5}).then(x => {
         listen.disabled = false; listen.textContent = 'Listen again (read-only)'; out.hidden = false;
@@ -456,7 +456,7 @@ $('scanSer').onclick = () => post('/api/serial').then(r => {
 $('cvCheck').onclick = () => { $('cvList').replaceChildren(el('div', {class: 'empty'}, 'Checking…'));
   post('/api/containers').then(r => {
     const rows = [];
-    if (r.self && (r.self.container || r.self.vm)) rows.push(el('div', {class: 'item'}, el('span', {class: 'dot d-For'}), el('div', {}, el('div', {class: 't'}, `AI Watch is inside ${r.self.container || r.self.vm}`), el('div', {class: 'm'}, 'It can only see this guest; run it on the host too.'))));
+    if (r.self && (r.self.container || r.self.vm)) rows.push(el('div', {class: 'item'}, el('span', {class: 'dot d-For'}), el('div', {}, el('div', {class: 't'}, `DeezAI is inside ${r.self.container || r.self.vm}`), el('div', {class: 'm'}, 'It can only see this guest; run it on the host too.'))));
     for (const c of r.containers) rows.push(el('div', {class: 'item'}, el('span', {class: 'dot ' + (c.error ? 'd-For' : c.risks && c.risks.length ? 'd-Needs' : c.ai && c.ai.length ? 'd-Worth' : 'd-For')}),
       el('div', {}, el('div', {class: 't'}, c.error ? `${c.engine} not checked` : `${c.name || c.id} · ${c.image}`),
         el('div', {class: 'm'}, c.error || [(c.ai || []).join(', '), ...(c.risks || [])].filter(Boolean).join(' · ') || 'No risky settings'))));
@@ -529,7 +529,7 @@ if (!QA[mainAction]) mainAction = 'spot';
 function toast(msg) { if (!msg) return; const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 6000); }
 function runQA(name) {
   const a = QA[name]; const g = $('qgo'); g.classList.add('busy');
-  return a.run().then(m => { toast(m); load(); }).catch(() => toast('That did not work. Is AI Watch still running?')).finally(() => g.classList.remove('busy'));
+  return a.run().then(m => { toast(m); load(); }).catch(() => toast('That did not work. Is DeezAI still running?')).finally(() => g.classList.remove('busy'));
 }
 function buildMenu() {
   $('qmenu').replaceChildren(...Object.entries(QA).map(([k, a]) => {

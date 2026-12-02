@@ -1,7 +1,7 @@
-"""AI Watch - see what AI is on your devices, what it talks to, and what is probing you.
+"""DeezAI - see what AI is on your devices, what it talks to, and what is probing you.
 
 The package is split by job; this module re-exports the public functions so callers
-(the dashboard, tests) can use one namespace. Mutable settings live in aiwatch.core.
+(the dashboard, tests) can use one namespace. Mutable settings live in deezai.core.
 """
 import re  # noqa: F401
 import socket  # noqa: F401

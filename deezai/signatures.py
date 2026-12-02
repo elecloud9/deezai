@@ -198,7 +198,7 @@ USB_IDS = {"0403": "FTDI USB-serial (common console cable)", "10c4": "Silicon La
 
 # --------------------------------------------------------------------------
 # Free and paid AI: who costs money, usage gauges and daily limits.
-# Prompts are encrypted, so other programs' tokens can't be counted; AI Watch
+# Prompts are encrypted, so other programs' tokens can't be counted; DeezAI
 # counts requests (new connections) and connected minutes instead.
 # --------------------------------------------------------------------------
 PAY_PER_USE = {"Anthropic API", "OpenAI API", "Google Gemini API", "Mistral API", "Cohere API", "Groq API",

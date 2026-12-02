@@ -12,7 +12,7 @@ from .core import add, now
 
 def _get(url, limit=200_000, timeout=8):
     import urllib.request
-    req = urllib.request.Request(url, headers={"User-Agent": "AI-Watch/1.0 (personal awareness tool)",
+    req = urllib.request.Request(url, headers={"User-Agent": "DeezAI/1.0 (personal awareness tool)",
                                                "Accept": "application/rdap+json, application/json, text/html;q=0.9, */*;q=0.5"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read(limit).decode(r.headers.get_content_charset() or "utf-8", "replace")

@@ -13,7 +13,7 @@ from .signatures import match_signature
 # its evidence, and an "Unsafe AI" message is raised. The person decides:
 #   release  - "I trust it"
 #   freeze   - suspend a LOCAL AI program (reversible with unfreeze); only on
-#              programs AI Watch identified as AI, never system processes or itself
+#              programs DeezAI identified as AI, never system processes or itself
 # Remote addresses cannot be frozen; they are held for review with advice.
 # --------------------------------------------------------------------------
 HOLD_LOCK = threading.Lock()

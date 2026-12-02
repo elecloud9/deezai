@@ -95,7 +95,7 @@ def usage_rows():
         rows.append({"agent": agent, "service": svc, "billing": billing_type(svc), "requests": u["count"],
                      "minutes": round(u["seconds"] / 60, 1), "keys": u["keys"], "over": u["over"],
                      "limit": load_budgets().get(agent, {}).get("max_requests_per_day"), "last": u["last"]})
-    rows.append({"agent": "AI Watch helper", "service": "local model" if HELPER_TOKENS["prompt"] else "built-in answers",
+    rows.append({"agent": "DeezAI helper", "service": "local model" if HELPER_TOKENS["prompt"] else "built-in answers",
                  "billing": "Free (local)", "requests": None, "minutes": None, "keys": [], "over": False, "limit": None,
                  "last": "", "tokens": HELPER_TOKENS["prompt"] + HELPER_TOKENS["answer"]})
     return sorted(rows, key=lambda r: (not r["billing"].startswith("Pay"), -(r["requests"] or 0)))
@@ -103,7 +103,7 @@ def usage_rows():
 
 def usage_summary():
     for r in usage_rows():
-        if r["agent"] == "AI Watch helper":
+        if r["agent"] == "DeezAI helper":
             continue
         add("usage", "LOW", f"Usage total: {r['agent']} -> {r['service']}",
             f"billing={r['billing']}; requests={r['requests']}; minutes={r['minutes']}; "

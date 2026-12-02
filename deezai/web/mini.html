@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>AI Watch</title><style>body{width:300px;margin:0;padding:12px 14px;font:13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172322;background:#F4F6F6}
+<head><meta charset="utf-8"><title>DeezAI</title><style>body{width:300px;margin:0;padding:12px 14px;font:13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172322;background:#F4F6F6}
 header{display:flex;align-items:center;gap:8px;font-size:15px}header span{margin-left:auto;font-size:11px;color:#5A6867}
 .verdict{margin:10px 0 8px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #E1E6E6;line-height:1.4}
 .verdict.look{background:#FBE9E7;border-color:#F0C9C4;color:#6B231B}
@@ -15,8 +15,8 @@ button:disabled{opacity:.5}#msg{min-height:18px;margin:8px 0 0;line-height:1.4}
 @media(prefers-color-scheme:dark){body{background:#0F1719;color:#E6EEEE}.verdict{background:#162124;border-color:#2A3A3E}button{background:#162124;color:#E6EEEE;border-color:#2A3A3E}button.primary{background:#3FB4C2;color:#06242A}.foot{color:#9DB0B0}}
 body{width:auto;max-width:340px}</style></head>
 <body>
-  <header><b>AI Watch</b><span id="when"></span></header>
-  <div id="verdict" class="verdict">Connecting to AI Watch…</div>
+  <header><b>DeezAI</b><span id="when"></span></header>
+  <div id="verdict" class="verdict">Connecting to DeezAI…</div>
   <div class="counts"><div class="c r"><b id="c1">–</b>Needs a look</div><div class="c a"><b id="c2">–</b>Worth knowing</div><div class="c t"><b id="c3">–</b>For info</div></div>
   <div class="grid">
     <button id="spot" class="primary">⚡ Spot check</button>
@@ -28,7 +28,7 @@ body{width:auto;max-width:340px}</style></head>
     <button id="sec">🔒 Security lab</button>
   </div>
   <p id="msg" role="status"></p>
-  <p class="foot">AI Watch mini · keep this window on top</p>
+  <p class="foot">DeezAI mini · keep this window on top</p>
   <script>const BASE = '';
 const $ = id => document.getElementById(id);
 const say = t => { $('msg').textContent = t; };
@@ -42,7 +42,7 @@ async function load() {
   try {
     state = await (await fetch(BASE + '/api/state', {headers: hdr()})).json();
   } catch (e) {
-    $('verdict').textContent = 'AI Watch is not running. Start it with:  python ai_watch.py --ui';
+    $('verdict').textContent = 'DeezAI is not running. Start it with:  python deezai.py --ui';
     document.querySelectorAll('.grid button').forEach(b => { b.disabled = true; }); return;
   }
   const look = state.verdict === 'HAVE A LOOK';

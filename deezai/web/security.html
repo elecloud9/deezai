@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Watch · Security lab</title>
+<title>DeezAI · Security lab</title>
 <style>
 :root{--bg:#0F1719;--panel:#162124;--line:#26363A;--ink:#E6EEEE;--quiet:#9DB0B0;--teal:#3FB4C2;--red:#F0857A;--amb:#F2B45C;--ok:#7FD1A8}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -43,7 +43,7 @@ code{font-size:12.5px;color:#BFD6D6}
 
 <div class="wrap" id="lab" hidden>
   <header>
-    <div><div class="sub">AI Watch</div><h1>Security lab</h1></div>
+    <div><div class="sub">DeezAI</div><h1>Security lab</h1></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">Dashboard</a><button class="btn" id="lockBtn">Lock</button></div>
   </header>
 
@@ -132,7 +132,7 @@ async function load() {
   $('agents').replaceChildren(...(d.agents.length ? d.agents.map(a => el('div', {style: 'padding:8px 0;border-top:1px solid var(--line)'}, el('b', {}, a.name), el('div', {class: 'sub'}, `PID ${a.pid} · ${a.user || ''}`), el('code', {}, a.cmd))) : [el('div', {class: 'empty'}, 'No security tools running now.')]));
   renderCve(d.cve);
   $('probes').replaceChildren(...(d.probes.length ? d.probes.map(p => el('tr', {}, td(p.time.slice(5, 16)), td(p.title), td(el('code', {}, p.detail)))) : [el('tr', {}, el('td', {colspan: 3, class: 'empty'}, 'No probes recorded.'))]));
-  $('owasp').replaceChildren(...d.owasp.map(([id, t, how]) => el('tr', {}, td(el('b', {}, id)), td(el('div', {style: 'font-weight:600'}, t), el('div', {class: 'sub'}, 'AI Watch: ' + how)))));
+  $('owasp').replaceChildren(...d.owasp.map(([id, t, how]) => el('tr', {}, td(el('b', {}, id)), td(el('div', {style: 'font-weight:600'}, t), el('div', {class: 'sub'}, 'DeezAI: ' + how)))));
   $('links').replaceChildren(...d.links.map(([t, u]) => el('div', {style: 'padding:9px 0;border-top:1px solid var(--line)'}, el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, t))));
 }
 $('cveBtn').onclick = async () => { $('cveBtn').disabled = true; $('cveSub').textContent = 'Checking… this takes about a minute (NVD asks for gentle use).';

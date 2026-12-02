@@ -1,8 +1,8 @@
 import importlib.util, json, os, sys, tempfile
 HERE = os.path.dirname(__file__)
 sys.path.insert(0, os.path.join(HERE, ".."))
-import aiwatch as aw
-from aiwatch import core, vault as vault_mod, secure_store
+import deezai as aw
+from deezai import core, vault as vault_mod, secure_store
 
 
 def test_signatures_match_known_tools():
@@ -71,7 +71,7 @@ def test_encrypted_logs(tmp_path):
 
 def test_memory_bounds(tmp_path):
     import time
-    from aiwatch import tripwire, security, holding
+    from deezai import tripwire, security, holding
     core.LOG_DIR = str(tmp_path)
     for i in range(5000):
         tripwire._visit(f"10.{i // 250}.{i % 250}.1")
@@ -102,10 +102,10 @@ def test_keys_are_wiped_on_lock(tmp_path):
 
 def test_every_finding_type_is_explained():
     import glob, re
-    from aiwatch.helper import EXPLAIN
-    from aiwatch.core import RISK
+    from deezai.helper import EXPLAIN
+    from deezai.core import RISK
     sections = set()
-    for f in glob.glob(os.path.join(HERE, "..", "aiwatch", "*.py")):
+    for f in glob.glob(os.path.join(HERE, "..", "deezai", "*.py")):
         sections |= set(re.findall(r'\badd\(\s*"([a-z_]+)"', open(f).read()))
     assert sections and not [s for s in sections if s not in EXPLAIN]
     assert not [k for k in RISK if k not in EXPLAIN]
@@ -114,7 +114,7 @@ def test_every_finding_type_is_explained():
 def test_signed_signature_updates(tmp_path, monkeypatch):
     import json as _j
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    from aiwatch import signature_store as st, signatures as sg
+    from deezai import signature_store as st, signatures as sg
     core.LOG_DIR = str(tmp_path)
     key = Ed25519PrivateKey.generate()
     monkeypatch.setattr(st, "_public_key", lambda: key.public_key())
@@ -156,7 +156,7 @@ def test_change_passwords(tmp_path):
 
 def test_container_risks_with_fake_docker(tmp_path, monkeypatch):
     import json as _j, stat
-    from aiwatch import environment
+    from deezai import environment
     core.LOG_DIR = str(tmp_path)
     inspect = [{"Id": "abc123def4567890", "Name": "/agent", "Config": {"Image": "ollama/ollama:latest", "Cmd": ["serve"], "User": ""},
                 "HostConfig": {"Privileged": True, "NetworkMode": "bridge", "PortBindings": {"11434/tcp": [{"HostIp": "0.0.0.0", "HostPort": "11434"}]}},

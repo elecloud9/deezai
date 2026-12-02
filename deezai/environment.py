@@ -2,7 +2,7 @@
 
 - Containers: Docker / Podman (running containers, their images, risky settings), WSL distributions.
 - Virtual machines: VirtualBox, VMware, QEMU/KVM, Hyper-V, Parallels, UTM, Multipass, Lima/Colima, Firecracker.
-- Whether AI Watch itself runs inside a VM or container (which limits what it can see).
+- Whether DeezAI itself runs inside a VM or container (which limits what it can see).
 Nothing is started, stopped or changed.
 """
 import json
@@ -109,7 +109,7 @@ def containers():
             parts = line.replace("*", " ").split()
             if len(parts) >= 3 and parts[-2].lower() == "running":
                 out.append({"engine": "wsl", "id": "", "name": parts[0], "image": f"WSL {parts[-1]}", "cmd": "",
-                            "ai": [], "risks": ["AI tools inside WSL are only visible if AI Watch also runs inside it"], "user": ""})
+                            "ai": [], "risks": ["AI tools inside WSL are only visible if DeezAI also runs inside it"], "user": ""})
     return out
 
 
@@ -133,7 +133,7 @@ def virtual_machines():
 
 
 def where_am_i():
-    """Is AI Watch itself inside a container or a VM? (It then sees only that guest.)"""
+    """Is DeezAI itself inside a container or a VM? (It then sees only that guest.)"""
     info = {"container": None, "vm": None}
     if os.path.exists("/.dockerenv") or os.path.exists("/run/.containerenv"):
         info["container"] = "Docker/Podman"
@@ -173,8 +173,8 @@ def check_environment():
     header("8. Containers and virtual machines")
     me = where_am_i()
     if me["container"] or me["vm"]:
-        add("containers", "INFO", f"AI Watch is running inside {me['container'] or me['vm']}",
-            "It can only see this guest. Run AI Watch on the host too to see everything.")
+        add("containers", "INFO", f"DeezAI is running inside {me['container'] or me['vm']}",
+            "It can only see this guest. Run DeezAI on the host too to see everything.")
     cs = containers()
     for c in cs:
         if c.get("error"):
@@ -191,7 +191,7 @@ def check_environment():
     vms = virtual_machines()
     for v in vms:
         add("containers", "LOW", f"Virtual machine running: {v['hypervisor']}",
-            f"{v['processes']} process(es), {v['memory_gb']} GB memory. AI inside a VM is invisible from here; run AI Watch inside it too.")
+            f"{v['processes']} process(es), {v['memory_gb']} GB memory. AI inside a VM is invisible from here; run DeezAI inside it too.")
     if not cs and not vms:
         print("  No running containers or virtual machines found.")
     return {"self": me, "containers": cs, "vms": vms}

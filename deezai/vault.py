@@ -1,4 +1,4 @@
-"""AI Watch key repository and password vault.
+"""DeezAI key repository and password vault.
 
 - One encrypted file (vault.bin) in the data folder.
 - Key from the master password with scrypt (n=2^15, r=8, p=1); data sealed with AES-256-GCM.
@@ -22,7 +22,7 @@ try:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
     HAVE_CRYPTO = True
-except ImportError:      # the rest of AI Watch still works
+except ImportError:      # the rest of DeezAI still works
     HAVE_CRYPTO = False
 
 MAGIC = b"AIWV1"

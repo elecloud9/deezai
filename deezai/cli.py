@@ -18,8 +18,8 @@ from .reports import export_data, new_report_path, report_folder, verdict, write
 def once_mode(a):
     import shutil
     import tempfile
-    core.LOG_DIR = tempfile.mkdtemp(prefix="aiwatch_logs_")
-    print(col("AI Watch - one-time quick check", "B"), f"  {socket.gethostname()}  {now()}")
+    core.LOG_DIR = tempfile.mkdtemp(prefix="deezai_logs_")
+    print(col("DeezAI - one-time quick check", "B"), f"  {socket.gethostname()}  {now()}")
     print("  Nothing is installed and nothing is sent anywhere. A report is saved, then the app can remove itself.")
     ai = scan_processes()
     scan_network(ai)
@@ -36,9 +36,9 @@ def once_mode(a):
 
     stamp = dt.datetime.now().strftime("%Y-%m-%d_%H%M")
     dest = report_folder()
-    html_path = os.path.join(dest, f"AI_Watch_Quick_Report_{stamp}.html")
+    html_path = os.path.join(dest, f"DeezAI_Quick_Report_{stamp}.html")
     write_report(html_path)
-    xlsx = write_spreadsheet(os.path.join(dest, f"AI_Watch_Quick_Report_{stamp}.xlsx"), load_logs(core.LOG_DIR))
+    xlsx = write_spreadsheet(os.path.join(dest, f"DeezAI_Quick_Report_{stamp}.xlsx"), load_logs(core.LOG_DIR))
     status, reason = verdict(findings)
     header("Quick report")
     print(f"  {status}: {reason}")
@@ -57,7 +57,7 @@ def once_mode(a):
     ok = a.yes
     if not ok:
         try:
-            ok = input("  Remove AI Watch from this computer now? The report stays. [y/N] ").strip().lower() in ("y", "yes")
+            ok = input("  Remove DeezAI from this computer now? The report stays. [y/N] ").strip().lower() in ("y", "yes")
         except EOFError:
             ok = False
     if ok:
@@ -65,12 +65,12 @@ def once_mode(a):
             os.remove(target)
         else:
             _sh.rmtree(pkg_dir, ignore_errors=True)
-            launcher = os.path.join(target, "ai_watch.py")
+            launcher = os.path.join(target, "deezai.py")
             if os.path.exists(launcher):
                 os.remove(launcher)
-        print("  AI Watch has been removed. Only your report remains.")
+        print("  DeezAI has been removed. Only your report remains.")
     else:
-        print(f"  AI Watch was kept at {target}")
+        print(f"  DeezAI was kept at {target}")
 
 
 def setup_encryption(convert=False):
@@ -104,13 +104,13 @@ def setup_encryption(convert=False):
     if convert:
         for name in sorted(os.listdir(core.LOG_DIR)):
             p = os.path.join(core.LOG_DIR, name)
-            if name.startswith("ai_watch_") and name.endswith(".jsonl"):
+            if name.startswith("deezai_") and name.endswith(".jsonl"):
                 lines = open(p, encoding="utf-8").read().splitlines()
                 with open(p + ".tmp", "w", encoding="utf-8") as fh:
                     for ln in lines:
                         fh.write((ln if ln.startswith("enc1:") or not ln.strip() else c.encrypt(ln)) + "\n")
                 os.replace(p + ".tmp", p)
-            elif name.startswith("ai_watch_") and name.endswith(".log"):
+            elif name.startswith("deezai_") and name.endswith(".log"):
                 os.remove(p)        # plain-text copy of the same records
             elif name in ("holding.json", "board.json", "choices.json"):
                 _jdump(p, _jload(p, {}))
@@ -143,11 +143,11 @@ def main():
     ap.add_argument("--mini", action="store_true", help="with --ui: also open the small quick-actions window")
     ap.add_argument("--watch", type=int, metavar="SECONDS", help="keep watching, with tripwire ports")
     ap.add_argument("--report", metavar="FILE", help="also save an HTML or JSON report")
-    ap.add_argument("--logdir", default="ai_watch_data", help="folder where the data is kept (default ai_watch_data)")
-    ap.add_argument("--reportdir", default="ai_watch_reports", help="folder for spreadsheets made on request")
+    ap.add_argument("--logdir", default="deezai_data", help="folder where the data is kept (default deezai_data)")
+    ap.add_argument("--reportdir", default="deezai_reports", help="folder for spreadsheets made on request")
     ap.add_argument("--spreadsheet", action="store_true", help="also build the conclusive spreadsheet after this check")
     ap.add_argument("--export", metavar="ZIP", help="export all kept data to a zip file and stop")
-    ap.add_argument("--xlsx", metavar="FILE", help="spreadsheet path (default <reportdir>/AI_Watch_Report_<date>.xlsx)")
+    ap.add_argument("--xlsx", metavar="FILE", help="spreadsheet path (default <reportdir>/DeezAI_Report_<date>.xlsx)")
     ap.add_argument("--no-agent-notice", action="store_true",
                     help="tripwires stay silent instead of replying with the agent notice")
     ap.add_argument("--explain", action="store_true", help="built-in helper explains the findings")
@@ -218,7 +218,7 @@ def main():
         print(f"Spreadsheet built from kept data: {out}")
         return
 
-    print(col("AI Watch - AI awareness check", "B"), f"  {socket.gethostname()}  {now()}")
+    print(col("DeezAI - AI awareness check", "B"), f"  {socket.gethostname()}  {now()}")
     try:
         admin = os.geteuid() == 0
     except AttributeError:
@@ -243,9 +243,9 @@ def main():
     if a.ui:
         if a.mini:
             os.environ["AIW_OPEN_MINI"] = "1"
-        import aiwatch
+        import deezai
         from . import ui
-        ui.serve(aiwatch, a.ui_host, a.ui_port)
+        ui.serve(deezai, a.ui_host, a.ui_port)
         return
     if a.lan:
         survey_lan(a.yes)
@@ -268,12 +268,12 @@ def main():
     high = sum(1 for f in findings if f["risk"] == "HIGH")
     header("Summary")
     print(f"  {len(findings)} findings, {col(str(high) + ' HIGH', 'HIGH') if high else col('0 HIGH', 'OK')}")
-    print(f"  Data kept in: {os.path.abspath(core.LOG_DIR)}  (live log: ai_watch_{now()[:10]}.log)")
+    print(f"  Data kept in: {os.path.abspath(core.LOG_DIR)}  (live log: deezai_{now()[:10]}.log)")
     if a.spreadsheet:
         out = write_spreadsheet(xlsx, load_logs(core.LOG_DIR))
         print(f"  Conclusive spreadsheet (all runs): {out}")
     else:
-        print("  Spreadsheet: made only when you ask -  python ai_watch.py --spreadsheet  (or Download in the dashboard)")
+        print("  Spreadsheet: made only when you ask -  python deezai.py --spreadsheet  (or Download in the dashboard)")
     if a.report:
         write_report(a.report)
         print(f"  Report saved to {a.report}")

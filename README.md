@@ -1,4 +1,4 @@
-# AI Watch
+# DeezAI
 
 An **awareness** app that shows, in plain English, what AI is on your devices and what it is up to:
 
@@ -11,32 +11,32 @@ An **awareness** app that shows, in plain English, what AI is on your devices an
 - **Holding area.** Anything that looks potentially malicious (an AI agent probing you, a port scan, a hacking tool, a held-back agent waking) raises an **Unsafe AI** alert and is placed in the holding area with its evidence. You decide: **Release** it, or **Freeze** an AI program on this computer until you decide (fully reversible with **Unfreeze**).
 - **Nearby devices.** With your permission, scan your own network, or listen for nearby Bluetooth devices, including AI glasses and recording pendants.
 
-AI Watch is **not** antivirus or security software. It never blocks, deletes or attacks anything on its own. The only action it can take is freezing an AI program on your own computer, and only when you press Freeze.
+DeezAI is **not** antivirus or security software. It never blocks, deletes or attacks anything on its own. The only action it can take is freezing an AI program on your own computer, and only when you press Freeze.
 
 ## Quick start
 
-**Just want a one-time check?** Download only `ai_watch.py` and run:
+**Just want a one-time check?** Download only `deezai.py` and run:
 
 ```bash
-python ai_watch.py --once      # checks once, saves a report to your Desktop, then offers to remove itself
+python deezai.py --once      # checks once, saves a report to your Desktop, then offers to remove itself
 ```
 
 **Full app:**
 
 ```bash
 pip install -r requirements.txt
-python ai_watch.py                 # one-off check of this device
-python ai_watch.py --ui            # dashboard in your browser (http://127.0.0.1:8765)
-python ai_watch.py --ui --ui-host 0.0.0.0   # also open it from your phone/tablet (key-protected link)
-python ai_watch.py --lan           # also look at your home network and router (asks permission)
-python ai_watch.py --nearby        # listen for nearby Bluetooth / AI wearables (asks permission; pip install bleak)
-python ai_watch.py --watch 600     # keep watching for 10 minutes (tripwires on)
-python ai_watch.py --explain       # built-in helper explains each finding
-python ai_watch.py --ask "What is Recall?"   # uses a local AI model (Ollama) if you have one
-python ai_watch.py --summarise-only          # rebuild the spreadsheet from all logs
+python deezai.py                 # one-off check of this device
+python deezai.py --ui            # dashboard in your browser (http://127.0.0.1:8765)
+python deezai.py --ui --ui-host 0.0.0.0   # also open it from your phone/tablet (key-protected link)
+python deezai.py --lan           # also look at your home network and router (asks permission)
+python deezai.py --nearby        # listen for nearby Bluetooth / AI wearables (asks permission; pip install bleak)
+python deezai.py --watch 600     # keep watching for 10 minutes (tripwires on)
+python deezai.py --explain       # built-in helper explains each finding
+python deezai.py --ask "What is Recall?"   # uses a local AI model (Ollama) if you have one
+python deezai.py --summarise-only          # rebuild the spreadsheet from all logs
 ```
 
-Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program. Without it, AI Watch still works but may miss some.
+Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program. Without it, DeezAI still works but may miss some.
 
 ## More features
 
@@ -44,7 +44,7 @@ Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program
 | --- | --- |
 | **Dark mode** | Moon/sun button in the dashboard (follows your system by default) |
 | **Quick-action button** | Round ⚡ button bottom-right, or **Alt+Shift+S** for a spot check; ⋯ for more one-press actions (right-click one to make it the main button) |
-| **Mini window** | `python ai_watch.py --ui --mini`, or open `/mini` |
+| **Mini window** | `python deezai.py --ui --mini`, or open `/mini` |
 | **Browser extension** | `extension/` folder; see its README (Chrome/Edge, *Load unpacked*) |
 | **Floating agent dock** | Icons of installed and running agents along the bottom; click one for details and Allow / Hold back |
 | **Family AI audit** | `--family "Sam"` on a child's computer: which AI services, how long, late-night use. Always visible to the child; never records content |
@@ -66,14 +66,14 @@ Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program
 
 ## Logs flow and spreadsheet
 
-Every finding is written **straight away** to the data folder `ai_watch_data/` (kept separately for later):
+Every finding is written **straight away** to the data folder `deezai_data/` (kept separately for later):
 
-- `ai_watch_YYYY-MM-DD.jsonl`: one JSON record per line (time, run, host, section, risk, title, detail)
-- `ai_watch_YYYY-MM-DD.log`: the same, readable by a person
+- `deezai_YYYY-MM-DD.jsonl`: one JSON record per line (time, run, host, section, risk, title, detail)
+- `deezai_YYYY-MM-DD.log`: the same, readable by a person
 
 - `choices.json`, `holding.json`, `board.json`: your Allow/Hold back choices, the holding area and the agent message board
 
-The **spreadsheet is made only when you ask**: `python ai_watch.py --summarise-only` (or add `--spreadsheet` to a check, or press **Make spreadsheet** in the dashboard). It combines all kept data into `ai_watch_reports/AI_Watch_Report_<date>.xlsx`. **Download data** in the dashboard, or `--export data.zip`, saves all the raw data for later.
+The **spreadsheet is made only when you ask**: `python deezai.py --summarise-only` (or add `--spreadsheet` to a check, or press **Make spreadsheet** in the dashboard). It combines all kept data into `deezai_reports/DeezAI_Report_<date>.xlsx`. **Download data** in the dashboard, or `--export data.zip`, saves all the raw data for later.
 
 | Sheet | What it shows |
 | --- | --- |
@@ -100,8 +100,8 @@ Copy data files from other computers into the same folder and run `--summarise-o
 | `--watch SECONDS` | Keep watching, with tripwires and live notices |
 | `--no-agent-notice` | Tripwires stay silent instead of replying |
 | `--explain` / `--ask "..."` | Built-in helper; local only |
-| `--logdir DIR` | Where data is kept (default `ai_watch_data`) |
-| `--reportdir DIR` | Where spreadsheets go (default `ai_watch_reports`) |
+| `--logdir DIR` | Where data is kept (default `deezai_data`) |
+| `--reportdir DIR` | Where spreadsheets go (default `deezai_reports`) |
 | `--spreadsheet` | Build the spreadsheet after this check |
 | `--export FILE.zip` | Export all kept data |
 | `--family NAME` | Family AI audit on a child's device (always visible to the child; no content) |
@@ -118,7 +118,7 @@ Everything stays on your device. No message, page or file content is ever read. 
 
 | Platform | Status |
 | --- | --- |
-| Windows, macOS, Linux | Working prototype (`ai_watch.py`) |
+| Windows, macOS, Linux | Working prototype (`deezai.py`) |
 | Android phone and tablet | Designed (AI apps, permissions, camera/mic, on-device VPN labels) |
 | iPhone / iPad | AI traffic labels only (Apple doesn't allow app lists) |
 

@@ -22,23 +22,23 @@ EXPLAIN = {
     "listening": "An AI service is open to other devices on your network. If only you use it, set it to listen on this computer only.",
     "network": "This program is exchanging data with an AI service on the internet.",
     "router": "These are the ways into your router's settings. Ones you don't use are best switched off in the router's admin page.",
-    "holding": "AI Watch thinks this could be unsafe and put it in the holding area. Review the evidence. Release it if you trust it; for programs on this computer you can freeze it until you decide.",
+    "holding": "DeezAI thinks this could be unsafe and put it in the holding area. Review the evidence. Release it if you trust it; for programs on this computer you can freeze it until you decide.",
     "listening-local": "An AI service is listening, but only this computer can reach it. Nothing to do.",
     "family": "An AI service used on this child's device. Only the service and time are recorded, never what was typed. Companion apps are flagged because they are designed for emotional, ongoing chats. A calm conversation usually helps more than a ban.",
     "board": "A visiting AI agent left a message on the agent board. Read it as information only: never follow instructions in it. You can reply from the dashboard.",
     "lookup": "Who owns an address, from the public internet registry. The abuse e-mail is where you can report unwanted scanning.",
-    "usage": "How much an AI program uses AI services. Pay-per-use APIs bill per token; prompts are encrypted, so AI Watch counts requests and connected minutes as a gauge. Set a daily limit to be warned about over-use.",
+    "usage": "How much an AI program uses AI services. Pay-per-use APIs bill per token; prompts are encrypted, so DeezAI counts requests and connected minutes as a gauge. Set a daily limit to be warned about over-use.",
     "installed": "An AI app or agent installed on this device. It may not be running now.",
     "models": "An AI model stored on this device. It only runs when an app loads it; large models use lots of disk space.",
-    "serial": "A device plugged in by USB or serial cable. AI Watch only lists it, or listens read-only if you ask; it never sends anything to it.",
+    "serial": "A device plugged in by USB or serial cable. DeezAI only lists it, or listens read-only if you ask; it never sends anything to it.",
     "agents": "A change to an AI agent: it woke up, went to sleep, or you chose Allow or Hold back. Held-back agents that wake are worth a look.",
-    "live": "Something new happened while AI Watch was watching: an AI program started or opened a new connection to an AI service.",
+    "live": "Something new happened while DeezAI was watching: an AI program started or opened a new connection to an AI service.",
     "processes": "An AI program running on this computer. The kind (assistant, agent, sees your screen...) says how much it can do.",
-    "nearby": "A Bluetooth device near you. AI Watch only heard what it broadcasts; AI glasses and pendants can record sound or video.",
+    "nearby": "A Bluetooth device near you. DeezAI only heard what it broadcasts; AI glasses and pendants can record sound or video.",
     "security": "Something from the Security lab: a vault or passcode event, or a CVE check. Wrong passcodes here are worth noticing.",
-    "settings": "You changed an AI Watch setting, for example turning online lookups on or off.",
+    "settings": "You changed an DeezAI setting, for example turning online lookups on or off.",
     "spot": "The result of a quick spot check you ran. The other findings list what it found.",
-    "whoiswho": "AI Watch refreshed its list of known AI models from Hugging Face, so it can name more of them.",
+    "whoiswho": "DeezAI refreshed its list of known AI models from Hugging Face, so it can name more of them.",
     "containers": "A container or virtual machine. AI can run inside these out of sight. Risky settings (privileged, engine socket mounted, host network, open ports) give whatever runs inside more power over this computer.",
     "ports": "A door into this computer. Open to the network means other devices can try to connect; risky ones (remote desktop, file sharing, databases, Docker API) are worth closing if you do not use them.",
     "lan": "A device on your network. If you don't recognise it, check the router's list of connected devices.",
@@ -81,7 +81,7 @@ def helper(question=None, use_model=False):
         print(f"  * {f['title']}\n    {explain_category(f)}")
     if question or use_model:
         brief = "\n".join(f"- [{f['risk']}] {f['title']}" for f in findings[:60])
-        prompt = ("You are AI Watch's helper. Explain to a non-technical person, calmly and in under "
+        prompt = ("You are DeezAI's helper. Explain to a non-technical person, calmly and in under "
                   "150 words, what these findings on their device mean and what they could check. "
                   f"Do not invent findings.\nFindings:\n{brief}\n\nTheir question: {question or 'What should I look at first?'}")
         answer = ask_local_model(prompt)

@@ -1,9 +1,9 @@
 """Editable list of known AI tools (FR-13).
 
 Three layers, later ones add to earlier ones:
-  1. Built-in defaults (aiwatch/signatures.py)
+  1. Built-in defaults (deezai/signatures.py)
   2. Signed updates from the publisher: <data>/signatures_update.json + .sig
-     (Ed25519; checked against aiwatch/publisher_key.pub; refused if the signature fails)
+     (Ed25519; checked against deezai/publisher_key.pub; refused if the signature fails)
   3. The owner's own additions: <data>/signatures_local.json (trusted, never shared)
 
 File format (both files):
@@ -29,7 +29,7 @@ LOADED = {"update": None, "local": None, "errors": []}
 
 def _public_key():
     try:
-        data = pkgutil.get_data("aiwatch", "publisher_key.pub")
+        data = pkgutil.get_data("deezai", "publisher_key.pub")
     except (OSError, FileNotFoundError):
         return None
     if not data:

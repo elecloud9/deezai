@@ -11,10 +11,10 @@ async function poll() {
     const unsafe = (s.holding || []).some(h => h.status !== 'released');
     chrome.action.setBadgeText({text: unsafe ? '!' : n ? String(n) : ''});
     chrome.action.setBadgeBackgroundColor({color: unsafe || n ? '#B3261E' : '#16606B'});
-    chrome.action.setTitle({title: unsafe ? 'AI Watch: unsafe AI in the holding area' : `AI Watch: ${n} need a look`});
+    chrome.action.setTitle({title: unsafe ? 'DeezAI: unsafe AI in the holding area' : `DeezAI: ${n} need a look`});
   } catch (e) {
     chrome.action.setBadgeText({text: ''});
-    chrome.action.setTitle({title: 'AI Watch is not running'});
+    chrome.action.setTitle({title: 'DeezAI is not running'});
   }
 }
 chrome.alarms.onAlarm.addListener(poll);

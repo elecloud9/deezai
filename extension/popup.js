@@ -11,7 +11,7 @@ async function load() {
   try {
     state = await (await fetch(BASE + '/api/state', {headers: hdr()})).json();
   } catch (e) {
-    $('verdict').textContent = 'AI Watch is not running. Start it with:  python ai_watch.py --ui';
+    $('verdict').textContent = 'DeezAI is not running. Start it with:  python deezai.py --ui';
     document.querySelectorAll('.grid button').forEach(b => { b.disabled = true; }); return;
   }
   const look = state.verdict === 'HAVE A LOOK';

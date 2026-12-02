@@ -96,7 +96,7 @@ AGENCY_LINKS = [
 ]
 
 
-# OWASP Top 10 for LLM Applications (2025) and how AI Watch helps with each
+# OWASP Top 10 for LLM Applications (2025) and how DeezAI helps with each
 OWASP_LLM = [
     ("LLM01", "Prompt Injection", "Agent board messages and fetched web pages are fenced as untrusted; the helper never follows them."),
     ("LLM02", "Sensitive Information Disclosure", "Metadata only; API keys are seen by name, never value; tripwire replies hold no device data."),
@@ -104,7 +104,7 @@ OWASP_LLM = [
     ("LLM04", "Data and Model Poisoning", "Who's who shows where local models came from (Hugging Face ids)."),
     ("LLM05", "Improper Output Handling", "Dashboard renders all outside text as plain text (no HTML injection)."),
     ("LLM06", "Excessive Agency", "Agent states, Allow/Hold back, holding area and Freeze."),
-    ("LLM07", "System Prompt Leakage", "Out of scope: AI Watch does not read prompts."),
+    ("LLM07", "System Prompt Leakage", "Out of scope: DeezAI does not read prompts."),
     ("LLM08", "Vector and Embedding Weaknesses", "Flags exposed vector databases (e.g. Qdrant port) on the network."),
     ("LLM09", "Misinformation", "Helper answers only from local facts; who's who links to sources."),
     ("LLM10", "Unbounded Consumption", "Free vs paid usage gauges and daily limits."),

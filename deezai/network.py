@@ -210,7 +210,7 @@ def port_open(ip, port, timeout=0.4):
 def confirm_network(net, assume_yes=False):
     """Permission step: private ranges only, and the person must confirm."""
     if not net.is_private:
-        print(f"  {net} is not a private home/office range - AI Watch will not scan it.")
+        print(f"  {net} is not a private home/office range - DeezAI will not scan it.")
         return False
     if assume_yes:
         return True

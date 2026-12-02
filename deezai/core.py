@@ -19,7 +19,7 @@ except ImportError:
     if "--once" in sys.argv:
         # Quick-check mode: fetch what we need into a temporary folder that is removed afterwards
         import tempfile
-        ONCE_TMP = tempfile.mkdtemp(prefix="aiwatch_once_")
+        ONCE_TMP = tempfile.mkdtemp(prefix="deezai_once_")
         print("Fetching psutil and openpyxl into a temporary folder for this one check...")
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", ONCE_TMP, "psutil", "openpyxl"],
                        check=False)
@@ -29,7 +29,7 @@ except ImportError:
         except ImportError:
             sys.exit("Could not get psutil. Check your internet connection, or run:  pip install psutil")
     else:
-        sys.exit("psutil is required:  pip install psutil   (or try the one-time mode:  python ai_watch.py --once)")
+        sys.exit("psutil is required:  pip install psutil   (or try the one-time mode:  python deezai.py --once)")
 
 
 FAMILY = None          # child's name when the family audit is on
@@ -66,8 +66,8 @@ events_lock = threading.Lock()
 
 # --------------------------------------------------------------------------
 # Logs flow: every finding is streamed, as it happens, to
-#   <logdir>/ai_watch_YYYY-MM-DD.jsonl   (machine-readable, one event per line)
-#   <logdir>/ai_watch_YYYY-MM-DD.log     (human-readable)
+#   <logdir>/deezai_YYYY-MM-DD.jsonl   (machine-readable, one event per line)
+#   <logdir>/deezai_YYYY-MM-DD.log     (human-readable)
 # One file pair per day; all days are combined into the spreadsheet.
 # --------------------------------------------------------------------------
 LOG_DIR = None
@@ -109,10 +109,10 @@ _PART = {}
 
 
 def _log_base(day):
-    """ai_watch_<day>[_<n>] - rolls to a new part when the current one is too big."""
+    """deezai_<day>[_<n>] - rolls to a new part when the current one is too big."""
     n = _PART.get(day, 1)
     while True:
-        base = os.path.join(LOG_DIR, f"ai_watch_{day}" + (f"_{n}" if n > 1 else ""))
+        base = os.path.join(LOG_DIR, f"deezai_{day}" + (f"_{n}" if n > 1 else ""))
         try:
             if os.path.getsize(base + ".jsonl") < MAX_LOG_BYTES:
                 break
@@ -132,7 +132,7 @@ def apply_retention(days=None):
     cutoff = (_dt.date.today() - _dt.timedelta(days=days)).isoformat()
     removed = 0
     for name in os.listdir(LOG_DIR):
-        m = re.match(r"ai_watch_(\d{4}-\d{2}-\d{2})(?:_\d+)?\.(jsonl|log)$", name)
+        m = re.match(r"deezai_(\d{4}-\d{2}-\d{2})(?:_\d+)?\.(jsonl|log)$", name)
         if m and m.group(1) < cutoff:
             try:
                 os.remove(os.path.join(LOG_DIR, name))
@@ -212,7 +212,7 @@ RISK_ORDER = ["HIGH", "MEDIUM", "LOW", "INFO"]
 def load_logs(log_dir):
     events = []
     for name in sorted(os.listdir(log_dir)):
-        if name.startswith("ai_watch_") and name.endswith(".jsonl"):
+        if name.startswith("deezai_") and name.endswith(".jsonl"):
             with open(os.path.join(log_dir, name), encoding="utf-8") as fh:
                 for line in fh:
                     line = line.strip()
@@ -241,4 +241,4 @@ ONLINE = False
 USAGE_DAY = None
 
 
-REPORT_DIR = "ai_watch_reports"
+REPORT_DIR = "deezai_reports"
