@@ -97,3 +97,40 @@ def test_keys_are_wiped_on_lock(tmp_path):
     assert isinstance(key, bytearray) and any(key)
     v.lock()
     assert not any(key) and v._key is None
+
+
+def test_every_finding_type_is_explained():
+    import glob, re
+    from aiwatch.helper import EXPLAIN
+    from aiwatch.core import RISK
+    sections = set()
+    for f in glob.glob(os.path.join(HERE, "..", "aiwatch", "*.py")):
+        sections |= set(re.findall(r'\badd\(\s*"([a-z_]+)"', open(f).read()))
+    assert sections and not [s for s in sections if s not in EXPLAIN]
+    assert not [k for k in RISK if k not in EXPLAIN]
+
+
+def test_signed_signature_updates(tmp_path, monkeypatch):
+    import json as _j
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from aiwatch import signature_store as st, signatures as sg
+    core.LOG_DIR = str(tmp_path)
+    key = Ed25519PrivateKey.generate()
+    monkeypatch.setattr(st, "_public_key", lambda: key.public_key())
+    doc = {"version": "t", "tools": [{"match": "zzagent", "label": "ZZ Agent", "kind": "autonomous-agent"}],
+           "domains": {"api.zz.ai": "ZZ API"}, "paid_services": ["ZZ API"]}
+    raw = _j.dumps(doc).encode()
+    (tmp_path / "signatures_update.json").write_bytes(raw)
+    (tmp_path / "signatures_update.json.sig").write_bytes(key.sign(raw))
+    st.load()
+    assert sg.PROCESS_SIGNATURES["zzagent"] == ("ZZ Agent", "autonomous-agent") and "ZZ API" in sg.PAY_PER_USE
+    # tampered file is refused
+    (tmp_path / "signatures_update.json").write_bytes(raw.replace(b"zzagent", b"evilxx"))
+    st.load()
+    assert "evilxx" not in sg.PROCESS_SIGNATURES and any("rejected" in e for e in st.LOADED["errors"])
+    # owner's own additions; bad kinds refused
+    st.add_local_tool("myagent", "My Agent", "coding-agent")
+    assert aw.match_signature("/usr/bin/myagent --run")[0] == ("My Agent", "coding-agent")
+    import pytest
+    with pytest.raises(ValueError):
+        st.add_local_tool("x1", "X", "not-a-kind")

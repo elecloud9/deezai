@@ -124,6 +124,8 @@ def main():
     ap.add_argument("--encrypt-existing", action="store_true", help="with --encrypt-data: convert existing plain logs to encrypted and remove plain copies")
     ap.add_argument("--full-mac", action="store_true", help="show full hardware (MAC) addresses in spreadsheets")
     ap.add_argument("--update-whoiswho", action="store_true", help="refresh known AI models from Hugging Face (needs --online)")
+    ap.add_argument("--add-tool", metavar="MATCH|LABEL|KIND", help="add an AI tool to your own list, e.g. 'superagent|SuperAgent|autonomous-agent'")
+    ap.add_argument("--signatures", action="store_true", help="show where the list of known AI tools comes from")
     ap.add_argument("--online", action="store_true", help="allow online lookups on request (ISP of an address, web pages for the helper)")
     ap.add_argument("--family", metavar="CHILD_NAME", help="family AI audit for a child's device (visible to the child; no content recorded)")
     ap.add_argument("--once", action="store_true", help="one-time quick check: save a report, then remove the app")
@@ -162,6 +164,22 @@ def main():
         once_mode(a)
         return
     os.makedirs(core.LOG_DIR, exist_ok=True)
+    from . import signature_store
+    signature_store.load()
+    if a.add_tool:
+        try:
+            m, label, kind = (a.add_tool.split("|") + ["", ""])[:3]
+            print("Added:", signature_store.add_local_tool(m.strip(), label.strip() or m.strip(), kind.strip()))
+        except ValueError as e:
+            print(f"Not added: {e}")
+        return
+    if a.signatures:
+        from .signatures import PROCESS_SIGNATURES as _ps
+        print(f"Known AI tools: {len(_ps)}; signed update: {signature_store.LOADED['update'] or 'none'}; "
+              f"your additions: {signature_store.LOADED['local'] or 'none'}")
+        for e in signature_store.LOADED["errors"]:
+            print("  !", e)
+        return
     core.FULL_MAC = a.full_mac
     if a.encrypt_data or os.path.exists(os.path.join(core.LOG_DIR, "datakey.bin")):
         setup_encryption(a.encrypt_existing)

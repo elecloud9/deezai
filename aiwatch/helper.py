@@ -31,6 +31,14 @@ EXPLAIN = {
     "installed": "An AI app or agent installed on this device. It may not be running now.",
     "models": "An AI model stored on this device. It only runs when an app loads it; large models use lots of disk space.",
     "serial": "A device plugged in by USB or serial cable. AI Watch only lists it, or listens read-only if you ask; it never sends anything to it.",
+    "agents": "A change to an AI agent: it woke up, went to sleep, or you chose Allow or Hold back. Held-back agents that wake are worth a look.",
+    "live": "Something new happened while AI Watch was watching: an AI program started or opened a new connection to an AI service.",
+    "processes": "An AI program running on this computer. The kind (assistant, agent, sees your screen...) says how much it can do.",
+    "nearby": "A Bluetooth device near you. AI Watch only heard what it broadcasts; AI glasses and pendants can record sound or video.",
+    "security": "Something from the Security lab: a vault or passcode event, or a CVE check. Wrong passcodes here are worth noticing.",
+    "settings": "You changed an AI Watch setting, for example turning online lookups on or off.",
+    "spot": "The result of a quick spot check you ran. The other findings list what it found.",
+    "whoiswho": "AI Watch refreshed its list of known AI models from Hugging Face, so it can name more of them.",
     "lan": "A device on your network. If you don't recognise it, check the router's list of connected devices.",
 }
 
