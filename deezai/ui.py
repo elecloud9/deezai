@@ -412,6 +412,22 @@ def serve(aw, host="127.0.0.1", port=8765):
                     elif act == "delete":
                         v.delete(str(b.get("id", "")))
                         r = {"ok": True}
+                    elif act in ("snippet-check", "snippet-run"):
+                        from . import sandbox
+                        sid = str(b.get("id", ""))
+                        entry = next((e for e in v.list() if e["id"] == sid and e["type"] == "snippet"), None)
+                        if not entry:
+                            raise KeyError("Not a snippet.")
+                        lang = entry.get("language") or "python"
+                        if act == "snippet-check":
+                            r = sandbox.static_check(v.reveal(sid), lang)
+                        else:
+                            if b.get("confirm") is not True:
+                                raise ValueError("Confirmation needed before running code.")
+                            r = sandbox.run_in_sandbox(v.reveal(sid), lang)
+                            aw.add("security", "MEDIUM" if r.get("ran") else "INFO",
+                                   f"Snippet {'run in sandbox' if r.get('ran') else 'not run'}: {entry['name']}",
+                                   f"language={lang}; exit={r.get('exit')}; timed_out={r.get('timed_out')}; {r.get('error', '')}"[:300])
                     elif act == "generate":
                         r = {"password": vm.generate_password(b.get("length", 20), b.get("symbols", True))}
                     elif act == "backup":

@@ -71,6 +71,18 @@ code{font-size:12.5px;color:#BFD6D6}
     </div>
   </section>
 
+  <section class="card" id="snippets">
+    <h2>Code snippets</h2>
+    <p class="sub">Keep suspicious code (from an agent, a message, a website) encrypted in the vault. <b>Check</b> reads it without running it. <b>Run in sandbox</b> only works with Docker or Podman, in a throwaway container with no network, read-only files, no root and strict limits. Unlock the vault above first.</p>
+    <form id="snAdd" style="display:grid;gap:8px;margin:10px 0">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="snName" class="vi" placeholder="Name (e.g. script left by ResearchAgent)" aria-label="Snippet name" style="flex:1;min-width:220px">
+        <select id="snLang" aria-label="Language" style="height:40px;border-radius:10px;background:#0B1214;color:var(--ink);border:1px solid var(--line)"><option value="python">Python</option><option value="shell">Shell</option><option value="javascript">JavaScript</option></select>
+        <button class="btn p">Save to vault</button></div>
+      <textarea id="snCode" aria-label="Code" rows="6" spellcheck="false" style="width:100%;border-radius:10px;border:1px solid var(--line);background:#0B1214;color:var(--ink);padding:10px;font:12.5px ui-monospace,Menlo,Consolas,monospace"></textarea>
+    </form>
+    <div id="snList"></div>
+  </section>
+
   <section class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">CVE watch</h2>
       <button class="btn p" id="cveBtn">Check installed AI software now</button></div>
@@ -158,10 +170,34 @@ $('vAdd').onsubmit = async e => { e.preventDefault();
   const r = await vapi('add', {type: $('vType').value, name: $('vName').value, username: $('vUser').value, agent: $('vAgent').value, secret: $('vSecret').value});
   if (r.locked) return vStatus(); $('vMsg').textContent = r.error || `Added: ${r.entry.name}${r.entry.provider ? ' (' + r.entry.provider + ')' : ''}`;
   for (const i of ['vName', 'vUser', 'vAgent', 'vSecret']) $(i).value = ''; $('vSecret').type = 'password'; vList(); };
+function snRender(entries) {
+  const sn = entries.filter(e => e.type === 'snippet');
+  $('snList').replaceChildren(...(sn.length ? sn.map(e => {
+    const out = el('div', {style: 'margin-top:8px'});
+    const show = (r) => {
+      if (r.error) { out.replaceChildren(el('div', {class: 'empty'}, r.error)); return; }
+      if (r.findings) { out.replaceChildren(el('div', {}, el('span', {class: 'tag ' + (r.level === 'HIGH' ? 't-red' : r.level === 'MEDIUM' ? 't-amb' : 't-ok')}, r.level === 'LOW' ? 'Nothing risky spotted' : r.level === 'HIGH' ? 'Risky' : 'Worth a look'), ` ${r.lines} lines`),
+        ...r.findings.map(f => el('div', {class: 'sub', style: 'margin-top:4px'}, `line ${f.line}: `, el('code', {}, f.what), ` - ${f.why}`))); return; }
+      out.replaceChildren(el('div', {class: 'sub'}, r.ran ? (r.timed_out ? 'Stopped at the time limit.' : `Finished with exit code ${r.exit} in ${r.image}.`) : 'Not run.'),
+        el('pre', {style: 'white-space:pre-wrap;max-height:220px;overflow:auto;background:#0B1214;padding:8px;border-radius:8px;font-size:12px'}, (r.stdout || '') + (r.stderr ? '\n[stderr]\n' + r.stderr : '') || '(no output)'));
+    };
+    return el('div', {style: 'padding:10px 0;border-top:1px solid var(--line)'},
+      el('b', {}, e.name), el('span', {class: 'sub'}, ` · ${e.language || 'python'}`),
+      el('div', {style: 'display:flex;gap:6px;margin-top:6px'},
+        el('button', {class: 'btn s', onclick: async () => show(await vapi('snippet-check', {id: e.id}))}, 'Check (does not run)'),
+        el('button', {class: 'btn s', onclick: async () => { if (!confirm('Run this code inside a locked-down container with no network? It will be stopped after 15 seconds.')) return; out.replaceChildren(el('div', {class: 'sub'}, 'Running in the sandbox…')); show(await vapi('snippet-run', {id: e.id, confirm: true})); }}, 'Run in sandbox')),
+      out);
+  }) : [el('div', {class: 'empty'}, 'No snippets yet.')]));
+}
+$('snAdd').onsubmit = async ev => { ev.preventDefault(); if (!$('snCode').value.trim()) return;
+  const r = await vapi('add', {type: 'snippet', name: $('snName').value || 'Snippet', language: $('snLang').value, secret: $('snCode').value});
+  if (r.locked) { $('vMsg').textContent = 'Unlock the vault first.'; return; } $('snCode').value = ''; $('snName').value = ''; vList(); };
 async function vList() {
   const r = await vapi('list'); if (r.locked) return vStatus();
+  snRender(r.entries);
   const used = Object.fromEntries((r.usage || []).map(u => [u.id, u.agents]));
-  $('vRows').replaceChildren(...(r.entries.length ? r.entries.map(e => {
+  const ve = r.entries.filter(e => e.type !== 'snippet');
+  $('vRows').replaceChildren(...(ve.length ? ve.map(e => {
     const sec = el('code', {}, e.masked);
     const reveal = el('button', {class: 'btn s', onclick: async () => { if (sec.dataset.shown) { sec.textContent = e.masked; delete sec.dataset.shown; reveal.textContent = 'Show'; return; }
       const x = await vapi('reveal', {id: e.id}); if (x.secret) { sec.textContent = x.secret; sec.dataset.shown = 1; reveal.textContent = 'Hide'; setTimeout(() => { if (sec.dataset.shown) reveal.click(); }, 20000); } }}, 'Show');

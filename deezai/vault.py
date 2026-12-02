@@ -201,13 +201,14 @@ class Vault:
         secret = str(entry.get("secret", ""))
         if not secret:
             raise ValueError("Nothing to store.")
-        kind = entry.get("type") if entry.get("type") in ("api_key", "password", "note") else "password"
+        kind = entry.get("type") if entry.get("type") in ("api_key", "password", "note", "snippet") else "password"
         prov, env = detect_provider(secret) if kind == "api_key" else (None, None)
         e = {"id": uuid.uuid4().hex[:12], "type": kind, "name": str(entry.get("name") or prov or "Untitled")[:80],
              "provider": str(entry.get("provider") or prov or "")[:60], "env": str(entry.get("env") or env or "")[:60],
              "username": str(entry.get("username", ""))[:120], "url": str(entry.get("url", ""))[:300],
              "agent": str(entry.get("agent", ""))[:80], "notes": str(entry.get("notes", ""))[:1000],
-             "secret": secret[:4096], "created": _now(), "rotated": None}
+             "language": str(entry.get("language", ""))[:20] if kind == "snippet" else "",
+             "secret": secret[:100_000] if kind == "snippet" else secret[:4096], "created": _now(), "rotated": None}
         with self._lock:
             self._data["entries"].append(e)
             self._write()
