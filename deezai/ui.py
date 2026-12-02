@@ -48,6 +48,10 @@ def _refresh(aw, full=False):
             STATE["baseline_t"] = time.time()
             pairs = [(r["agent"], r["service"]) for r in aw.usage_rows() if r.get("requests")]
             baseline.observe(agents=agents, pairs=pairs, ports=port_safety(quiet=True))
+        if time.time() - STATE.get("tracker_t", 0) > 1800:          # AI tracker: look for installs, updates, removals twice an hour
+            from . import tracker
+            STATE["tracker_t"] = time.time()
+            tracker.snapshot(active=[a["name"] for a in agents if a["state"] == "active"])
         STATE["agents"] = agents
         STATE["checked"] = aw.now()
     finally:
@@ -266,6 +270,9 @@ def serve(aw, host="127.0.0.1", port=8765):
                                      "holding": list(aw.load_holding().values()), "cve": aw.last_cve_watch(),
                                      "owasp": aw.OWASP_LLM, "links": aw.AGENCY_LINKS, "online": core.ONLINE,
                                      "installed": STATE["installed"]}))
+            elif path == "/api/tracker":
+                from . import tracker
+                self._ok(json.dumps(tracker.report()))
             elif path == "/api/meter":
                 from . import meter
                 self._ok(json.dumps(meter.report()))
@@ -483,6 +490,17 @@ def serve(aw, host="127.0.0.1", port=8765):
                 from . import meter
                 meter.set_enabled(bool(b.get("on")))
                 self._ok(json.dumps(meter.report()))
+            elif path == "/api/tracker-check":
+                from . import tracker
+                self._ok(json.dumps(tracker.check_tracker(quiet=True, active=[a["name"] for a in STATE["agents"] if a["state"] == "active"])))
+            elif path == "/api/tracker-training":
+                from . import tracker
+                try:
+                    tracker.set_training(str(b.get("service", "")), str(b.get("status", "")), str(b.get("note", "")))
+                except ValueError:
+                    self._deny(400, "Unknown service or status")
+                    return
+                self._ok(json.dumps(tracker.report()))
             elif path == "/api/gpu":
                 from .gpu import check_gpu
                 self._ok(json.dumps(check_gpu(quiet=True)))

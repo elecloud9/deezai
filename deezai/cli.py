@@ -134,6 +134,7 @@ def main():
     ap.add_argument("--once", action="store_true", help="one-time quick check: save a report, then remove the app")
     ap.add_argument("--lan", action="store_true", help="survey your local network and router (asks permission)")
     ap.add_argument("--serial", action="store_true", help="list devices connected by USB/serial cable (pip install pyserial)")
+    ap.add_argument("--tracker", action="store_true", help="AI tracker: AI over time, training on this computer, and whether your data trains AI")
     ap.add_argument("--gpu", action="store_true", help="AI hardware gauge: GPU/NPU use and which programs use it (nvidia-smi first)")
     ap.add_argument("--inapp", action="store_true", help="AI inside your apps: editor and browser extensions, apps with built-in AI")
     ap.add_argument("--containers", action="store_true", help="check containers (Docker/Podman/WSL) and virtual machines")
@@ -259,6 +260,9 @@ def main():
         scan_nearby(assume_yes=a.yes)
     if a.serial:
         scan_serial()
+    if a.tracker:
+        from .tracker import check_tracker
+        check_tracker()
     if a.gpu:
         from .gpu import check_gpu
         check_gpu()

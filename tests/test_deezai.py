@@ -246,3 +246,35 @@ def test_gpu_gauge_with_fake_nvidia_smi(tmp_path, monkeypatch):
     assert src["processes"][0]["ai"] == "Ollama" and src["processes"][0]["mem_mb"] == 5400
     assert g["peak"] == 87 and g["history"]
     assert gpu.ai_on_gpu() == ["Ollama"]
+
+
+def test_ai_tracker(tmp_path):
+    import subprocess, sys as _s, time as _t
+    from deezai import tracker
+    core.LOG_DIR = str(tmp_path); core.findings.clear()
+    v1 = {"app:Claude (Anthropic)": {"label": "Claude (Anthropic)", "kind": "AI app", "version": None, "detail": "/opt/claude"},
+          "ext:VS Code:github.copilot": {"label": "GitHub Copilot in VS Code", "kind": "AI extension", "version": "1.2.0", "detail": "github.copilot"}}
+    assert tracker.snapshot(current=v1, when="2026-12-01 10:00:00") == []          # first look is the starting point
+    v2 = dict(v1); v2["ext:VS Code:github.copilot"] = dict(v1["ext:VS Code:github.copilot"], version="1.3.0")
+    del v2["app:Claude (Anthropic)"]
+    v2["model:Ollama:llama3:latest"] = {"label": "llama3:latest", "kind": "Local model", "version": None, "detail": "Ollama"}
+    kinds = sorted(c["type"] for c in tracker.snapshot(current=v2, active=["GitHub Copilot in VS Code"], when="2026-12-02 10:00:00"))
+    assert kinds == ["new", "removed", "updated"]
+    t = tracker.load()
+    assert t["items"]["ext:VS Code:github.copilot"]["last_active"] == "2026-12-02 10:00:00"
+    assert tracker.services_in_use() == ["GitHub Copilot"]
+    tracker.set_training("GitHub Copilot", "off", when="2026-01-01 09:00:00")
+    row = next(r for r in tracker.report()["training"] if r["service"] == "GitHub Copilot")
+    assert row["status"] == "off" and row["recheck"] and row["seen_here"]
+    try:
+        tracker.set_training("Nope", "off"); assert False
+    except ValueError:
+        pass
+    assert tracker._split_version("github.copilot-1.250.0") == ("github.copilot", "1.250.0")
+    p = subprocess.Popen([_s.executable, "-c", "import time; time.sleep(8)", "torch", "--do_train", "--api_key=sk-secret123"])
+    try:
+        _t.sleep(0.5)
+        jobs = [j for j in tracker.training_jobs() if j["pid"] == p.pid]
+        assert jobs and jobs[0]["framework"] == "PyTorch" and "sk-secret123" not in jobs[0]["command"]
+    finally:
+        p.kill()

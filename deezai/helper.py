@@ -43,6 +43,7 @@ EXPLAIN = {
     "containers": "A container or virtual machine. AI can run inside these out of sight. Risky settings (privileged, engine socket mounted, host network, open ports) give whatever runs inside more power over this computer.",
     "ports": "A door into this computer. Open to the network means other devices can try to connect; risky ones (remote desktop, file sharing, databases, Docker API) are worth closing if you do not use them.",
     "baseline": "Something unusual compared with what DeezAI has learned is normal on this computer. The reason says which rule fired; you can make DeezAI forget an item if it is fine.",
+    "tracker": "Your AI over time: when each AI app, model or extension first appeared, its updates, when it was last active, and when it went. It also spots a model being trained on this computer, and keeps your record of whether each AI service may train on your data, with where to switch that off.",
     "gpu": "How busy the GPU or NPU (AI chip) is and which programs use it. A local AI model makes the chip busy even when nothing goes online, so this catches offline AI. Read-only: nvidia-smi on NVIDIA, rocm-smi or system counters elsewhere.",
     "inapp": "AI built into another app or added as an extension. Editor and browser AI extensions can read what you open; built-in AI in chat apps shares the app's encrypted traffic, so DeezAI sees the feature, not whether you are using it.",
     "lan": "A device on your network. If you don't recognise it, check the router's list of connected devices.",

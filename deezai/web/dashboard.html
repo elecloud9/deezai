@@ -111,7 +111,7 @@ main{padding-bottom:140px!important}
   <nav aria-label="Main">
     <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="#16606B" stroke-width="2.5"/><circle cx="14" cy="14" r="4.5" fill="#16606B"/></svg>DeezAI</div>
     <a class="on" href="#top">Overview</a><a href="#family">Family audit</a><a href="#holding">Holding area</a><a href="#board">Agent message board</a><a href="#paid">Free and paid AI</a><a href="#agents">AI agents</a><a href="#touched">Who touched my device</a>
-    <a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a>
+    <a href="#tracker">AI tracker</a><a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a>
     <a href="/security" id="seclink" style="margin-top:12px;border:1px solid var(--line)">🔒 Security lab</a>
     <div class="foot" id="foot">Everything stays on this computer</div>
   </nav>
@@ -186,6 +186,16 @@ main{padding-bottom:140px!important}
         <div class="row" style="justify-content:space-between"><h2>AI inside your apps</h2><button class="btn s" id="iaCheck">Check now</button></div>
         <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">AI extensions in your code editors and browsers, and everyday apps with built-in AI (Meta AI in WhatsApp, Copilot in Office, Gemini in Chrome…).</p>
         <div id="iaList"><div class="empty">Not checked yet.</div></div>
+      </section>
+      <section class="card" id="tracker" aria-label="AI tracker" style="grid-column:1/-1">
+        <div class="row" style="justify-content:space-between"><h2>AI tracker</h2><button class="btn s" id="trCheck">Check now</button></div>
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--ink2)">Your AI over time, any AI model being trained on this computer, and whether each AI service may train on <b>your</b> data. Nothing leaves this computer.</p>
+        <h3 style="font-size:15px;margin:8px 0">Training on this computer</h3><div id="trJobs"><div class="empty">Not checked yet.</div></div>
+        <h3 style="font-size:15px;margin:16px 0 8px">Does it train on your data?</h3>
+        <p class="sub" style="margin:0 0 8px">Record what you find in each service's settings. Providers change these, so DeezAI reminds you after 90 days.</p>
+        <div id="trTrain"></div>
+        <h3 style="font-size:15px;margin:16px 0 8px">Your AI over time</h3><div id="trItems"></div>
+        <h3 style="font-size:15px;margin:16px 0 8px">Changes</h3><div id="trEvents"></div>
       </section>
       <section class="card" id="gpuCard" aria-label="AI hardware">
         <div class="row" style="justify-content:space-between"><h2>AI hardware (GPU / NPU)</h2><button class="btn s" id="gpuCheck">Check now</button></div>
@@ -522,6 +532,37 @@ $('gpuCheck').onclick = () => { $('gpuList').replaceChildren(el('div', {class: '
     $('gpuSpark').replaceChildren(h.length > 1 ? bars(h, 100, 300, 40, '#16606B', (r.history || []).map(x => new Date(x[0] * 1000).toLocaleTimeString()), '%') : '');
     $('gpuList').replaceChildren(...(rows.length ? rows.map(([t, m, c]) => el('div', {class: 'item'}, el('span', {class: 'dot ' + c}), el('div', {}, el('div', {class: 't'}, t), el('div', {class: 'm'}, m))))
       : [el('div', {class: 'empty'}, 'The AI chip is idle.')])); load(); }); };
+const TR_WORD = {off: 'Off: not used for training', on: 'On: may be used for training', unknown: 'Not checked'};
+const TR_DOT = {off: 'd-For', on: 'd-Needs', unknown: 'd-Worth'};
+function trRender(r) {
+  $('trJobs').replaceChildren(...(r.jobs.length ? r.jobs.map(j => el('div', {class: 'item'}, el('span', {class: 'dot d-Worth'}),
+    el('div', {}, el('div', {class: 't'}, `${j.framework} training · ${j.program} (PID ${j.pid})`),
+      el('div', {class: 'm'}, `since ${j.started}` + (j.gpu_mb ? ` · ${Math.round(j.gpu_mb)} MB GPU memory` : '') + ` · ${j.command}`))))
+    : [el('div', {class: 'empty'}, 'No AI model is being trained on this computer right now.')]));
+  $('trTrain').replaceChildren(...r.training.map(t => {
+    const sel = el('select', {'aria-label': 'Training setting for ' + t.service, style: 'min-height:36px;border-radius:8px;font:inherit'},
+      ...['unknown', 'off', 'on'].map(v => { const o = el('option', {value: v}, TR_WORD[v]); if (v === t.status) o.selected = true; return o; }));
+    sel.onchange = () => post('/api/tracker-training', {service: t.service, status: sel.value}).then(trRender);
+    const help = el('a', {href: t.help, target: '_blank', rel: 'noopener noreferrer'}, 'help page');
+    return el('div', {class: 'item'}, el('span', {class: 'dot ' + (t.recheck ? 'd-Worth' : TR_DOT[t.status])}),
+      el('div', {style: 'flex:1'}, el('div', {class: 't'}, t.service + (t.seen_here ? ' · on this device' : '')),
+        el('div', {class: 'm'}, t.where + ' · ', help, t.checked ? ` · checked ${t.checked.slice(0, 10)}` + (t.recheck ? ' · time to re-check' : '') : '')), sel);
+  }));
+  const live = r.items.filter(i => !i.gone), gone = r.items.filter(i => i.gone);
+  $('trItems').replaceChildren(...(r.items.length ? [...live, ...gone].slice(0, 120).map(i => el('div', {class: 'item'},
+    el('span', {class: 'dot ' + (i.gone ? 'd-For' : 'd-Worth')}),
+    el('div', {}, el('div', {class: 't'}, i.label + (i.gone ? ' (gone)' : '')),
+      el('div', {class: 'm'}, [i.kind, 'first seen ' + i.first_seen.slice(0, 10), i.versions && i.versions.length ? 'version ' + i.versions[i.versions.length - 1].v + (i.versions.length > 1 ? ` (${i.versions.length - 1} update${i.versions.length > 2 ? 's' : ''})` : '') : null,
+        i.last_active ? 'last active ' + i.last_active.slice(0, 16) : null, i.gone ? 'gone ' + (i.gone_at || '').slice(0, 10) : null].filter(Boolean).join(' · ')))))
+    : [el('div', {class: 'empty'}, 'Press Check now to start tracking.')]));
+  const WORD = {start: '', new: 'New', back: 'Back', updated: 'Updated', removed: 'Removed'};
+  $('trEvents').replaceChildren(...(r.events.length ? r.events.slice(0, 30).map(e => el('div', {class: 'item'},
+    el('div', {}, el('div', {class: 't'}, (WORD[e.type] === '' ? '' : (WORD[e.type] || e.type) + ': ') + e.label), el('div', {class: 'm'}, e.time.slice(0, 16) + (e.detail ? ' · ' + e.detail : '')))))
+    : [el('div', {class: 'empty'}, 'No changes yet.')]));
+}
+$('trCheck').onclick = () => { $('trJobs').replaceChildren(el('div', {class: 'empty'}, 'Checking…')); post('/api/tracker-check').then(r => { trRender(r); load(); }); };
+const trLoad = () => fetch('/api/tracker', {headers: H}).then(r => r.json()).then(trRender);
+trLoad();
 const SVGNS = 'http://www.w3.org/2000/svg';
 function svgEl(tag, attrs) { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; }
 function bars(values, max, w, h, color, labels, unit = ' min') {
@@ -652,6 +693,7 @@ const FN = {
   helper: {t: 'Ask the helper', panel: 'helper'}, models: {t: 'AI models', panel: 'models'}, learn: {t: 'Learning', panel: 'learn'},
   containers: {t: 'Containers & VMs', panel: 'containers', then: () => $('cvCheck').click()}, ports: {t: 'Port safety', panel: 'portsCard', then: () => $('ptCheck').click()},
   normal: {t: "What's normal", panel: 'normal', then: () => $('blLoad').click()},
+  tracker: {t: 'AI tracker', panel: 'tracker', then: () => trLoad()},
   gpu: {t: 'AI hardware', panel: 'gpuCard', then: () => $('gpuCheck').click()},
   inapp: {t: 'AI inside apps', panel: 'inapp', then: () => $('iaCheck').click()}, meter: {t: 'Usage meter', panel: 'meter', then: () => meterLoad()},
   spot: {t: 'Spot check', run: () => runQA('spot')}, check: {t: 'Full check', run: () => { $('check').click(); toast('Full check started.'); }},
@@ -668,7 +710,7 @@ const DEFAULT_CUBE = {
     ['agents', 'inapp', 'meter', 'paid', 'models', 'family', 'holdall', 'whoiswho', 'gpu'],
     ['touched', 'notice', 'scannet', 'bt', 'serial', 'ports', 'containers', 'online', 'nearby'],
     ['sheet', 'data', 'meter', 'findings', 'holding', 'family', 'paid', 'spot', 'classic'],
-    ['learn', 'helper', 'models', 'whoiswho', 'agents', 'paid', 'verdict', 'normal', 'theme'],
+    ['learn', 'helper', 'models', 'whoiswho', 'agents', 'paid', 'verdict', 'normal', 'tracker'],
     ['theme', 'online', 'notice', 'mini', 'classic', 'data', 'security', 'vault', 'holdall']]},
   core: {names: ['Security', 'Holding', 'Exposure', 'Records', 'Help', 'Controls'], tiles: [
     ['security', 'vault', 'cve', 'holding'], ['holding', 'board', 'notice', 'holdall'], ['containers', 'ports', 'touched', 'normal'],
