@@ -82,6 +82,12 @@ main{padding-bottom:140px!important}
 [data-theme=dark] .theme{background:#162124;border-color:var(--line)}
 
 /* ---- function cube ---- */
+:root{--tile-base:#fff}
+[data-theme=dark]{--tile-base:#162124}
+[data-theme=dark] .face{box-shadow:0 10px 30px rgba(0,0,0,.45);border-color:color-mix(in srgb,var(--fc) 70%,#fff 30%)}
+[data-theme=dark] .face svg{fill:color-mix(in srgb,var(--fc) 45%,#fff)}
+[data-theme=dark] .face .tile{border-color:color-mix(in srgb,var(--fc) 55%,transparent)}
+[data-theme=dark] .face .tile:hover,[data-theme=dark] .face .tile:focus-visible{background:color-mix(in srgb,var(--fc) 26%,var(--tbg))}
 #cubeView{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow:auto;padding:20px 16px 120px}
 #cubeView .bar{width:100%;max-width:980px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 #cubeView h1{font-size:24px}
@@ -784,7 +790,7 @@ function buildCube() {
   const half = layer === 'outer' ? 'min(39vw, 210px)' : 'min(30vw, 150px)'; HALF = half;
   $('cube').replaceChildren(...L.tiles.map((tiles, i) => {
     const [, col] = FACE_STYLE[i];
-    const f = el('div', {class: 'face', 'data-face': i, style: `transform:${FACE_POS[i]} translateZ(${half});grid-template-columns:repeat(${n},1fr);--fc:${col};--fbg:color-mix(in srgb,${col} 10%,var(--bg));--tbg:color-mix(in srgb,${col} 6%,#fff)`});
+    const f = el('div', {class: 'face', 'data-face': i, style: `transform:${FACE_POS[i]} translateZ(${half});grid-template-columns:repeat(${n},1fr);--fc:${col};--fbg:color-mix(in srgb,${col} 10%,var(--bg));--tbg:color-mix(in srgb,${col} 6%,var(--tile-base))`});
     tiles.forEach((key, t) => { const fn = FN[key] || FN.empty;
       const b = el('button', {class: 'tile' + (key === 'empty' ? ' empty' : ''), 'aria-label': `${fn.t} (${L.names[i]} face)`, onclick: () => tileClick(i, t)});
       b.innerHTML = shapeSvg(i, layer === 'outer' ? 22 : 26); b.append(el('span', {}, fn.t)); f.append(b); });
