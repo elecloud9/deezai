@@ -7,14 +7,29 @@ An **awareness** app that shows, in plain English, what AI is on your devices an
 - **Is anything probing me?** Harmless "tripwire" ports record anything, AI agents included, that pokes at your device. Each visitor gets a short *agent notice* asking any AI agent to stop and identify itself. If one follows the link, it is logged as a **likely AI agent**.
 - **What is on my network?** Devices, AI services on other devices, and which router admin doors are open.
 
-AI Watch is **not** antivirus or security software. It never blocks, deletes or attacks anything. It tells you what is happening and leaves the decisions to you.
+- **Which agents are awake?** Every AI agent shown as **Active**, **Sleeping** (idle, will wake on its own) or **In stasis** (frozen in memory). Choose **Allow** or **Hold back for now**; held-back agents raise an alert the moment they wake.
+- **Holding area.** Anything that looks potentially malicious (an AI agent probing you, a port scan, a hacking tool, a held-back agent waking) raises an **Unsafe AI** alert and is placed in the holding area with its evidence. You decide: **Release** it, or **Freeze** an AI program on this computer until you decide (fully reversible with **Unfreeze**).
+- **Nearby devices.** With your permission, scan your own network, or listen for nearby Bluetooth devices, including AI glasses and recording pendants.
+
+AI Watch is **not** antivirus or security software. It never blocks, deletes or attacks anything on its own. The only action it can take is freezing an AI program on your own computer, and only when you press Freeze.
 
 ## Quick start
+
+**Just want a one-time check?** Download only `ai_watch.py` and run:
+
+```bash
+python ai_watch.py --once      # checks once, saves a report to your Desktop, then offers to remove itself
+```
+
+**Full app:**
 
 ```bash
 pip install -r requirements.txt
 python ai_watch.py                 # one-off check of this device
-python ai_watch.py --lan           # also look at your home network and router
+python ai_watch.py --ui            # dashboard in your browser (http://127.0.0.1:8765)
+python ai_watch.py --ui --ui-host 0.0.0.0   # also open it from your phone/tablet (key-protected link)
+python ai_watch.py --lan           # also look at your home network and router (asks permission)
+python ai_watch.py --nearby        # listen for nearby Bluetooth / AI wearables (asks permission; pip install bleak)
 python ai_watch.py --watch 600     # keep watching for 10 minutes (tripwires on)
 python ai_watch.py --explain       # built-in helper explains each finding
 python ai_watch.py --ask "What is Recall?"   # uses a local AI model (Ollama) if you have one
@@ -33,12 +48,14 @@ Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program
 
 ## Logs flow and spreadsheet
 
-Every finding is written **straight away** to `ai_watch_logs/`:
+Every finding is written **straight away** to the data folder `ai_watch_data/` (kept separately for later):
 
 - `ai_watch_YYYY-MM-DD.jsonl`: one JSON record per line (time, run, host, section, risk, title, detail)
 - `ai_watch_YYYY-MM-DD.log`: the same, readable by a person
 
-After every check, all the logs are combined into **`ai_watch_logs/AI_Watch_Report.xlsx`**:
+- `choices.json`, `holding.json`, `board.json`: your Allow/Hold back choices, the holding area and the agent message board
+
+The **spreadsheet is made only when you ask**: `python ai_watch.py --summarise-only` (or add `--spreadsheet` to a check, or press **Make spreadsheet** in the dashboard). It combines all kept data into `ai_watch_reports/AI_Watch_Report_<date>.xlsx`. **Download data** in the dashboard, or `--export data.zip`, saves all the raw data for later.
 
 | Sheet | What it shows |
 | --- | --- |
@@ -47,19 +64,29 @@ After every check, all the logs are combined into **`ai_watch_logs/AI_Watch_Repo
 | AI Software | Each AI program, first and last seen, plus an **Expected? (Y/N)** column for you |
 | Probing Sources | Each address that probed you, plus an **Action taken** column |
 | Network & Router | Network, router and AI-exposure findings |
+| Holding Area | Everything held as possibly unsafe, its evidence, status and a **Your decision** column |
+| Nearby Devices | Network and Bluetooth devices with a **Mine? (Y/N)** column |
 | Timeline | Findings per day |
 
-Copy logs from other computers into the same folder and run `--summarise-only` to get one household spreadsheet.
+Copy data files from other computers into the same folder and run `--summarise-only` to get one household spreadsheet.
 
 ## Options
 
 | Option | Effect |
 | --- | --- |
-| `--lan` | Survey your own network (/24 only) and router |
+| `--once` | One-time quick check, report to Desktop, then remove the app |
+| `--ui` / `--ui-host` / `--ui-port` | Browser dashboard |
+| `--lan` | Survey your own network (private /24 only, asks permission) |
+| `--nearby` | Passive Bluetooth listen for nearby devices and AI wearables (asks permission) |
+| `--yes` | Answer yes to permission questions |
 | `--watch SECONDS` | Keep watching, with tripwires and live notices |
 | `--no-agent-notice` | Tripwires stay silent instead of replying |
 | `--explain` / `--ask "..."` | Built-in helper; local only |
-| `--logdir DIR` | Where logs go (default `ai_watch_logs`) |
+| `--logdir DIR` | Where data is kept (default `ai_watch_data`) |
+| `--reportdir DIR` | Where spreadsheets go (default `ai_watch_reports`) |
+| `--spreadsheet` | Build the spreadsheet after this check |
+| `--export FILE.zip` | Export all kept data |
+| `--family NAME` | Family AI audit on a child's device (always visible to the child; no content) |
 | `--xlsx FILE` | Spreadsheet path |
 | `--report FILE` | Extra HTML or JSON report |
 

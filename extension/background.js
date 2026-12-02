@@ -1,0 +1,20 @@
+// Toolbar badge: number of findings that need a look (checked every minute).
+const BASE = 'http://127.0.0.1:8765';
+chrome.alarms.create('poll', {periodInMinutes: 1});
+async function poll() {
+  try {
+    const {key} = await chrome.storage.local.get('key');
+    const s = await (await fetch(BASE + '/api/state', {headers: key ? {'X-Key': key} : {}})).json();
+    const n = s.counts['Needs a look'];
+    const unsafe = (s.holding || []).some(h => h.status !== 'released');
+    chrome.action.setBadgeText({text: unsafe ? '!' : n ? String(n) : ''});
+    chrome.action.setBadgeBackgroundColor({color: unsafe || n ? '#B3261E' : '#16606B'});
+    chrome.action.setTitle({title: unsafe ? 'AI Watch: unsafe AI in the holding area' : `AI Watch: ${n} need a look`});
+  } catch (e) {
+    chrome.action.setBadgeText({text: ''});
+    chrome.action.setTitle({title: 'AI Watch is not running'});
+  }
+}
+chrome.alarms.onAlarm.addListener(poll);
+chrome.runtime.onStartup.addListener(poll);
+chrome.runtime.onInstalled.addListener(poll);

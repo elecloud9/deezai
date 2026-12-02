@@ -37,7 +37,8 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-23 | AI on other devices | Show AI services running on other devices on the network. | Should | Network | Done |
 | FR-24 | Router doors | Show which router admin doors are open (web, Telnet, ISP management) with plain advice. | Could | Network | Done |
 | FR-25 | New device | Notice devices that were not seen on earlier checks. | Could | Network | Planned |
-| FR-26 | Own network only | Survey only private addresses, at most a /24, after the person confirms it is their network. | Must | Network | Partial |
+| FR-59 | Nearby Bluetooth | With permission, listen passively for nearby Bluetooth devices and flag AI wearables that can record; no addresses stored. | Could | Desktop, Android | Partial |
+| FR-26 | Own network only | Survey only private addresses, at most a /24, after the person confirms it is their network. | Must | Network | Done |
 | **Logs flow** |  |  |  |  |  |
 | FR-27 | Instant log | Write each finding the moment it is made to a daily JSON Lines file and a readable text log. | Must | All | Done |
 | FR-28 | Standard fields | Every log line holds time, run, device, area, attention level, title and detail. | Must | All | Done |
@@ -56,15 +57,24 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-39 | One-off check | Run a full check and finish with a summary. | Must | All | Done |
 | FR-40 | Watch mode | Keep watching for a set time with live notices. | Should | Desktop | Done |
 | FR-41 | What it means | Every finding has a plain sentence on what it means and what to check. | Must | All | Partial |
-| FR-42 | Mark as expected | The person can mark a program as expected to quieten future notices. | Should | All | Planned |
+| FR-42 | Mark as expected | The person can mark a program as expected (Allow) to quieten future notices. | Should | All | Done |
 | FR-43 | Scheduled checks | Run checks in the background on a schedule. | Could | Desktop, Android | Planned |
 | FR-44 | Calm notifications | Notify only for "Needs a look", at most once an hour per item. | Should | Desktop, Android | Planned |
 | FR-45 | Limited view warning | Say when missing administrator rights hide some information. | Must | Desktop | Done |
-| FR-46 | Tablet layout | Two-pane list and detail view from 600 dp wide. | Should | Tablet | Planned |
-| FR-47 | Household dashboard | One view of findings from all the household's devices. | Could | Tablet, Desktop | Planned |
-| FR-48 | Read-only | Never stop, block, delete or change other software or devices. | Must | All | Done |
+| FR-46 | Tablet layout | Two-pane list and detail view from 600 dp wide. | Should | Tablet | Partial |
+| FR-47 | Household dashboard | One view of findings from all the household's devices. | Could | Tablet, Desktop | Partial |
+| FR-48 | No action on its own | Never stop, block, delete or change software or devices by itself; the only action is Freeze, when the person presses it. | Must | All | Done |
 | FR-51 | Built-in helper | A helper explains findings and answers questions in plain English. | Should | All | Done |
 | FR-52 | Helper stays local | The helper uses built-in text or a local model; a cloud AI only if the person turns it on. | Must | All | Done |
+| FR-60 | Browser dashboard | A dashboard in the browser, also reachable from a phone or tablet with a one-off key. | Should | All | Done |
+| FR-61 | One-time quick check | Run once, save an HTML and spreadsheet report to the Desktop, then remove the app with permission. | Should | Desktop | Done |
+| **Agents and the holding area** |  |  |  |  |  |
+| FR-53 | Agent states | Show each AI agent as Active, Sleeping (idle, will wake) or In stasis (frozen in memory). | Must | Desktop | Done |
+| FR-54 | Allow or hold back | The person can Allow an agent or Hold back for now; choices are remembered. | Should | All | Done |
+| FR-55 | Held-back agent wakes | Alert the moment a held-back agent becomes active. | Should | Desktop | Done |
+| FR-56 | Unsafe AI message | Show a clear Unsafe AI alert, with the reason, when something is placed in the holding area. | Must | All | Done |
+| FR-57 | Holding area | Automatically hold anything potentially malicious (AI agent probing, scans, hacking tools, held-back agent waking) with its evidence. | Must | All | Done |
+| FR-58 | Freeze and unfreeze | Person-initiated, reversible pause of a held AI program on this computer; Release when trusted. | Should | Desktop | Done |
 
 ### A.2 Non-functional requirements
 
@@ -87,7 +97,9 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | NFR-12 | Tripwire recording | Tripwire connections logged | 100% | Must |
 | NFR-13 | Service naming | Connections to listed AI services correctly named | >= 90% | Must |
 | **Trust and privacy** |  |  |  |  |
-| NFR-14 | Read-only | Changes made to other software, settings or devices | None | Must |
+| NFR-14 | No automatic action | Changes made without the person pressing Freeze | None | Must |
+| NFR-32 | Safe freeze | Freeze applies only to processes identified as AI; never system processes (PID <= 4), AI Watch or its parent; always reversible | 100% of freezes | Must |
+| NFR-33 | Dashboard access | Dashboard bound to this computer by default; network access needs a one-off key | 100% of requests | Must |
 | NFR-15 | Stays at home | Data sent off the home network (helper cloud option off) | None | Must |
 | NFR-16 | Metadata only | Message, page or file content stored | None | Must |
 | NFR-17 | Log protection | Log files readable only by the device owner | Owner-only permissions | Must |
@@ -114,7 +126,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 
 | ID | Item | Reason |
 | --- | --- | --- |
-| W-01 | Blocking, stopping or removing programs | AI Watch is for awareness; acting would break tools people chose and is the job of security software. |
+| W-01 | Automatically blocking, stopping or removing programs | AI Watch is for awareness; only a person-initiated, reversible Freeze is offered. |
 | W-02 | Reading message or traffic content | Privacy and the Investigatory Powers Act 2016; metadata is enough for awareness. |
 | W-03 | Scanning networks the person does not own, or the internet | Computer Misuse Act 1990 and dual-use risk. |
 | W-04 | Hacking back or misleading probers | Unlawful and unethical; the agent notice stays factual. |
@@ -137,7 +149,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-14 | A program talking to a listed AI service shows that service's name | Done: connections to Anthropic API named |
 | FR-18 | A connection to any tripwire is logged within 5 s | Done: port 8081 test |
 | FR-19 | A request posing as an AI crawler is labelled as such | Done: ClaudeBot User-Agent test |
-| FR-26 | The survey refuses public address ranges and asks for confirmation first | Partial: /24 limit done, confirmation planned |
+| FR-26 | The survey refuses public address ranges and asks for confirmation first | Done: CLI question and dashboard dialog; API refuses without permission |
 | FR-27 | Killing the app mid-check leaves every earlier finding in the log | Done: append per finding |
 | FR-28 | Every log line parses as JSON with all seven fields | Done |
 | FR-31 | Two runs on different days both appear in one spreadsheet | Done: rebuilt from all logs |
@@ -147,7 +159,10 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-39 | A one-off check finishes with a summary and file locations | Done |
 | FR-41 | Every finding type has an explanation sentence | Partial: built-in helper text per kind |
 | FR-45 | Running without admin shows the limited-view message | Done |
-| FR-48 | Code review and tests show no write, kill or block calls on other processes | Done: read-only by design |
+| FR-48 | Code review shows the only process call is suspend/resume behind the Freeze button | Done |
+| FR-53 | A suspended AI program shows In stasis and an idle one Sleeping | Done: frozen test process shown as stopped |
+| FR-56 | A held item raises the Unsafe AI banner and a log entry within 5 s | Done: GPTBot tripwire and nmap tests |
+| FR-57 | An agent following the notice, a port scan and a running nmap each appear in the holding area with evidence | Done: notice and nmap tests; scan by rule |
 | FR-52 | With no local model and cloud option off, the helper makes no outside network calls | Done: only 127.0.0.1 |
 | NFR-11 | 24 h of normal browsing produces no "possible scan" notice | Fixed after test (EC-04); 24 h soak planned |
 | NFR-18 | A captured tripwire reply contains only the fixed notice and one-off link | Done: reply inspected |
@@ -169,6 +184,9 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | EC-11 | Android VPN slot already used by another VPN | Falls back to permission checks and explains why traffic labels are off. | FR-15 |
 | EC-12 | Prober ignores the agent notice | Still logs the tripwire touch; no conclusion drawn from silence. | FR-49, FR-50 |
 | EC-13 | Router does not answer probes | Reports "not reachable from here" instead of "closed". | FR-24 |
+| EC-14 | Held program closes before Freeze | Says it could not be frozen; the item stays held. | FR-58 |
+| EC-15 | Bluetooth library or adapter missing | Explains what is needed; nothing else changes. | FR-59 |
+| EC-16 | Computer is on a public network | Refuses the network scan and says why. | FR-26 |
 
 ### A.6 Prototype traceability
 
@@ -181,4 +199,6 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | Network and router | FR-22 to FR-26 | survey_lan(), default_gateway(), arp_table() | Mostly covered |
 | Logs flow | FR-27 to FR-30 | add(), log_event() | Mostly covered |
 | Conclusive spreadsheet | FR-31 to FR-38 | write_spreadsheet(), verdict(), write_report() | Covered |
-| Using the app | FR-39 to FR-48, FR-51, FR-52 | main(), helper(), EXPLAIN | Partly covered |
+| Using the app | FR-39 to FR-48, FR-51, FR-52, FR-60, FR-61 | main(), helper(), once_mode(), ui.py, dashboard.html | Mostly covered |
+| Agents and holding area | FR-53 to FR-58 | agent_states(), hold(), holding_action(), dashboard | Covered |
+| Nearby Bluetooth | FR-59 | scan_nearby() (needs bleak) | Partial: untested on hardware |

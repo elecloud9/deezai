@@ -1,4 +1,6 @@
 ai_watch_logs/
+ai_watch_data/
+ai_watch_reports/
 *.xlsx
 *.html
 __pycache__/
