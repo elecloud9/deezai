@@ -38,6 +38,24 @@ python ai_watch.py --summarise-only          # rebuild the spreadsheet from all 
 
 Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program. Without it, AI Watch still works but may miss some.
 
+## More features
+
+| Feature | How |
+| --- | --- |
+| **Dark mode** | Moon/sun button in the dashboard (follows your system by default) |
+| **Quick-action button** | Round ⚡ button bottom-right, or **Alt+Shift+S** for a spot check; ⋯ for more one-press actions (right-click one to make it the main button) |
+| **Mini window** | `python ai_watch.py --ui --mini`, or open `/mini` |
+| **Browser extension** | `extension/` folder; see its README (Chrome/Edge, *Load unpacked*) |
+| **Floating agent dock** | Icons of installed and running agents along the bottom; click one for details and Allow / Hold back |
+| **Family AI audit** | `--family "Sam"` on a child's computer: which AI services, how long, late-night use. Always visible to the child; never records content |
+| **Free and paid AI** | Which agents bill per token, request/minute gauges and daily limits with over-usage alerts |
+| **Agent message board** | Agents that read the tripwire notice can leave a message; you can reply. Treated as untrusted text |
+| **USB / serial devices** | `--serial` or the dashboard button; optional read-only listen (never sends). `pip install pyserial` |
+| **Online lookups** | `--online` or the dashboard switch: who owns an address (ISP, abuse e-mail), web pages for the helper, Hugging Face who's who |
+| **Security lab** | `/security`, behind your own passcode: security tools on the device, prober handshakes, **CVE watch** (NVD + CISA KEV), OWASP Top 10 for LLMs, NCSC / CISA / NIST / MITRE ATLAS links |
+| **Key repository and vault** | Inside the Security lab, with its own master password: AI API keys (provider detected, masked, rotation reminders) and passwords; AES-256-GCM + scrypt; works only on this computer |
+| **Encrypted data mode** | `--encrypt-data` encrypts all kept data with a passphrase (AES-256-GCM, slow scrypt); `--encrypt-existing` converts old logs. Hardware addresses are shortened in spreadsheets unless `--full-mac` |
+
 ## Attention levels
 
 | Level | Means |

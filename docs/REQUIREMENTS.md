@@ -75,6 +75,27 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-56 | Unsafe AI message | Show a clear Unsafe AI alert, with the reason, when something is placed in the holding area. | Must | All | Done |
 | FR-57 | Holding area | Automatically hold anything potentially malicious (AI agent probing, scans, hacking tools, held-back agent waking) with its evidence. | Must | All | Done |
 | FR-58 | Freeze and unfreeze | Person-initiated, reversible pause of a held AI program on this computer; Release when trusted. | Should | Desktop | Done |
+| **Security, privacy and power-user features** |  |  |  |  |  |
+| FR-62 | Handshake details | Record each prober's client, AI SDK and OS headers, MCP tooling, header-order fingerprint, rhythm, reverse DNS and crawler-claim check. | Should | Desktop | Done |
+| FR-63 | Agent message board | Agents that read the notice can leave a short message; the person can reply; messages are untrusted text only. | Should | Desktop | Done |
+| FR-64 | Family AI audit | Visible-to-the-child summary of AI services used, minutes, late-night use and parental-control pointers; no content. | Should | Desktop, Android | Partial |
+| FR-65 | Free vs paid AI | Label agents Free / Subscription / Pay per use, detect paid key names, count requests and minutes, daily limits with over-usage alerts. | Should | Desktop | Done |
+| FR-66 | Quick-action button | One-press spot check from a floating button or Alt+Shift+S, with a menu of other one-press actions and a choosable main action. | Should | All | Done |
+| FR-67 | Browser extension | Chrome/Edge toolbar pop-up with quick buttons and a badge for items that need a look. | Could | Desktop | Partial |
+| FR-68 | Mini window | A small always-handy window with the same quick buttons (--mini). | Could | Desktop | Done |
+| FR-69 | Online lookups | Opt-in, on request only: ISP and abuse contact of an address (RDAP) and web pages for the helper (untrusted). | Could | Desktop | Partial |
+| FR-70 | Hugging Face who's who | Opt-in refresh of known models from Hugging Face; list AI models downloaded on this device. | Could | Desktop | Partial |
+| FR-71 | Learning session | Links to free Hugging Face courses on AI agents, with the helper to explain terms. | Could | All | Done |
+| FR-72 | Personal greeting and agent dock | Greet the device owner by name; floating dock of installed and running agents with state colours and quick choices. | Should | All | Done |
+| FR-73 | Security lab | Separate page behind a local passcode for security agents, prober handshakes and security resources. | Should | Desktop | Done |
+| FR-74 | CVE watch | On request, check installed AI software against NIST NVD and CISA KEV, with links. | Should | Desktop | Partial |
+| FR-75 | OWASP and agency resources | OWASP Top 10 for LLM Applications mapped to AI Watch features; links to NCSC, CISA, NIST, MITRE ATLAS, AISI, ENISA, CVE. | Could | All | Done |
+| FR-76 | Key repository and vault | Encrypted store for AI API keys (provider detected, masked, rotation reminders, agent usage by variable name) and passwords, with generator and encrypted backup. | Should | Desktop | Done |
+| FR-77 | Encrypted data mode | All kept data (logs, holding area, board, choices) encrypted at rest with a passphrase; no plain copies. | Must | All | Done |
+| FR-78 | Pseudonymised hardware addresses | MAC addresses shortened in spreadsheets unless the person asks for full ones. | Must | All | Done |
+| FR-79 | Spreadsheet on request | Spreadsheet built only when asked; raw data kept separately and exportable as a zip. | Must | Desktop | Done |
+| FR-80 | USB and serial devices | List devices connected by cable; with permission listen read-only (never send) to identify them. | Could | Desktop | Partial |
+| FR-81 | Dark mode | Dark and light themes, following the system by default, with a remembered toggle. | Should | All | Done |
 
 ### A.2 Non-functional requirements
 
@@ -105,6 +126,12 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | NFR-17 | Log protection | Log files readable only by the device owner | Owner-only permissions | Must |
 | NFR-18 | Harmless replies | Tripwire replies: fixed agent notice only, no device data; read <= 2 KB; close <= 3 s | 100% of replies | Must |
 | NFR-19 | Retention | Default log retention | 90 days | Should |
+| **Security of stored secrets** |  |  |  |  |
+| NFR-34 | Vault encryption | Vault sealed with AES-256-GCM; key from master password with scrypt (n=2^15, r=8) | Nothing readable on disk | Must |
+| NFR-35 | Data encryption | Encrypted data mode: AES-256-GCM per record; data key wrapped with scrypt (n=2^17, r=8, ~128 MB) | No plain-text copies | Must |
+| NFR-36 | Vault stays local | Vault requests from any address other than this computer | Refused 100% | Must |
+| NFR-37 | Outside text is inert | Text from probers, agents, web pages shown only as plain text, never HTML | 100% | Must |
+| NFR-38 | Passcode lockout | Security lab unlock attempts before a 5-minute pause | 5 | Must |
 | **Usability and accessibility** |  |  |  |  |
 | NFR-20 | Plain English | Finding titles and explanations readable by a 12-year-old | Flesch reading ease >= 60 | Must |
 | NFR-21 | Not colour alone | Attention shown by word and colour; contrast | WCAG 2.2 AA | Must |
@@ -187,6 +214,9 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | EC-14 | Held program closes before Freeze | Says it could not be frozen; the item stays held. | FR-58 |
 | EC-15 | Bluetooth library or adapter missing | Explains what is needed; nothing else changes. | FR-59 |
 | EC-16 | Computer is on a public network | Refuses the network scan and says why. | FR-26 |
+| EC-17 | Wrong vault or data passphrase | Nothing is decrypted; Security lab logs the attempt; data passphrase allows 3 tries. | FR-76, FR-77 |
+| EC-18 | Encrypted data but no passphrase given | Encrypted records are skipped, never shown garbled; AI Watch asks for the passphrase. | FR-77 |
+| EC-19 | Serial port busy or device resets on open | Reports it could not open; DTR is held low so boards are not reset. | FR-80 |
 
 ### A.6 Prototype traceability
 
@@ -202,3 +232,4 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | Using the app | FR-39 to FR-48, FR-51, FR-52, FR-60, FR-61 | main(), helper(), once_mode(), ui.py, dashboard.html | Mostly covered |
 | Agents and holding area | FR-53 to FR-58 | agent_states(), hold(), holding_action(), dashboard | Covered |
 | Nearby Bluetooth | FR-59 | scan_nearby() (needs bleak) | Partial: untested on hardware |
+| Security, privacy and power-user | FR-62 to FR-81 | fingerprint(), route(), usage_sample(), security.html, vault.py, secure_store.py, extension/, mini.html, serial_listen() | Mostly covered; live online checks and extension untested here |
