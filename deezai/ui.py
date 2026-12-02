@@ -35,6 +35,12 @@ def _refresh(aw, full=False):
             STATE["models"] = aw.local_models()
         agents = aw.agent_states()
         aw.check_held_back(agents)
+        if time.time() - STATE.get("baseline_t", 0) > 60:            # learn about once a minute
+            from . import baseline
+            from .ports import port_safety
+            STATE["baseline_t"] = time.time()
+            pairs = [(r["agent"], r["service"]) for r in aw.usage_rows() if r.get("requests")]
+            baseline.observe(agents=agents, pairs=pairs, ports=port_safety(quiet=True))
         STATE["agents"] = agents
         STATE["checked"] = aw.now()
     finally:
@@ -253,6 +259,9 @@ def serve(aw, host="127.0.0.1", port=8765):
                                      "holding": list(aw.load_holding().values()), "cve": aw.last_cve_watch(),
                                      "owasp": aw.OWASP_LLM, "links": aw.AGENCY_LINKS, "online": core.ONLINE,
                                      "installed": STATE["installed"]}))
+            elif path == "/api/baseline":
+                from . import baseline
+                self._ok(json.dumps(baseline.summary()))
             elif path == "/api/state":
                 self._ok(json.dumps(_summary(aw)))
             elif path == "/api/data.zip":
@@ -444,6 +453,13 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/ports":
                 from .ports import port_safety
                 self._ok(json.dumps({"ports": port_safety(own_ports=(port,))}))
+            elif path == "/api/baseline-forget":
+                from . import baseline
+                baseline.forget(str(b.get("kind", "")), str(b.get("key", ""))[:200])
+                self._ok('{"ok":true}')
+            elif path == "/api/baseline-reset":
+                from . import baseline
+                self._ok(json.dumps({"reset": baseline.reset()}))
             elif path == "/api/notice":
                 core.AGENT_NOTICE = bool(b.get("on"))
                 self._ok('{"ok":true}')

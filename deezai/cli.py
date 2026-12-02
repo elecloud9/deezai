@@ -240,6 +240,9 @@ def main():
     for m in local_models():
         add("models", "LOW", f"AI model on this device: {m['name']}",
             f"{m['source']}  size={m['size_gb']} GB" + (f"  who's who: {m['who']['task']}, {m['who']['downloads']} downloads" if m.get("who") else ""))
+    from . import baseline as _bl
+    from .ports import port_safety as _ps
+    _bl.observe(agents=agent_states(sample=0.3), ports=_ps(quiet=True))
     if a.ui:
         if a.mini:
             os.environ["AIW_OPEN_MINI"] = "1"

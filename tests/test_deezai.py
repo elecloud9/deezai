@@ -171,3 +171,22 @@ def test_container_risks_with_fake_docker(tmp_path, monkeypatch):
     assert any("privileged" in r for r in cs[0]["risks"]) and any("socket" in r for r in cs[0]["risks"])
     environment.check_environment()
     assert any(f.get("section") == "containers" and f.get("risk") == "HIGH" for f in core.findings)
+
+
+def test_baseline_learns_then_flags(tmp_path):
+    import time as _t
+    from deezai import baseline
+    core.LOG_DIR = str(tmp_path)
+    core.findings.clear()
+    baseline.observe(agents=[{"name": "Cursor", "state": "active"}], pairs=[("Cursor", "Anthropic API")])
+    assert not [f for f in core.findings if f.get("section") == "baseline"]          # learning: quiet
+    b = baseline.load(); b["started"] -= 8 * 86400; baseline.save(b)                  # pretend a week passed
+    noon = _t.mktime(_t.strptime("2026-12-01 12:00", "%Y-%m-%d %H:%M"))
+    for _ in range(60):
+        baseline.observe(agents=[{"name": "Cursor", "state": "active"}], when=noon)
+    out = baseline.observe(agents=[{"name": "Cursor", "state": "active"}, {"name": "NewBot", "state": "sleeping"}],
+                           pairs=[("Cursor", "OpenAI API")], when=noon - 9 * 3600)
+    rules = {u["rule"] for u in out}
+    assert {"NEW_AGENT", "NEW_PAIR", "ODD_HOUR"} <= rules
+    baseline.forget("agents", "NewBot")
+    assert "NewBot" not in baseline.summary()["agents"]

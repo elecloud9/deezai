@@ -41,6 +41,7 @@ EXPLAIN = {
     "whoiswho": "DeezAI refreshed its list of known AI models from Hugging Face, so it can name more of them.",
     "containers": "A container or virtual machine. AI can run inside these out of sight. Risky settings (privileged, engine socket mounted, host network, open ports) give whatever runs inside more power over this computer.",
     "ports": "A door into this computer. Open to the network means other devices can try to connect; risky ones (remote desktop, file sharing, databases, Docker API) are worth closing if you do not use them.",
+    "baseline": "Something unusual compared with what DeezAI has learned is normal on this computer. The reason says which rule fired; you can make DeezAI forget an item if it is fine.",
     "lan": "A device on your network. If you don't recognise it, check the router's list of connected devices.",
 }
 

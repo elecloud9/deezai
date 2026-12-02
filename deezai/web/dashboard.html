@@ -180,6 +180,12 @@ main{padding-bottom:140px!important}
       </section>
     </div>
 
+    <section class="card" id="normal" aria-label="What's normal here">
+      <div class="row" style="justify-content:space-between"><h2>What's normal here</h2><div class="row"><button class="btn s" id="blLoad">Refresh</button><button class="btn s" id="blReset">Reset and relearn</button></div></div>
+      <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">DeezAI learns what usually happens on this computer and explains anything unusual: a new AI program, an agent using a new AI service, an agent awake at an odd hour, a new open port. Everything it learned is listed here; remove anything you don't want it to remember.</p>
+      <div id="blBody"><div class="empty">Loading…</div></div>
+    </section>
+
     <section class="card" id="paid" aria-label="Free and paid AI">
       <div class="row" style="justify-content:space-between"><h2>Free and paid AI</h2><span class="sub">Today · requests and minutes are a gauge; tokens are encrypted</span></div>
       <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:640px">
@@ -467,6 +473,19 @@ $('ptCheck').onclick = () => { $('ptList').replaceChildren(el('div', {class: 'em
     el('span', {class: 'dot ' + ({HIGH: 'd-Needs', MEDIUM: 'd-Worth'}[p.level] || 'd-For')}),
     el('div', {}, el('div', {class: 't'}, `${p.port}/${p.proto} · ${p.service !== 'unknown' ? p.service : p.program}${p.exposed ? ' · open to the network' : ''}`),
       el('div', {class: 'm'}, `${p.program} · bound to ${p.bound}${p.why ? ' · ' + p.why : ''}`)))) : [el('div', {class: 'empty'}, 'Nothing is listening.')])); load(); }); };
+function blRender(s) {
+  const forget = (kind, key) => el('button', {class: 'btn s', onclick: () => post('/api/baseline-forget', {kind, key}).then(() => $('blLoad').click())}, 'Forget');
+  const rows = (title, obj, kind, fmt) => { const ks = Object.keys(obj); return el('div', {style: 'margin-top:10px'}, el('b', {style: 'font-size:14px'}, `${title} (${ks.length})`),
+    ...(ks.length ? ks.slice(0, 40).map(k => el('div', {class: 'item', style: 'align-items:center'}, el('div', {style: 'flex:1'}, el('div', {class: 't', style: 'font-size:14px'}, k), el('div', {class: 'm'}, fmt(obj[k]))), forget(kind, k))) : [el('div', {class: 'empty'}, 'Nothing yet.')])); };
+  $('blBody').replaceChildren(
+    el('div', {class: 'tag ' + (s.learning ? 'lv-Worth' : 'lv-For')}, s.learning ? `Learning: day ${Math.min(s.days, s.learning_days).toFixed(1)} of ${s.learning_days} (nothing is flagged yet)` : `Learned over ${s.days} days`),
+    rows('AI programs', s.agents, 'agents', v => `seen ${v.seen} times · active ${v.active}${v.usual_hours.length ? ' · usually active around ' + v.usual_hours.map(h => String(h).padStart(2, '0') + ':00').join(', ') : ''}`),
+    rows('Agent → AI service', s.pairs, 'pairs', v => `${v} times`),
+    rows('Listening ports', s.ports, 'ports', v => `program ${v}`));
+}
+$('blLoad').onclick = () => fetch('/api/baseline', {headers: H}).then(r => r.json()).then(blRender);
+$('blReset').onclick = () => { if (confirm('Forget everything DeezAI learned and start a new 7-day learning period?')) post('/api/baseline-reset').then(() => $('blLoad').click()); };
+$('blLoad').click();
 $('scanNet').onclick = () => ask('net'); $('scanBt').onclick = () => ask('bt');
 
 function say(who, text) {
@@ -578,10 +597,10 @@ const DEFAULT_CUBE = {
     ['agents', 'holdall', 'paid', 'models', 'family', 'whoiswho', 'learn', 'helper', 'notice'],
     ['touched', 'notice', 'scannet', 'bt', 'serial', 'ports', 'containers', 'online', 'nearby'],
     ['sheet', 'data', 'findings', 'holding', 'family', 'paid', 'spot', 'mini', 'classic'],
-    ['learn', 'helper', 'models', 'whoiswho', 'agents', 'paid', 'verdict', 'findings', 'theme'],
+    ['learn', 'helper', 'models', 'whoiswho', 'agents', 'paid', 'verdict', 'normal', 'theme'],
     ['theme', 'online', 'notice', 'mini', 'classic', 'data', 'security', 'vault', 'holdall']]},
   core: {names: ['Security', 'Holding', 'Exposure', 'Records', 'Help', 'Controls'], tiles: [
-    ['security', 'vault', 'cve', 'holding'], ['holding', 'board', 'notice', 'holdall'], ['containers', 'ports', 'touched', 'online'],
+    ['security', 'vault', 'cve', 'holding'], ['holding', 'board', 'notice', 'holdall'], ['containers', 'ports', 'touched', 'normal'],
     ['data', 'sheet', 'vault', 'security'], ['helper', 'learn', 'spot', 'check'], ['theme', 'classic', 'mini', 'empty']]}};
 let CUBE = JSON.parse(JSON.stringify(DEFAULT_CUBE));
 try { const s = JSON.parse(localStorage.getItem('aiw-cube-v1') || 'null'); if (s && s.outer && s.core) CUBE = s; } catch (e) {}
