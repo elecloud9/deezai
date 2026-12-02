@@ -1,0 +1,103 @@
+"""Holding area for anything potentially malicious, and the person-initiated Freeze."""
+import os
+import threading
+from .core import psutil
+
+from . import core
+from .core import _jdump, _jload, add, col, now
+from .signatures import match_signature
+
+
+# --------------------------------------------------------------------------
+# Holding area: anything that looks potentially malicious is placed here with
+# its evidence, and an "Unsafe AI" message is raised. The person decides:
+#   release  - "I trust it"
+#   freeze   - suspend a LOCAL AI program (reversible with unfreeze); only on
+#              programs AI Watch identified as AI, never system processes or itself
+# Remote addresses cannot be frozen; they are held for review with advice.
+# --------------------------------------------------------------------------
+HOLD_LOCK = threading.Lock()
+
+
+def holding_path():
+    return os.path.join(core.LOG_DIR or ".", "holding.json")
+
+
+def load_holding():
+    return _jload(holding_path(), {})
+
+
+def _save_holding(h):
+    _jdump(holding_path(), h)
+
+
+def hold(kind, name, reason, evidence, pids=None, address=None):
+    """Place something in the holding area (or add evidence if already there)."""
+    key = f"{kind}:{address or name}"
+    with HOLD_LOCK:
+        h = load_holding()
+        e = h.get(key)
+        new = e is None or e["status"] == "released"
+        if new:
+            e = {"id": key, "kind": kind, "name": name, "address": address, "pids": pids or [],
+                 "reasons": [], "evidence": [], "first": now(), "status": "held"}
+        e["last"] = now()
+        if reason not in e["reasons"]:
+            e["reasons"].append(reason)
+        e["evidence"] = (e["evidence"] + [f"{now()[11:]} {evidence}"])[-20:]
+        if pids:
+            e["pids"] = sorted(set(e["pids"]) | set(pids))[:20]
+        h[key] = e
+        _save_holding(h)
+    if new:
+        msg = f"UNSAFE AI: {name} - {reason}. Moved to the holding area."
+        bar = "!" * min(len(msg) + 4, 100)
+        print("\n" + col(bar, "HIGH") + "\n" + col(f"  {msg}", "HIGH") + "\n" + col(bar, "HIGH"))
+        add("holding", "HIGH", f"Unsafe AI moved to holding area: {name}", f"{reason}; {evidence}")
+    return e
+
+
+def _safe_to_freeze(pid):
+    if pid in (os.getpid(), os.getppid()) or pid <= 4:
+        return False
+    try:
+        p = psutil.Process(pid)
+        text = f"{p.name()} {p.exe() or ''} {' '.join(p.cmdline())}".lower()
+        return bool(match_signature(text))       # only programs identified as AI
+    except (psutil.NoSuchProcess, psutil.AccessDenied):
+        return False
+
+
+def holding_action(key, action):
+    """Person-initiated only. Returns (ok, message)."""
+    with HOLD_LOCK:
+        h = load_holding()
+        e = h.get(key)
+        if not e:
+            return False, "Not in the holding area."
+        done, failed = [], []
+        if action in ("freeze", "unfreeze", "release") and e["kind"] == "local":
+            for pid in e["pids"]:
+                try:
+                    p = psutil.Process(pid)
+                    if action == "freeze":
+                        if not _safe_to_freeze(pid):
+                            failed.append(pid)
+                            continue
+                        p.suspend()
+                    elif e["status"] == "frozen":
+                        p.resume()
+                    done.append(pid)
+                except (psutil.NoSuchProcess, psutil.AccessDenied):
+                    failed.append(pid)
+        elif action == "freeze":
+            return False, "Only programs on this computer can be frozen."
+        if action == "freeze" and not done:
+            return False, "Could not freeze it (it may have closed, or needs administrator rights)."
+        e["status"] = {"freeze": "frozen", "unfreeze": "held", "release": "released"}.get(action, e["status"])
+        e["last"] = now()
+        h[key] = e
+        _save_holding(h)
+    add("holding", "MEDIUM" if action != "release" else "LOW",
+        f"Holding area: {e['name']} {e['status']} by you", f"action={action} pids={done} not={failed}")
+    return True, f"{e['name']} is now {e['status']}."

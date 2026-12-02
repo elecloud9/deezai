@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Watch</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--teal:#16606B;--teal-d:#0E434B;--teal-t:#E4F0F1;
+--red:#C0392B;--red-t:#FBE9E7;--red-d:#9A2318;--amb:#D98A00;--amb-t:#FDF1DE;--amb-d:#8A4B00;--info:#2F8A96;--moon:#4A4F8C;--moon-t:#ECEDF7;--ice:#2C6E9E;--ice-t:#E3EEF6}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button{font:inherit;cursor:pointer}
+.app{display:flex;flex-wrap:wrap;min-height:100vh}
+nav{flex:1 1 220px;max-width:260px;min-width:200px;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+nav .brand{display:flex;align-items:center;gap:10px;padding:0 8px 24px;font-size:18px;font-weight:700}
+nav a{text-decoration:none;padding:10px 12px;border-radius:8px;color:var(--ink2);font-size:14px}nav a.on{background:var(--teal-t);color:var(--teal-d);font-weight:600}
+nav .foot{margin-top:auto;padding:16px 12px 0;border-top:1px solid var(--line);font-size:12px;color:var(--quiet);line-height:1.5}
+main{flex:999 1 560px;min-width:0;padding:32px 40px 48px;display:flex;flex-direction:column;gap:24px;max-width:1120px}
+@media(max-width:700px){nav{max-width:none;flex-direction:row;flex-wrap:wrap;padding:12px}nav .brand{padding:0 8px 0 0}nav .foot{display:none}main{padding:20px 16px}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17px;font-weight:600}
+.sub{font-size:13px;color:var(--quiet)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{height:44px;padding:0 18px;border-radius:10px;border:1px solid #C9D3D3;background:#fff;color:var(--ink);font-size:14px;font-weight:500}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}.btn.s{height:32px;padding:0 10px;border-radius:8px;font-size:12.5px}
+.pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.lv-Needs{background:var(--red-t);color:var(--red-d)}.lv-Worth{background:var(--amb-t);color:#6A3A00}.lv-For{background:var(--teal-t);color:var(--teal-d)}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}.d-Needs{background:var(--red)}.d-Worth{background:var(--amb)}.d-For{background:var(--info)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.item{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}.item .t{font-size:15px;font-weight:600}.item .m{font-size:13px;color:var(--quiet);margin-top:2px;word-break:break-word}
+.count{width:120px;padding:14px 16px;border-radius:12px}.count b{display:block;font-size:28px}
+.state{border:1px solid var(--line);border-radius:14px;padding:16px 18px}.state .hd{display:flex;align-items:center;gap:10px}.state .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.state .n{font-size:24px;font-weight:700;margin-left:auto}.ag{padding:10px 0;border-top:1px solid var(--line2);font-size:14px}.ag .m{font-size:12.5px;color:var(--quiet);margin-top:2px}
+.tag{display:inline-flex;height:26px;align-items:center;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;margin-top:6px}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto}.me{align-self:flex-end;max-width:80%;padding:10px 14px;border-radius:14px 14px 4px 14px;background:var(--teal);color:#fff;font-size:14px}
+.bot{display:flex;gap:8px;align-items:flex-end}.bot div{max-width:90%;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#EEF3F3;font-size:14px;line-height:1.5}
+input[type=text]{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:10px;border:1px solid #C9D3D3;font:inherit;font-size:14px}
+.vh{position:absolute;left:-9999px}
+dialog{border:0;border-radius:16px;padding:24px;max-width:460px;box-shadow:0 10px 40px rgba(0,0,0,.2)}dialog::backdrop{background:rgba(20,30,30,.4)}
+.empty{font-size:14px;color:var(--quiet);padding:8px 0}
+.qa{position:fixed;right:20px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:50}
+.qa .go{width:64px;height:64px;border-radius:50%;border:0;background:var(--teal);color:#fff;box-shadow:0 6px 20px rgba(14,67,75,.35);display:flex;align-items:center;justify-content:center}
+.qa .go:active{transform:scale(.94)}.qa .go.busy{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.qa .more{width:40px;height:40px;border-radius:50%;border:1px solid #C9D3D3;background:#fff;color:var(--ink)}
+.qa .menu{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.12);padding:8px;display:flex;flex-direction:column;min-width:260px}
+.qa .menu button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font-size:14px;color:var(--ink)}
+.qa .menu button:hover,.qa .menu button:focus{background:var(--teal-t)}.qa .menu kbd{font:12px Inter,system-ui;color:var(--quiet)}
+.qa .menu .pin{font-size:12px;color:var(--teal);font-weight:600}
+.dock{position:fixed;left:calc(50% + 120px);flex-direction:row;transform:translateX(-50%);bottom:24px;z-index:45;display:flex;align-items:flex-end;gap:12px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.14);max-width:calc(100vw - 200px);overflow-x:auto}
+.dock .ag-i{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;font:11.5px Inter,system-ui;color:var(--ink2);min-width:56px}
+.dock .disc{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;border:2.5px solid}
+.dock .hide{align-self:center;border:0;background:none;color:var(--quiet);font-size:18px;padding:0 4px}
+.dockpop{position:fixed;left:calc(50% + 120px);transform:translateX(-50%);bottom:110px;z-index:46;width:340px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:16px 18px}
+main{padding-bottom:140px!important}
+@media(max-width:700px){.dock{max-width:calc(100vw - 110px);left:16px;transform:none}.dockpop{left:16px;right:16px;width:auto;transform:none}}
+.toast{position:fixed;right:100px;bottom:34px;max-width:360px;background:#172322;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.5;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media(max-width:700px){.toast{right:16px;left:16px;bottom:100px;max-width:none}}
+.unsafe{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#7F1D16;color:#fff;border-radius:16px;padding:18px 22px}
+.unsafe b{font-size:17px}.unsafe p{margin:4px 0 0;font-size:14px;line-height:1.5;color:#FBE3E0}
+.unsafe a{color:#fff;font-weight:600}
+.held{border:1px solid #F0C9C4;background:#FFF8F7;border-radius:14px;padding:14px 16px;margin-top:10px}
+.held.frozen{border-color:#B9D3E8;background:#F3F8FC}.held.released{opacity:.6;background:#fff;border-color:var(--line)}
+.held ul{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink2);word-break:break-word}
+@media(max-width:700px){.count{flex:1 1 30%;width:auto;padding:10px}.count b{font-size:22px}}
+
+/* ---- dark mode ---- */
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--teal:#3FB4C2;--teal-d:#8FDCE5;--teal-t:#123238;
+--red:#F0857A;--red-t:#3A1F1C;--red-d:#F6A79E;--amb:#F2B45C;--amb-t:#3A2E18;--amb-d:#F2C27E;--info:#5FC3CF;--moon:#A9AEF0;--moon-t:#23264A;--ice:#7FB8E6;--ice-t:#18304A;color-scheme:dark}
+[data-theme=dark] body{background:var(--bg);color:var(--ink)}
+[data-theme=dark] nav,[data-theme=dark] .card,[data-theme=dark] .btn,[data-theme=dark] .dock,[data-theme=dark] .dockpop,[data-theme=dark] .qa .more,[data-theme=dark] .qa .menu,[data-theme=dark] dialog,[data-theme=dark] input[type=text],[data-theme=dark] input[type=number],[data-theme=dark] .state{background:#162124!important;color:var(--ink);border-color:var(--line)!important}
+[data-theme=dark] .btn.p{background:var(--teal)!important;border-color:var(--teal)!important;color:#06242A}
+[data-theme=dark] .qa .go{background:var(--teal);color:#06242A}[data-theme=dark] .qa .go svg{stroke:#06242A}
+[data-theme=dark] .qa .menu button{color:var(--ink)}[data-theme=dark] .qa .menu button:hover{background:#1D2E32}
+[data-theme=dark] .lv-Worth{color:var(--amb-d)}[data-theme=dark] .count{color:inherit}
+[data-theme=dark] .held{background:#241817;border-color:#4A2A26}[data-theme=dark] .held.frozen{background:#14222E;border-color:#284660}[data-theme=dark] .held[style*="background:#fff"]{background:#162124!important;border-color:var(--line)!important}
+[data-theme=dark] .bot div{background:#1D2E32;color:var(--ink)}[data-theme=dark] .me{background:var(--teal);color:#06242A}
+[data-theme=dark] .unsafe{background:#5C1712}[data-theme=dark] #famban{background:#23264A!important;color:#D6D9FF!important}
+[data-theme=dark] .toast{background:#E6EEEE;color:#0F1719}
+[data-theme=dark] a{color:var(--teal)}[data-theme=dark] nav a{color:var(--ink2)}[data-theme=dark] nav a.on{background:var(--teal-t);color:var(--teal-d)}
+[data-theme=dark] svg circle[stroke="#16606B"]{stroke:var(--teal)}[data-theme=dark] svg circle[fill="#16606B"]{fill:var(--teal)}
+.theme{height:44px;width:44px;border-radius:10px;border:1px solid #C9D3D3;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+[data-theme=dark] .theme{background:#162124;border-color:var(--line)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="spiral" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#16606B"/><path d="M25.57 15.67 A1.24 1.24 0 0 1 26.81 16.9 A1.24 1.24 0 0 1 25.57 18.14 A2.48 2.48 0 0 1 23.1 15.67 A3.71 3.71 0 0 1 26.81 11.95 A6.19 6.19 0 0 1 33.0 18.14 A9.9 9.9 0 0 1 23.1 28.05 A16.1 16.1 0 0 1 7.0 11.95" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div class="app">
+  <nav aria-label="Main">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="#16606B" stroke-width="2.5"/><circle cx="14" cy="14" r="4.5" fill="#16606B"/></svg>AI Watch</div>
+    <a class="on" href="#top">Overview</a><a href="#family">Family audit</a><a href="#holding">Holding area</a><a href="#board">Agent message board</a><a href="#paid">Free and paid AI</a><a href="#agents">AI agents</a><a href="#touched">Who touched my device</a>
+    <a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a>
+    <a href="/security" id="seclink" style="margin-top:12px;border:1px solid var(--line)">🔒 Security lab</a>
+    <div class="foot" id="foot">Everything stays on this computer</div>
+  </nav>
+  <main id="top">
+    <header class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><div class="sub" id="host">Loading…</div><h1 id="greet">Overview</h1></div>
+      <div class="row"><button class="theme" id="theme" aria-label="Switch to dark mode" title="Dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><a class="btn" id="dd" href="/api/data.zip" style="display:inline-flex;align-items:center;text-decoration:none">Download data</a><a class="btn" id="dl" href="/api/report.xlsx" style="display:inline-flex;align-items:center;text-decoration:none">Make spreadsheet</a><button class="btn p" id="check">Check now</button></div>
+    </header>
+
+    <div id="famban" hidden style="background:var(--moon-t);color:#2E3268;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.5"></div>
+
+    <div class="unsafe" id="unsafe" role="alert" hidden>
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>
+      <div style="flex:1 1 300px"><b id="unsafeT">Unsafe AI activity</b><p id="unsafeP"></p></div>
+      <a href="#holding">Open the holding area</a>
+    </div>
+
+    <section class="card row" aria-label="Verdict" style="gap:24px">
+      <div style="flex:1 1 360px"><span class="pill" id="vpill">…</span><h2 id="vtitle" style="font-size:22px;margin:12px 0 6px"></h2><p id="vreason" style="margin:0;font-size:15px;line-height:1.55;color:var(--ink2)"></p></div>
+      <div class="row" style="gap:12px">
+        <div class="count lv-Needs"><b id="c1">0</b>Needs a look</div><div class="count lv-Worth"><b id="c2">0</b>Worth knowing</div><div class="count lv-For"><b id="c3">0</b>For info</div>
+      </div>
+    </section>
+
+    <section class="card" id="agents" aria-label="AI agents by state">
+      <div class="row" style="justify-content:space-between"><h2>AI agents by state</h2><span class="sub" id="agsub"></span></div>
+      <div class="g3">
+        <div class="state"><div class="hd"><span class="ic" style="background:var(--teal-t)"><svg width="20" height="20" aria-hidden="true"><use href="#spiral"/></svg></span><div><b>Active</b><div class="sub">Working now</div></div><span class="n" id="n-active" style="color:var(--teal)">0</span></div><div id="l-active"></div></div>
+        <div class="state"><div class="hd"><span class="ic" style="background:var(--moon-t)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A4F8C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><div><b>Sleeping</b><div class="sub">Waiting, will wake on their own</div></div><span class="n" id="n-sleeping" style="color:var(--moon)">0</span></div><div id="l-sleeping"></div></div>
+        <div class="state"><div class="hd"><span class="ic" style="background:var(--ice-t)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C6E9E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 4l3 2 3-2M9 20l3-2 3 2"/></svg></span><div><b>In stasis</b><div class="sub">Frozen, using no power</div></div><span class="n" id="n-stasis" style="color:var(--ice)">0</span></div><div id="l-stasis"></div></div>
+      </div>
+      <p class="sub" style="margin:14px 0 0;line-height:1.5;color:var(--ink2)">Sleeping and frozen agents keep their permissions and can start again without asking. <b>Allow</b> quietens notices. <b>Hold back for now</b> alerts you the moment it wakes. AI Watch only pauses a program if you press Freeze in the holding area.</p>
+    </section>
+
+    <section class="card" id="family" aria-label="Family AI audit" hidden>
+      <div class="row" style="justify-content:space-between"><h2 id="famT">Family AI audit</h2><span class="sub">Service and time only · never what was typed</span></div>
+      <div id="famList"></div>
+      <p class="sub" style="margin:10px 0 0;line-height:1.5;color:var(--ink2)">Companion apps are flagged because they are built for ongoing, emotional chats. Built-in AI inside WhatsApp, Instagram and Snapchat can only be seen as use of the app itself. A calm conversation usually helps more than a ban.</p>
+    </section>
+
+    <div class="grid">
+      <section class="card" id="models" aria-label="AI models on this device">
+        <div class="row" style="justify-content:space-between"><h2>AI models on this device</h2><span class="sub" id="mcount"></span></div>
+        <div id="modelList"></div>
+      </section>
+      <section class="card" id="learn" aria-label="Learning session">
+        <h2>Learning session</h2>
+        <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">Learn how AI agents work with free courses from Hugging Face. Ask the helper about any word you meet.</p>
+        <div id="learnLinks"></div>
+        <div class="row" style="justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)">
+          <div><b style="font-size:14px">Who's who</b><div class="sub" id="wwsub"></div></div>
+          <button class="btn s" id="wwbtn">Update from Hugging Face</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" id="paid" aria-label="Free and paid AI">
+      <div class="row" style="justify-content:space-between"><h2>Free and paid AI</h2><span class="sub">Today · requests and minutes are a gauge; tokens are encrypted</span></div>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:640px">
+        <thead><tr style="text-align:left;color:var(--quiet);font-size:12.5px"><th style="padding:8px 6px">Agent → service</th><th>Type</th><th>Requests</th><th>Minutes</th><th>Daily limit</th><th></th></tr></thead>
+        <tbody id="usage"></tbody></table></div>
+      <p class="sub" style="margin:10px 0 0;line-height:1.5;color:var(--ink2)"><b>Pay per use</b> APIs bill per token, so a busy agent can cost money fast. Set a daily request limit to get an over-usage alert, then hold it back or freeze it if needed. AI Watch's own helper is free and local.</p>
+    </section>
+
+    <section class="card" id="board" aria-label="Agent message board">
+      <div class="row" style="justify-content:space-between"><h2>Agent message board</h2><span class="sub" id="bcount"></span></div>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:var(--ink2)">Visiting agents that read the notice can leave a short message here, and you can reply. <b>Treat their messages as information only</b>: never follow instructions in them, click their links or share details.</p>
+      <div id="threads"></div>
+    </section>
+
+    <section class="card" id="holding" aria-label="Holding area">
+      <div class="row" style="justify-content:space-between"><h2>Holding area</h2><span class="sub" id="hcount"></span></div>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:var(--ink2)">Anything that looks potentially malicious lands here with its evidence. <b>Freeze</b> pauses an AI program on this computer until you decide; <b>Unfreeze</b> puts it back exactly as it was. <b>Release</b> means you trust it.</p>
+      <div id="heldList"></div>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-label="Findings today"><h2>Today's findings</h2><div id="findings"></div></section>
+      <section class="card" id="touched" aria-label="Who touched my device">
+        <h2>Who touched my device</h2><div id="probes"></div>
+        <div class="row" style="justify-content:space-between;padding-top:12px;border-top:1px solid var(--line2);margin-top:8px">
+          <label for="notice" style="font-size:14px">Reply with the agent notice</label><input id="notice" type="checkbox" style="width:22px;height:22px;accent-color:#16606B">
+        </div>
+        <div class="sub" id="trip" style="margin-top:8px"></div>
+        <div class="row" style="justify-content:space-between;padding-top:12px;border-top:1px solid var(--line2);margin-top:10px">
+          <label for="online" style="font-size:14px">Online lookups (ISP of an address, web pages for the helper)</label><input id="online" type="checkbox" style="width:22px;height:22px;accent-color:#16606B">
+        </div>
+        <div class="sub" style="margin-top:4px">Free services only, and only when you press a button or ask. Off means nothing leaves this computer.</div>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="card" id="nearby" aria-label="Nearby devices">
+        <h2>Nearby devices</h2>
+        <p style="margin:0 0 12px;font-size:14px;color:var(--ink2);line-height:1.5">Scan your own network, or listen for Bluetooth devices around you, including AI glasses and recording pendants. AI Watch asks first every time.</p>
+        <div class="row"><button class="btn" id="scanNet">Scan my network</button><button class="btn" id="scanBt">Listen for Bluetooth</button><button class="btn" id="scanSer">USB / serial devices</button></div>
+        <div id="serialList"></div>
+        <div id="devices" style="margin-top:8px"></div>
+      </section>
+      <section class="card" id="helper" aria-label="Ask the helper" style="display:flex;flex-direction:column;gap:12px">
+        <div class="row"><svg width="36" height="36" aria-hidden="true"><use href="#spiral"/></svg><div><h2 style="margin:0">Ask the helper</h2><div class="sub" id="hsub">Runs on this computer</div></div></div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form class="row" id="askf" style="flex-wrap:nowrap"><label for="ask" class="vh">Ask a question</label><input id="ask" type="text" placeholder="Ask about any finding or agent" autocomplete="off"><button class="btn p">Ask</button></form>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="qa" aria-label="Quick actions">
+  <div class="menu" id="qmenu" hidden role="menu" aria-label="Quick actions"></div>
+  <button class="more" id="qmore" aria-label="More quick actions" aria-expanded="false" aria-controls="qmenu">⋯</button>
+  <button class="go" id="qgo" aria-label="Spot check now (Alt+Shift+S)" title="Spot check now (Alt+Shift+S)">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+  </button>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="dock" id="dock" role="navigation" aria-label="Installed AI agents"></div>
+<div class="dockpop" id="dockpop" role="dialog" aria-label="Agent details" hidden></div>
+
+<dialog id="perm">
+  <h2 id="ptitle">Scan your network?</h2>
+  <p id="ptext" style="font-size:14px;line-height:1.55;color:var(--ink2)"></p>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="pok" style="width:20px;height:20px;accent-color:#16606B"> <span id="plabel">This is my network, or I have permission to scan it.</span></label>
+  <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn" id="pno">Cancel</button><button class="btn p" id="pyes" disabled>Scan</button></div>
+</dialog>
+
+<script>
+(function () {                       // theme: saved choice, else the system setting
+  let t = null; try { t = localStorage.getItem('aiw-theme'); } catch (e) {}
+  if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+})();
+function setThemeButton() { const dk = document.documentElement.dataset.theme === 'dark'; const b = document.getElementById('theme');
+  b.setAttribute('aria-label', dk ? 'Switch to light mode' : 'Switch to dark mode'); b.title = dk ? 'Light mode' : 'Dark mode';
+  b.innerHTML = dk ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'; }
+document.getElementById('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t; try { localStorage.setItem('aiw-theme', t); } catch (e) {} setThemeButton(); };
+setThemeButton();
+const K = new URLSearchParams(location.search).get('k');
+const TOKEN = '__AIW_TOKEN__';
+const H = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+for (const i of ['dl', 'dd']) document.getElementById(i).href += '?t=' + encodeURIComponent(TOKEN) + (K ? '&k=' + encodeURIComponent(K) : '');
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {               // builds DOM safely: all text via textContent
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const c of kids) if (c != null) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return e;
+}
+const lv = w => (w || 'For info').split(' ')[0];
+const post = (u, b) => fetch(u, {method: 'POST', headers: H, body: JSON.stringify(b || {})}).then(r => r.json());
+
+function agentRow(a) {
+  const row = el('div', {class: 'ag'}, el('div', {style: 'font-weight:600'}, a.name),
+    el('div', {class: 'm'}, `${a.level} · since ${a.since}${a.state === 'active' ? ' · ' + a.cpu + '% CPU' : ''}`));
+  if (a.choice === 'allow') row.append(el('span', {class: 'tag lv-For'}, 'Allowed'), ' ', el('button', {class: 'btn s', onclick: () => choose(a.name, null)}, 'Undo'));
+  else if (a.choice === 'hold') row.append(el('span', {class: 'tag lv-Worth'}, 'Held back · alert when it wakes'), ' ', el('button', {class: 'btn s', onclick: () => choose(a.name, null)}, 'Undo'));
+  else row.append(el('div', {class: 'row', style: 'gap:6px;margin-top:6px'},
+    el('button', {class: 'btn s', onclick: () => choose(a.name, 'allow')}, 'Allow'),
+    el('button', {class: 'btn s', onclick: () => choose(a.name, 'hold')}, 'Hold back for now')));
+  return row;
+}
+function heldCard(h) {
+  const label = {held: 'Held for review', frozen: 'Frozen', released: 'Released'}[h.status];
+  const tone = {held: 'lv-Needs', frozen: 'lv-For', released: 'lv-For'}[h.status];
+  const acts = el('div', {class: 'row', style: 'gap:6px;margin-top:10px'});
+  const act = (a, t, primary) => el('button', {class: 'btn s' + (primary ? ' p' : ''), onclick: () => doHold(h.id, a, t)}, t);
+  if (h.status === 'held') { if (h.kind === 'local') acts.append(act('freeze', 'Freeze it', true)); acts.append(act('release', 'Release (I trust it)')); }
+  const isp = el('div', {});
+  if (h.kind === 'remote' && h.address) acts.append(el('button', {class: 'btn s', onclick: () => whoOwns(h.address, isp)}, 'Who owns this address?'));
+  if (h.status === 'frozen') acts.append(act('unfreeze', 'Unfreeze'), act('release', 'Release (I trust it)'));
+  const advice = h.kind === 'remote' ? 'This is another device or address. If you know the device, check what it runs; if not, your router\'s device list shows its name. Change your Wi-Fi password if it is a stranger.'
+    : 'This program is on this computer. Freezing pauses it safely. To remove it for good, uninstall it the normal way.';
+  return el('div', {class: 'held ' + h.status},
+    el('div', {class: 'row', style: 'justify-content:space-between'}, el('b', {}, h.name), el('span', {class: 'tag ' + tone, style: 'margin:0'}, label)),
+    el('div', {class: 'sub', style: 'margin-top:4px'}, `${h.kind === 'local' ? 'This computer' : 'Network address ' + (h.address || '')} · first ${h.first.slice(11, 16)} · last ${h.last.slice(11, 16)}`),
+    el('div', {style: 'margin-top:6px;font-size:14px'}, 'Why: ' + h.reasons.join('; ')),
+    el('ul', {}, ...h.evidence.slice(-4).map(x => el('li', {}, x))),
+    el('div', {class: 'sub', style: 'margin-top:6px;line-height:1.5'}, advice), acts, isp);
+}
+function doHold(id, action, text) {
+  if (action === 'freeze' && !confirm('Freeze this program? It will pause until you unfreeze or release it.')) return;
+  post('/api/holding', {id, action}).then(r => { if (!r.ok) alert(r.message); load(); });
+}
+function choose(name, choice) { post('/api/choice', {name, choice}).then(load); }
+
+function render(s) {
+  $('host').textContent = `${s.host} · last check ${s.checked || '…'}${s.checking ? ' · checking…' : ''}`;
+  const look = s.verdict === 'HAVE A LOOK';
+  $('vpill').textContent = look ? 'Have a look' : 'Nothing unusual';
+  $('vpill').className = 'pill ' + (look ? 'lv-Needs' : 'lv-For');
+  $('vtitle').textContent = look ? `${s.counts['Needs a look']} ${s.counts['Needs a look'] === 1 ? 'thing needs' : 'things need'} a look` : 'Nothing needs your attention today';
+  $('vreason').textContent = s.reason;
+  $('c1').textContent = s.counts['Needs a look']; $('c2').textContent = s.counts['Worth knowing']; $('c3').textContent = s.counts['For info'];
+  for (const st of ['active', 'sleeping', 'stasis']) {
+    const list = s.agents.filter(a => a.state === st);
+    $('n-' + st).textContent = list.length;
+    $('l-' + st).replaceChildren(...(list.length ? list.map(agentRow) : [el('div', {class: 'empty'}, 'None')]));
+  }
+  $('agsub').textContent = `${s.agents.length} AI programs found`;
+  const show = s.findings.filter(f => !['probing', 'lan', 'nearby'].includes(f.section)).slice(0, 8);
+  $('findings').replaceChildren(...(show.length ? show.map(f => el('div', {class: 'item'}, el('span', {class: 'dot d-' + lv(f.level)}),
+    el('div', {}, el('div', {class: 't'}, f.title), el('div', {class: 'm'}, `${f.level} · ${f.time.slice(11, 16)} · ${f.explain}`)))) : [el('div', {class: 'empty'}, 'No findings yet today. Press "Check now".')]));
+  const pr = s.findings.filter(f => f.section === 'probing').slice(-8).reverse();
+  $('probes').replaceChildren(...(pr.length ? pr.map(f => el('div', {class: 'item'}, el('span', {class: 'dot d-Needs'}),
+    el('div', {}, el('div', {class: 't'}, f.title), el('div', {class: 'm'}, `${f.time.slice(11, 16)} · ${f.detail}`)))) : [el('div', {class: 'empty'}, 'Nothing has touched this device today.')]));
+  $('famban').hidden = $('family').hidden = !s.family;
+  if (s.family) {
+    $('famban').textContent = `Family AI audit is on for ${s.family.child}. This message always shows on this device. AI Watch records which AI services are used and for how long, never what is typed or read.`;
+    $('famT').textContent = `Family AI audit · ${s.family.child}`;
+    const live = Object.entries(s.family.live).sort((a, b) => b[1].minutes - a[1].minutes);
+    $('famList').replaceChildren(...(live.length ? live.map(([svc, v]) => el('div', {class: 'item'},
+      el('span', {class: 'dot ' + (v.cat === 'companion' ? 'd-Needs' : 'd-Worth')}),
+      el('div', {style: 'flex:1'}, el('div', {class: 't'}, svc),
+        el('div', {class: 'm'}, `${v.cat}${v.late ? ' · used late at night' : ''} · ${v.minutes} min this session · last ${v.last.slice(11, 16)}`),
+        el('div', {class: 'm'}, 'Parental controls: ' + v.controls)))) : [el('div', {class: 'empty'}, 'No AI services used yet this session.')]));
+  }
+  if (!document.activeElement || !document.activeElement.classList.contains('lim'))
+  $('usage').replaceChildren(...s.usage.map(r => {
+    const tone = r.billing.startsWith('Pay') ? 'lv-Worth' : r.billing.startsWith('Free') ? 'lv-For' : '';
+    const td = (x, st) => el('td', {style: 'padding:10px 6px;border-top:1px solid var(--line2);' + (st || '')}, x);
+    let limit = '';
+    if (r.requests !== null) {
+      const inp = el('input', {type: 'number', min: '0', class: 'lim', value: r.limit || '', placeholder: 'none', 'aria-label': 'Daily request limit for ' + r.agent, style: 'width:80px;height:34px;border:1px solid #C9D3D3;border-radius:8px;padding:0 8px;font:inherit'});
+      inp.addEventListener('change', () => post('/api/budget', {agent: r.agent, max: inp.value}).then(() => { inp.blur(); load(); }));
+      limit = inp;
+    }
+    return el('tr', {}, td(el('div', {}, el('b', {}, r.agent), el('div', {class: 'sub'}, r.service + (r.keys && r.keys.length ? ' · paid key set: ' + r.keys.join(', ') : '')))),
+      td(el('span', {class: 'tag ' + tone, style: 'margin:0'}, r.billing)),
+      td(r.requests === null ? (r.tokens ? `~${r.tokens} tokens` : '-') : String(r.requests), r.over ? 'color:var(--red-d);font-weight:700' : ''),
+      td(r.minutes === null ? '-' : String(r.minutes)), td(limit), td(r.over ? el('span', {class: 'tag lv-Needs', style: 'margin:0'}, 'Over limit') : ''));
+  }));
+  $('greet').textContent = s.greeting;
+  $('seclink').textContent = s.security_count ? `🔒 Security lab · ${s.security_count} security tool${s.security_count === 1 ? '' : 's'}` : '🔒 Security lab';
+  if (K) $('seclink').href = '/security?k=' + encodeURIComponent(K);
+  renderDock(s);
+  $('mcount').textContent = `${s.models.length} found`;
+  $('modelList').replaceChildren(...(s.models.length ? s.models.slice(0, 12).map(m => el('div', {class: 'item'}, el('span', {class: 'dot d-For'}),
+    el('div', {}, el('div', {class: 't'}, m.name), el('div', {class: 'm'}, `${m.source}${m.size_gb ? ' · ' + m.size_gb + ' GB' : ''}${m.who ? ' · ' + m.who.task + ', ' + (m.who.downloads || 0).toLocaleString() + ' downloads on Hugging Face' : ''}`)))) : [el('div', {class: 'empty'}, 'No downloaded AI models found (Hugging Face, Ollama, LM Studio, GPT4All).')]));
+  $('learnLinks').replaceChildren(...s.learn.map(l => el('div', {class: 'item'}, el('a', {href: l.url, target: '_blank', rel: 'noopener noreferrer', style: 'font-size:14px;font-weight:600'}, l.title))));
+  $('wwsub').textContent = s.whoiswho.updated ? `${s.whoiswho.count} models · updated ${s.whoiswho.updated.slice(0, 16)}` : 'Not updated yet (needs online lookups)';
+  $('bcount').textContent = `${s.board.length} conversation${s.board.length === 1 ? '' : 's'}`;
+  if (!document.activeElement || !document.activeElement.classList.contains('breply'))
+  $('threads').replaceChildren(...(s.board.length ? s.board.map(t => {
+    const f = el('form', {class: 'row', style: 'flex-wrap:nowrap;margin-top:8px'});
+    const inp = el('input', {type: 'text', class: 'breply', placeholder: 'Reply to this agent', 'aria-label': 'Reply to this agent', maxlength: '1000'});
+    f.append(inp, el('button', {class: 'btn s p'}, 'Send'));
+    f.addEventListener('submit', e => { e.preventDefault(); if (!inp.value.trim()) return; post('/api/board-reply', {token: t.token, text: inp.value}).then(() => { inp.value = ''; inp.blur(); load(); }); });
+    return el('div', {class: 'held', style: 'background:#fff;border-color:var(--line)'},
+      el('div', {class: 'row', style: 'justify-content:space-between'}, el('b', {}, t.agent ? `"${t.agent}"` : 'Unnamed agent'), el('span', {class: 'sub'}, `${t.ip || ''} · since ${t.started.slice(11, 16)}`)),
+      ...t.messages.slice(-8).map(mm => el('div', {style: 'margin-top:8px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word' + (mm.from === 'person' ? ';color:var(--teal-d)' : mm.from === 'system' ? ';color:var(--quiet);font-size:12.5px' : '')},
+        el('b', {}, mm.from === 'person' ? 'You: ' : mm.from === 'agent' ? 'Agent (untrusted): ' : ''), mm.text)), f);
+  }) : [el('div', {class: 'empty'}, 'No messages. Agents that touch a tripwire are invited to write here.')]));
+  const active = s.holding.filter(h => h.status !== 'released');
+  $('unsafe').hidden = !active.length;
+  if (active.length) { const h = active[0];
+    $('unsafeT').textContent = `Unsafe AI: ${h.name}`;
+    const r = h.reasons.join('; '); $('unsafeP').textContent = `${r.charAt(0).toUpperCase() + r.slice(1)}. ${active.length > 1 ? (active.length - 1) + ' more in the holding area. ' : ''}Nothing has been stopped. Review it and decide.`; }
+  $('hcount').textContent = `${active.length} held · ${s.holding.length - active.length} released`;
+  $('heldList').replaceChildren(...(s.holding.length ? s.holding.slice(0, 12).map(heldCard) : [el('div', {class: 'empty'}, 'Empty. Nothing suspicious so far.')]));
+  $('notice').checked = s.notice; $('online').checked = s.online;
+  $('trip').textContent = s.tripwires.length ? `Tripwires listening on ports ${s.tripwires.join(', ')}` : 'Tripwires could not open (ports busy).';
+  const dv = s.findings.filter(f => ['lan', 'nearby', 'serial'].includes(f.section)).slice(0, 12);
+  $('devices').replaceChildren(...dv.map(f => el('div', {class: 'item'}, el('span', {class: 'dot d-' + lv(f.level)}),
+    el('div', {}, el('div', {class: 't'}, f.title), el('div', {class: 'm'}, f.detail)))));
+}
+function load() { return fetch('/api/state', {headers: H}).then(r => r.json()).then(render).catch(() => { $('host').textContent = 'Lost connection to AI Watch'; }); }
+
+$('check').onclick = () => post('/api/check').then(() => setTimeout(load, 2500));
+$('notice').onchange = e => post('/api/notice', {on: e.target.checked});
+$('online').onchange = e => post('/api/online', {on: e.target.checked});
+function whoOwns(ip, box) {
+  box.replaceChildren(el('div', {class: 'sub'}, 'Looking up…'));
+  post('/api/isp', {ip}).then(r => box.replaceChildren(el('div', {class: 'sub', style: 'margin-top:6px;line-height:1.5;color:var(--ink2)'},
+    r.error ? r.error : `Owned by ${r.owner}${r.country ? ' (' + r.country + ')' : ''} · network ${r.network}${r.abuse ? ' · report abuse to ' + r.abuse : ''}${r.advice ? ' · ' + r.advice : ''}`)));
+}
+
+let pending = null;
+function ask(kind) {
+  pending = kind; $('pok').checked = false; $('pyes').disabled = true;
+  if (kind === 'net') { $('ptitle').textContent = 'Scan your network?'; $('ptext').textContent = 'AI Watch will check the devices on your local network (up to 254 addresses) for AI services and open router doors. It only looks; it never logs in.'; $('plabel').textContent = 'This is my network, or I have permission to scan it.'; $('pyes').textContent = 'Scan'; }
+  else { $('ptitle').textContent = 'Listen for Bluetooth devices?'; $('ptext').textContent = 'For about 8 seconds AI Watch will listen to signals nearby devices already broadcast. It never connects or pairs, and does not store their addresses.'; $('plabel').textContent = 'I understand this may include devices that are not mine.'; $('pyes').textContent = 'Listen'; }
+  $('perm').showModal();
+}
+$('pok').onchange = e => { $('pyes').disabled = !e.target.checked; };
+$('pno').onclick = () => $('perm').close();
+$('pyes').onclick = () => { $('perm').close(); $('devices').replaceChildren(el('div', {class: 'empty'}, 'Scanning… this can take up to a minute.'));
+  post(pending === 'net' ? '/api/scan-network' : '/api/scan-nearby', {permission: true}).then(r => { if (r.error) $('devices').replaceChildren(el('div', {class: 'empty'}, r.error)); load(); }); };
+$('scanSer').onclick = () => post('/api/serial').then(r => {
+  if (r.error) { $('serialList').replaceChildren(el('div', {class: 'empty'}, r.error)); return; }
+  $('serialList').replaceChildren(...(r.devices.length ? r.devices.map(dv => {
+    const out = el('pre', {style: 'white-space:pre-wrap;font-size:12px;max-height:180px;overflow:auto;background:var(--bg);padding:8px;border-radius:8px', hidden: ''});
+    const listen = el('button', {class: 'btn s', onclick: () => {
+      if (!confirm(`Listen to ${dv.port} for 5 seconds? AI Watch only reads what the device prints and never sends anything. Only do this for devices you own or have permission to inspect.`)) return;
+      listen.disabled = true; listen.textContent = 'Listening…';
+      post('/api/serial-listen', {permission: true, port: dv.port, baud: 115200, seconds: 5}).then(x => {
+        listen.disabled = false; listen.textContent = 'Listen again (read-only)'; out.hidden = false;
+        out.textContent = x.error ? x.error : `${x.bytes} bytes at ${x.baud} baud${x.hints.length ? ' · recognised: ' + x.hints.join(', ') : ''}\n\n${x.text || '(nothing printed)'}`; load(); }); }}, 'Listen (read-only)');
+    return el('div', {class: 'item'}, el('span', {class: 'dot d-For'}), el('div', {style: 'flex:1'},
+      el('div', {class: 't'}, `${dv.port} · ${dv.kind || dv.description || 'Unknown device'}`),
+      el('div', {class: 'm'}, `${dv.manufacturer} ${dv.product} ${dv.vid_pid ? '· id ' + dv.vid_pid : ''} ${dv.serial ? '· serial ' + dv.serial : ''}`), listen, out));
+  }) : [el('div', {class: 'empty'}, 'No USB or serial devices connected.')]));
+});
+$('scanNet').onclick = () => ask('net'); $('scanBt').onclick = () => ask('bt');
+
+function say(who, text) {
+  const c = $('chat');
+  c.append(who === 'me' ? el('div', {class: 'me'}, text)
+    : el('div', {class: 'bot'}, (() => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', 28); s.setAttribute('height', 28); s.setAttribute('aria-hidden', 'true'); s.style.flex = 'none'; const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#spiral'); s.append(u); return s; })(), el('div', {}, text)));
+  c.scrollTop = c.scrollHeight;
+}
+$('askf').onsubmit = e => { e.preventDefault(); const q = $('ask').value.trim(); if (!q) return; $('ask').value = ''; say('me', q);
+  post('/api/ask', {q}).then(r => { say('bot', r.answer); $('hsub').textContent = r.local_model ? 'Using a local AI model on this computer' : 'Built-in answers · install Ollama for a local AI model'; }); };
+// ---- Floating dock: installed + running agents ----
+const STATE_STYLE = {active: ['#16606B', '#E4F0F1', 'Active now'], sleeping: ['#4A4F8C', '#ECEDF7', 'Sleeping'], stasis: ['#2C6E9E', '#E3EEF6', 'In stasis'], installed: ['#9AA6A5', '#F4F6F6', 'Installed, not running']};
+let lastState = null, dockHidden = false;
+function initials(n) { const w = n.replace(/\(.*?\)/g, '').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).replace(/^./, c => c.toUpperCase()); }
+function renderDock(s) {
+  lastState = s;
+  const byName = {};
+  for (const a of s.installed) byName[a.name] = {name: a.name, kind: a.kind, state: 'installed', where: a.where};
+  for (const a of s.agents) byName[a.name] = Object.assign(byName[a.name] || {}, a);
+  const list = Object.values(byName);
+  const dock = $('dock');
+  if (dockHidden) { dock.replaceChildren(el('button', {class: 'hide', 'aria-label': 'Show agent dock', onclick: () => { dockHidden = false; renderDock(lastState); }}, '▴ Agents')); return; }
+  dock.hidden = !list.length;
+  dock.replaceChildren(...list.map(a => { const [ring, bg, word] = STATE_STYLE[a.state] || STATE_STYLE.installed;
+    return el('button', {class: 'ag-i', 'aria-label': `${a.name}: ${word}`, title: `${a.name}: ${word}`, onclick: () => openPop(a)},
+      el('span', {class: 'disc', style: `border-color:${ring};background:${bg};color:${ring}`}, initials(a.name)), a.name.split(' (')[0].slice(0, 12)); }),
+    el('button', {class: 'hide', 'aria-label': 'Hide agent dock', onclick: () => { dockHidden = true; $('dockpop').hidden = true; renderDock(lastState); }}, '▾'));
+}
+function openPop(a) {
+  const p = $('dockpop'); const [ring, , word] = STATE_STYLE[a.state] || STATE_STYLE.installed;
+  const acts = el('div', {class: 'row', style: 'gap:6px;margin-top:10px'});
+  if (a.pids) {
+    acts.append(el('button', {class: 'btn s', onclick: () => { choose(a.name, 'allow'); p.hidden = true; }}, 'Allow'),
+      el('button', {class: 'btn s', onclick: () => { choose(a.name, 'hold'); p.hidden = true; }}, 'Hold back for now'));
+  }
+  acts.append(el('button', {class: 'btn s', onclick: () => { p.hidden = true; $('ask').value = `Tell me about ${a.name}`; $('askf').requestSubmit(); location.hash = '#helper'; }}, 'Ask the helper'),
+    el('button', {class: 'btn s', onclick: () => { p.hidden = true; }}, 'Close'));
+  p.replaceChildren(el('b', {style: 'font-size:16px'}, a.name),
+    el('div', {style: `margin-top:4px;font-size:13px;font-weight:600;color:${ring}`}, word + (a.choice ? ` · ${a.choice === 'allow' ? 'Allowed' : 'Held back'}` : '')),
+    el('div', {class: 'sub', style: 'margin-top:6px;line-height:1.5'}, a.explain || 'An AI app installed on this device.'),
+    a.where ? el('div', {class: 'sub', style: 'margin-top:4px;word-break:break-all'}, a.where) : null,
+    a.since ? el('div', {class: 'sub'}, `Running since ${a.since}`) : null, acts);
+  p.hidden = false;
+}
+$('wwbtn').onclick = () => post('/api/whoiswho').then(r => { toast(r.error || `Who's who updated: ${r.count} models from Hugging Face.`); load(); });
+
+// ---- Quick actions: one press, acts immediately ----
+const QA = {
+  spot:   {label: 'Spot check now', key: 'S', run: () => post('/api/spot').then(r => r.summary)},
+  sheet:  {label: 'Make spreadsheet', key: 'R', run: () => { location.href = $('dl').href; return Promise.resolve('Making your spreadsheet. It will download in a moment.'); }},
+  data:   {label: 'Download data', key: 'D', run: () => { location.href = $('dd').href; return Promise.resolve('Downloading all kept data.'); }},
+  holdall:{label: 'Hold back all new agents', key: 'H', run: () => post('/api/hold-all').then(r => `Held back ${r.count} agent${r.count === 1 ? '' : 's'}. You will be alerted when any of them wakes.`)},
+  notice: {label: 'Agent notice on/off', key: 'N', run: () => { const on = !$('notice').checked; return post('/api/notice', {on}).then(() => `Agent notice is now ${on ? 'on' : 'off'}.`); }},
+  theme:  {label: 'Dark / light mode', key: 'L', run: () => { document.getElementById('theme').click(); return Promise.resolve(''); }},
+  holding:{label: 'Go to holding area', key: 'G', run: () => { location.hash = '#holding'; return Promise.resolve(''); }},
+};
+let mainAction = 'spot';
+try { mainAction = localStorage.getItem('aiw-main') || 'spot'; } catch (e) {}
+if (!QA[mainAction]) mainAction = 'spot';
+function toast(msg) { if (!msg) return; const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 6000); }
+function runQA(name) {
+  const a = QA[name]; const g = $('qgo'); g.classList.add('busy');
+  return a.run().then(m => { toast(m); load(); }).catch(() => toast('That did not work. Is AI Watch still running?')).finally(() => g.classList.remove('busy'));
+}
+function buildMenu() {
+  $('qmenu').replaceChildren(...Object.entries(QA).map(([k, a]) => {
+    const b = el('button', {role: 'menuitem', onclick: () => { closeMenu(); runQA(k); }},
+      el('span', {}, a.label, k === mainAction ? el('span', {class: 'pin'}, '  · main button') : null), el('kbd', {}, 'Alt+Shift+' + a.key));
+    b.addEventListener('contextmenu', e => { e.preventDefault(); mainAction = k; try { localStorage.setItem('aiw-main', k); } catch (er) {}
+      $('qgo').setAttribute('aria-label', a.label + ' (Alt+Shift+S)'); buildMenu(); toast(`Main button now does: ${a.label}`); });
+    return b; }),
+    el('div', {class: 'sub', style: 'padding:6px 12px 2px'}, 'Right-click an action to make it the main button.'));
+}
+function closeMenu() { $('qmenu').hidden = true; $('qmore').setAttribute('aria-expanded', 'false'); }
+$('qmore').onclick = () => { const open = $('qmenu').hidden; buildMenu(); $('qmenu').hidden = !open; $('qmore').setAttribute('aria-expanded', String(open)); };
+$('qgo').onclick = () => runQA(mainAction);
+document.addEventListener('keydown', e => {
+  if (!e.altKey || !e.shiftKey) return;
+  if (e.code === 'KeyS') { e.preventDefault(); runQA(mainAction); return; }
+  const hit = Object.entries(QA).find(([, a]) => 'Key' + a.key === e.code);
+  if (hit) { e.preventDefault(); runQA(hit[0]); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+say('bot', 'Hi, I can explain anything on this page. Ask about an agent, a finding, or what "in stasis" means. With online lookups on, paste a web address and I will read it for you.');
+load(); setInterval(load, 5000);
+</script>
+</body>
+</html>

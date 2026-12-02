@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>AI Watch</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><img src="icon32.png" alt="" width="22" height="22"><b>AI Watch</b><span id="when"></span></header>
+  <div id="verdict" class="verdict">Connecting to AI Watch…</div>
+  <div class="counts"><div class="c r"><b id="c1">–</b>Needs a look</div><div class="c a"><b id="c2">–</b>Worth knowing</div><div class="c t"><b id="c3">–</b>For info</div></div>
+  <div class="grid">
+    <button id="spot" class="primary">⚡ Spot check</button>
+    <button id="holdall">Hold back all new agents</button>
+    <button id="notice">Agent notice: …</button>
+    <button id="sheet">Make spreadsheet</button>
+    <button id="data">Download data</button>
+    <button id="dash">Open dashboard</button>
+    <button id="sec">🔒 Security lab</button>
+  </div>
+  <p id="msg" role="status"></p>
+  <p class="foot">Talks only to AI Watch on this computer (127.0.0.1:8765). Start it with <code>python ai_watch.py --ui</code>.</p>
+  <script src="popup.js"></script>
+</body>
+</html>

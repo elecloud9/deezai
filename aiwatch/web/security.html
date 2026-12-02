@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Watch · Security lab</title>
+<style>
+:root{--bg:#0F1719;--panel:#162124;--line:#26363A;--ink:#E6EEEE;--quiet:#9DB0B0;--teal:#3FB4C2;--red:#F0857A;--amb:#F2B45C;--ok:#7FD1A8}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button,input{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 60px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:26px}h2{margin:0 0 12px;font-size:17px}
+.sub{font-size:13px;color:var(--quiet)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+.btn{height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#1D2B2F;color:var(--ink);cursor:pointer}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#06242A;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px}
+td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top;word-break:break-word}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.t-red{background:#3A1F1C;color:var(--red)}.t-amb{background:#3A2E18;color:var(--amb)}.t-ok{background:#183126;color:var(--ok)}
+.lock{max-width:420px;margin:12vh auto;text-align:center}
+.lock input{width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:#0B1214;color:var(--ink);padding:0 14px;margin:14px 0}
+code{font-size:12.5px;color:#BFD6D6}
+.vi{height:40px;border-radius:10px;border:1px solid var(--line);background:#0B1214;color:var(--ink);padding:0 10px;min-width:0}
+.btn.s{height:32px;padding:0 10px;font-size:12.5px}
+.empty{color:var(--quiet);font-size:14px}
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#3FB4C2" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+  <h1 style="margin-top:10px">Security lab</h1>
+  <p class="sub" id="lockMsg">Security tools, CVE watch and agency resources, kept apart from the everyday dashboard.</p>
+  <form id="lockForm"><label for="code" style="position:absolute;left:-9999px">Passcode</label>
+    <input id="code" type="password" autocomplete="current-password" placeholder="Passcode">
+    <button class="btn p" style="width:100%">Unlock</button></form>
+  <p class="sub" id="lockErr" role="alert"></p>
+  <p class="sub"><a href="/">Back to the dashboard</a></p>
+</div>
+
+<div class="wrap" id="lab" hidden>
+  <header>
+    <div><div class="sub">AI Watch</div><h1>Security lab</h1></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">Dashboard</a><button class="btn" id="lockBtn">Lock</button></div>
+  </header>
+
+  <section class="card"><h2>Security agents on this device</h2><div id="agents"></div>
+    <p class="sub">Network scanners and hacking tools (including AI-driven ones such as PentestGPT). Fine if you are using them; worth a look if not.</p></section>
+
+  <section class="card" id="vault">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">Key repository and password vault</h2>
+      <div style="display:flex;gap:8px" id="vaultTools" hidden><button class="btn" id="vBackup">Download encrypted backup</button><button class="btn" id="vLock">Lock vault</button></div></div>
+    <p class="sub">Encrypted on this computer (AES-256-GCM, scrypt). Only works from this computer, locks itself after 10 minutes, and is never included in exports or shown to the helper.</p>
+    <form id="vUnlock" style="display:flex;gap:8px;flex-wrap:wrap;max-width:560px"><label for="vpw" style="position:absolute;left:-9999px">Vault master password</label>
+      <input id="vpw" type="password" autocomplete="current-password" placeholder="Vault master password" style="flex:1;min-width:220px;height:42px;border-radius:10px;border:1px solid var(--line);background:#0B1214;color:var(--ink);padding:0 12px">
+      <button class="btn p" id="vUnlockBtn">Unlock vault</button></form>
+    <p class="sub" id="vMsg" role="status"></p>
+    <div id="vBody" hidden>
+      <form id="vAdd" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:8px 0 14px">
+        <select id="vType" aria-label="Entry type" style="height:40px;border-radius:10px;background:#0B1214;color:var(--ink);border:1px solid var(--line)"><option value="api_key">API key</option><option value="password">Password</option><option value="note">Secure note</option></select>
+        <input id="vName" placeholder="Name (e.g. Cursor agent key)" aria-label="Name" class="vi">
+        <input id="vUser" placeholder="Username (passwords)" aria-label="Username" class="vi">
+        <input id="vAgent" placeholder="Used by agent (optional)" aria-label="Used by agent" class="vi">
+        <input id="vSecret" type="password" placeholder="Secret / key" aria-label="Secret" class="vi" autocomplete="off">
+        <div style="display:flex;gap:8px"><button type="button" class="btn" id="vGen">Generate</button><button class="btn p">Add</button></div>
+      </form>
+      <div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Type</th><th>Provider / user</th><th>Secret</th><th>Age</th><th>Used by</th><th></th></tr></thead><tbody id="vRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">CVE watch</h2>
+      <button class="btn p" id="cveBtn">Check installed AI software now</button></div>
+    <p class="sub" id="cveSub">Searches NIST's NVD and CISA's Known Exploited Vulnerabilities for the AI software on this computer. Needs online lookups (switch on the dashboard).</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Product</th><th>CVE</th><th>CVSS</th><th>Published</th><th>Summary</th></tr></thead><tbody id="cves"></tbody></table></div>
+  </section>
+
+  <section class="card"><h2>Prober handshakes and agent traffic</h2>
+    <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Event</th><th>Handshake details</th></tr></thead><tbody id="probes"></tbody></table></div></section>
+
+  <div class="grid">
+    <section class="card"><h2>OWASP Top 10 for LLM Applications</h2><table><tbody id="owasp"></tbody></table></section>
+    <section class="card"><h2>Agency and standards resources</h2><div id="links"></div></section>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let TOK = null;
+function el(tag, attrs, ...kids) { const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const c of kids) if (c != null) e.append(c instanceof Node ? c : document.createTextNode(String(c))); return e; }
+const K = new URLSearchParams(location.search).get('k');
+const TOKEN = '__AIW_TOKEN__';
+const hdr = () => Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {}, TOK ? {'X-Sec': TOK} : {});
+const api = (u, body) => fetch(u, body === undefined ? {headers: hdr()} : {method: 'POST', headers: hdr(), body: JSON.stringify(body)});
+const td = (...k) => el('td', {}, ...k);
+const safeUrl = u => /^https:\/\//.test(u) ? u : '#';
+
+async function status() {
+  const s = await (await api('/api/sec/status')).json();
+  if (!s.set) { $('lockMsg').textContent = 'Choose a passcode for the Security lab (at least 6 characters). It is stored only as a salted hash on this computer.'; $('lockForm').querySelector('button').textContent = 'Set passcode'; $('code').autocomplete = 'new-password'; }
+  return s;
+}
+$('lockForm').onsubmit = async e => { e.preventDefault(); const code = $('code').value; $('code').value = ''; $('lockErr').textContent = '';
+  const s = await status();
+  if (!s.set) { const r = await (await api('/api/sec/set', {code})).json(); if (!r.ok) { $('lockErr').textContent = r.message; return; } }
+  const r = await (await api('/api/sec/unlock', {code})).json();
+  if (!r.token) { $('lockErr').textContent = r.message; return; }
+  TOK = r.token; $('lock').hidden = true; $('lab').hidden = false; load(); vStatus(); };
+$('lockBtn').onclick = async () => { await api('/api/sec/lock', {}); TOK = null; $('lab').hidden = true; $('lock').hidden = false; };
+
+function renderCve(c) {
+  if (!c) { $('cves').replaceChildren(el('tr', {}, el('td', {colspan: 5, class: 'empty'}, 'Not checked yet.'))); return; }
+  if (c.error) { $('cveSub').textContent = c.error; return; }
+  $('cveSub').textContent = `Checked ${c.checked}. Known exploited (CISA KEV): ${c.kev.length ? c.kev.join(', ') : 'none among these'}.`;
+  const rows = [];
+  for (const [prod, p] of Object.entries(c.products)) {
+    if (p.error) { rows.push(el('tr', {}, td(prod), el('td', {colspan: 4, class: 'empty'}, 'Lookup failed: ' + p.error))); continue; }
+    if (!p.items.length) rows.push(el('tr', {}, td(prod), el('td', {colspan: 4, class: 'empty'}, 'No CVEs found by keyword.')));
+    for (const i of p.items) rows.push(el('tr', {}, td(prod), td(el('a', {href: safeUrl(i.url), target: '_blank', rel: 'noopener noreferrer'}, i.id), i.kev ? el('span', {class: 'tag t-red', style: 'margin-left:6px'}, 'KEV') : null),
+      td(i.score == null ? '-' : el('span', {class: 'tag ' + (i.score >= 9 ? 't-red' : i.score >= 7 ? 't-amb' : 't-ok')}, i.score)), td(i.published), td(i.summary)));
+  }
+  $('cves').replaceChildren(...rows);
+}
+async function load() {
+  const r = await api('/api/sec/data'); if (r.status === 401) { $('lockBtn').click(); return; }
+  const d = await r.json();
+  $('agents').replaceChildren(...(d.agents.length ? d.agents.map(a => el('div', {style: 'padding:8px 0;border-top:1px solid var(--line)'}, el('b', {}, a.name), el('div', {class: 'sub'}, `PID ${a.pid} · ${a.user || ''}`), el('code', {}, a.cmd))) : [el('div', {class: 'empty'}, 'No security tools running now.')]));
+  renderCve(d.cve);
+  $('probes').replaceChildren(...(d.probes.length ? d.probes.map(p => el('tr', {}, td(p.time.slice(5, 16)), td(p.title), td(el('code', {}, p.detail)))) : [el('tr', {}, el('td', {colspan: 3, class: 'empty'}, 'No probes recorded.'))]));
+  $('owasp').replaceChildren(...d.owasp.map(([id, t, how]) => el('tr', {}, td(el('b', {}, id)), td(el('div', {style: 'font-weight:600'}, t), el('div', {class: 'sub'}, 'AI Watch: ' + how)))));
+  $('links').replaceChildren(...d.links.map(([t, u]) => el('div', {style: 'padding:9px 0;border-top:1px solid var(--line)'}, el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, t))));
+}
+$('cveBtn').onclick = async () => { $('cveBtn').disabled = true; $('cveSub').textContent = 'Checking… this takes about a minute (NVD asks for gentle use).';
+  const r = await api('/api/sec/cve', {}); if (r.status === 401) { $('lockBtn').click(); return; }
+  renderCve(await r.json()); $('cveBtn').disabled = false; };
+// ---- vault ----
+const vapi = (act, body) => api('/api/vault/' + act, body || {}).then(r => r.status === 401 ? ($('lockBtn').click(), {}) : r.status === 403 ? {error: 'The vault only works on this computer.'} : r.json());
+async function vStatus() {
+  const s = await vapi('status');
+  if (s.error) { $('vMsg').textContent = s.error; $('vUnlock').hidden = true; return; }
+  if (!s.crypto) { $('vMsg').textContent = 'The vault needs the cryptography package:  pip install cryptography'; $('vUnlock').hidden = true; return; }
+  $('vUnlockBtn').textContent = s.exists ? 'Unlock vault' : 'Create vault';
+  $('vpw').placeholder = s.exists ? 'Vault master password' : 'New master password (12+ characters)';
+  $('vUnlock').hidden = s.unlocked; $('vBody').hidden = !s.unlocked; $('vaultTools').hidden = !s.unlocked;
+  if (s.unlocked) vList();
+}
+$('vUnlock').onsubmit = async e => { e.preventDefault(); const password = $('vpw').value; $('vpw').value = '';
+  const s = await vapi('status'); const r = await vapi(s.exists ? 'unlock' : 'create', {password});
+  $('vMsg').textContent = r.message || r.error || ''; vStatus(); };
+$('vLock').onclick = () => vapi('lock').then(() => { $('vMsg').textContent = 'Vault locked.'; vStatus(); });
+$('vGen').onclick = async () => { const r = await vapi('generate', {length: 20}); $('vSecret').type = 'text'; $('vSecret').value = r.password || ''; };
+$('vAdd').onsubmit = async e => { e.preventDefault();
+  const r = await vapi('add', {type: $('vType').value, name: $('vName').value, username: $('vUser').value, agent: $('vAgent').value, secret: $('vSecret').value});
+  if (r.locked) return vStatus(); $('vMsg').textContent = r.error || `Added: ${r.entry.name}${r.entry.provider ? ' (' + r.entry.provider + ')' : ''}`;
+  for (const i of ['vName', 'vUser', 'vAgent', 'vSecret']) $(i).value = ''; $('vSecret').type = 'password'; vList(); };
+async function vList() {
+  const r = await vapi('list'); if (r.locked) return vStatus();
+  const used = Object.fromEntries((r.usage || []).map(u => [u.id, u.agents]));
+  $('vRows').replaceChildren(...(r.entries.length ? r.entries.map(e => {
+    const sec = el('code', {}, e.masked);
+    const reveal = el('button', {class: 'btn s', onclick: async () => { if (sec.dataset.shown) { sec.textContent = e.masked; delete sec.dataset.shown; reveal.textContent = 'Show'; return; }
+      const x = await vapi('reveal', {id: e.id}); if (x.secret) { sec.textContent = x.secret; sec.dataset.shown = 1; reveal.textContent = 'Hide'; setTimeout(() => { if (sec.dataset.shown) reveal.click(); }, 20000); } }}, 'Show');
+    const copy = el('button', {class: 'btn s', onclick: async () => { const x = await vapi('reveal', {id: e.id}); if (x.secret) { try { await navigator.clipboard.writeText(x.secret); $('vMsg').textContent = 'Copied. Paste it, then copy something else to clear it.'; } catch (er) { $('vMsg').textContent = 'Copy was blocked by the browser; use Show instead.'; } } }}, 'Copy');
+    const del = el('button', {class: 'btn s', onclick: async () => { if (confirm(`Delete "${e.name}" from the vault? This cannot be undone.`)) { await vapi('delete', {id: e.id}); vList(); } }}, 'Delete');
+    const ageTag = e.rotate ? el('span', {class: 'tag t-amb'}, `${e.age_days} d · rotate`) : `${e.age_days ?? 0} d`;
+    return el('tr', {}, td(el('b', {}, e.name), e.env ? el('div', {class: 'sub'}, e.env) : null), td(e.type.replace('_', ' ')),
+      td(e.provider || e.username || '-'), td(sec), td(ageTag), td((used[e.id] || []).join(', ') || e.agent || '-'), td(el('div', {style: 'display:flex;gap:6px;flex-wrap:wrap'}, reveal, copy, del)));
+  }) : [el('tr', {}, el('td', {colspan: 7, class: 'empty'}, 'Empty. Add your AI API keys and passwords above.'))]));
+}
+$('vBackup').onclick = async () => { const r = await vapi('backup'); if (!r.file) return;
+  const a = el('a', {href: 'data:application/octet-stream;base64,' + r.file, download: r.name}); document.body.append(a); a.click(); a.remove(); };
+
+status();
+</script>
+</body>
+</html>

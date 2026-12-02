@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>AI Watch</title><style>body{width:300px;margin:0;padding:12px 14px;font:13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172322;background:#F4F6F6}
+header{display:flex;align-items:center;gap:8px;font-size:15px}header span{margin-left:auto;font-size:11px;color:#5A6867}
+.verdict{margin:10px 0 8px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #E1E6E6;line-height:1.4}
+.verdict.look{background:#FBE9E7;border-color:#F0C9C4;color:#6B231B}
+.counts{display:flex;gap:6px}.c{flex:1;padding:6px 8px;border-radius:8px;font-size:11px}.c b{display:block;font-size:18px}
+.r{background:#FBE9E7;color:#9A2318}.a{background:#FDF1DE;color:#8A4B00}.t{background:#E4F0F1;color:#16606B}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+button{height:38px;border-radius:9px;border:1px solid #C9D3D3;background:#fff;color:#172322;font:inherit;cursor:pointer}
+button.primary{grid-column:1/-1;height:44px;background:#16606B;border-color:#16606B;color:#fff;font-weight:700;font-size:14px}
+button:disabled{opacity:.5}#msg{min-height:18px;margin:8px 0 0;line-height:1.4}
+.foot{font-size:11px;color:#5A6867;margin:6px 0 0}code{font-size:10.5px}
+
+@media(prefers-color-scheme:dark){body{background:#0F1719;color:#E6EEEE}.verdict{background:#162124;border-color:#2A3A3E}button{background:#162124;color:#E6EEEE;border-color:#2A3A3E}button.primary{background:#3FB4C2;color:#06242A}.foot{color:#9DB0B0}}
+body{width:auto;max-width:340px}</style></head>
+<body>
+  <header><b>AI Watch</b><span id="when"></span></header>
+  <div id="verdict" class="verdict">Connecting to AI Watch…</div>
+  <div class="counts"><div class="c r"><b id="c1">–</b>Needs a look</div><div class="c a"><b id="c2">–</b>Worth knowing</div><div class="c t"><b id="c3">–</b>For info</div></div>
+  <div class="grid">
+    <button id="spot" class="primary">⚡ Spot check</button>
+    <button id="holdall">Hold back all new agents</button>
+    <button id="notice">Agent notice: …</button>
+    <button id="sheet">Make spreadsheet</button>
+    <button id="data">Download data</button>
+    <button id="dash">Open dashboard</button>
+    <button id="sec">🔒 Security lab</button>
+  </div>
+  <p id="msg" role="status"></p>
+  <p class="foot">AI Watch mini · keep this window on top</p>
+  <script>const BASE = '';
+const $ = id => document.getElementById(id);
+const say = t => { $('msg').textContent = t; };
+let key = '';
+key = new URLSearchParams(location.search).get('k') || '';
+const TOKEN = '__AIW_TOKEN__';
+const hdr = () => Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, key ? {'X-Key': key} : {});
+const post = (p, b) => fetch(BASE + p, {method: 'POST', headers: hdr(), body: JSON.stringify(b || {})}).then(r => r.json());
+let state = null;
+async function load() {
+  try {
+    state = await (await fetch(BASE + '/api/state', {headers: hdr()})).json();
+  } catch (e) {
+    $('verdict').textContent = 'AI Watch is not running. Start it with:  python ai_watch.py --ui';
+    document.querySelectorAll('.grid button').forEach(b => { b.disabled = true; }); return;
+  }
+  const look = state.verdict === 'HAVE A LOOK';
+  $('verdict').className = 'verdict' + (look ? ' look' : '');
+  $('verdict').textContent = (look ? 'Have a look: ' : 'Nothing unusual. ') + state.reason;
+  $('c1').textContent = state.counts['Needs a look']; $('c2').textContent = state.counts['Worth knowing']; $('c3').textContent = state.counts['For info'];
+  $('notice').textContent = 'Agent notice: ' + (state.notice ? 'on' : 'off');
+  $('when').textContent = state.checked ? state.checked.slice(11, 16) : '';
+}
+$('spot').onclick = async () => { $('spot').disabled = true; say('Checking…'); try { say((await post('/api/spot')).summary); } finally { $('spot').disabled = false; load(); } };
+$('holdall').onclick = async () => { const r = await post('/api/hold-all'); say(`Held back ${r.count} agent(s). You'll be alerted when any wakes.`); load(); };
+$('notice').onclick = async () => { await post('/api/notice', {on: !(state && state.notice)}); load(); };
+const open = p => window.open(p + (p.startsWith('/api/') ? '?t=' + encodeURIComponent(TOKEN) + (key ? '&k=' + encodeURIComponent(key) : '') : (key ? '?k=' + encodeURIComponent(key) : '')), '_blank', 'noopener');
+$('sheet').onclick = () => open('/api/report.xlsx');
+$('data').onclick = () => open('/api/data.zip');
+$('dash').onclick = () => open('/');
+$('sec').onclick = () => open('/security');
+load(); setInterval(load, 10000);
+</script>
+</body>
+</html>

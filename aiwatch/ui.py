@@ -7,6 +7,8 @@ Run:  python ai_watch.py --ui            (http://127.0.0.1:8765, this computer o
 Standard library only. Read-only: nothing here stops or changes other software.
 """
 import hmac
+import pkgutil
+import re
 import json
 import socket
 import os
@@ -15,6 +17,9 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
+
+from . import core
+from . import vault as vault_mod
 
 STATE = {"agents": [], "checked": None, "checking": False, "tripwires": [], "installed": [], "models": []}
 
@@ -76,7 +81,7 @@ def _background(aw, every=20):
 
 
 def _summary(aw):
-    events = aw.load_logs(aw.LOG_DIR)
+    events = aw.load_logs(core.LOG_DIR)
     today = aw.now()[:10]
     todays = [e for e in events if e["time"].startswith(today)]
     latest = {}
@@ -94,19 +99,19 @@ def _summary(aw):
         counts[e["level"]] = counts.get(e["level"], 0) + 1
     return {"host": aw.socket.gethostname(), "verdict": status, "reason": reason, "counts": counts,
             "findings": items[:200], "agents": [a for a in STATE["agents"] if a["kind"] != "recon"], "checked": STATE["checked"],
-            "checking": STATE["checking"], "tripwires": STATE["tripwires"], "notice": aw.AGENT_NOTICE,
-            "online": aw.ONLINE,
+            "checking": STATE["checking"], "tripwires": STATE["tripwires"], "notice": core.AGENT_NOTICE,
+            "online": core.ONLINE,
             "greeting": aw.greeting(),
             "security_count": sum(1 for a in STATE["agents"] if a["kind"] == "recon"),
             "installed": STATE["installed"], "models": STATE["models"],
             "whoiswho": {"updated": aw.load_whoiswho().get("updated"), "count": len(aw.load_whoiswho().get("models", {}))},
             "learn": aw.LEARN_LINKS,
             "usage": aw.usage_rows(),
-            "family": {"child": aw.FAMILY, "live": {k: {"minutes": round(v["samples"] * aw.FAMILY_SAMPLE_SECONDS / 60, 1),
+            "family": {"child": core.FAMILY, "live": {k: {"minutes": round(v["samples"] * aw.FAMILY_SAMPLE_SECONDS / 60, 1),
                                                         "late": v["late"] > 0, "last": v["last"],
                                                         "cat": aw.FAMILY_SERVICES[k]["cat"],
                                                         "controls": aw.FAMILY_SERVICES[k]["controls"]}
-                                                    for k, v in aw.FAMILY_USE.items()}} if aw.FAMILY else None,
+                                                    for k, v in aw.FAMILY_USE.items()}} if core.FAMILY else None,
             "board": sorted(({"token": k, **v} for k, v in aw.load_board().items()),
                             key=lambda t: t["messages"][-1]["time"] if t["messages"] else t["started"], reverse=True)[:20],
             "holding": sorted(aw.load_holding().values(), key=lambda e: e["last"], reverse=True),
@@ -115,12 +120,8 @@ def _summary(aw):
 
 def _vault(aw):
     if "vault" not in STATE:
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("ai_watch_vault", os.path.join(os.path.dirname(os.path.abspath(__file__)), "vault.py"))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        STATE["vault_mod"] = mod
-        STATE["vault"] = mod.Vault(os.path.join(aw.LOG_DIR, "vault.bin"))
+        STATE["vault_mod"] = vault_mod
+        STATE["vault"] = vault_mod.Vault(os.path.join(core.LOG_DIR, "vault.bin"))
     return STATE["vault_mod"], STATE["vault"]
 
 
@@ -143,10 +144,9 @@ def serve(aw, host="127.0.0.1", port=8765):
     STATE["tripwires"] = aw.start_tripwires()
     threading.Thread(target=_background, args=(aw,), daemon=True).start()
     threading.Thread(target=_usage_loop, args=(aw,), daemon=True).start()
-    if aw.FAMILY:
+    if core.FAMILY:
         threading.Thread(target=_family_loop, args=(aw,), daemon=True).start()
-    here = os.path.dirname(os.path.abspath(__file__))
-    pages = {p: open(os.path.join(here, f), encoding="utf-8").read()
+    pages = {p: pkgutil.get_data("aiwatch", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"))}
 
     class H(BaseHTTPRequestHandler):
@@ -247,10 +247,10 @@ def serve(aw, host="127.0.0.1", port=8765):
                 if not aw.sec_ok(self.headers.get("X-Sec")):
                     self.send_error(401, "Locked")
                     return
-                probes = [e for e in aw.load_logs(aw.LOG_DIR) if e["section"] in ("probing", "board", "holding")][-60:]
+                probes = [e for e in aw.load_logs(core.LOG_DIR) if e["section"] in ("probing", "board", "holding")][-60:]
                 self._ok(json.dumps({"agents": aw.security_agents(), "probes": probes[::-1],
                                      "holding": list(aw.load_holding().values()), "cve": aw.last_cve_watch(),
-                                     "owasp": aw.OWASP_LLM, "links": aw.AGENCY_LINKS, "online": aw.ONLINE,
+                                     "owasp": aw.OWASP_LLM, "links": aw.AGENCY_LINKS, "online": core.ONLINE,
                                      "installed": STATE["installed"]}))
             elif path == "/api/state":
                 self._ok(json.dumps(_summary(aw)))
@@ -267,7 +267,7 @@ def serve(aw, host="127.0.0.1", port=8765):
                     shutil.rmtree(d, ignore_errors=True)
                 self._ok(data, "application/zip", {"Content-Disposition": f'attachment; filename="{os.path.basename(tmp)}"'})
             elif path == "/api/report.xlsx":
-                out = aw.write_spreadsheet(aw.new_report_path(), aw.load_logs(aw.LOG_DIR))
+                out = aw.write_spreadsheet(aw.new_report_path(), aw.load_logs(core.LOG_DIR))
                 with open(out, "rb") as fh:
                     name = os.path.basename(out)
                     ctype = ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -421,8 +421,8 @@ def serve(aw, host="127.0.0.1", port=8765):
                 STATE["models"] = aw.local_models()
                 self._ok(json.dumps(r))
             elif path == "/api/online":
-                aw.ONLINE = bool(b.get("on"))
-                aw.add("settings", "INFO", f"Online lookups turned {'on' if aw.ONLINE else 'off'}", "by the person")
+                core.ONLINE = bool(b.get("on"))
+                aw.add("settings", "INFO", f"Online lookups turned {'on' if core.ONLINE else 'off'}", "by the person")
                 self._ok('{"ok":true}')
             elif path == "/api/isp":
                 self._ok(json.dumps(aw.isp_lookup(str(b.get("ip", ""))[:45])))
@@ -435,17 +435,17 @@ def serve(aw, host="127.0.0.1", port=8765):
                     return
                 self._ok(json.dumps(aw.serial_listen(str(b.get("port", ""))[:200], b.get("baud", 115200), b.get("seconds", 5))))
             elif path == "/api/notice":
-                aw.AGENT_NOTICE = bool(b.get("on"))
+                core.AGENT_NOTICE = bool(b.get("on"))
                 self._ok('{"ok":true}')
             elif path == "/api/ask":
                 q = str(b.get("q", ""))[:500]
                 page = None
-                um = aw.re.search(r"https?://\S+", q)
+                um = re.search(r"https?://\S+", q)
                 if um:
                     page, err = aw.read_web_page(um.group(0).rstrip(").,"))
                     if err:
                         self._ok(json.dumps({"answer": err + (" Turn on online lookups to let me read pages you ask about."
-                                                              if not aw.ONLINE else ""), "local_model": False}))
+                                                              if not core.ONLINE else ""), "local_model": False}))
                         return
                 brief = "\n".join(f"- [{e['risk']}] {e['title']}" for e in aw.findings[-60:]) or "(no findings yet)"
                 agents = "\n".join(f"- {a['name']}: {a['state']}, {a['level']}" for a in STATE["agents"])

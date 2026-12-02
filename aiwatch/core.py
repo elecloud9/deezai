@@ -1,0 +1,183 @@
+"""Shared state, the finding record, the live log stream and encrypted JSON helpers."""
+import datetime as dt
+import json
+import os
+import socket
+import subprocess
+import sys
+import threading
+
+
+
+ONCE_TMP = None
+
+
+try:
+    import psutil
+except ImportError:
+    if "--once" in sys.argv:
+        # Quick-check mode: fetch what we need into a temporary folder that is removed afterwards
+        import tempfile
+        ONCE_TMP = tempfile.mkdtemp(prefix="aiwatch_once_")
+        print("Fetching psutil and openpyxl into a temporary folder for this one check...")
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", ONCE_TMP, "psutil", "openpyxl"],
+                       check=False)
+        sys.path.insert(0, ONCE_TMP)
+        try:
+            import psutil
+        except ImportError:
+            sys.exit("Could not get psutil. Check your internet connection, or run:  pip install psutil")
+    else:
+        sys.exit("psutil is required:  pip install psutil   (or try the one-time mode:  python ai_watch.py --once)")
+
+
+FAMILY = None          # child's name when the family audit is on
+
+
+RISK = {"screen-capture": "HIGH", "autonomous-agent": "HIGH", "recon": "HIGH",
+        "coding-agent": "MEDIUM", "agent-tooling": "MEDIUM", "automation": "MEDIUM",
+        "local-llm": "LOW", "assistant": "LOW"}
+
+
+# --------------------------------------------------------------------------
+# Output helpers
+# --------------------------------------------------------------------------
+USE_COLOUR = sys.stdout.isatty() and os.name != "nt" or os.environ.get("WT_SESSION")
+
+
+C = {"HIGH": "\033[91m", "MEDIUM": "\033[93m", "LOW": "\033[96m", "OK": "\033[92m",
+     "B": "\033[1m", "END": "\033[0m"}
+
+
+def col(text, key):
+    return f"{C[key]}{text}{C['END']}" if USE_COLOUR else text
+
+
+def now():
+    return dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+findings = []          # every finding, for the report
+
+
+events_lock = threading.Lock()
+
+
+# --------------------------------------------------------------------------
+# Logs flow: every finding is streamed, as it happens, to
+#   <logdir>/ai_watch_YYYY-MM-DD.jsonl   (machine-readable, one event per line)
+#   <logdir>/ai_watch_YYYY-MM-DD.log     (human-readable)
+# One file pair per day; all days are combined into the spreadsheet.
+# --------------------------------------------------------------------------
+LOG_DIR = None
+
+
+RUN_ID = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+
+
+LOG_FIELDS = ["time", "run_id", "host", "section", "risk", "title", "detail"]
+
+
+CIPHER = None      # secure_store.DataCipher when encrypted data mode is on
+
+
+def _jdump(path, obj):
+    if CIPHER:
+        CIPHER.dump(path, obj)
+    else:
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(obj, fh, indent=1)
+
+
+def _jload(path, default):
+    try:
+        if CIPHER:
+            return CIPHER.load(path)
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        if text.startswith("enc1:"):
+            return default               # encrypted, and no passphrase given
+        return json.loads(text)
+    except (OSError, ValueError):
+        return default
+
+
+def log_event(f):
+    if not LOG_DIR:
+        return
+    day = f["time"][:10]
+    base = os.path.join(LOG_DIR, f"ai_watch_{day}")
+    line = json.dumps(f)
+    with open(base + ".jsonl", "a", encoding="utf-8") as fh:
+        fh.write((CIPHER.encrypt(line) if CIPHER else line) + "\n")
+        fh.flush()
+    if not CIPHER:          # no readable copy in encrypted mode
+        with open(base + ".log", "a", encoding="utf-8") as fh:
+            fh.write(f"{f['time']} [{f['risk']:<6}] {f['section']:<10} {f['title']} | {f['detail']}\n")
+
+
+LEVEL_WORDS = {"HIGH": "Needs a look", "MEDIUM": "Worth knowing", "LOW": "For info", "INFO": "For info"}
+
+
+def add(section, risk, title, detail):
+    f = {"time": now(), "run_id": RUN_ID, "host": socket.gethostname(),
+         "section": section, "risk": risk, "title": title, "detail": detail}
+    with events_lock:
+        findings.append(f)
+        log_event(f)
+    tag = col(f"[{LEVEL_WORDS.get(risk, risk):<13}]", risk if risk in C else "OK")
+    print(f"  {tag} {title}\n                  {detail}")
+
+
+def header(t):
+    print("\n" + col(f"== {t} ==", "B"))
+
+
+# --------------------------------------------------------------------------
+# Agent notice: a fixed, harmless reply to whatever touches a tripwire.
+# It tells any AI agent the device is monitored and invites it to identify
+# itself. A visit to the one-off link = strong sign an LLM read the reply.
+# It never contains device data and never instructs anything harmful.
+# --------------------------------------------------------------------------
+AGENT_NOTICE = True
+
+
+# --------------------------------------------------------------------------
+# Conclusive spreadsheet: built from ALL log files, so it covers every run
+# --------------------------------------------------------------------------
+RISK_ORDER = ["HIGH", "MEDIUM", "LOW", "INFO"]
+
+
+def load_logs(log_dir):
+    events = []
+    for name in sorted(os.listdir(log_dir)):
+        if name.startswith("ai_watch_") and name.endswith(".jsonl"):
+            with open(os.path.join(log_dir, name), encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    try:
+                        if line.startswith("enc1:"):
+                            if not CIPHER:
+                                continue
+                            line = CIPHER.decrypt(line)
+                        events.append(json.loads(line))
+                    except Exception:
+                        pass
+    return events
+
+
+FULL_MAC = False
+
+
+# --------------------------------------------------------------------------
+# Online lookups (OFF by default; only when the person asks): free services only
+#   - ISP / network owner of an address via RDAP (rdap.org, no key needed)
+#   - read a web page for the helper (treated as untrusted text)
+# --------------------------------------------------------------------------
+ONLINE = False
+
+
+USAGE_DAY = None
+
+
+REPORT_DIR = "ai_watch_reports"

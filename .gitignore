@@ -1,7 +1,12 @@
 ai_watch_logs/
 ai_watch_data/
 ai_watch_reports/
+AI_Watch_*.html
+AI_Watch_*.xlsx
 *.xlsx
-*.html
 __pycache__/
+.pytest_cache/
 .venv/
+dist/
+build/
+*.pyz

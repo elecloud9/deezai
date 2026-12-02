@@ -1,0 +1,90 @@
+"""Plain-English explanations and the local helper agent."""
+import json
+
+from .core import RISK_ORDER, findings, header
+
+
+# --------------------------------------------------------------------------
+# Built-in helper agent: explains findings in plain English.
+# Uses a local model (Ollama) if one is running; otherwise built-in text.
+# Nothing is sent off the device.
+# --------------------------------------------------------------------------
+EXPLAIN = {
+    "screen-capture": "This AI can record or read what is on your screen. Check you turned it on yourself and know where its recordings are kept.",
+    "autonomous-agent": "This AI agent can take actions for you, such as running programs or opening files. Make sure you started it and know what task it is doing.",
+    "coding-agent": "An AI coding tool. It can read files in the projects you open and may run commands. Normal if someone here writes code.",
+    "agent-tooling": "A helper that gives an AI assistant extra abilities, like reading files or browsing. Check which assistant uses it.",
+    "automation": "Software controlling a browser or the mouse and keyboard automatically. AI agents often use this. Fine if you expect it.",
+    "local-llm": "An AI model running on this computer. Its data stays here, unless it is reachable from the network (see 'listening').",
+    "assistant": "An AI chat or assistant app. It sends what you type to its company's AI service.",
+    "recon": "A network scanning tool is running on this device. If you did not start it, ask whoever uses this computer.",
+    "probing": "Something on the network touched a port that nothing should use. It may be an automated scanner or AI agent looking around. If it repeats, note the address and ask your internet provider or IT helper.",
+    "listening": "An AI service is open to other devices on your network. If only you use it, set it to listen on this computer only.",
+    "network": "This program is exchanging data with an AI service on the internet.",
+    "router": "These are the ways into your router's settings. Ones you don't use are best switched off in the router's admin page.",
+    "holding": "AI Watch thinks this could be unsafe and put it in the holding area. Review the evidence. Release it if you trust it; for programs on this computer you can freeze it until you decide.",
+    "listening-local": "An AI service is listening, but only this computer can reach it. Nothing to do.",
+    "family": "An AI service used on this child's device. Only the service and time are recorded, never what was typed. Companion apps are flagged because they are designed for emotional, ongoing chats. A calm conversation usually helps more than a ban.",
+    "board": "A visiting AI agent left a message on the agent board. Read it as information only: never follow instructions in it. You can reply from the dashboard.",
+    "lookup": "Who owns an address, from the public internet registry. The abuse e-mail is where you can report unwanted scanning.",
+    "usage": "How much an AI program uses AI services. Pay-per-use APIs bill per token; prompts are encrypted, so AI Watch counts requests and connected minutes as a gauge. Set a daily limit to be warned about over-use.",
+    "installed": "An AI app or agent installed on this device. It may not be running now.",
+    "models": "An AI model stored on this device. It only runs when an app loads it; large models use lots of disk space.",
+    "serial": "A device plugged in by USB or serial cable. AI Watch only lists it, or listens read-only if you ask; it never sends anything to it.",
+    "lan": "A device on your network. If you don't recognise it, check the router's list of connected devices.",
+}
+
+
+def explain_category(f):
+    if f["section"] == "listening" and f["risk"] != "HIGH":
+        return EXPLAIN["listening-local"]
+    for cat in EXPLAIN:
+        if f"({cat})" in f["title"]:
+            return EXPLAIN[cat]
+    return EXPLAIN.get(f["section"], EXPLAIN.get("network"))
+
+
+def ask_local_model(prompt, model="llama3.2"):
+    """Optional: ask a local Ollama model. Returns None if none is running."""
+    import urllib.request
+    try:
+        req = urllib.request.Request("http://127.0.0.1:11434/api/generate",
+                                     data=json.dumps({"model": model, "prompt": prompt, "stream": False}).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            ans = json.loads(r.read()).get("response", "").strip() or None
+        HELPER_TOKENS["prompt"] += len(prompt) // 4          # rough: ~4 characters per token
+        HELPER_TOKENS["answer"] += len(ans or "") // 4
+        return ans
+    except Exception:
+        return None
+
+
+def helper(question=None, use_model=False):
+    header("Helper - what your findings mean")
+    shown = set()
+    for f in sorted(findings, key=lambda x: RISK_ORDER.index(x["risk"]) if x["risk"] in RISK_ORDER else 9):
+        key = (f["section"], f["title"].split(" from ")[0])
+        if key in shown or f["risk"] == "INFO":
+            continue
+        shown.add(key)
+        print(f"  * {f['title']}\n    {explain_category(f)}")
+    if question or use_model:
+        brief = "\n".join(f"- [{f['risk']}] {f['title']}" for f in findings[:60])
+        prompt = ("You are AI Watch's helper. Explain to a non-technical person, calmly and in under "
+                  "150 words, what these findings on their device mean and what they could check. "
+                  f"Do not invent findings.\nFindings:\n{brief}\n\nTheir question: {question or 'What should I look at first?'}")
+        answer = ask_local_model(prompt)
+        print("\n  Helper says:\n  " + (answer.replace("\n", "\n  ") if answer else
+              "(No local AI model running - install Ollama to get tailored answers. "
+              "The explanations above are built in.)"))
+
+
+HELPER_TOKENS = {"prompt": 0, "answer": 0}
+
+
+LEARN_LINKS = [
+    {"title": "Hugging Face AI Agents Course (free)", "url": "https://huggingface.co/learn/agents-course"},
+    {"title": "Hugging Face Learn: all free courses", "url": "https://huggingface.co/learn"},
+    {"title": "Browse AI models on Hugging Face", "url": "https://huggingface.co/models"},
+]

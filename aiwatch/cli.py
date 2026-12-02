@@ -1,0 +1,225 @@
+"""Command line entry point, one-time quick check and encrypted data set-up."""
+import argparse
+import datetime as dt
+import os
+import socket
+import sys
+
+from . import core
+from .agents import agent_states, greeting, installed_agents, local_models, scan_processes
+from .core import RISK, _jdump, _jload, add, col, findings, header, load_logs, now
+from .devices import scan_nearby, scan_serial
+from .helper import helper
+from .network import scan_network, survey_lan, watch
+from .online import update_whoiswho
+from .reports import export_data, new_report_path, report_folder, verdict, write_report, write_spreadsheet
+
+
+def once_mode(a):
+    import shutil
+    import tempfile
+    core.LOG_DIR = tempfile.mkdtemp(prefix="aiwatch_logs_")
+    print(col("AI Watch - one-time quick check", "B"), f"  {socket.gethostname()}  {now()}")
+    print("  Nothing is installed and nothing is sent anywhere. A report is saved, then the app can remove itself.")
+    ai = scan_processes()
+    scan_network(ai)
+    header("Agent states")
+    for ag in agent_states():
+        add("agents", RISK[ag["kind"]], f"{ag['name']} is {ag['state']}",
+            f"kind={ag['kind']}  since {ag['since']}  PIDs {ag['pids'][:5]}")
+    if a.lan:
+        survey_lan(a.yes)
+    if a.nearby:
+        scan_nearby(assume_yes=a.yes)
+    if a.watch:
+        watch(a.watch, ai)
+
+    stamp = dt.datetime.now().strftime("%Y-%m-%d_%H%M")
+    dest = report_folder()
+    html_path = os.path.join(dest, f"AI_Watch_Quick_Report_{stamp}.html")
+    write_report(html_path)
+    xlsx = write_spreadsheet(os.path.join(dest, f"AI_Watch_Quick_Report_{stamp}.xlsx"), load_logs(core.LOG_DIR))
+    status, reason = verdict(findings)
+    header("Quick report")
+    print(f"  {status}: {reason}")
+    print(f"  Saved:  {html_path}\n          {xlsx}")
+
+    # Clean up: temporary logs and libraries always; the app itself only with permission
+    shutil.rmtree(core.LOG_DIR, ignore_errors=True)
+    if core.ONCE_TMP:
+        shutil.rmtree(core.ONCE_TMP, ignore_errors=True)
+    import shutil as _sh
+    pkg_dir = os.path.dirname(os.path.abspath(__file__))
+    target = sys.argv[0] if sys.argv[0].endswith(".pyz") else os.path.dirname(pkg_dir)
+    if os.path.isdir(os.path.join(target, ".git")):
+        print("  This is a development copy (git repo), so the app was not removed.")
+        return
+    ok = a.yes
+    if not ok:
+        try:
+            ok = input("  Remove AI Watch from this computer now? The report stays. [y/N] ").strip().lower() in ("y", "yes")
+        except EOFError:
+            ok = False
+    if ok:
+        if target.endswith(".pyz"):
+            os.remove(target)
+        else:
+            _sh.rmtree(pkg_dir, ignore_errors=True)
+            launcher = os.path.join(target, "ai_watch.py")
+            if os.path.exists(launcher):
+                os.remove(launcher)
+        print("  AI Watch has been removed. Only your report remains.")
+    else:
+        print(f"  AI Watch was kept at {target}")
+
+
+def setup_encryption(convert=False):
+    """Ask for the data passphrase (slow on purpose) and switch on encrypted data mode."""
+    import getpass
+    try:
+        from . import secure_store as ss
+    except ImportError:
+        sys.exit("Encrypted data mode needs:  pip install cryptography")
+    c = ss.DataCipher(core.LOG_DIR)
+    if c.exists():
+        for _ in range(3):
+            try:
+                print("Unlocking encrypted data (this takes a moment on purpose)...")
+                c.unlock(getpass.getpass("Data passphrase: "))
+                break
+            except ValueError as e:
+                print(f"  {e}")
+        else:
+            sys.exit("Could not unlock the data.")
+    else:
+        p1 = getpass.getpass("Choose a data passphrase (12+ characters): ")
+        if p1 != getpass.getpass("Type it again: "):
+            sys.exit("The passphrases did not match.")
+        try:
+            c.create(p1)
+        except ValueError as e:
+            sys.exit(str(e))
+        print("Encrypted data mode is on. Keep the passphrase safe: without it the data cannot be read.")
+    core.CIPHER = c
+    if convert:
+        for name in sorted(os.listdir(core.LOG_DIR)):
+            p = os.path.join(core.LOG_DIR, name)
+            if name.startswith("ai_watch_") and name.endswith(".jsonl"):
+                lines = open(p, encoding="utf-8").read().splitlines()
+                with open(p + ".tmp", "w", encoding="utf-8") as fh:
+                    for ln in lines:
+                        fh.write((ln if ln.startswith("enc1:") or not ln.strip() else c.encrypt(ln)) + "\n")
+                os.replace(p + ".tmp", p)
+            elif name.startswith("ai_watch_") and name.endswith(".log"):
+                os.remove(p)        # plain-text copy of the same records
+            elif name in ("holding.json", "board.json", "choices.json"):
+                _jdump(p, _jload(p, {}))
+        print("Existing data converted to encrypted form; plain-text copies removed.")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="See what AI is running on, talking from, "
+                                 "or probing this device and network.")
+    ap.add_argument("--encrypt-data", action="store_true", help="encrypt all kept data with a passphrase (AES-256-GCM, slow scrypt)")
+    ap.add_argument("--encrypt-existing", action="store_true", help="with --encrypt-data: convert existing plain logs to encrypted and remove plain copies")
+    ap.add_argument("--full-mac", action="store_true", help="show full hardware (MAC) addresses in spreadsheets")
+    ap.add_argument("--update-whoiswho", action="store_true", help="refresh known AI models from Hugging Face (needs --online)")
+    ap.add_argument("--online", action="store_true", help="allow online lookups on request (ISP of an address, web pages for the helper)")
+    ap.add_argument("--family", metavar="CHILD_NAME", help="family AI audit for a child's device (visible to the child; no content recorded)")
+    ap.add_argument("--once", action="store_true", help="one-time quick check: save a report, then remove the app")
+    ap.add_argument("--lan", action="store_true", help="survey your local network and router (asks permission)")
+    ap.add_argument("--serial", action="store_true", help="list devices connected by USB/serial cable (pip install pyserial)")
+    ap.add_argument("--nearby", action="store_true", help="listen for nearby Bluetooth devices / AI wearables (asks permission)")
+    ap.add_argument("--yes", action="store_true", help="answer yes to permission questions (only for your own network)")
+    ap.add_argument("--ui", action="store_true", help="open the dashboard in your browser")
+    ap.add_argument("--ui-host", default="127.0.0.1", help="dashboard address (0.0.0.0 = reachable from phone/tablet, key-protected)")
+    ap.add_argument("--ui-port", type=int, default=8765)
+    ap.add_argument("--mini", action="store_true", help="with --ui: also open the small quick-actions window")
+    ap.add_argument("--watch", type=int, metavar="SECONDS", help="keep watching, with tripwire ports")
+    ap.add_argument("--report", metavar="FILE", help="also save an HTML or JSON report")
+    ap.add_argument("--logdir", default="ai_watch_data", help="folder where the data is kept (default ai_watch_data)")
+    ap.add_argument("--reportdir", default="ai_watch_reports", help="folder for spreadsheets made on request")
+    ap.add_argument("--spreadsheet", action="store_true", help="also build the conclusive spreadsheet after this check")
+    ap.add_argument("--export", metavar="ZIP", help="export all kept data to a zip file and stop")
+    ap.add_argument("--xlsx", metavar="FILE", help="spreadsheet path (default <reportdir>/AI_Watch_Report_<date>.xlsx)")
+    ap.add_argument("--no-agent-notice", action="store_true",
+                    help="tripwires stay silent instead of replying with the agent notice")
+    ap.add_argument("--explain", action="store_true", help="built-in helper explains the findings")
+    ap.add_argument("--ask", metavar="QUESTION", help="ask the helper a question (uses a local AI model if present)")
+    ap.add_argument("--summarise-only", action="store_true",
+                    help="don't scan - just build the spreadsheet from the kept data")
+    a = ap.parse_args()
+
+    core.LOG_DIR = a.logdir
+    core.FAMILY = (a.family or "").strip()[:40] or None
+    core.ONLINE = a.online
+    core.AGENT_NOTICE = not a.no_agent_notice
+    if a.update_whoiswho:
+        print(update_whoiswho())
+        return
+    if a.once:
+        once_mode(a)
+        return
+    os.makedirs(core.LOG_DIR, exist_ok=True)
+    core.FULL_MAC = a.full_mac
+    if a.encrypt_data or os.path.exists(os.path.join(core.LOG_DIR, "datakey.bin")):
+        setup_encryption(a.encrypt_existing)
+    core.REPORT_DIR = a.reportdir
+    xlsx = a.xlsx or new_report_path()
+    if a.export:
+        print(f"Data exported to {export_data(a.export)}")
+        return
+    if a.summarise_only:
+        out = write_spreadsheet(xlsx, load_logs(core.LOG_DIR))
+        print(f"Spreadsheet built from kept data: {out}")
+        return
+
+    print(col("AI Watch - AI awareness check", "B"), f"  {socket.gethostname()}  {now()}")
+    try:
+        admin = os.geteuid() == 0
+    except AttributeError:
+        import ctypes
+        admin = bool(ctypes.windll.shell32.IsUserAnAdmin())
+    if not admin:
+        print("  (Not running as Administrator/sudo - some processes and connections may be hidden.)")
+
+    print(col(greeting(), "B"))
+    ai_pids = scan_processes()
+    scan_network(ai_pids)
+    header("Installed AI and models on this device")
+    for ag in installed_agents():
+        add("installed", "LOW", f"Installed: {ag['name']}", f"kind={ag['kind']}  at {ag['where']}")
+    for m in local_models():
+        add("models", "LOW", f"AI model on this device: {m['name']}",
+            f"{m['source']}  size={m['size_gb']} GB" + (f"  who's who: {m['who']['task']}, {m['who']['downloads']} downloads" if m.get("who") else ""))
+    if a.ui:
+        if a.mini:
+            os.environ["AIW_OPEN_MINI"] = "1"
+        import aiwatch
+        from . import ui
+        ui.serve(aiwatch, a.ui_host, a.ui_port)
+        return
+    if a.lan:
+        survey_lan(a.yes)
+    if a.nearby:
+        scan_nearby(assume_yes=a.yes)
+    if a.serial:
+        scan_serial()
+    if a.watch:
+        watch(a.watch, ai_pids)
+
+    if a.explain or a.ask:
+        helper(a.ask, use_model=bool(a.ask))
+
+    high = sum(1 for f in findings if f["risk"] == "HIGH")
+    header("Summary")
+    print(f"  {len(findings)} findings, {col(str(high) + ' HIGH', 'HIGH') if high else col('0 HIGH', 'OK')}")
+    print(f"  Data kept in: {os.path.abspath(core.LOG_DIR)}  (live log: ai_watch_{now()[:10]}.log)")
+    if a.spreadsheet:
+        out = write_spreadsheet(xlsx, load_logs(core.LOG_DIR))
+        print(f"  Conclusive spreadsheet (all runs): {out}")
+    else:
+        print("  Spreadsheet: made only when you ask -  python ai_watch.py --spreadsheet  (or Download in the dashboard)")
+    if a.report:
+        write_report(a.report)
+        print(f"  Report saved to {a.report}")
