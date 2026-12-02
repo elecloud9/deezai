@@ -186,6 +186,11 @@ main{padding-bottom:140px!important}
         <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">AI extensions in your code editors and browsers, and everyday apps with built-in AI (Meta AI in WhatsApp, Copilot in Office, Gemini in Chrome…).</p>
         <div id="iaList"><div class="empty">Not checked yet.</div></div>
       </section>
+      <section class="card" id="gpuCard" aria-label="AI hardware">
+        <div class="row" style="justify-content:space-between"><h2>AI hardware (GPU / NPU)</h2><button class="btn s" id="gpuCheck">Check now</button></div>
+        <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">A local AI model makes the AI chip busy even when nothing goes online. Read-only, using nvidia-smi where it is installed.</p>
+        <div id="gpuSpark"></div><div id="gpuList"><div class="empty">Not checked yet.</div></div>
+      </section>
       <section class="card" id="meter" aria-label="Usage meter">
         <div class="row" style="justify-content:space-between"><h2>Usage meter</h2>
           <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input id="mOn" type="checkbox" style="width:20px;height:20px;accent-color:#16606B"> On</label></div>
@@ -503,13 +508,26 @@ $('iaCheck').onclick = () => { $('iaList').replaceChildren(el('div', {class: 'em
     ...r.browsers.map(b => [b.ai + ' (' + b.where + ')', b.reads_all_pages ? 'Browser extension · can read every page you visit' : 'Browser extension · limited to some sites', b.reads_all_pages ? 'd-Worth' : 'd-For']),
     ...r.apps.map(a => [a.app + ' · ' + a.ai, 'Built-in AI can see ' + a.sees, 'd-For'])];
   $('iaList').replaceChildren(...(rows.length ? rows.map(([t, m, c]) => el('div', {class: 'item'}, el('span', {class: 'dot ' + c}), el('div', {}, el('div', {class: 't'}, t), el('div', {class: 'm'}, m)))) : [el('div', {class: 'empty'}, 'No AI found inside your editors, browsers or apps.')])); load(); }); };
+$('gpuCheck').onclick = () => { $('gpuList').replaceChildren(el('div', {class: 'empty'}, 'Checking…'));
+  post('/api/gpu').then(r => {
+    if (!r.available) { $('gpuSpark').replaceChildren(); $('gpuList').replaceChildren(el('div', {class: 'empty'}, r.note)); return; }
+    const rows = [];
+    r.sources.forEach(s => {
+      (s.gpus || []).forEach(g => rows.push([`${s.vendor} · ${g.name}`, [g.util != null ? g.util + '% busy' : null, g.mem_total_mb ? `memory ${g.mem_used_mb} / ${g.mem_total_mb} MB` : null,
+        g.power_w != null ? g.power_w + ' W' : null, g.temp_c != null ? g.temp_c + ' °C' : null].filter(Boolean).join(' · '), (g.util || 0) >= 50 ? 'd-Worth' : 'd-For']));
+      (s.processes || []).forEach(p => rows.push([(p.ai || p.program) + ' on ' + (p.engine || 'GPU'), `program ${p.program} · PID ${p.pid}` + (p.mem_mb ? ` · ${Math.round(p.mem_mb)} MB` : '') + (p.util ? ` · ${p.util}% busy` : ''), p.ai ? 'd-Needs' : 'd-For']));
+      if (s.note) rows.push([s.vendor, s.note, 'd-For']); });
+    const h = (r.history || []).map(x => Math.round(x[1]));
+    $('gpuSpark').replaceChildren(h.length > 1 ? bars(h, 100, 300, 40, '#16606B', (r.history || []).map(x => new Date(x[0] * 1000).toLocaleTimeString()), '%') : '');
+    $('gpuList').replaceChildren(...(rows.length ? rows.map(([t, m, c]) => el('div', {class: 'item'}, el('span', {class: 'dot ' + c}), el('div', {}, el('div', {class: 't'}, t), el('div', {class: 'm'}, m))))
+      : [el('div', {class: 'empty'}, 'The AI chip is idle.')])); load(); }); };
 const SVGNS = 'http://www.w3.org/2000/svg';
 function svgEl(tag, attrs) { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; }
-function bars(values, max, w, h, color, labels) {
+function bars(values, max, w, h, color, labels, unit = ' min') {
   const s = svgEl('svg', {width: '100%', viewBox: `0 0 ${w} ${h + 14}`, role: 'img'}); const bw = w / values.length;
   values.forEach((v, i) => { const bh = max ? Math.round(v / max * h) : 0;
     const r = svgEl('rect', {x: i * bw + 1, y: h - bh, width: Math.max(1, bw - 2), height: Math.max(bh, v ? 1 : 0), rx: 1.5, fill: color});
-    const tt = svgEl('title', {}); tt.textContent = `${labels ? labels[i] : i + ':00'} · ${v} min`; r.append(tt); s.append(r); });
+    const tt = svgEl('title', {}); tt.textContent = `${labels ? labels[i] : i + ':00'} · ${v}${unit}`; r.append(tt); s.append(r); });
   s.append(svgEl('line', {x1: 0, x2: w, y1: h + 0.5, y2: h + 0.5, stroke: 'var(--line)'}));
   if (!labels) [0, 6, 12, 18].forEach(hh => { const t = svgEl('text', {x: hh * bw, y: h + 12, 'font-size': 9, fill: 'var(--quiet)'}); t.textContent = String(hh).padStart(2, '0'); s.append(t); });
   return s;
@@ -633,6 +651,7 @@ const FN = {
   helper: {t: 'Ask the helper', panel: 'helper'}, models: {t: 'AI models', panel: 'models'}, learn: {t: 'Learning', panel: 'learn'},
   containers: {t: 'Containers & VMs', panel: 'containers', then: () => $('cvCheck').click()}, ports: {t: 'Port safety', panel: 'portsCard', then: () => $('ptCheck').click()},
   normal: {t: "What's normal", panel: 'normal', then: () => $('blLoad').click()},
+  gpu: {t: 'AI hardware', panel: 'gpuCard', then: () => $('gpuCheck').click()},
   inapp: {t: 'AI inside apps', panel: 'inapp', then: () => $('iaCheck').click()}, meter: {t: 'Usage meter', panel: 'meter', then: () => meterLoad()},
   spot: {t: 'Spot check', run: () => runQA('spot')}, check: {t: 'Full check', run: () => { $('check').click(); toast('Full check started.'); }},
   sheet: {t: 'Make spreadsheet', run: () => runQA('sheet')}, data: {t: 'Download data', run: () => runQA('data')},
@@ -645,7 +664,7 @@ const FN = {
 const DEFAULT_CUBE = {
   outer: {names: ['Today', 'Agents', 'Network', 'Reports', 'Learn', 'Settings'], tiles: [
     ['verdict', 'spot', 'check', 'findings', 'holding', 'board', 'helper', 'theme', 'sheet'],
-    ['agents', 'inapp', 'meter', 'paid', 'models', 'family', 'holdall', 'whoiswho', 'notice'],
+    ['agents', 'inapp', 'meter', 'paid', 'models', 'family', 'holdall', 'whoiswho', 'gpu'],
     ['touched', 'notice', 'scannet', 'bt', 'serial', 'ports', 'containers', 'online', 'nearby'],
     ['sheet', 'data', 'meter', 'findings', 'holding', 'family', 'paid', 'spot', 'classic'],
     ['learn', 'helper', 'models', 'whoiswho', 'agents', 'paid', 'verdict', 'normal', 'theme'],

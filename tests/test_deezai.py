@@ -225,3 +225,23 @@ def test_every_cube_tile_has_a_function():
     for m in re.finditer(r"tiles: \[(.*?)\]\]", block, re.S):
         tiles |= set(re.findall(r"'(\w+)'", m.group(1)))
     assert tiles and not (tiles - fn), tiles - fn
+
+
+def test_gpu_gauge_with_fake_nvidia_smi(tmp_path, monkeypatch):
+    from deezai import gpu
+    me = os.getpid()
+    fake = tmp_path / "nvidia-smi"
+    fake.write_text("#!/bin/sh\ncase \"$1\" in\n"
+                    "  --query-gpu=*) echo '0, NVIDIA GeForce RTX 4070, 87, 6100, 12282, 142.5, 66' ;;\n"
+                    f"  --query-compute-apps=*) echo '{me}, ollama, 5400' ;;\nesac\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    monkeypatch.setattr(gpu, "_proc_label", lambda pid, fb="": ("ollama", "Ollama"))
+    core.LOG_DIR = str(tmp_path); core.findings.clear()
+    g = gpu.check_gpu(quiet=True)
+    src = g["sources"][0]
+    assert g["available"] and src["vendor"] == "NVIDIA"
+    assert src["gpus"][0]["util"] == 87 and src["gpus"][0]["temp_c"] == 66
+    assert src["processes"][0]["ai"] == "Ollama" and src["processes"][0]["mem_mb"] == 5400
+    assert g["peak"] == 87 and g["history"]
+    assert gpu.ai_on_gpu() == ["Ollama"]

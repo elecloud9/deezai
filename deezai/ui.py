@@ -39,7 +39,8 @@ def _refresh(aw, full=False):
             from . import meter
             from .inapp import apps_in_use
             STATE["meter_t"] = time.time()
-            meter.sample([a["name"] for a in agents if a["state"] == "active"] + apps_in_use())
+            from .gpu import ai_on_gpu
+            meter.sample([a["name"] for a in agents if a["state"] == "active"] + apps_in_use() + [f"{n} (GPU)" for n in ai_on_gpu()])
         if time.time() - STATE.get("baseline_t", 0) > 60:            # learn about once a minute
             from . import baseline
             from .ports import port_safety
@@ -481,6 +482,9 @@ def serve(aw, host="127.0.0.1", port=8765):
                 from . import meter
                 meter.set_enabled(bool(b.get("on")))
                 self._ok(json.dumps(meter.report()))
+            elif path == "/api/gpu":
+                from .gpu import check_gpu
+                self._ok(json.dumps(check_gpu(quiet=True)))
             elif path == "/api/inapp":
                 from .inapp import check_inapp
                 self._ok(json.dumps(check_inapp()))
