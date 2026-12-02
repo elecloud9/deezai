@@ -1,0 +1,30 @@
+# DeezAI demo on two real virtual machines (VirtualBox, or Hyper-V with --provider hyperv).
+#   cd demo && vagrant up
+#   vagrant ssh agent -c "python3 /deezai/demo/fake_agent.py --target 192.168.56.10"
+#   vagrant ssh watcher -c "cd /deezai && python3 demo/verify.py --logdir /home/vagrant/deezai_data"
+#   Dashboard: http://localhost:8765/?k=<key>   (key: vagrant ssh watcher -c "cat /home/vagrant/deezai.out")
+#   vagrant destroy -f   when finished
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-24.04"
+  config.vm.synced_folder "..", "/deezai"
+
+  config.vm.define "watcher" do |w|
+    w.vm.hostname = "watcher"
+    w.vm.network "private_network", ip: "192.168.56.10"
+    w.vm.network "forwarded_port", guest: 8765, host: 8765
+    w.vm.provision "shell", privileged: false, inline: <<-SH
+      sudo apt-get update -qq && sudo apt-get install -y -qq python3-psutil python3-openpyxl python3-cryptography
+      cd /deezai && nohup python3 deezai.py --ui --ui-host 0.0.0.0 --logdir /home/vagrant/deezai_data \
+        --reportdir /home/vagrant/deezai_reports > /home/vagrant/deezai.out 2>&1 &
+    SH
+    w.vm.provision "shell", run: "always", privileged: false, inline: <<-SH
+      pgrep -f deezai.py >/dev/null || (cd /deezai && nohup python3 deezai.py --ui --ui-host 0.0.0.0 \
+        --logdir /home/vagrant/deezai_data --reportdir /home/vagrant/deezai_reports > /home/vagrant/deezai.out 2>&1 &)
+    SH
+  end
+
+  config.vm.define "agent" do |a|
+    a.vm.hostname = "agent"
+    a.vm.network "private_network", ip: "192.168.56.20"
+  end
+end
