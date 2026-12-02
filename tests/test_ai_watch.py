@@ -151,3 +151,22 @@ def test_change_passwords(tmp_path):
     c.change_passphrase("data passphrase one", "data passphrase two")
     d = secure_store.DataCipher(str(tmp_path)); d.unlock("data passphrase two")
     assert d.decrypt(line) == "hello"
+
+
+def test_container_risks_with_fake_docker(tmp_path, monkeypatch):
+    import json as _j, stat
+    from aiwatch import environment
+    core.LOG_DIR = str(tmp_path)
+    inspect = [{"Id": "abc123def4567890", "Name": "/agent", "Config": {"Image": "ollama/ollama:latest", "Cmd": ["serve"], "User": ""},
+                "HostConfig": {"Privileged": True, "NetworkMode": "bridge", "PortBindings": {"11434/tcp": [{"HostIp": "0.0.0.0", "HostPort": "11434"}]}},
+                "Mounts": [{"Source": "/var/run/docker.sock"}]}]
+    fake = tmp_path / "docker"
+    fake.write_text("#!/bin/sh\nif [ \"$1\" = ps ]; then echo abc123def4567890; else cat <<'J'\n" + _j.dumps(inspect) + "\nJ\nfi\n")
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    monkeypatch.setattr(environment.shutil, "which", lambda n: str(fake) if n == "docker" else None)
+    cs = environment.containers()
+    assert cs[0]["ai"] == ["Ollama local LLM"]
+    assert any("privileged" in r for r in cs[0]["risks"]) and any("socket" in r for r in cs[0]["risks"])
+    environment.check_environment()
+    assert any(f["section"] == "containers" and f["risk"] == "HIGH" for f in core.findings)

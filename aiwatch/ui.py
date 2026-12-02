@@ -438,6 +438,12 @@ def serve(aw, host="127.0.0.1", port=8765):
                     self._ok('{"error":"Permission is needed before listening."}')
                     return
                 self._ok(json.dumps(aw.serial_listen(str(b.get("port", ""))[:200], b.get("baud", 115200), b.get("seconds", 5))))
+            elif path == "/api/containers":
+                from .environment import check_environment
+                self._ok(json.dumps(check_environment()))
+            elif path == "/api/ports":
+                from .ports import port_safety
+                self._ok(json.dumps({"ports": port_safety(own_ports=(port,))}))
             elif path == "/api/notice":
                 core.AGENT_NOTICE = bool(b.get("on"))
                 self._ok('{"ok":true}')

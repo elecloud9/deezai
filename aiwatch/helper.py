@@ -39,6 +39,8 @@ EXPLAIN = {
     "settings": "You changed an AI Watch setting, for example turning online lookups on or off.",
     "spot": "The result of a quick spot check you ran. The other findings list what it found.",
     "whoiswho": "AI Watch refreshed its list of known AI models from Hugging Face, so it can name more of them.",
+    "containers": "A container or virtual machine. AI can run inside these out of sight. Risky settings (privileged, engine socket mounted, host network, open ports) give whatever runs inside more power over this computer.",
+    "ports": "A door into this computer. Open to the network means other devices can try to connect; risky ones (remote desktop, file sharing, databases, Docker API) are worth closing if you do not use them.",
     "lan": "A device on your network. If you don't recognise it, check the router's list of connected devices.",
 }
 

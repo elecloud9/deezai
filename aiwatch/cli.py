@@ -133,6 +133,8 @@ def main():
     ap.add_argument("--once", action="store_true", help="one-time quick check: save a report, then remove the app")
     ap.add_argument("--lan", action="store_true", help="survey your local network and router (asks permission)")
     ap.add_argument("--serial", action="store_true", help="list devices connected by USB/serial cable (pip install pyserial)")
+    ap.add_argument("--containers", action="store_true", help="check containers (Docker/Podman/WSL) and virtual machines")
+    ap.add_argument("--ports", action="store_true", help="port safety check: what is listening and what is risky")
     ap.add_argument("--nearby", action="store_true", help="listen for nearby Bluetooth devices / AI wearables (asks permission)")
     ap.add_argument("--yes", action="store_true", help="answer yes to permission questions (only for your own network)")
     ap.add_argument("--ui", action="store_true", help="open the dashboard in your browser")
@@ -251,6 +253,12 @@ def main():
         scan_nearby(assume_yes=a.yes)
     if a.serial:
         scan_serial()
+    if a.containers:
+        from .environment import check_environment
+        check_environment()
+    if a.ports:
+        from .ports import port_safety
+        port_safety()
     if a.watch:
         watch(a.watch, ai_pids)
 

@@ -255,8 +255,8 @@ def write_spreadsheet(path, events):
     # --- Nearby Devices (network + Bluetooth) ---
     nd = wb.create_sheet("Nearby Devices")
     table(nd, ["Time", "Where", "Attention", "Device", "Detail", "Mine? (Y/N)"],
-          [[e["time"], {"lan": "Network", "nearby": "Bluetooth", "serial": "USB/serial"}[e["section"]], W(e["risk"]), e["title"], e["detail"], ""]
-           for e in events if e["section"] in ("lan", "nearby", "serial")],
+          [[e["time"], {"lan": "Network", "nearby": "Bluetooth", "serial": "USB/serial", "containers": "Container/VM", "ports": "Port"}[e["section"]], W(e["risk"]), e["title"], e["detail"], ""]
+           for e in events if e["section"] in ("lan", "nearby", "serial", "containers", "ports")],
           [20, 11, 14, 55, 80, 12], risk_col=2)
 
     # --- Timeline (findings per day) ---
