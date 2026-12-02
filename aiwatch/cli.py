@@ -124,6 +124,8 @@ def main():
     ap.add_argument("--encrypt-existing", action="store_true", help="with --encrypt-data: convert existing plain logs to encrypted and remove plain copies")
     ap.add_argument("--full-mac", action="store_true", help="show full hardware (MAC) addresses in spreadsheets")
     ap.add_argument("--update-whoiswho", action="store_true", help="refresh known AI models from Hugging Face (needs --online)")
+    ap.add_argument("--retention", type=int, default=90, metavar="DAYS", help="delete kept data older than this (default 90, 0 = keep)")
+    ap.add_argument("--change-data-passphrase", action="store_true", help="change the encrypted-data passphrase")
     ap.add_argument("--add-tool", metavar="MATCH|LABEL|KIND", help="add an AI tool to your own list, e.g. 'superagent|SuperAgent|autonomous-agent'")
     ap.add_argument("--signatures", action="store_true", help="show where the list of known AI tools comes from")
     ap.add_argument("--online", action="store_true", help="allow online lookups on request (ISP of an address, web pages for the helper)")
@@ -164,6 +166,27 @@ def main():
         once_mode(a)
         return
     os.makedirs(core.LOG_DIR, exist_ok=True)
+    if a.change_data_passphrase:
+        import getpass
+        from . import secure_store as ss
+        ds = ss.DataCipher(core.LOG_DIR)
+        if not ds.exists():
+            sys.exit("Encrypted data mode is not set up here.")
+        old = getpass.getpass("Current data passphrase: ")
+        new = getpass.getpass("New data passphrase (12+ characters): ")
+        if new != getpass.getpass("Type the new one again: "):
+            sys.exit("The new passphrases did not match.")
+        try:
+            print("Re-wrapping the data key (this takes a moment on purpose)...")
+            ds.change_passphrase(old, new)
+        except ValueError as e:
+            sys.exit(str(e))
+        print("Data passphrase changed. Your records did not need re-encrypting.")
+        return
+    core.RETENTION_DAYS = a.retention
+    gone = core.apply_retention()
+    if gone:
+        print(f"Retention: removed {gone} log file(s) older than {a.retention} days.")
     from . import signature_store
     signature_store.load()
     if a.add_tool:
@@ -205,6 +228,10 @@ def main():
     print(col(greeting(), "B"))
     ai_pids = scan_processes()
     scan_network(ai_pids)
+    from .devices import camera_mic_in_use
+    av = camera_mic_in_use()
+    if not av["supported"]:
+        print("  Camera/microphone:", av["note"])
     header("Installed AI and models on this device")
     for ag in installed_agents():
         add("installed", "LOW", f"Installed: {ag['name']}", f"kind={ag['kind']}  at {ag['where']}")

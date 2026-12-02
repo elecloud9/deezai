@@ -1,9 +1,11 @@
 """Nearby Bluetooth devices and USB/serial devices (read-only)."""
+import platform
+import os
 import re
 import time
 
 from .core import add, header
-from .signatures import AI_WEARABLES, USB_IDS
+from .signatures import match_signature, AI_WEARABLES, USB_IDS
 
 
 def scan_nearby(seconds=8, assume_yes=False):
@@ -103,3 +105,86 @@ def serial_listen(port, baud=115200, seconds=5):
     add("serial", "LOW", f"Listened to {port} for {seconds}s (read-only)",
         f"{len(data)} bytes at {baud} baud; recognised: {', '.join(hints) or 'nothing specific'}")
     return {"port": port, "baud": baud, "bytes": len(data), "text": text, "hints": hints}
+
+
+# --------------------------------------------------------------------------
+# Camera and microphone in use (FR-07) - read-only
+# --------------------------------------------------------------------------
+def _linux_av_users():
+    users = {}
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        fd_dir = f"/proc/{pid}/fd"
+        try:
+            for fd in os.listdir(fd_dir)[:4096]:
+                try:
+                    target = os.readlink(os.path.join(fd_dir, fd))
+                except OSError:
+                    continue
+                kind = ("camera" if target.startswith("/dev/video") else
+                        "microphone" if re.match(r"/dev/snd/pcmC\d+D\d+c$", target) else None)
+                if kind:
+                    users.setdefault(int(pid), set()).add(kind)
+        except (PermissionError, FileNotFoundError, ProcessLookupError):
+            continue
+    out = []
+    for pid, kinds in users.items():
+        try:
+            p = psutil.Process(pid)
+            out.append({"pid": pid, "app": p.name(), "path": p.exe() or "", "uses": sorted(kinds),
+                        "cmd": " ".join(p.cmdline())[:200]})
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            pass
+    return out
+
+
+def _windows_av_users():
+    import winreg
+    out = []
+    base = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore"
+    for kind, cap in (("camera", "webcam"), ("microphone", "microphone")):
+        for sub in ("NonPackaged", ""):
+            try:
+                root = winreg.OpenKey(winreg.HKEY_CURRENT_USER, f"{base}\\{cap}" + (f"\\{sub}" if sub else ""))
+            except OSError:
+                continue
+            i = 0
+            while True:
+                try:
+                    name = winreg.EnumKey(root, i)
+                except OSError:
+                    break
+                i += 1
+                try:
+                    k = winreg.OpenKey(root, name)
+                    stop, _ = winreg.QueryValueEx(k, "LastUsedTimeStop")
+                    start, _ = winreg.QueryValueEx(k, "LastUsedTimeStart")
+                except OSError:
+                    continue
+                if start and stop == 0:                    # started and not stopped = in use now
+                    path = name.replace("#", "\\")
+                    out.append({"pid": None, "app": os.path.basename(path) or name, "path": path, "uses": [kind], "cmd": ""})
+    return out
+
+
+def camera_mic_in_use():
+    """Programs using the camera or a microphone right now, flagged when they are AI."""
+    sysname = platform.system()
+    try:
+        users = (_linux_av_users() if sysname == "Linux" else
+                 _windows_av_users() if sysname == "Windows" else None)
+    except Exception as e:
+        return {"supported": False, "note": f"could not check: {e}", "users": []}
+    if users is None:
+        return {"supported": False, "users": [],
+                "note": "macOS does not let apps see which program uses the camera or microphone; watch for the green/orange dot in the menu bar."}
+    for u in users:
+        hits = match_signature(f"{u['app']} {u['path']} {u['cmd']}".lower())
+        u["ai"] = hits[0][0] if hits else None
+        what = " and ".join(u["uses"])
+        if u["ai"]:
+            add("processes", "HIGH", f"{u['ai']} is using the {what}", f"{u['path'] or u['app']} PID {u['pid'] or '-'}")
+        else:
+            add("processes", "INFO", f"{u['app']} is using the {what}", f"{u['path'] or u['app']}")
+    return {"supported": True, "users": users}

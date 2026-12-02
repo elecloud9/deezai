@@ -61,6 +61,27 @@ class DataCipher:
         except Exception:
             raise ValueError("Wrong passphrase.")
 
+    def change_passphrase(self, old, new):
+        """Re-wrap the data key under a new passphrase; the records themselves are unchanged."""
+        if len(new) < 12:
+            raise ValueError("Use a passphrase of at least 12 characters.")
+        raw = open(self.keyfile, "rb").read()
+        salt, nonce, wrapped = raw[5:21], raw[21:33], raw[33:]
+        try:
+            key = AESGCM(self._kek(old, salt)).decrypt(nonce, wrapped, MAGIC)
+        except Exception:
+            raise ValueError("The current passphrase is wrong.")
+        salt, nonce = os.urandom(16), os.urandom(12)
+        wrapped = AESGCM(self._kek(new, salt)).encrypt(nonce, key, MAGIC)
+        tmp = self.keyfile + ".tmp"
+        with open(tmp, "wb") as fh:
+            fh.write(MAGIC + salt + nonce + wrapped)
+        try:
+            os.chmod(tmp, 0o600)
+        except OSError:
+            pass
+        os.replace(tmp, self.keyfile)
+
     @property
     def ready(self):
         return self._key is not None

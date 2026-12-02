@@ -52,7 +52,7 @@ code{font-size:12.5px;color:#BFD6D6}
 
   <section class="card" id="vault">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">Key repository and password vault</h2>
-      <div style="display:flex;gap:8px" id="vaultTools" hidden><button class="btn" id="vBackup">Download encrypted backup</button><button class="btn" id="vLock">Lock vault</button></div></div>
+      <div style="display:flex;gap:8px" id="vaultTools" hidden><button class="btn" id="vChange">Change master password</button><button class="btn" id="vBackup">Download encrypted backup</button><button class="btn" id="vLock">Lock vault</button></div></div>
     <p class="sub">Encrypted on this computer (AES-256-GCM, scrypt). Only works from this computer, locks itself after 10 minutes, and is never included in exports or shown to the helper.</p>
     <form id="vUnlock" style="display:flex;gap:8px;flex-wrap:wrap;max-width:560px"><label for="vpw" style="position:absolute;left:-9999px">Vault master password</label>
       <input id="vpw" type="password" autocomplete="current-password" placeholder="Vault master password" style="flex:1;min-width:220px;height:42px;border-radius:10px;border:1px solid var(--line);background:#0B1214;color:var(--ink);padding:0 12px">
@@ -172,6 +172,11 @@ async function vList() {
       td(e.provider || e.username || '-'), td(sec), td(ageTag), td((used[e.id] || []).join(', ') || e.agent || '-'), td(el('div', {style: 'display:flex;gap:6px;flex-wrap:wrap'}, reveal, copy, del)));
   }) : [el('tr', {}, el('td', {colspan: 7, class: 'empty'}, 'Empty. Add your AI API keys and passwords above.'))]));
 }
+$('vChange').onclick = async () => {
+  const old = prompt('Current master password'); if (!old) return;
+  const nw = prompt('New master password (12+ characters)'); if (!nw) return;
+  if (nw !== prompt('Type the new master password again')) { $('vMsg').textContent = 'The new passwords did not match.'; return; }
+  const r = await vapi('change', {old, new: nw}); $('vMsg').textContent = r.message || r.error || ''; };
 $('vBackup').onclick = async () => { const r = await vapi('backup'); if (!r.file) return;
   const a = el('a', {href: 'data:application/octet-stream;base64,' + r.file, download: r.name}); document.body.append(a); a.click(); a.remove(); };
 

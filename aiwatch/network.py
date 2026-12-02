@@ -8,7 +8,7 @@ import subprocess
 import time
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
-from .core import psutil
+from .core import _jdump, _jload, now, psutil
 
 from . import core
 from .agents import get_connections, proc_name
@@ -222,6 +222,27 @@ def confirm_network(net, assume_yes=False):
     return ans in ("y", "yes")
 
 
+def _new_device_check(devices):
+    """Compare with devices seen before (kept encrypted when encrypted mode is on)."""
+    path = os.path.join(core.LOG_DIR or ".", "known_devices.json")
+    known = _jload(path, {})
+    first_time = not known
+    for d in devices:
+        key = d["mac"] or d["ip"]
+        if key not in known:
+            if not first_time:
+                add("lan", "MEDIUM", f"New device on your network: {d['ip']}" + (f" ({d['name']})" if d["name"] else ""),
+                    f"MAC={d['mac'] or '?'}; first seen {now()}; open={d['open'] or 'none of checked'}")
+            known[key] = {"ip": d["ip"], "name": d["name"], "first": now()}
+        known[key]["last"] = now()
+    if len(known) > 2000:                                # bounded
+        for k in sorted(known, key=lambda k: known[k].get("last", ""))[:len(known) - 2000]:
+            known.pop(k)
+    _jdump(path, known)
+    if first_time and devices:
+        print(f"  Remembered {len(devices)} devices; new ones will be pointed out next time.")
+
+
 def survey_lan(assume_yes=False):
     header("5. Local network, router and switch")
     my_ip, net = local_network()
@@ -278,6 +299,7 @@ def survey_lan(assume_yes=False):
         devices.append({"ip": ip, "mac": arp.get(ip, ""), "name": name, "role": role.strip(" ()"),
                         "open": opened, "ai": ai})
 
+    _new_device_check(devices)
     print("\n  Router/switch logs: to see attacks that never reach this computer, open your\n"
           "  router's admin page -> System/Security log, and enable 'log dropped packets'\n"
           "  or send logs (syslog) to this computer. Managed switches: check port-security\n"

@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -102,11 +103,50 @@ def _jload(path, default):
         return default
 
 
+RETENTION_DAYS = 90
+MAX_LOG_BYTES = 20 * 1024 * 1024     # start a new part file after 20 MB
+_PART = {}
+
+
+def _log_base(day):
+    """ai_watch_<day>[_<n>] - rolls to a new part when the current one is too big."""
+    n = _PART.get(day, 1)
+    while True:
+        base = os.path.join(LOG_DIR, f"ai_watch_{day}" + (f"_{n}" if n > 1 else ""))
+        try:
+            if os.path.getsize(base + ".jsonl") < MAX_LOG_BYTES:
+                break
+        except OSError:
+            break
+        n += 1
+    _PART[day] = n
+    return base
+
+
+def apply_retention(days=None):
+    """Delete kept log files older than the retention period (default 90 days)."""
+    import datetime as _dt
+    days = RETENTION_DAYS if days is None else days
+    if not LOG_DIR or not days or days <= 0:
+        return 0
+    cutoff = (_dt.date.today() - _dt.timedelta(days=days)).isoformat()
+    removed = 0
+    for name in os.listdir(LOG_DIR):
+        m = re.match(r"ai_watch_(\d{4}-\d{2}-\d{2})(?:_\d+)?\.(jsonl|log)$", name)
+        if m and m.group(1) < cutoff:
+            try:
+                os.remove(os.path.join(LOG_DIR, name))
+                removed += 1
+            except OSError:
+                pass
+    return removed
+
+
 def log_event(f):
     if not LOG_DIR:
         return
     day = f["time"][:10]
-    base = os.path.join(LOG_DIR, f"ai_watch_{day}")
+    base = _log_base(day)
     line = json.dumps(f)
     with open(base + ".jsonl", "a", encoding="utf-8") as fh:
         fh.write((CIPHER.encrypt(line) if CIPHER else line) + "\n")

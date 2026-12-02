@@ -134,3 +134,20 @@ def test_signed_signature_updates(tmp_path, monkeypatch):
     import pytest
     with pytest.raises(ValueError):
         st.add_local_tool("x1", "X", "not-a-kind")
+
+
+def test_change_passwords(tmp_path):
+    v = vault_mod.Vault(str(tmp_path / "v.bin"))
+    v.create("first master pass")
+    v.add({"type": "password", "name": "router", "secret": "s3cret-value"})
+    assert not v.change_password("wrong one here", "second master pass")[0]
+    assert v.change_password("first master pass", "second master pass")[0]
+    w = vault_mod.Vault(str(tmp_path / "v.bin"))
+    assert not w.unlock("first master pass")[0] and w.unlock("second master pass")[0]
+    assert w.reveal(w.list()[0]["id"]) == "s3cret-value"
+    secure_store.N = 2 ** 14
+    c = secure_store.DataCipher(str(tmp_path)); c.create("data passphrase one")
+    line = c.encrypt("hello")
+    c.change_passphrase("data passphrase one", "data passphrase two")
+    d = secure_store.DataCipher(str(tmp_path)); d.unlock("data passphrase two")
+    assert d.decrypt(line) == "hello"

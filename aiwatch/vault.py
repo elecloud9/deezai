@@ -7,6 +7,7 @@
 Requires:  pip install cryptography
 """
 import base64
+import hmac
 import json
 import os
 import re
@@ -153,6 +154,26 @@ class Vault:
             self._salt, self._key, self._data = salt, key, data
             self._touch()
         return True, "Vault unlocked."
+
+    def change_password(self, old, new):
+        """Re-seal the vault under a new master password (new salt, new key)."""
+        if not self.is_unlocked():
+            return False, "Unlock the vault first."
+        if len(new) < 12:
+            return False, "Use a new master password of at least 12 characters."
+        check = bytearray(self._derive(old, self._salt))
+        same = hmac.compare_digest(bytes(check), bytes(self._key))
+        _wipe(check)
+        if not same:
+            return False, "The current master password is wrong."
+        with self._lock:
+            old_key = self._key
+            self._salt = os.urandom(16)
+            self._key = bytearray(self._derive(new, self._salt))
+            self._write()
+            _wipe(old_key)
+            self._touch()
+        return True, "Master password changed."
 
     # ---- entries ----
     def _need(self):

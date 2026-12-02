@@ -380,6 +380,9 @@ def serve(aw, host="127.0.0.1", port=8765):
                         if not ok:
                             aw.add("security", "MEDIUM", "Wrong vault master password", "failed vault unlock")
                         r = {"ok": ok, "message": msg}
+                    elif act == "change":
+                        ok, msg = v.change_password(str(b.pop("old", "")), str(b.pop("new", "")))
+                        r = {"ok": ok, "message": msg}
                     elif act == "lock":
                         v.lock()
                         r = {"ok": True}
