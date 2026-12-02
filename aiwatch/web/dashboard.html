@@ -79,6 +79,27 @@ main{padding-bottom:140px!important}
 [data-theme=dark] svg circle[stroke="#16606B"]{stroke:var(--teal)}[data-theme=dark] svg circle[fill="#16606B"]{fill:var(--teal)}
 .theme{height:44px;width:44px;border-radius:10px;border:1px solid #C9D3D3;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
 [data-theme=dark] .theme{background:#162124;border-color:var(--line)}
+
+/* ---- function cube ---- */
+#cubeView{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow:auto;padding:20px 16px 120px}
+#cubeView .bar{width:100%;max-width:980px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#cubeView h1{font-size:24px}
+.scene{width:var(--S);height:var(--S);perspective:1400px;margin:56px auto 40px;touch-action:none}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.face{position:absolute;inset:0;display:grid;gap:8px;padding:10px;border-radius:18px;background:var(--fbg);border:2px solid var(--fc);backface-visibility:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.face .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--fc) 45%,transparent);background:var(--tbg);color:var(--ink);font:600 12.5px Inter,system-ui;text-align:center;padding:6px;cursor:pointer;min-height:44px;line-height:1.2}
+.face .tile:hover,.face .tile:focus-visible{background:color-mix(in srgb,var(--fc) 18%,var(--tbg));outline:2px solid var(--fc);outline-offset:1px}
+.face .tile.empty{opacity:.45;border-style:dashed}
+.editing .face .tile{border-style:dashed}
+.cnav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cnav button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:18px}
+[data-theme=dark] .cnav button{background:#162124}
+.facechip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-weight:600}
+#fnDlg{width:min(940px,94vw);max-height:88vh;padding:0;overflow:auto}
+#fnDlg .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:inherit;border-bottom:1px solid var(--line);z-index:2}
+#fnDlg .db{padding:16px}
+#fnDlg .db > section,#fnDlg .db > .card{margin:0}
+@media (prefers-reduced-motion: reduce){.cube{transition:none}}
 </style>
 </head>
 <body>
@@ -96,7 +117,7 @@ main{padding-bottom:140px!important}
   <main id="top">
     <header class="row" style="justify-content:space-between;align-items:flex-end">
       <div><div class="sub" id="host">Loading…</div><h1 id="greet">Overview</h1></div>
-      <div class="row"><button class="theme" id="theme" aria-label="Switch to dark mode" title="Dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><a class="btn" id="dd" href="/api/data.zip" style="display:inline-flex;align-items:center;text-decoration:none">Download data</a><a class="btn" id="dl" href="/api/report.xlsx" style="display:inline-flex;align-items:center;text-decoration:none">Make spreadsheet</a><button class="btn p" id="check">Check now</button></div>
+      <div class="row"><button class="btn" id="toCube">Cube view</button><button class="theme" id="theme" aria-label="Switch to dark mode" title="Dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><a class="btn" id="dd" href="/api/data.zip" style="display:inline-flex;align-items:center;text-decoration:none">Download data</a><a class="btn" id="dl" href="/api/report.xlsx" style="display:inline-flex;align-items:center;text-decoration:none">Make spreadsheet</a><button class="btn p" id="check">Check now</button></div>
     </header>
 
     <div id="famban" hidden style="background:var(--moon-t);color:#2E3268;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.5"></div>
@@ -107,7 +128,7 @@ main{padding-bottom:140px!important}
       <a href="#holding">Open the holding area</a>
     </div>
 
-    <section class="card row" aria-label="Verdict" style="gap:24px">
+    <section class="card row" id="verdictCard" aria-label="Verdict" style="gap:24px">
       <div style="flex:1 1 360px"><span class="pill" id="vpill">…</span><h2 id="vtitle" style="font-size:22px;margin:12px 0 6px"></h2><p id="vreason" style="margin:0;font-size:15px;line-height:1.55;color:var(--ink2)"></p></div>
       <div class="row" style="gap:12px">
         <div class="count lv-Needs"><b id="c1">0</b>Needs a look</div><div class="count lv-Worth"><b id="c2">0</b>Worth knowing</div><div class="count lv-For"><b id="c3">0</b>For info</div>
@@ -146,6 +167,19 @@ main{padding-bottom:140px!important}
       </section>
     </div>
 
+    <div class="grid">
+      <section class="card" id="containers" aria-label="Containers and virtual machines">
+        <div class="row" style="justify-content:space-between"><h2>Containers and virtual machines</h2><button class="btn s" id="cvCheck">Check now</button></div>
+        <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">AI can run inside containers and VMs out of sight. AI Watch lists them and explains risky settings. It never starts or stops anything.</p>
+        <div id="cvList"><div class="empty">Not checked yet.</div></div>
+      </section>
+      <section class="card" id="portsCard" aria-label="Port safety">
+        <div class="row" style="justify-content:space-between"><h2>Port safety</h2><button class="btn s" id="ptCheck">Check now</button></div>
+        <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">Every door into this computer. Risky ones open to the network are worth closing if you do not use them.</p>
+        <div id="ptList"><div class="empty">Not checked yet.</div></div>
+      </section>
+    </div>
+
     <section class="card" id="paid" aria-label="Free and paid AI">
       <div class="row" style="justify-content:space-between"><h2>Free and paid AI</h2><span class="sub">Today · requests and minutes are a gauge; tokens are encrypted</span></div>
       <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:640px">
@@ -167,7 +201,7 @@ main{padding-bottom:140px!important}
     </section>
 
     <div class="grid">
-      <section class="card" aria-label="Findings today"><h2>Today's findings</h2><div id="findings"></div></section>
+      <section class="card" id="findingsCard" aria-label="Findings today"><h2>Today's findings</h2><div id="findings"></div></section>
       <section class="card" id="touched" aria-label="Who touched my device">
         <h2>Who touched my device</h2><div id="probes"></div>
         <div class="row" style="justify-content:space-between;padding-top:12px;border-top:1px solid var(--line2);margin-top:8px">
@@ -208,6 +242,31 @@ main{padding-bottom:140px!important}
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="dock" id="dock" role="navigation" aria-label="Installed AI agents"></div>
 <div class="dockpop" id="dockpop" role="dialog" aria-label="Agent details" hidden></div>
+
+
+<div id="cubeView" aria-label="Function cube">
+  <div class="bar">
+    <div><div class="sub" id="cubeGreet"></div><h1>Function cube</h1></div>
+    <div class="row">
+      <span class="facechip" id="cubeFace" aria-live="polite"></span>
+      <button class="btn" id="cubeCore">Open the core</button>
+      <button class="btn" id="cubeEdit" aria-pressed="false">Customise</button>
+      <button class="btn" id="cubeReset" hidden>Reset layout</button>
+      <button class="btn p" id="cubeClassic">Classic view</button>
+    </div>
+  </div>
+  <p class="sub" id="cubeHint" style="margin:10px 0 0;text-align:center">Drag, swipe or use the arrow keys to turn the cube. Each tile runs an action or opens a panel.</p>
+  <div class="scene" id="scene" tabindex="0" aria-label="Cube. Use arrow keys to turn it."><div class="cube" id="cube"></div></div>
+  <div class="cnav" aria-label="Turn the cube">
+    <button id="cUp" aria-label="Turn up">▲</button><button id="cLeft" aria-label="Turn left">◀</button>
+    <button id="cRight" aria-label="Turn right">▶</button><button id="cDown" aria-label="Turn down">▼</button>
+  </div>
+</div>
+<dialog id="fnDlg" aria-labelledby="fnTitle"><div class="dh"><b id="fnTitle" style="font-size:17px"></b><button class="btn s" id="fnClose">Close</button></div><div class="db" id="fnBody"></div></dialog>
+<dialog id="pickDlg"><h2>Customise tile</h2>
+  <label for="pickFn" style="font-size:14px">Function on this tile</label><br><select id="pickFn" style="margin:8px 0 12px;height:40px;min-width:260px"></select><br>
+  <label for="pickFace" style="font-size:14px">Name of this face</label><br><input id="pickFace" type="text" maxlength="24" style="margin:8px 0 12px">
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="pickCancel">Cancel</button><button class="btn p" id="pickOk">Save</button></div></dialog>
 
 <dialog id="perm">
   <h2 id="ptitle">Scan your network?</h2>
@@ -323,7 +382,7 @@ function render(s) {
       td(r.requests === null ? (r.tokens ? `~${r.tokens} tokens` : '-') : String(r.requests), r.over ? 'color:var(--red-d);font-weight:700' : ''),
       td(r.minutes === null ? '-' : String(r.minutes)), td(limit), td(r.over ? el('span', {class: 'tag lv-Needs', style: 'margin:0'}, 'Over limit') : ''));
   }));
-  $('greet').textContent = s.greeting;
+  $('greet').textContent = s.greeting; $('cubeGreet').textContent = s.greeting;
   $('seclink').textContent = s.security_count ? `🔒 Security lab · ${s.security_count} security tool${s.security_count === 1 ? '' : 's'}` : '🔒 Security lab';
   if (K) $('seclink').href = '/security?k=' + encodeURIComponent(K);
   renderDock(s);
@@ -394,6 +453,20 @@ $('scanSer').onclick = () => post('/api/serial').then(r => {
       el('div', {class: 'm'}, `${dv.manufacturer} ${dv.product} ${dv.vid_pid ? '· id ' + dv.vid_pid : ''} ${dv.serial ? '· serial ' + dv.serial : ''}`), listen, out));
   }) : [el('div', {class: 'empty'}, 'No USB or serial devices connected.')]));
 });
+$('cvCheck').onclick = () => { $('cvList').replaceChildren(el('div', {class: 'empty'}, 'Checking…'));
+  post('/api/containers').then(r => {
+    const rows = [];
+    if (r.self && (r.self.container || r.self.vm)) rows.push(el('div', {class: 'item'}, el('span', {class: 'dot d-For'}), el('div', {}, el('div', {class: 't'}, `AI Watch is inside ${r.self.container || r.self.vm}`), el('div', {class: 'm'}, 'It can only see this guest; run it on the host too.'))));
+    for (const c of r.containers) rows.push(el('div', {class: 'item'}, el('span', {class: 'dot ' + (c.error ? 'd-For' : c.risks && c.risks.length ? 'd-Needs' : c.ai && c.ai.length ? 'd-Worth' : 'd-For')}),
+      el('div', {}, el('div', {class: 't'}, c.error ? `${c.engine} not checked` : `${c.name || c.id} · ${c.image}`),
+        el('div', {class: 'm'}, c.error || [(c.ai || []).join(', '), ...(c.risks || [])].filter(Boolean).join(' · ') || 'No risky settings'))));
+    for (const v of r.vms) rows.push(el('div', {class: 'item'}, el('span', {class: 'dot d-Worth'}), el('div', {}, el('div', {class: 't'}, `Virtual machine: ${v.hypervisor}`), el('div', {class: 'm'}, `${v.memory_gb} GB memory · AI inside is invisible from here`))));
+    $('cvList').replaceChildren(...(rows.length ? rows : [el('div', {class: 'empty'}, 'No containers or virtual machines running.')])); load(); }); };
+$('ptCheck').onclick = () => { $('ptList').replaceChildren(el('div', {class: 'empty'}, 'Checking…'));
+  post('/api/ports').then(r => { $('ptList').replaceChildren(...(r.ports.length ? r.ports.slice(0, 30).map(p => el('div', {class: 'item'},
+    el('span', {class: 'dot ' + ({HIGH: 'd-Needs', MEDIUM: 'd-Worth'}[p.level] || 'd-For')}),
+    el('div', {}, el('div', {class: 't'}, `${p.port}/${p.proto} · ${p.service !== 'unknown' ? p.service : p.program}${p.exposed ? ' · open to the network' : ''}`),
+      el('div', {class: 'm'}, `${p.program} · bound to ${p.bound}${p.why ? ' · ' + p.why : ''}`)))) : [el('div', {class: 'empty'}, 'Nothing is listening.')])); load(); }); };
 $('scanNet').onclick = () => ask('net'); $('scanBt').onclick = () => ask('bt');
 
 function say(who, text) {
@@ -478,7 +551,111 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
+
+// ---- Function cube ----
+const SHAPES = {
+  circle: '<circle cx="12" cy="12" r="8"/>', square: '<rect x="4.5" y="4.5" width="15" height="15" rx="2"/>',
+  triangle: '<path d="M12 4l9 16H3z"/>', diamond: '<path d="M12 3l9 9-9 9-9-9z"/>',
+  hexagon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/>', star: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'};
+const FACE_STYLE = [['circle', '#16606B'], ['square', '#4A4F8C'], ['triangle', '#9A5B00'], ['diamond', '#2C6E9E'], ['hexagon', '#7A3E6E'], ['star', '#3F7A4A']];
+const FN = {
+  verdict: {t: 'Verdict', panel: 'verdictCard'}, findings: {t: "Today's findings", panel: 'findingsCard'}, agents: {t: 'AI agents', panel: 'agents'},
+  holding: {t: 'Holding area', panel: 'holding'}, board: {t: 'Agent board', panel: 'board'}, family: {t: 'Family audit', panel: 'family'},
+  paid: {t: 'Free & paid AI', panel: 'paid'}, touched: {t: 'Who touched me', panel: 'touched'}, nearby: {t: 'Nearby devices', panel: 'nearby'},
+  helper: {t: 'Ask the helper', panel: 'helper'}, models: {t: 'AI models', panel: 'models'}, learn: {t: 'Learning', panel: 'learn'},
+  containers: {t: 'Containers & VMs', panel: 'containers', then: () => $('cvCheck').click()}, ports: {t: 'Port safety', panel: 'portsCard', then: () => $('ptCheck').click()},
+  spot: {t: 'Spot check', run: () => runQA('spot')}, check: {t: 'Full check', run: () => { $('check').click(); toast('Full check started.'); }},
+  sheet: {t: 'Make spreadsheet', run: () => runQA('sheet')}, data: {t: 'Download data', run: () => runQA('data')},
+  holdall: {t: 'Hold back all', run: () => runQA('holdall')}, notice: {t: 'Agent notice on/off', run: () => runQA('notice')},
+  theme: {t: 'Dark / light', run: () => runQA('theme')}, online: {t: 'Online lookups on/off', run: () => { $('online').click(); toast('Online lookups ' + ($('online').checked ? 'on' : 'off') + '.'); }},
+  scannet: {t: 'Scan my network', run: () => $('scanNet').click()}, bt: {t: 'Listen for Bluetooth', run: () => $('scanBt').click()},
+  serial: {t: 'USB / serial', panel: 'nearby', then: () => $('scanSer').click()}, whoiswho: {t: "Update who's who", run: () => $('wwbtn').click()},
+  security: {t: 'Security lab', go: '/security'}, vault: {t: 'Vault', go: '/security'}, cve: {t: 'CVE watch', go: '/security'},
+  mini: {t: 'Mini window', go: '/mini', win: true}, classic: {t: 'Classic view', run: () => setView('classic')}, empty: {t: '(empty)'}};
+const DEFAULT_CUBE = {
+  outer: {names: ['Today', 'Agents', 'Network', 'Reports', 'Learn', 'Settings'], tiles: [
+    ['verdict', 'spot', 'check', 'findings', 'holding', 'board', 'helper', 'theme', 'sheet'],
+    ['agents', 'holdall', 'paid', 'models', 'family', 'whoiswho', 'learn', 'helper', 'notice'],
+    ['touched', 'notice', 'scannet', 'bt', 'serial', 'ports', 'containers', 'online', 'nearby'],
+    ['sheet', 'data', 'findings', 'holding', 'family', 'paid', 'spot', 'mini', 'classic'],
+    ['learn', 'helper', 'models', 'whoiswho', 'agents', 'paid', 'verdict', 'findings', 'theme'],
+    ['theme', 'online', 'notice', 'mini', 'classic', 'data', 'security', 'vault', 'holdall']]},
+  core: {names: ['Security', 'Holding', 'Exposure', 'Records', 'Help', 'Controls'], tiles: [
+    ['security', 'vault', 'cve', 'holding'], ['holding', 'board', 'notice', 'holdall'], ['containers', 'ports', 'touched', 'online'],
+    ['data', 'sheet', 'vault', 'security'], ['helper', 'learn', 'spot', 'check'], ['theme', 'classic', 'mini', 'empty']]}};
+let CUBE = JSON.parse(JSON.stringify(DEFAULT_CUBE));
+try { const s = JSON.parse(localStorage.getItem('aiw-cube-v1') || 'null'); if (s && s.outer && s.core) CUBE = s; } catch (e) {}
+const saveCube = () => { try { localStorage.setItem('aiw-cube-v1', JSON.stringify(CUBE)); } catch (e) {} };
+let layer = 'outer', rx = 0, ry = 0, editing = false, HALF = '210px';
+const FACE_POS = ['rotateY(0deg)', 'rotateY(90deg)', 'rotateY(180deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'];
+function faceIndex() { if (rx === -90) return 4; if (rx === 90) return 5; return ((Math.round(-ry / 90) % 4) + 4) % 4; }
+function shapeSvg(i, size) { const [s, c] = FACE_STYLE[i]; return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true">${SHAPES[s]}</svg>`; }
+function buildCube() {
+  const L = CUBE[layer], n = layer === 'outer' ? 3 : 2, S = layer === 'outer' ? 'min(78vw, 420px)' : 'min(60vw, 300px)';
+  $('scene').style.setProperty('--S', S);
+  const half = layer === 'outer' ? 'min(39vw, 210px)' : 'min(30vw, 150px)'; HALF = half;
+  $('cube').replaceChildren(...L.tiles.map((tiles, i) => {
+    const [, col] = FACE_STYLE[i];
+    const f = el('div', {class: 'face', 'data-face': i, style: `transform:${FACE_POS[i]} translateZ(${half});grid-template-columns:repeat(${n},1fr);--fc:${col};--fbg:color-mix(in srgb,${col} 10%,var(--bg));--tbg:color-mix(in srgb,${col} 6%,#fff)`});
+    tiles.forEach((key, t) => { const fn = FN[key] || FN.empty;
+      const b = el('button', {class: 'tile' + (key === 'empty' ? ' empty' : ''), 'aria-label': `${fn.t} (${L.names[i]} face)`, onclick: () => tileClick(i, t)});
+      b.innerHTML = shapeSvg(i, layer === 'outer' ? 22 : 26); b.append(el('span', {}, fn.t)); f.append(b); });
+    return f; }));
+  applyTurn();
+}
+function applyTurn() {
+  $('cube').style.transform = `translateZ(calc(-1 * ${HALF})) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  const fi = faceIndex(), L = CUBE[layer];
+  document.querySelectorAll('#cube .face').forEach(f => { const on = +f.dataset.face === fi; f.inert = !on; f.setAttribute('aria-hidden', on ? 'false' : 'true'); });
+  $('cubeFace').innerHTML = shapeSvg(fi, 16); $('cubeFace').append(` ${layer === 'core' ? 'Core · ' : ''}${L.names[fi]}`);
+}
+function turn(dir) {
+  if (dir === 'left') { if (rx) { rx = 0; } else ry += 90; }
+  if (dir === 'right') { if (rx) { rx = 0; } else ry -= 90; }
+  if (dir === 'up') { ry = Math.round(ry / 360) * 360; rx = rx === 90 ? 0 : -90; }
+  if (dir === 'down') { ry = Math.round(ry / 360) * 360; rx = rx === -90 ? 0 : 90; }
+  applyTurn();
+}
+let pickAt = null;
+function tileClick(face, t) {
+  const key = CUBE[layer].tiles[face][t], fn = FN[key] || FN.empty;
+  if (editing) { pickAt = [face, t]; $('pickFn').replaceChildren(...Object.entries(FN).map(([k, f]) => el('option', {value: k}, f.t))); $('pickFn').value = key;
+    $('pickFace').value = CUBE[layer].names[face]; $('pickDlg').showModal(); return; }
+  if (fn.run) return fn.run();
+  if (fn.go) { const u = fn.go + (K ? '?k=' + encodeURIComponent(K) : ''); return fn.win ? window.open(u, '_blank', 'noopener,width=360,height=520') : (location.href = u); }
+  if (fn.panel) openPanel(fn);
+}
+let moved = null;
+function openPanel(fn) {
+  const sec = $(fn.panel); if (!sec) return;
+  moved = {sec, mark: document.createComment('panel'), wasHidden: sec.hidden};
+  sec.parentNode.insertBefore(moved.mark, sec); sec.hidden = false;
+  $('fnTitle').textContent = fn.t; $('fnBody').replaceChildren(sec); $('fnDlg').showModal();
+  if (fn.then) fn.then();
+}
+$('fnDlg').addEventListener('close', () => { if (moved) { moved.mark.parentNode.insertBefore(moved.sec, moved.mark); moved.sec.hidden = moved.wasHidden; moved.mark.remove(); moved = null; } });
+$('fnClose').onclick = () => $('fnDlg').close();
+$('pickCancel').onclick = () => $('pickDlg').close();
+$('pickOk').onclick = () => { const [f, t] = pickAt; CUBE[layer].tiles[f][t] = $('pickFn').value;
+  CUBE[layer].names[f] = ($('pickFace').value || CUBE[layer].names[f]).slice(0, 24); saveCube(); $('pickDlg').close(); buildCube(); };
+$('cubeEdit').onclick = () => { editing = !editing; $('cubeEdit').setAttribute('aria-pressed', String(editing)); $('cubeEdit').textContent = editing ? 'Done customising' : 'Customise';
+  $('cubeReset').hidden = !editing; $('scene').classList.toggle('editing', editing);
+  $('cubeHint').textContent = editing ? 'Click any tile to choose its function and rename its face.' : 'Drag, swipe or use the arrow keys to turn the cube. Each tile runs an action or opens a panel.'; };
+$('cubeReset').onclick = () => { if (confirm('Reset the cube to the original layout?')) { CUBE = JSON.parse(JSON.stringify(DEFAULT_CUBE)); saveCube(); buildCube(); } };
+$('cubeCore').onclick = () => { layer = layer === 'outer' ? 'core' : 'outer'; rx = 0; ry = 0; $('cubeCore').textContent = layer === 'core' ? 'Back to the outer cube' : 'Open the core'; buildCube(); };
+$('cUp').onclick = () => turn('up'); $('cDown').onclick = () => turn('down'); $('cLeft').onclick = () => turn('left'); $('cRight').onclick = () => turn('right');
+$('scene').addEventListener('keydown', e => { const m = {ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down'}[e.key]; if (m) { e.preventDefault(); turn(m); } });
+let drag = null;
+$('scene').addEventListener('pointerdown', e => { if (e.target.closest('.tile')) return; drag = [e.clientX, e.clientY]; });
+window.addEventListener('pointerup', e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return; turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'left' : 'right') : (dy > 0 ? 'down' : 'up')); });
+function setView(v) { $('cubeView').hidden = v !== 'cube'; try { localStorage.setItem('aiw-view', v); } catch (e) {} if (v === 'cube') buildCube(); }
+$('cubeClassic').onclick = () => setView('classic');
+
 say('bot', 'Hi, I can explain anything on this page. Ask about an agent, a finding, or what "in stasis" means. With online lookups on, paste a web address and I will read it for you.');
+$('toCube').onclick = () => setView('cube');
+let _v = 'cube'; try { _v = localStorage.getItem('aiw-view') || 'cube'; } catch (e) {}
+setView(_v);
 load(); setInterval(load, 5000);
 </script>
 </body>
