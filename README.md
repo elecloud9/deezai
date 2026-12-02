@@ -54,6 +54,15 @@ Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program
 | **Online lookups** | `--online` or the dashboard switch: who owns an address (ISP, abuse e-mail), web pages for the helper, Hugging Face who's who |
 | **Security lab** | `/security`, behind your own passcode: security tools on the device, prober handshakes, **CVE watch** (NVD + CISA KEV), OWASP Top 10 for LLMs, NCSC / CISA / NIST / MITRE ATLAS links |
 | **Key repository and vault** | Inside the Security lab, with its own master password: AI API keys (provider detected, masked, rotation reminders) and passwords; AES-256-GCM + scrypt; works only on this computer |
+| **Function cube** | "Cube view" in the dashboard: every tool on a Rubik's-style cube (six 3x3 faces and a 2x2 core) you can turn and rearrange |
+| **AI tracker** | `--tracker` or the dashboard card: AI over time (first seen, updates, last active, removed), AI being trained on this computer, and whether each AI service trains on your data (where to switch it off, 90-day re-check) |
+| **AI hardware gauge** | `--gpu`: GPU/NPU use and which programs use it (nvidia-smi first; rocm-smi, Windows GPU counters, Linux sysfs, macOS ioreg) |
+| **AI inside your apps** | `--inapp`: AI extensions in VS Code, Cursor, JetBrains and browsers; apps with built-in AI (WhatsApp/Meta AI, Office/Copilot…) |
+| **Usage meter** | Minutes each AI was in use, with hourly and weekly graphs. Not monitoring: turning it off deletes its history |
+| **What's normal** | Learns your usual agents, connections, hours and ports for 7 days, then flags what's new |
+| **Containers and VMs** | `--containers`: AI in Docker/Podman and virtual machines, and risky container settings |
+| **Port safety** | `--ports`: risky listening ports open to the network |
+| **Code snippets** | In the Security lab vault: a static check (never runs code), and a run only in a locked-down container |
 | **Encrypted data mode** | `--encrypt-data` encrypts all kept data with a passphrase (AES-256-GCM, slow scrypt); `--encrypt-existing` converts old logs. Hardware addresses are shortened in spreadsheets unless `--full-mac` |
 
 ## Attention levels
@@ -105,6 +114,15 @@ Copy data files from other computers into the same folder and run `--summarise-o
 | `--spreadsheet` | Build the spreadsheet after this check |
 | `--export FILE.zip` | Export all kept data |
 | `--family NAME` | Family AI audit on a child's device (always visible to the child; no content) |
+| `--tracker` | AI tracker (AI over time, training on this computer, training on your data) |
+| `--gpu` | AI hardware gauge (GPU/NPU) |
+| `--inapp` | AI inside your apps |
+| `--containers` / `--ports` | Containers and VMs; port safety |
+| `--serial` | USB/serial devices (read-only) |
+| `--online` | Allow free online lookups (ISP, Hugging Face, CVEs) |
+| `--encrypt-data` / `--change-data-passphrase` | Encrypt everything kept; change the passphrase |
+| `--retention DAYS` | Delete logs older than this (default 90) |
+| `--add-tool NAME` / `--signatures` | Add your own AI tool to the list; show the list and its signature status |
 | `--xlsx FILE` | Spreadsheet path |
 | `--report FILE` | Extra HTML or JSON report |
 
@@ -124,7 +142,13 @@ Everything stays on your device. No message, page or file content is ever read. 
 
 ## Project docs
 
-- [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md): 52 functional and 31 non-functional requirements (MoSCoW), acceptance checks, edge cases and traceability. Generated from `docs/catalogue.py`.
+- [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md): 101 functional and 43 non-functional requirements (MoSCoW), acceptance checks, edge cases and traceability. Generated from `docs/catalogue.py`.
+- [`docs/android-flip-tiles.md`](docs/android-flip-tiles.md): the Android flip-tile ("fidget") layout spec.
+- [`docs/enterprise.md`](docs/enterprise.md): DeezAI Enterprise design (organisation, hub, admin console, policies, DPIA, opt-out).
+- [`docs/install-lookyai-windows.html`](docs/install-lookyai-windows.html): LookyAI on two Windows VMs, step by step.
+- [`docs/your-next-steps.md`](docs/your-next-steps.md): the steps only the owner can take (test on Windows, showcase repo, rename, trade mark, domain, hosting).
+- [`showcase/`](showcase/): the public, code-free showcase for a CV.
+- Design: Figma file *DeezAI — product & prototype* (brand, desktop and phone prototypes); brand files in [`docs/brand/`](docs/brand/); promo video in [`docs/media/`](docs/media/).
 
 ## Tests
 
