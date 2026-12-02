@@ -67,25 +67,32 @@ def usage_sample(ip_map, conns, ai_names, interval):
         agent = ai_names.get(c.pid) or _ai_label(c.pid) or proc_name(c.pid or 0)
         svc = ip_map[c.raddr.ip]
         k = (agent, svc)
-        u = USAGE.setdefault(k, {"conns": set(), "seconds": 0.0, "first": now(), "last": now(), "over": False,
+        if k not in USAGE and len(USAGE) >= 500:          # bounded number of agent/service pairs
+            continue
+        u = USAGE.setdefault(k, {"conns": set(), "count": 0, "seconds": 0.0, "first": now(), "last": now(), "over": False,
                                  "keys": paid_key_names(c.pid) if c.pid else []})
-        u["conns"].add((c.laddr.port, c.raddr.ip, c.raddr.port))
+        conn_id = (c.laddr.port, c.raddr.ip, c.raddr.port)
+        if conn_id not in u["conns"]:
+            u["count"] += 1
+            u["conns"].add(conn_id)
+            if len(u["conns"]) > 5000:                   # remember only recent connections; the count keeps going
+                u["conns"] = set(list(u["conns"])[-1000:])
         u["last"] = now()
         if k not in seen:
             u["seconds"] += interval
             seen.add(k)
         lim = budgets.get(agent, {}).get("max_requests_per_day")
-        if lim and len(u["conns"]) > lim and not u["over"]:
+        if lim and u["count"] > lim and not u["over"]:
             u["over"] = True
             add("usage", "HIGH" if billing_type(svc).startswith("Pay") else "MEDIUM",
                 f"Over usage: {agent} passed its daily limit",
-                f"{len(u['conns'])} requests to {svc} today (limit {lim}); {billing_type(svc)}")
+                f"{u['count']} requests to {svc} today (limit {lim}); {billing_type(svc)}")
 
 
 def usage_rows():
     rows = []
     for (agent, svc), u in USAGE.items():
-        rows.append({"agent": agent, "service": svc, "billing": billing_type(svc), "requests": len(u["conns"]),
+        rows.append({"agent": agent, "service": svc, "billing": billing_type(svc), "requests": u["count"],
                      "minutes": round(u["seconds"] / 60, 1), "keys": u["keys"], "over": u["over"],
                      "limit": load_budgets().get(agent, {}).get("max_requests_per_day"), "last": u["last"]})
     rows.append({"agent": "AI Watch helper", "service": "local model" if HELPER_TOKENS["prompt"] else "built-in answers",

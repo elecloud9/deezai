@@ -119,11 +119,32 @@ def log_event(f):
 LEVEL_WORDS = {"HIGH": "Needs a look", "MEDIUM": "Worth knowing", "LOW": "For info", "INFO": "For info"}
 
 
+MAX_FINDINGS = 10_000      # in-memory list is trimmed; the log on disk keeps everything
+
+
+def wipe(buf):
+    """Overwrite a bytearray in place (best effort: Python may keep other copies)."""
+    if isinstance(buf, bytearray):
+        for i in range(len(buf)):
+            buf[i] = 0
+
+
+def harden_process():
+    """No core dumps: a crash dump could contain keys or decrypted records."""
+    try:
+        import resource
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    except (ImportError, ValueError, OSError):
+        pass
+
+
 def add(section, risk, title, detail):
     f = {"time": now(), "run_id": RUN_ID, "host": socket.gethostname(),
          "section": section, "risk": risk, "title": title, "detail": detail}
     with events_lock:
         findings.append(f)
+        if len(findings) > MAX_FINDINGS:
+            del findings[:len(findings) - MAX_FINDINGS + MAX_FINDINGS // 5]
         log_event(f)
     tag = col(f"[{LEVEL_WORDS.get(risk, risk):<13}]", risk if risk in C else "OK")
     print(f"  {tag} {title}\n                  {detail}")

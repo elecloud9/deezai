@@ -150,6 +150,7 @@ def serve(aw, host="127.0.0.1", port=8765):
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"))}
 
     class H(BaseHTTPRequestHandler):
+        timeout = 15                    # slow or stalled clients are dropped
         server_version = "AIWatch"
         sys_version = ""
 
@@ -321,11 +322,11 @@ def serve(aw, host="127.0.0.1", port=8765):
                     self._ok('{"ok":false}')
             elif path == "/api/spot":
                 before = {k for k, v in aw.load_holding().items() if v["status"] != "released"}
-                n0 = len(aw.findings)
+                t0 = aw.now()
                 ai = aw.scan_processes()
                 aw.scan_network(ai)
                 _refresh(aw)
-                new = [f for f in aw.findings[n0:]]
+                new = [f for f in list(aw.findings) if f["time"] >= t0]
                 held = [v["name"] for k, v in aw.load_holding().items() if v["status"] != "released" and k not in before]
                 act = sum(1 for a in STATE["agents"] if a["state"] == "active")
                 look = sum(1 for f in new if f["risk"] == "HIGH")
@@ -372,10 +373,10 @@ def serve(aw, host="127.0.0.1", port=8765):
                     if act == "status":
                         r = {"crypto": vm.HAVE_CRYPTO, "exists": v.exists(), "unlocked": v.is_unlocked()}
                     elif act == "create":
-                        ok, msg = v.create(str(b.get("password", "")))
+                        ok, msg = v.create(str(b.pop("password", "")))
                         r = {"ok": ok, "message": msg}
                     elif act == "unlock":
-                        ok, msg = v.unlock(str(b.get("password", "")))
+                        ok, msg = v.unlock(str(b.pop("password", "")))
                         if not ok:
                             aw.add("security", "MEDIUM", "Wrong vault master password", "failed vault unlock")
                         r = {"ok": ok, "message": msg}

@@ -63,11 +63,21 @@ def unlock(code):
         add("security", "MEDIUM", "Wrong Security lab passcode", "failed unlock attempt")
         return None, "Wrong passcode."
     tok = _secrets.token_urlsafe(24)
+    _prune_sessions()
     SEC_SESSIONS[tok] = time.time() + 30 * 60
     return tok, "Unlocked for 30 minutes."
 
 
+def _prune_sessions():
+    t = time.time()
+    for k in [k for k, exp in SEC_SESSIONS.items() if exp < t]:
+        SEC_SESSIONS.pop(k, None)
+    while len(SEC_SESSIONS) > 20:
+        SEC_SESSIONS.pop(next(iter(SEC_SESSIONS)))
+
+
 def sec_ok(tok):
+    _prune_sessions()
     exp = SEC_SESSIONS.get(tok or "")
     return bool(exp and exp > time.time())
 

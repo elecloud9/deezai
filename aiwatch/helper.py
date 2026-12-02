@@ -52,7 +52,7 @@ def ask_local_model(prompt, model="llama3.2"):
                                      data=json.dumps({"model": model, "prompt": prompt, "stream": False}).encode(),
                                      headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=60) as r:
-            ans = json.loads(r.read()).get("response", "").strip() or None
+            ans = json.loads(r.read(1_000_000)).get("response", "").strip()[:4000] or None
         HELPER_TOKENS["prompt"] += len(prompt) // 4          # rough: ~4 characters per token
         HELPER_TOKENS["answer"] += len(ans or "") // 4
         return ans

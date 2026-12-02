@@ -43,7 +43,13 @@ class DataCipher:
             os.chmod(self.keyfile, 0o600)
         except OSError:
             pass
-        self._key = key
+        self._key = bytearray(key)
+
+    def lock(self):
+        if isinstance(self._key, bytearray):
+            for i in range(len(self._key)):
+                self._key[i] = 0
+        self._key = None
 
     def unlock(self, passphrase):
         raw = open(self.keyfile, "rb").read()
@@ -51,7 +57,7 @@ class DataCipher:
             raise ValueError("The key file is damaged.")
         salt, nonce, wrapped = raw[5:21], raw[21:33], raw[33:]
         try:
-            self._key = AESGCM(self._kek(passphrase, salt)).decrypt(nonce, wrapped, MAGIC)
+            self._key = bytearray(AESGCM(self._kek(passphrase, salt)).decrypt(nonce, wrapped, MAGIC))
         except Exception:
             raise ValueError("Wrong passphrase.")
 
@@ -61,11 +67,11 @@ class DataCipher:
 
     def encrypt(self, text, context=b"aiw"):
         nonce = os.urandom(12)
-        return PREFIX + base64.b64encode(nonce + AESGCM(self._key).encrypt(nonce, text.encode("utf-8"), context)).decode()
+        return PREFIX + base64.b64encode(nonce + AESGCM(bytes(self._key)).encrypt(nonce, text.encode("utf-8"), context)).decode()
 
     def decrypt(self, line, context=b"aiw"):
         raw = base64.b64decode(line[len(PREFIX):])
-        return AESGCM(self._key).decrypt(raw[:12], raw[12:], context).decode("utf-8")
+        return AESGCM(bytes(self._key)).decrypt(raw[:12], raw[12:], context).decode("utf-8")
 
     # JSON files
     def dump(self, path, obj):

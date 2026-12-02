@@ -149,6 +149,7 @@ def main():
     ap.add_argument("--summarise-only", action="store_true",
                     help="don't scan - just build the spreadsheet from the kept data")
     a = ap.parse_args()
+    core.harden_process()
 
     core.LOG_DIR = a.logdir
     core.FAMILY = (a.family or "").strip()[:40] or None

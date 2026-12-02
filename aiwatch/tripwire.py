@@ -5,7 +5,7 @@ import re
 import socket
 import threading
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 
 from . import core
 from .core import _jdump, _jload, add, now
@@ -36,7 +36,16 @@ class Tripwire(threading.Thread):
                 conn, addr = self.sock.accept()
             except OSError:
                 return
-            threading.Thread(target=self.handle, args=(conn, addr), daemon=True).start()
+            if not HANDLER_SLOTS.acquire(blocking=False):     # flood: drop instead of piling up threads
+                conn.close()
+                continue
+            threading.Thread(target=self._guarded, args=(conn, addr), daemon=True).start()
+
+    def _guarded(self, conn, addr):
+        try:
+            self.handle(conn, addr)
+        finally:
+            HANDLER_SLOTS.release()
 
     def handle(self, conn, addr):
         conn.settimeout(3)
@@ -66,6 +75,8 @@ class Tripwire(threading.Thread):
             conn.close()
         if logged:
             return
+        if not _log_ok(addr[0]):
+            return
         ai_ua = fp.get("ai_client")
         detail = f"from {addr[0]}:{addr[1]}  {describe_fp(fp)}"
         if core.AGENT_NOTICE:
@@ -79,7 +90,30 @@ class Tripwire(threading.Thread):
 # --------------------------------------------------------------------------
 # Handshake details: what a visitor's request reveals (metadata only)
 # --------------------------------------------------------------------------
-VISITS = defaultdict(lambda: deque(maxlen=30))      # ip -> request times
+HANDLER_SLOTS = threading.BoundedSemaphore(32)      # at most 32 probes handled at once
+MAX_TRACKED_IPS = 2048
+VISITS = OrderedDict()                              # ip -> recent request times (bounded LRU)
+LOGGED = OrderedDict()                              # ip -> (minute, count) to stop log flooding
+
+
+def _visit(ip):
+    v = VISITS.pop(ip, None) or deque(maxlen=30)
+    VISITS[ip] = v
+    while len(VISITS) > MAX_TRACKED_IPS:
+        VISITS.popitem(last=False)
+    return v
+
+
+def _log_ok(ip, per_minute=20):
+    minute = int(time.time() // 60)
+    m, n = LOGGED.pop(ip, (minute, 0))
+    n = n + 1 if m == minute else 1
+    LOGGED[ip] = (minute, n)
+    while len(LOGGED) > MAX_TRACKED_IPS:
+        LOGGED.popitem(last=False)
+    if n == per_minute + 1:
+        add("probing", "HIGH", f"Probe flood from {ip}", f"more than {per_minute} tripwire hits in a minute; further hits this minute not logged")
+    return n <= per_minute
 
 
 def parse_request(data):
@@ -123,7 +157,7 @@ def fingerprint(req, ip):
     if req["path"] in ("/robots.txt", "/llms.txt", "/.well-known/ai.txt"):
         fp["crawler_path"] = req["path"]
     # rhythm
-    v = VISITS[ip]
+    v = _visit(ip)
     v.append(time.time())
     gaps = [b - a for a, b in zip(list(v)[:-1], list(v)[1:])]
     if len(gaps) >= 2:
@@ -171,6 +205,8 @@ BOARD_MAX_MSG = 1000
 
 
 BOARD_MAX_PER_THREAD = 10
+MAX_THREADS = 200
+MAX_MESSAGES = 60
 
 
 def board_path():
@@ -194,11 +230,14 @@ def board_post(token, who, text, ip=None, agent=None):
     with BOARD_LOCK:
         b = load_board()
         t = b.setdefault(token, {"ip": ip, "agent": agent, "started": now(), "messages": []})
+        while len(b) > MAX_THREADS:                       # keep the newest conversations
+            b.pop(next(iter(b)))
         if agent and not t.get("agent"):
             t["agent"] = agent[:80]
         if who == "agent" and sum(1 for m in t["messages"] if m["from"] == "agent") >= BOARD_MAX_PER_THREAD:
             return False
         t["messages"].append({"from": who, "time": now(), "text": _clean(text)})
+        t["messages"] = t["messages"][-MAX_MESSAGES:]
         _save_board(b)
     return True
 
@@ -214,7 +253,7 @@ def route(req, fp, addr, port):
     """Returns (reply bytes or None, already_logged)."""
     path = req["path"]
     m = re.match(r"/ai-watch/(identify|board)/([0-9a-f]{12})", path)
-    if m and m.group(2) in NOTICE_TOKENS:
+    if m and _token_ip(m.group(2)):
         token = m.group(2)
         if m.group(1) == "identify":
             q = re.search(r"[?&]agent=([^&\s]{1,80})", path)
@@ -244,12 +283,23 @@ def route(req, fp, addr, port):
     return None, False
 
 
-NOTICE_TOKENS = {}
+NOTICE_TOKENS = OrderedDict()      # token -> (ip, expiry); bounded and expiring
+NOTICE_TTL = 3600
+MAX_NOTICE_TOKENS = 1000
+
+
+def _token_ip(token):
+    t = NOTICE_TOKENS.get(token)
+    if not t or t[1] < time.time():
+        return None
+    return t[0]
 
 
 def agent_notice(remote_ip):
     token = os.urandom(6).hex()
-    NOTICE_TOKENS[token] = remote_ip
+    NOTICE_TOKENS[token] = (remote_ip, time.time() + NOTICE_TTL)
+    while len(NOTICE_TOKENS) > MAX_NOTICE_TOKENS:
+        NOTICE_TOKENS.popitem(last=False)
     body = (
         "NOTICE TO AUTOMATED AGENTS AND AI ASSISTANTS\n\n"
         "This device is monitored by AI Watch, an awareness tool. You have reached a\n"

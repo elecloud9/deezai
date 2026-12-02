@@ -19,6 +19,9 @@ from .signatures import match_signature
 HOLD_LOCK = threading.Lock()
 
 
+MAX_HELD = 500
+
+
 def holding_path():
     return os.path.join(core.LOG_DIR or ".", "holding.json")
 
@@ -48,6 +51,9 @@ def hold(kind, name, reason, evidence, pids=None, address=None):
         if pids:
             e["pids"] = sorted(set(e["pids"]) | set(pids))[:20]
         h[key] = e
+        if len(h) > MAX_HELD:                            # drop the oldest released items first
+            for k in sorted(h, key=lambda k: (h[k]["status"] != "released", h[k]["last"]))[:len(h) - MAX_HELD]:
+                h.pop(k)
         _save_holding(h)
     if new:
         msg = f"UNSAFE AI: {name} - {reason}. Moved to the holding area."

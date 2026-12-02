@@ -42,6 +42,12 @@ PROVIDERS = [  # (prefix regex, provider, usual environment variable name)
 ]
 
 
+def _wipe(buf):
+    if isinstance(buf, bytearray):
+        for i in range(len(buf)):
+            buf[i] = 0
+
+
 def detect_provider(secret):
     for rx, name, env in PROVIDERS:
         if re.match(rx, secret.strip()):
@@ -87,8 +93,9 @@ class Vault:
         return self._key is not None
 
     def lock(self):
+        _wipe(self._key)
         self._key = None
-        self._data = None
+        self._data = None          # dropped; Python frees it (strings cannot be overwritten in place)
 
     def _touch(self):
         self._last = time.time()
@@ -100,7 +107,7 @@ class Vault:
 
     def _write(self):
         nonce = os.urandom(12)
-        blob = AESGCM(self._key).encrypt(nonce, json.dumps(self._data).encode("utf-8"), MAGIC)
+        blob = AESGCM(bytes(self._key)).encrypt(nonce, json.dumps(self._data).encode("utf-8"), MAGIC)
         tmp = self.path + ".tmp"
         with open(tmp, "wb") as fh:
             fh.write(MAGIC + self._salt + nonce + blob)
@@ -119,7 +126,7 @@ class Vault:
             return False, "Use a master password of at least 12 characters."
         with self._lock:
             self._salt = os.urandom(16)
-            self._key = self._derive(password, self._salt)
+            self._key = bytearray(self._derive(password, self._salt))
             self._data = {"created": _now(), "entries": []}
             self._write()
             self._touch()
@@ -135,10 +142,12 @@ class Vault:
         if not raw.startswith(MAGIC) or len(raw) < len(MAGIC) + 28:
             return False, "The vault file is damaged."
         salt, nonce, blob = raw[5:21], raw[21:33], raw[33:]
-        key = self._derive(password, salt)
+        key = bytearray(self._derive(password, salt))
+        del password
         try:
-            data = json.loads(AESGCM(key).decrypt(nonce, blob, MAGIC))
+            data = json.loads(AESGCM(bytes(key)).decrypt(nonce, blob, MAGIC))
         except Exception:
+            _wipe(key)
             return False, "Wrong master password."
         with self._lock:
             self._salt, self._key, self._data = salt, key, data

@@ -67,3 +67,33 @@ def test_encrypted_logs(tmp_path):
     assert any("192.168.1.7" in e["title"] for e in ev) and aw.load_holding()
     assert "••:••:••" in aw.reports._mask_macs("a4:83:e7:12:34:56")
     core.CIPHER = None
+
+
+def test_memory_bounds(tmp_path):
+    import time
+    from aiwatch import tripwire, security, holding
+    core.LOG_DIR = str(tmp_path)
+    for i in range(5000):
+        tripwire._visit(f"10.{i // 250}.{i % 250}.1")
+    assert len(tripwire.VISITS) <= tripwire.MAX_TRACKED_IPS
+    for i in range(3000):
+        tripwire.agent_notice("10.0.0.1")
+    assert len(tripwire.NOTICE_TOKENS) <= tripwire.MAX_NOTICE_TOKENS
+    for i in range(core.MAX_FINDINGS + 100):
+        core.findings.append({"i": i})
+    core.add("spot", "INFO", "x", "y")
+    assert len(core.findings) <= core.MAX_FINDINGS
+    for i in range(100):
+        security.SEC_SESSIONS[f"t{i}"] = time.time() + 1000
+    security.sec_ok("nope")
+    assert len(security.SEC_SESSIONS) <= 20
+    assert tripwire._token_ip("ffffffffffff") is None          # unknown/expired tokens are refused
+
+
+def test_keys_are_wiped_on_lock(tmp_path):
+    v = vault_mod.Vault(str(tmp_path / "v.bin"))
+    assert v.create("correct horse battery")[0]
+    key = v._key
+    assert isinstance(key, bytearray) and any(key)
+    v.lock()
+    assert not any(key) and v._key is None
