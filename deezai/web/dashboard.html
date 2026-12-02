@@ -180,6 +180,20 @@ main{padding-bottom:140px!important}
       </section>
     </div>
 
+    <div class="grid">
+      <section class="card" id="inapp" aria-label="AI inside your apps">
+        <div class="row" style="justify-content:space-between"><h2>AI inside your apps</h2><button class="btn s" id="iaCheck">Check now</button></div>
+        <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">AI extensions in your code editors and browsers, and everyday apps with built-in AI (Meta AI in WhatsApp, Copilot in Office, Gemini in Chrome…).</p>
+        <div id="iaList"><div class="empty">Not checked yet.</div></div>
+      </section>
+      <section class="card" id="meter" aria-label="Usage meter">
+        <div class="row" style="justify-content:space-between"><h2>Usage meter</h2>
+          <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input id="mOn" type="checkbox" style="width:20px;height:20px;accent-color:#16606B"> On</label></div>
+        <p class="sub" style="margin:0 0 8px;line-height:1.5">Minutes each AI app or agent was <b>in use</b> (not just open). Nothing else is recorded. Turning it off deletes its history.</p>
+        <div id="mBody"><div class="empty">Loading…</div></div>
+      </section>
+    </div>
+
     <section class="card" id="normal" aria-label="What's normal here">
       <div class="row" style="justify-content:space-between"><h2>What's normal here</h2><div class="row"><button class="btn s" id="blLoad">Refresh</button><button class="btn s" id="blReset">Reset and relearn</button></div></div>
       <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">DeezAI learns what usually happens on this computer and explains anything unusual: a new AI program, an agent using a new AI service, an agent awake at an odd hour, a new open port. Everything it learned is listed here; remove anything you don't want it to remember.</p>
@@ -483,6 +497,41 @@ function blRender(s) {
     rows('Agent → AI service', s.pairs, 'pairs', v => `${v} times`),
     rows('Listening ports', s.ports, 'ports', v => `program ${v}`));
 }
+$('iaCheck').onclick = () => { $('iaList').replaceChildren(el('div', {class: 'empty'}, 'Checking…'));
+  post('/api/inapp').then(r => { const rows = [
+    ...r.editors.map(e => [e.ai + ' in ' + e.where, 'Editor extension · can read your projects and may run commands', 'd-Worth']),
+    ...r.browsers.map(b => [b.ai + ' (' + b.where + ')', b.reads_all_pages ? 'Browser extension · can read every page you visit' : 'Browser extension · limited to some sites', b.reads_all_pages ? 'd-Worth' : 'd-For']),
+    ...r.apps.map(a => [a.app + ' · ' + a.ai, 'Built-in AI can see ' + a.sees, 'd-For'])];
+  $('iaList').replaceChildren(...(rows.length ? rows.map(([t, m, c]) => el('div', {class: 'item'}, el('span', {class: 'dot ' + c}), el('div', {}, el('div', {class: 't'}, t), el('div', {class: 'm'}, m)))) : [el('div', {class: 'empty'}, 'No AI found inside your editors, browsers or apps.')])); load(); }); };
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs) { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; }
+function bars(values, max, w, h, color, labels) {
+  const s = svgEl('svg', {width: '100%', viewBox: `0 0 ${w} ${h + 14}`, role: 'img'}); const bw = w / values.length;
+  values.forEach((v, i) => { const bh = max ? Math.round(v / max * h) : 0;
+    const r = svgEl('rect', {x: i * bw + 1, y: h - bh, width: Math.max(1, bw - 2), height: Math.max(bh, v ? 1 : 0), rx: 1.5, fill: color});
+    const tt = svgEl('title', {}); tt.textContent = `${labels ? labels[i] : i + ':00'} · ${v} min`; r.append(tt); s.append(r); });
+  s.append(svgEl('line', {x1: 0, x2: w, y1: h + 0.5, y2: h + 0.5, stroke: 'var(--line)'}));
+  if (!labels) [0, 6, 12, 18].forEach(hh => { const t = svgEl('text', {x: hh * bw, y: h + 12, 'font-size': 9, fill: 'var(--quiet)'}); t.textContent = String(hh).padStart(2, '0'); s.append(t); });
+  return s;
+}
+function meterRender(r) {
+  $('mOn').checked = r.enabled;
+  if (!r.enabled) { $('mBody').replaceChildren(el('div', {class: 'empty'}, 'The usage meter is off. Nothing is being recorded.')); return; }
+  const apps = Object.entries(r.hours_today).sort((a, b) => b[1].reduce((x, y) => x + y, 0) - a[1].reduce((x, y) => x + y, 0)).slice(0, 6);
+  const fmt = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+  $('mBody').replaceChildren(...(apps.length ? apps.map(([name, hours]) => { const total = hours.reduce((x, y) => x + y, 0);
+    const wk = r.daily[name] || [];
+    return el('div', {style: 'padding:10px 0;border-top:1px solid var(--line2)'},
+      el('div', {class: 'row', style: 'justify-content:space-between'}, el('b', {style: 'font-size:14px'}, name), el('span', {class: 'sub'}, `${fmt(total)} today · ${fmt(wk.reduce((x, y) => x + y, 0))} this week`)),
+      el('div', {class: 'row', style: 'gap:14px;flex-wrap:nowrap;align-items:flex-end'},
+        el('div', {style: 'flex:3'}, bars(hours, 60, 240, 36, 'var(--teal)')),
+        el('div', {style: 'flex:1'}, bars(wk, Math.max(...wk, 1), 70, 36, 'var(--moon)', r.days.map(d => d.slice(5))))));
+  }) : [el('div', {class: 'empty'}, 'No AI app has been in use yet today.')]));
+}
+$('mOn').onchange = e => { if (!e.target.checked && !confirm('Turn the usage meter off? Its history will be deleted.')) { e.target.checked = true; return; }
+  post('/api/meter-toggle', {on: e.target.checked}).then(meterRender); };
+const meterLoad = () => fetch('/api/meter', {headers: H}).then(r => r.json()).then(meterRender);
+meterLoad(); setInterval(meterLoad, 60000);
 $('blLoad').onclick = () => fetch('/api/baseline', {headers: H}).then(r => r.json()).then(blRender);
 $('blReset').onclick = () => { if (confirm('Forget everything DeezAI learned and start a new 7-day learning period?')) post('/api/baseline-reset').then(() => $('blLoad').click()); };
 $('blLoad').click();
@@ -583,6 +632,8 @@ const FN = {
   paid: {t: 'Free & paid AI', panel: 'paid'}, touched: {t: 'Who touched me', panel: 'touched'}, nearby: {t: 'Nearby devices', panel: 'nearby'},
   helper: {t: 'Ask the helper', panel: 'helper'}, models: {t: 'AI models', panel: 'models'}, learn: {t: 'Learning', panel: 'learn'},
   containers: {t: 'Containers & VMs', panel: 'containers', then: () => $('cvCheck').click()}, ports: {t: 'Port safety', panel: 'portsCard', then: () => $('ptCheck').click()},
+  normal: {t: "What's normal", panel: 'normal', then: () => $('blLoad').click()},
+  inapp: {t: 'AI inside apps', panel: 'inapp', then: () => $('iaCheck').click()}, meter: {t: 'Usage meter', panel: 'meter', then: () => meterLoad()},
   spot: {t: 'Spot check', run: () => runQA('spot')}, check: {t: 'Full check', run: () => { $('check').click(); toast('Full check started.'); }},
   sheet: {t: 'Make spreadsheet', run: () => runQA('sheet')}, data: {t: 'Download data', run: () => runQA('data')},
   holdall: {t: 'Hold back all', run: () => runQA('holdall')}, notice: {t: 'Agent notice on/off', run: () => runQA('notice')},
@@ -594,9 +645,9 @@ const FN = {
 const DEFAULT_CUBE = {
   outer: {names: ['Today', 'Agents', 'Network', 'Reports', 'Learn', 'Settings'], tiles: [
     ['verdict', 'spot', 'check', 'findings', 'holding', 'board', 'helper', 'theme', 'sheet'],
-    ['agents', 'holdall', 'paid', 'models', 'family', 'whoiswho', 'learn', 'helper', 'notice'],
+    ['agents', 'inapp', 'meter', 'paid', 'models', 'family', 'holdall', 'whoiswho', 'notice'],
     ['touched', 'notice', 'scannet', 'bt', 'serial', 'ports', 'containers', 'online', 'nearby'],
-    ['sheet', 'data', 'findings', 'holding', 'family', 'paid', 'spot', 'mini', 'classic'],
+    ['sheet', 'data', 'meter', 'findings', 'holding', 'family', 'paid', 'spot', 'classic'],
     ['learn', 'helper', 'models', 'whoiswho', 'agents', 'paid', 'verdict', 'normal', 'theme'],
     ['theme', 'online', 'notice', 'mini', 'classic', 'data', 'security', 'vault', 'holdall']]},
   core: {names: ['Security', 'Holding', 'Exposure', 'Records', 'Help', 'Controls'], tiles: [

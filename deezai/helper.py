@@ -42,6 +42,7 @@ EXPLAIN = {
     "containers": "A container or virtual machine. AI can run inside these out of sight. Risky settings (privileged, engine socket mounted, host network, open ports) give whatever runs inside more power over this computer.",
     "ports": "A door into this computer. Open to the network means other devices can try to connect; risky ones (remote desktop, file sharing, databases, Docker API) are worth closing if you do not use them.",
     "baseline": "Something unusual compared with what DeezAI has learned is normal on this computer. The reason says which rule fired; you can make DeezAI forget an item if it is fine.",
+    "inapp": "AI built into another app or added as an extension. Editor and browser AI extensions can read what you open; built-in AI in chat apps shares the app's encrypted traffic, so DeezAI sees the feature, not whether you are using it.",
     "lan": "A device on your network. If you don't recognise it, check the router's list of connected devices.",
 }
 

@@ -35,6 +35,11 @@ def _refresh(aw, full=False):
             STATE["models"] = aw.local_models()
         agents = aw.agent_states()
         aw.check_held_back(agents)
+        if time.time() - STATE.get("meter_t", 0) > 55:               # usage meter: in-use minutes only
+            from . import meter
+            from .inapp import apps_in_use
+            STATE["meter_t"] = time.time()
+            meter.sample([a["name"] for a in agents if a["state"] == "active"] + apps_in_use())
         if time.time() - STATE.get("baseline_t", 0) > 60:            # learn about once a minute
             from . import baseline
             from .ports import port_safety
@@ -259,6 +264,9 @@ def serve(aw, host="127.0.0.1", port=8765):
                                      "holding": list(aw.load_holding().values()), "cve": aw.last_cve_watch(),
                                      "owasp": aw.OWASP_LLM, "links": aw.AGENCY_LINKS, "online": core.ONLINE,
                                      "installed": STATE["installed"]}))
+            elif path == "/api/meter":
+                from . import meter
+                self._ok(json.dumps(meter.report()))
             elif path == "/api/baseline":
                 from . import baseline
                 self._ok(json.dumps(baseline.summary()))
@@ -469,6 +477,13 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/ports":
                 from .ports import port_safety
                 self._ok(json.dumps({"ports": port_safety(own_ports=(port,))}))
+            elif path == "/api/meter-toggle":
+                from . import meter
+                meter.set_enabled(bool(b.get("on")))
+                self._ok(json.dumps(meter.report()))
+            elif path == "/api/inapp":
+                from .inapp import check_inapp
+                self._ok(json.dumps(check_inapp()))
             elif path == "/api/baseline-forget":
                 from . import baseline
                 baseline.forget(str(b.get("kind", "")), str(b.get("key", ""))[:200])

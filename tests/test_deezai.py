@@ -201,3 +201,27 @@ def test_snippet_static_check_and_no_engine(monkeypatch):
     monkeypatch.setattr(sandbox, "engine", lambda: None)
     out = sandbox.run_in_sandbox("print(1)")
     assert out["ran"] is False and "not run" in out["error"]
+
+
+def test_usage_meter_and_opt_out(tmp_path):
+    from deezai import meter
+    core.LOG_DIR = str(tmp_path)
+    for _ in range(5):
+        meter.sample(["GitHub Copilot", "WhatsApp"])
+    r = meter.report()
+    assert r["enabled"] and sum(r["hours_today"]["GitHub Copilot"]) == 5
+    meter.set_enabled(False)
+    assert not os.path.exists(tmp_path / "meter.json") and meter.report()["hours_today"] == {}
+    meter.sample(["GitHub Copilot"])
+    assert not os.path.exists(tmp_path / "meter.json")               # nothing recorded while opted out
+
+
+def test_every_cube_tile_has_a_function():
+    import re
+    d = open(os.path.join(HERE, "..", "deezai", "web", "dashboard.html"), encoding="utf-8").read()
+    fn = set(re.findall(r"^\s+(\w+): \{t: ", d, re.M)) | set(re.findall(r"\}, (\w+): \{t: ", d))
+    block = d[d.index("const DEFAULT_CUBE"):d.index("let CUBE")]
+    tiles = set()
+    for m in re.finditer(r"tiles: \[(.*?)\]\]", block, re.S):
+        tiles |= set(re.findall(r"'(\w+)'", m.group(1)))
+    assert tiles and not (tiles - fn), tiles - fn
