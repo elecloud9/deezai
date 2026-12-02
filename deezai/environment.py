@@ -139,7 +139,7 @@ def where_am_i():
     if os.path.exists("/.dockerenv") or os.path.exists("/run/.containerenv"):
         info["container"] = "Docker/Podman"
     try:
-        cg = open("/proc/1/cgroup").read(4096)
+        cg = open("/proc/1/cgroup", encoding="utf-8", errors="replace").read(4096)
         if any(w in cg for w in ("docker", "kubepods", "containerd", "lxc")):
             info["container"] = info["container"] or "container"
     except OSError:
@@ -149,7 +149,7 @@ def where_am_i():
         dmi = ""
         for f in ("/sys/class/dmi/id/product_name", "/sys/class/dmi/id/sys_vendor"):
             try:
-                dmi += open(f).read(200) + " "
+                dmi += open(f, encoding="utf-8", errors="replace").read(200) + " "
             except OSError:
                 pass
         v = _run(["systemd-detect-virt"], timeout=5) if shutil.which("systemd-detect-virt") else None

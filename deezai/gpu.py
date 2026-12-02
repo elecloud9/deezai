@@ -118,7 +118,7 @@ def linux_sysfs():
     gpus = []
     for f in sorted(glob.glob("/sys/class/drm/card*/device/gpu_busy_percent"))[:8]:
         try:
-            with open(f) as fh:
+            with open(f, encoding="utf-8", errors="replace") as fh:
                 gpus.append({"index": f.split("/")[4], "name": f.split("/")[4], "util": _num(fh.read(64)),
                              "mem_used_mb": None, "mem_total_mb": None, "power_w": None, "temp_c": None})
         except OSError:

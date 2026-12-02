@@ -56,7 +56,7 @@ def install():
         path = _paths()["Darwin"]
         os.makedirs(os.path.dirname(path), exist_ok=True)
         args = "".join(f"<string>{escape(a)}</string>" for a in cmd)
-        with open(path, "w") as fh:
+        with open(path, "w", encoding="utf-8") as fh:
             fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
                      '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>'
                      f"<key>Label</key><string>{LABEL}</string><key>ProgramArguments</key><array>{args}</array>"
@@ -68,7 +68,7 @@ def install():
             return False, "systemd is not available here; start DeezAI from your desktop's autostart settings instead."
         path = _paths()["Linux"]
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w") as fh:
+        with open(path, "w", encoding="utf-8") as fh:
             fh.write("[Unit]\nDescription=DeezAI awareness app\nAfter=network-online.target\n\n"
                      f"[Service]\nExecStart={shlex.join(cmd)}\nRestart=on-failure\nRestartSec=30\n"
                      "NoNewPrivileges=yes\nPrivateTmp=yes\n\n[Install]\nWantedBy=default.target\n")

@@ -109,7 +109,7 @@ def test_every_finding_type_is_explained():
     from deezai.core import RISK
     sections = set()
     for f in glob.glob(os.path.join(HERE, "..", "deezai", "*.py")):
-        sections |= set(re.findall(r'\badd\(\s*"([a-z_]+)"', open(f).read()))
+        sections |= set(re.findall(r'\badd\(\s*"([a-z_]+)"', open(f, encoding="utf-8").read()))
     assert sections and not [s for s in sections if s not in EXPLAIN]
     assert not [k for k in RISK if k not in EXPLAIN]
 

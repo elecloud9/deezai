@@ -22,7 +22,7 @@ def write_report(path):
     for f in findings:
         counts[f["risk"]] += 1
     if path.lower().endswith(".json"):
-        with open(path, "w") as fh:
+        with open(path, "w", encoding="utf-8") as fh:
             json.dump({"host": socket.gethostname(), "generated": now(), "findings": findings}, fh, indent=2)
         return
     colour = {"HIGH": "#c62828", "MEDIUM": "#ef6c00", "LOW": "#00838f", "INFO": "#607d8b"}
