@@ -1,0 +1,184 @@
+# AI Watch requirements
+
+Status shows what the desktop prototype meets today. Desktop = Windows, macOS and Linux; Android = phones and tablets; Network = router, switch and other devices, surveyed from a desktop or tablet.
+
+### A.1 Functional requirements
+
+| ID | Feature | What it does | MoSCoW | Platform | Status |
+| --- | --- | --- | --- | --- | --- |
+| **Seeing AI on the device** |  |  |  |  |  |
+| FR-01 | AI software list | List AI programs running now, with a plain name and kind. | Must | Desktop | Done |
+| FR-02 | Attention levels | Rate every finding "Needs a look", "Worth knowing" or "For info" from its kind. | Must | All | Done |
+| FR-03 | Can see your screen | Flag AI that records or reads the screen (e.g. Windows Recall, Rewind, Screenpipe). | Must | Desktop | Done |
+| FR-04 | Can act for you | Flag AI agents that can run commands, open files or use tools (agent frameworks, coding agents, MCP servers). | Must | Desktop | Done |
+| FR-05 | Automation | Flag headless browsers, remote-debugging ports and mouse/keyboard control often used by agents. | Should | Desktop | Done |
+| FR-06 | Local AI models | Show local model servers (Ollama, LM Studio, llama.cpp) and whether other devices can reach them. | Must | Desktop | Done |
+| FR-07 | Camera and microphone | Show when an AI app is using the camera or microphone. | Should | Desktop, Android | Planned |
+| FR-08 | Running since | Show who started each AI program and when. | Must | Desktop | Done |
+| FR-09 | Android AI apps | List installed AI apps and AI features on Android phones and tablets. | Must | Android | Planned |
+| FR-10 | What it can see (Android) | Show which AI apps hold accessibility, screen capture, notification reading, overlay, camera or microphone access. | Must | Android | Planned |
+| FR-11 | Live capture notice | Notify when an AI app starts screen capture or an accessibility service. | Should | Android | Planned |
+| FR-12 | iPhone and iPad | Label lookups to AI services using an on-device DNS filter (Apple does not allow app lists). | Could | iOS | Planned |
+| FR-13 | Editable AI list | The list of known AI tools can be updated without changing the app. | Must | All | Partial |
+| **What AI talks to** |  |  |  |  |  |
+| FR-14 | AI connections | Name the AI service each program is connected to. | Must | Desktop | Done |
+| FR-15 | Android AI traffic | Label each app's traffic to AI services using an on-device VPN that sends nothing elsewhere. | Should | Android | Planned |
+| FR-16 | Daily AI data | Show how much data each app sent to AI services per day. | Could | Desktop, Android | Planned |
+| FR-17 | New connection notice | In watch mode, report each new AI connection as it starts. | Should | Desktop | Done |
+| **Probing check** |  |  |  |  |  |
+| FR-18 | Tripwires | Open unused ports that nothing should use and record any connection to them. | Must | Desktop | Done |
+| FR-19 | Who knocked | Record the address and any self-description (User-Agent), and flag known AI crawlers and automation clients. | Must | Desktop | Done |
+| FR-20 | Burst of connections | Flag one address reaching 5 or more listening ports within 60 seconds. | Should | Desktop | Done |
+| FR-21 | Wireless debugging | Warn when Android wireless debugging (ADB) is left on. | Should | Android | Planned |
+| FR-49 | Agent notice | Reply to tripwire visitors with a fixed notice asking any AI agent to stop and identify itself. | Should | Desktop | Done |
+| FR-50 | Agent self-identification | Give each notice a one-off link; a visit is logged as "Likely AI agent" with the name it gives. | Should | Desktop | Done |
+| **Network, router and switch** |  |  |  |  |  |
+| FR-22 | Devices on my network | List devices on the local network with address, hardware address and name. | Should | Network | Done |
+| FR-23 | AI on other devices | Show AI services running on other devices on the network. | Should | Network | Done |
+| FR-24 | Router doors | Show which router admin doors are open (web, Telnet, ISP management) with plain advice. | Could | Network | Done |
+| FR-25 | New device | Notice devices that were not seen on earlier checks. | Could | Network | Planned |
+| FR-26 | Own network only | Survey only private addresses, at most a /24, after the person confirms it is their network. | Must | Network | Partial |
+| **Logs flow** |  |  |  |  |  |
+| FR-27 | Instant log | Write each finding the moment it is made to a daily JSON Lines file and a readable text log. | Must | All | Done |
+| FR-28 | Standard fields | Every log line holds time, run, device, area, attention level, title and detail. | Must | All | Done |
+| FR-29 | Kept at home | Logs stay on the device; entries older than 90 days are removed by default. | Should | All | Partial |
+| FR-30 | Collect from phones | Phones and tablets send their logs to the household computer over the home network. | Could | Android, Tablet | Planned |
+| **Conclusive spreadsheet** |  |  |  |  |  |
+| FR-31 | One spreadsheet | Build one spreadsheet from all logs, covering every run and device. | Must | Desktop | Done |
+| FR-32 | Verdict | Summary sheet with period, verdict, reasons, counts by attention level and a chart. | Must | Desktop | Done |
+| FR-33 | AI Software sheet | Each AI program with first seen, last seen, sightings and an "Expected? (Y/N)" column. | Must | Desktop | Done |
+| FR-34 | Probing Sources sheet | Each probing address with events, dates, what happened and an "Action taken" column. | Must | Desktop | Done |
+| FR-35 | Network and Timeline sheets | Network and router findings, and findings per day. | Should | Desktop | Done |
+| FR-36 | Rebuild only | Rebuild the spreadsheet from logs without running a check. | Should | Desktop | Done |
+| FR-37 | CSV fallback | Write a CSV file if the spreadsheet library is not installed. | Should | Desktop | Done |
+| FR-38 | Web report | Optional HTML or JSON report of a check. | Could | Desktop | Done |
+| **Using the app** |  |  |  |  |  |
+| FR-39 | One-off check | Run a full check and finish with a summary. | Must | All | Done |
+| FR-40 | Watch mode | Keep watching for a set time with live notices. | Should | Desktop | Done |
+| FR-41 | What it means | Every finding has a plain sentence on what it means and what to check. | Must | All | Partial |
+| FR-42 | Mark as expected | The person can mark a program as expected to quieten future notices. | Should | All | Planned |
+| FR-43 | Scheduled checks | Run checks in the background on a schedule. | Could | Desktop, Android | Planned |
+| FR-44 | Calm notifications | Notify only for "Needs a look", at most once an hour per item. | Should | Desktop, Android | Planned |
+| FR-45 | Limited view warning | Say when missing administrator rights hide some information. | Must | Desktop | Done |
+| FR-46 | Tablet layout | Two-pane list and detail view from 600 dp wide. | Should | Tablet | Planned |
+| FR-47 | Household dashboard | One view of findings from all the household's devices. | Could | Tablet, Desktop | Planned |
+| FR-48 | Read-only | Never stop, block, delete or change other software or devices. | Must | All | Done |
+| FR-51 | Built-in helper | A helper explains findings and answers questions in plain English. | Should | All | Done |
+| FR-52 | Helper stays local | The helper uses built-in text or a local model; a cloud AI only if the person turns it on. | Must | All | Done |
+
+### A.2 Non-functional requirements
+
+| ID | Quality | Requirement | Target | MoSCoW |
+| --- | --- | --- | --- | --- |
+| **Performance** |  |  |  |  |
+| NFR-01 | Check speed | One-off device check, excluding network survey | <= 15 s | Should |
+| NFR-02 | Network survey | Survey of a /24 home network | <= 90 s | Should |
+| NFR-03 | Live notice | Time from event to notice in watch mode | <= 5 s | Should |
+| NFR-04 | Spreadsheet build | Build from 50,000 log lines | <= 10 s | Should |
+| **Resource use** |  |  |  |  |
+| NFR-05 | Processor | Average processor use in watch mode, 4-core laptop | <= 3% | Should |
+| NFR-06 | Memory | Memory used while watching | <= 150 MB | Should |
+| NFR-07 | Battery | Android background battery use | <= 3% per day | Should |
+| NFR-08 | Disk | Log space in typical home use | <= 50 MB per month | Should |
+| **Accuracy** |  |  |  |  |
+| NFR-09 | Finds known AI | Known AI tools found in a 40-tool test set | >= 95% | Must |
+| NFR-10 | Wrong matches | Non-AI programs reported as AI on a clean test machine | <= 5% of findings | Must |
+| NFR-11 | No false scans | "Possible scan" notices from normal browsing over 24 h | 0 | Must |
+| NFR-12 | Tripwire recording | Tripwire connections logged | 100% | Must |
+| NFR-13 | Service naming | Connections to listed AI services correctly named | >= 90% | Must |
+| **Trust and privacy** |  |  |  |  |
+| NFR-14 | Read-only | Changes made to other software, settings or devices | None | Must |
+| NFR-15 | Stays at home | Data sent off the home network (helper cloud option off) | None | Must |
+| NFR-16 | Metadata only | Message, page or file content stored | None | Must |
+| NFR-17 | Log protection | Log files readable only by the device owner | Owner-only permissions | Must |
+| NFR-18 | Harmless replies | Tripwire replies: fixed agent notice only, no device data; read <= 2 KB; close <= 3 s | 100% of replies | Must |
+| NFR-19 | Retention | Default log retention | 90 days | Should |
+| **Usability and accessibility** |  |  |  |  |
+| NFR-20 | Plain English | Finding titles and explanations readable by a 12-year-old | Flesch reading ease >= 60 | Must |
+| NFR-21 | Not colour alone | Attention shown by word and colour; contrast | WCAG 2.2 AA | Must |
+| NFR-22 | Easy install | Steps to install | One installer or app store | Should |
+| NFR-23 | Screen readers | All controls labelled for TalkBack, Narrator and VoiceOver | 100% | Must |
+| NFR-24 | Tablet fit | Layout adapts on tablets | Two panes from 600 dp | Should |
+| **Compatibility** |  |  |  |  |
+| NFR-25 | Desktop systems | Supported desktop systems | Windows 10/11, macOS 13+, Ubuntu 22.04+ | Must |
+| NFR-26 | Android versions | Supported phones and tablets | Android 10+ (API 29) | Must |
+| NFR-27 | Spreadsheet opens | Spreadsheet opens correctly | Excel, LibreOffice, Google Sheets | Must |
+| **Reliability** |  |  |  |  |
+| NFR-28 | Crash-safe log | Findings written before the next one is made | 0 lost on crash | Must |
+| NFR-29 | Works without admin | Runs with reduced view instead of failing | 100% of checks | Must |
+| **Maintainability** |  |  |  |  |
+| NFR-30 | Add a tool easily | New AI tool added by editing one list | No code change | Should |
+| NFR-31 | Tested | Automated test coverage of detection code | >= 70% | Should |
+
+### A.3 Won't have (this release)
+
+| ID | Item | Reason |
+| --- | --- | --- |
+| W-01 | Blocking, stopping or removing programs | AI Watch is for awareness; acting would break tools people chose and is the job of security software. |
+| W-02 | Reading message or traffic content | Privacy and the Investigatory Powers Act 2016; metadata is enough for awareness. |
+| W-03 | Scanning networks the person does not own, or the internet | Computer Misuse Act 1990 and dual-use risk. |
+| W-04 | Hacking back or misleading probers | Unlawful and unethical; the agent notice stays factual. |
+| W-05 | Seeing other apps on iPhone and iPad | Not possible within Apple's app sandbox. |
+| W-06 | Uploading logs to a cloud service | Data stays at home (NFR-15). |
+
+### A.4 Acceptance checks (Must requirements and key targets)
+
+| ID | Passes when | Prototype evidence |
+| --- | --- | --- |
+| FR-01 | A test machine running 10 known AI tools shows all 10 by name and kind | Done: test with fake local model process |
+| FR-02 | Each finding shows one of the three attention words, matching its kind | Done: console and spreadsheet |
+| FR-03 | Windows Recall, Rewind and Screenpipe each show as "Can see your screen" / Needs a look | Signature list; device test planned |
+| FR-04 | A running LangChain or Open Interpreter agent is flagged Needs a look | Signature list; device test planned |
+| FR-06 | A model server bound to all addresses is flagged as reachable from the network | Done: fake server on 0.0.0.0:11434 flagged |
+| FR-08 | Each AI program shows its user and start time | Done |
+| FR-09 | On a test phone and tablet with 5 AI apps, all 5 are listed | Android build planned |
+| FR-10 | An app given accessibility access appears under "Can act for you" within one check | Android build planned |
+| FR-13 | A new AI tool added to the list file is detected without a new release | Partial: list in code |
+| FR-14 | A program talking to a listed AI service shows that service's name | Done: connections to Anthropic API named |
+| FR-18 | A connection to any tripwire is logged within 5 s | Done: port 8081 test |
+| FR-19 | A request posing as an AI crawler is labelled as such | Done: ClaudeBot User-Agent test |
+| FR-26 | The survey refuses public address ranges and asks for confirmation first | Partial: /24 limit done, confirmation planned |
+| FR-27 | Killing the app mid-check leaves every earlier finding in the log | Done: append per finding |
+| FR-28 | Every log line parses as JSON with all seven fields | Done |
+| FR-31 | Two runs on different days both appear in one spreadsheet | Done: rebuilt from all logs |
+| FR-32 | Summary shows verdict and reasons; counts change when Findings rows are deleted | Done: COUNTIF formulas |
+| FR-33 | Each program appears once with first/last seen and an empty Expected column | Done |
+| FR-34 | Each probing address appears once with event count and an Action column | Done |
+| FR-39 | A one-off check finishes with a summary and file locations | Done |
+| FR-41 | Every finding type has an explanation sentence | Partial: built-in helper text per kind |
+| FR-45 | Running without admin shows the limited-view message | Done |
+| FR-48 | Code review and tests show no write, kill or block calls on other processes | Done: read-only by design |
+| FR-52 | With no local model and cloud option off, the helper makes no outside network calls | Done: only 127.0.0.1 |
+| NFR-11 | 24 h of normal browsing produces no "possible scan" notice | Fixed after test (EC-04); 24 h soak planned |
+| NFR-18 | A captured tripwire reply contains only the fixed notice and one-off link | Done: reply inspected |
+
+### A.5 Edge cases
+
+| ID | Edge case | What AI Watch does | Links |
+| --- | --- | --- | --- |
+| EC-01 | Not run as administrator | Warns that some programs and connections may be hidden, then continues. | FR-45, NFR-29 |
+| EC-02 | Tripwire port already in use | Skips that port and lists which tripwires opened. | FR-18 |
+| EC-03 | AI service shares its address with other websites | Names the service but treats it as likely, and also uses the program's own identity. | FR-14, NFR-13 |
+| EC-04 | Own outgoing connections look like a scan | Counts only connections to ports the device is listening on. Found in testing. | FR-20, NFR-11 |
+| EC-05 | Spreadsheet library missing | Writes a CSV file instead and says so. | FR-37 |
+| EC-06 | Damaged line in a log file | Skips that line and builds the spreadsheet from the rest. | FR-31 |
+| EC-07 | Very large network (e.g. /16) | Surveys only the device's own /24. | FR-26 |
+| EC-08 | Router address unknown (e.g. on a VPN) | Skips the router view and says why. | FR-24 |
+| EC-09 | AI Watch matches its own signatures | Ignores its own process. | FR-01 |
+| EC-10 | Short tool names match unrelated programs | Short names match whole words only. | FR-01, NFR-10 |
+| EC-11 | Android VPN slot already used by another VPN | Falls back to permission checks and explains why traffic labels are off. | FR-15 |
+| EC-12 | Prober ignores the agent notice | Still logs the tripwire touch; no conclusion drawn from silence. | FR-49, FR-50 |
+| EC-13 | Router does not answer probes | Reports "not reachable from here" instead of "closed". | FR-24 |
+
+### A.6 Prototype traceability
+
+| Area | Requirements | Prototype evidence (ai_watch.py) | Status |
+| --- | --- | --- | --- |
+| Seeing AI on the device | FR-01 to FR-08 | scan_processes(), PROCESS_SIGNATURES, RISK | Covered (desktop) |
+| Android and tablet | FR-09 to FR-12, FR-15, FR-21, FR-46 | Design only (section 5.3) | Planned |
+| What AI talks to | FR-14, FR-17 | scan_network(), watch() | Covered |
+| Probing check | FR-18 to FR-20, FR-49, FR-50 | Tripwire, agent_notice(), watch() | Covered |
+| Network and router | FR-22 to FR-26 | survey_lan(), default_gateway(), arp_table() | Mostly covered |
+| Logs flow | FR-27 to FR-30 | add(), log_event() | Mostly covered |
+| Conclusive spreadsheet | FR-31 to FR-38 | write_spreadsheet(), verdict(), write_report() | Covered |
+| Using the app | FR-39 to FR-48, FR-51, FR-52 | main(), helper(), EXPLAIN | Partly covered |

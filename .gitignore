@@ -1,0 +1,5 @@
+ai_watch_logs/
+*.xlsx
+*.html
+__pycache__/
+.venv/
