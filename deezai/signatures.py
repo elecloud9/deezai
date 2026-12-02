@@ -34,6 +34,18 @@ PROCESS_SIGNATURES = {
     "langgraph": ("LangGraph agent", "autonomous-agent"),
     "autogen": ("Microsoft AutoGen agent", "autonomous-agent"),
     "openhands": ("OpenHands agent", "autonomous-agent"),
+    "superagi": ("SuperAGI agent", "autonomous-agent"),
+    "goose": ("Goose AI agent (Block)", "autonomous-agent"),
+    "comfyui": ("ComfyUI image AI", "local-llm"),
+    "stable-diffusion-webui": ("Stable Diffusion web UI", "local-llm"),
+    "invokeai": ("InvokeAI image AI", "local-llm"),
+    "fooocus": ("Fooocus image AI", "local-llm"),
+    "msty": ("Msty local AI app", "local-llm"),
+    "anythingllm": ("AnythingLLM", "local-llm"),
+    "anything-llm": ("AnythingLLM", "local-llm"),
+    "open-webui": ("Open WebUI (local AI chat)", "local-llm"),
+    "openwebui": ("Open WebUI (local AI chat)", "local-llm"),
+    "cline": ("Cline coding agent", "coding-agent"),
     "mcp-server": ("MCP tool server (gives AI tools)", "agent-tooling"),
     "modelcontextprotocol": ("MCP tool server (gives AI tools)", "agent-tooling"),
     # Local model runtimes
@@ -67,7 +79,7 @@ PROCESS_SIGNATURES = {
 
 
 # Short names that need whole-word matching to avoid false positives
-WHOLE_WORD = {"jan", "codex", "recall", "interpreter", "hydra", "claude", "aider"}
+WHOLE_WORD = {"jan", "codex", "recall", "interpreter", "hydra", "claude", "aider", "goose", "msty", "cline"}
 
 
 # AI service endpoints - used to label outbound connections

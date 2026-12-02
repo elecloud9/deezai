@@ -101,18 +101,21 @@ def write_spreadsheet(path, events):
     head_fill = PatternFill("solid", fgColor="263238")
     head_font = Font(bold=True, color="FFFFFF")
 
+    risk_fill = {k: PatternFill("solid", fgColor=v) for k, v in fills.items()}
+
     def table(ws, headers, rows, widths, risk_col=None):
         ws.append(headers)
         for c in ws[ws.max_row]:
             c.fill, c.font = head_fill, head_font
-        start = ws.max_row
+        start = row_no = ws.max_row          # max_row rescans the sheet, so count rows here (keeps big sheets fast)
         for r in rows:
             ws.append(r)
+            row_no += 1
             if risk_col is not None and r[risk_col] in fills:
-                ws.cell(ws.max_row, risk_col + 1).fill = PatternFill("solid", fgColor=fills[r[risk_col]])
+                ws.cell(row_no, risk_col + 1).fill = risk_fill[r[risk_col]]
         for i, w in enumerate(widths, 1):
             ws.column_dimensions[get_column_letter(i)].width = w
-        ws.auto_filter.ref = f"A{start}:{get_column_letter(len(headers))}{ws.max_row}"
+        ws.auto_filter.ref = f"A{start}:{get_column_letter(len(headers))}{row_no}"
         ws.freeze_panes = f"A{start + 1}"
 
     wb = Workbook()

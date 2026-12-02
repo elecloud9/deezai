@@ -1,5 +1,7 @@
 # Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 import importlib.util, json, os, sys, tempfile
+import pytest
+UNIX_ONLY = pytest.mark.skipif(os.name == "nt", reason="uses a /bin/sh fake tool")
 HERE = os.path.dirname(__file__)
 sys.path.insert(0, os.path.join(HERE, ".."))
 import deezai as aw
@@ -155,6 +157,7 @@ def test_change_passwords(tmp_path):
     assert d.decrypt(line) == "hello"
 
 
+@UNIX_ONLY
 def test_container_risks_with_fake_docker(tmp_path, monkeypatch):
     import json as _j, stat
     from deezai import environment
@@ -228,6 +231,7 @@ def test_every_cube_tile_has_a_function():
     assert tiles and not (tiles - fn), tiles - fn
 
 
+@UNIX_ONLY
 def test_gpu_gauge_with_fake_nvidia_smi(tmp_path, monkeypatch):
     from deezai import gpu
     me = os.getpid()
@@ -278,3 +282,43 @@ def test_ai_tracker(tmp_path):
         assert jobs and jobs[0]["framework"] == "PyTorch" and "sk-secret123" not in jobs[0]["command"]
     finally:
         p.kill()
+
+
+def _free_port():
+    import socket
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
+
+
+def test_dashboard_api_protection(tmp_path):  # NFR-39
+    import re, subprocess, time, urllib.request, urllib.error
+    port = _free_port()
+    proc = subprocess.Popen([sys.executable, os.path.join(HERE, "..", "deezai.py"), "--ui", "--ui-port", str(port), "--logdir", str(tmp_path),
+                             "--reportdir", str(tmp_path / "r"), "--no-agent-notice"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    base = f"http://127.0.0.1:{port}"
+    def call(path, headers=None, method="GET", body=None):
+        req = urllib.request.Request(base + path, data=body, method=method, headers=headers or {})
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return r.status, r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            return e.code, ""
+    try:
+        for _ in range(60):
+            try:
+                st, page = call("/")
+                break
+            except OSError:
+                time.sleep(0.25)
+        assert st == 200
+        token = re.search(r"const TOKEN = '([^']+)'", page).group(1)
+        assert call("/api/state")[0] == 403                                            # no token
+        assert call("/api/state", {"X-AIW-Token": token})[0] == 200                   # right token
+        assert call("/api/state", {"X-AIW-Token": token, "Host": "evil.example"})[0] == 403          # DNS rebinding
+        assert call("/api/check", {"X-AIW-Token": token, "Origin": "https://evil.example",
+                                   "Content-Type": "application/json"}, "POST", b"{}")[0] == 403   # cross-site
+        assert call("/api/state", method="OPTIONS")[0] == 403                          # preflight
+        csp = urllib.request.urlopen(base + "/", timeout=5).headers.get("Content-Security-Policy", "")
+        assert "script-src 'nonce-" in csp and "frame-ancestors 'none'" in csp
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)
