@@ -17,7 +17,7 @@ import secrets
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import unquote, urlparse, parse_qs
 
 from . import core
 from . import vault as vault_mod
@@ -353,6 +353,27 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._hub(urlparse(self.path).path)
                 return
             if not self._guard():
+                return
+            if urlparse(self.path).path == "/api/aicontent-file":      # file bytes (up to 25 MB), checked in memory only
+                from . import aicontent
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    n = -1
+                if not 0 < n <= 25 * 1024 * 1024:
+                    self._deny(413, "File too large (25 MB at most here; use --ai-content for bigger files)")
+                    return
+                name = os.path.basename(unquote(self.headers.get("X-File-Name", "file")))[:200] or "file"
+                self._ok(json.dumps(aicontent.check_bytes(self.rfile.read(n), name)))
+                return
+            if urlparse(self.path).path == "/api/aicontent-text":      # pasted text (up to 2 MB)
+                from . import aicontent
+                try:
+                    n = max(0, min(int(self.headers.get("Content-Length") or 0), aicontent.MAX_TEXT))
+                    text = json.loads(self.rfile.read(n) or b"{}").get("text", "")
+                except ValueError:
+                    text = ""
+                self._ok(json.dumps(aicontent.check_text(str(text))))
                 return
             path, b = urlparse(self.path).path, self._body()
             if path == "/api/check":

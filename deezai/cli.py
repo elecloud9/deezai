@@ -134,6 +134,8 @@ def main():
     ap.add_argument("--once", action="store_true", help="one-time quick check: save a report, then remove the app")
     ap.add_argument("--lan", action="store_true", help="survey your local network and router (asks permission)")
     ap.add_argument("--serial", action="store_true", help="list devices connected by USB/serial cable (pip install pyserial)")
+    ap.add_argument("--ai-content", metavar="PATH", help="check a file or folder for evidence of AI-made content (labels, AI tool traces); read-only")
+    ap.add_argument("--ai-text", action="store_true", help="check text from the keyboard or a pipe for traces of AI chats")
     ap.add_argument("--notify", action="store_true", help="calm desktop notifications for 'Needs a look' only (max one per 10 minutes, quiet 22:00-07:00)")
     ap.add_argument("--install-service", action="store_true", help="start DeezAI in the background when you sign in (dashboard on this computer, notifications on)")
     ap.add_argument("--uninstall-service", action="store_true", help="stop starting DeezAI in the background")
@@ -234,6 +236,17 @@ def main():
     if a.encrypt_data or os.path.exists(os.path.join(core.LOG_DIR, "datakey.bin")):
         setup_encryption(a.encrypt_existing)
     core.REPORT_DIR = a.reportdir
+    if a.ai_content or a.ai_text:
+        from . import aicontent
+        if a.ai_content:
+            header("AI-made content check")
+            aicontent.check_path(a.ai_content)
+        if a.ai_text:
+            r = aicontent.check_text(sys.stdin.read())
+            print(f"\n  {r['words']}. {r['note']}")
+            for e in r["evidence"]:
+                print(f"    - {e['what']}: {e['detail']}")
+        return
     if a.pair:
         from . import hub
         print(hub.pair(a.pair[0], a.pair[1]))

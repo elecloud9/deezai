@@ -3,7 +3,7 @@
 
   pip install pyinstaller -r requirements.txt
   python tools/build_installer.py          # -> dist/DeezAI(.exe)
-Run it on each system you want a build for (Windows, macOS, Linux); CI does this for all three.
+Run it on each system you want a build for (Windows, Linux); CI builds both.
 The program includes the dashboard pages and needs no Python on the target computer.
 """
 import os

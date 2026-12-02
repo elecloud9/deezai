@@ -388,3 +388,25 @@ def test_service_unit_file(tmp_path, monkeypatch):
     assert service.status() == "installed"
     service.uninstall()
     assert service.status() == "not installed" and any("disable" in c for c in calls)
+
+
+def test_ai_content_evidence_only(tmp_path):
+    import io, struct, zlib
+    from deezai import aicontent
+    def chunk(t, b): return struct.pack(">I", len(b)) + t + b + struct.pack(">I", zlib.crc32(t + b) & 0xffffffff)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)) \
+        + chunk(b"tEXt", b"parameters\0a cat\nSteps: 20, Sampler: Euler a, Seed: 1") + chunk(b"IDAT", zlib.compress(b"\0\0\0\0")) + chunk(b"IEND", b"")
+    assert aicontent.check_bytes(png, "x.png")["verdict"] == "traces"
+    c2pa_jpeg = (b"\xff\xd8" + b"\xff\xeb" + struct.pack(">H", 200) + b"JP\0\x01jumbjumdc2pa" + b"Created by Example Generative AI."
+                 + b"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia".ljust(140, b" ")[:200 - 2 - 4 - 16 - 33] + b"\xff\xda")
+    r = aicontent.check_bytes(c2pa_jpeg, "photo.jpg")
+    assert r["verdict"] == "labelled"
+    assert aicontent.check_text("See https://a.org/?utm_source=chatgpt.com")["verdict"] == "traces"
+    assert aicontent.check_text("Certainly! Here is your list.")["verdict"] == "hints"
+    plain = aicontent.check_text("Milk, eggs, bread. Call Gran on Sunday.")
+    assert plain["verdict"] == "none" and "does not prove" in plain["note"]
+    assert "human" not in " ".join(v for r in (plain,) for v in (r["words"], r["note"])).lower()
+    (tmp_path / "a.txt").write_text("As an AI language model, I cannot do that.")
+    (tmp_path / "b.txt").write_text("Ordinary notes.")
+    res = {os.path.basename(r["source"]): r["verdict"] for r in aicontent.check_path(str(tmp_path), quiet=True, record=False)}
+    assert res == {"a.txt": "traces", "b.txt": "none"}
