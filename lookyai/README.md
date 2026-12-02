@@ -67,3 +67,20 @@ vagrant destroy -f
 
 ---
 Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see [LICENSE](../LICENSE).
+
+
+## AI content test bed
+
+Checks DeezAI's "Is it AI-made?" feature against 40 sample files whose right answer is known:
+C2PA and IPTC labels, Stable Diffusion/ComfyUI/InvokeAI settings, ChatGPT citation markers, chatbot phrases,
+and ordinary files that must **not** be flagged (camera photos, Photoshop, Affinity Designer, plain notes,
+text that only mentions AI, broken and empty files).
+
+```
+python lookyai/content/testbed.py              # build, check, tidy up
+python lookyai/content/testbed.py --keep lab   # keep the samples to drop into the app
+python lookyai/content/testbed.py --speed 2000 # also time 2000 files
+```
+
+The samples copy the labels and traces AI tools leave; they are not real AI output. Real files from
+your own AI tools are the best extra test: run `python -m deezai --ai-content <folder>` on them.

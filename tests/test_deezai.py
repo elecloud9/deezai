@@ -425,3 +425,13 @@ def test_private_files_and_public_only_fetch(tmp_path):
     for bad in ("http://127.0.0.1:8765/api/state", "http://192.168.1.1/", "http://169.254.169.254/latest/meta-data/",
                 "http://localhost/", "file:///etc/passwd", "ftp://example.com/", "http://user:pw@example.com/", "http://[::1]/"):
         assert not online.public_url(bad), bad
+
+
+def test_ai_content_test_bed(tmp_path):
+    """Every LookyAI content sample gets its known verdict, and ordinary files are never flagged."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("testbed", os.path.join(os.path.dirname(__file__), "..", "lookyai", "content", "testbed.py"))
+    tb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tb)
+    tb.build(str(tmp_path))
+    assert tb.run(str(tmp_path), show=False) == []

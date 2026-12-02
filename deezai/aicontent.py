@@ -35,7 +35,7 @@ SOURCE_TYPES = {
     b"compositeSynthetic": "a composite that includes synthetic elements (IPTC: composite synthetic)",
 }
 AI_TOOLS = ["DALL-E", "DALL·E", "Midjourney", "Stable Diffusion", "Firefly", "Imagen", "Gemini", "ChatGPT", "OpenAI",
-            "Bing Image Creator", "Designer", "Leonardo.Ai", "NovelAI", "Ideogram", "FLUX", "ComfyUI", "AUTOMATIC1111",
+            "Bing Image Creator", "Microsoft Designer", "Leonardo.Ai", "NovelAI", "Ideogram", "FLUX", "ComfyUI", "AUTOMATIC1111",
             "InvokeAI", "Fooocus", "Runway", "Sora", "Kling", "Pika", "Luma Dream Machine", "ElevenLabs", "Suno", "Udio",
             "Copilot", "Grok", "Recraft", "Krea", "Playground AI", "Canva Magic", "Generative Fill", "Generative Expand",
             "Claude", "Anthropic", "Meta AI", "Imagine with Meta", "Veo", "Nano Banana"]
@@ -177,6 +177,8 @@ def check_bytes(data, name="file"):
                 ev.append({"strength": "trace", "what": f"AI tool named in the image's {k}", "detail": v[:160]})
     elif data[:2] == b"PK" and ext in (".docx", ".pptx", ".xlsx"):
         meta = _office_props(data).encode("utf-8", "replace")
+    elif ext in TEXT_EXTS:
+        meta = b""  # plain text has no metadata; its words are checked by check_text below
     else:
         meta = data[:512 * 1024] + data[-512 * 1024:]
     c2 = _c2pa(meta)

@@ -43,6 +43,8 @@ jobs:
         run: sh lookyai/run_demo.sh
       - name: Sneaky agent
         run: sh lookyai/run_demo.sh --sneaky
+      - name: AI content test bed
+        run: python lookyai/content/testbed.py --speed 2000
       - name: Benchmark
         run: python tools/benchmark.py
       - uses: actions/upload-artifact@v4
