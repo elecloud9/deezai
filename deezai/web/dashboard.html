@@ -28,7 +28,10 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
 .item{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}.item .t{font-size:15px;font-weight:600}.item .m{font-size:13px;color:var(--quiet);margin-top:2px;word-break:break-word}
-.count{width:120px;padding:14px 16px;border-radius:12px}.count b{display:block;font-size:28px}
+.count{width:120px;padding:14px 16px;border-radius:12px;border:1.5px solid transparent;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
+.count:not(:disabled):hover{border-color:currentColor;transform:translateY(-1px)}.count:not(:disabled)::after{content:'See all \203A';display:block;margin-top:4px;font-size:12px;font-weight:600;opacity:.8}
+.count:disabled{cursor:default;opacity:.7}
+#lvDlg{width:min(720px,94vw);max-height:86vh;padding:0;overflow:auto}#lvDlg .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:inherit;border-bottom:1px solid var(--line);z-index:2}#lvDlg .db{padding:4px 18px 16px}#lvDlg .det{font-size:13px;color:var(--ink2);margin-top:6px;white-space:pre-wrap;word-break:break-word}.count b{display:block;font-size:28px}
 .state{border:1px solid var(--line);border-radius:14px;padding:16px 18px}.state .hd{display:flex;align-items:center;gap:10px}.state .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
 .state .n{font-size:24px;font-weight:700;margin-left:auto}.ag{padding:10px 0;border-top:1px solid var(--line2);font-size:14px}.ag .m{font-size:12.5px;color:var(--quiet);margin-top:2px}
 .tag{display:inline-flex;height:26px;align-items:center;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;margin-top:6px}
@@ -67,7 +70,7 @@ main{padding-bottom:140px!important}
 [data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--teal:#3FB4C2;--teal-d:#8FDCE5;--teal-t:#123238;
 --red:#F0857A;--red-t:#3A1F1C;--red-d:#F6A79E;--amb:#F2B45C;--amb-t:#3A2E18;--amb-d:#F2C27E;--info:#5FC3CF;--moon:#A9AEF0;--moon-t:#23264A;--ice:#7FB8E6;--ice-t:#18304A;color-scheme:dark}
 [data-theme=dark] body{background:var(--bg);color:var(--ink)}
-[data-theme=dark] nav,[data-theme=dark] .card,[data-theme=dark] .btn,[data-theme=dark] .dock,[data-theme=dark] .dockpop,[data-theme=dark] .qa .more,[data-theme=dark] .qa .menu,[data-theme=dark] dialog,[data-theme=dark] input[type=text],[data-theme=dark] input[type=number],[data-theme=dark] .state{background:#162124!important;color:var(--ink);border-color:var(--line)!important}
+[data-theme=dark] #lvDlg,[data-theme=dark] nav,[data-theme=dark] .card,[data-theme=dark] .btn,[data-theme=dark] .dock,[data-theme=dark] .dockpop,[data-theme=dark] .qa .more,[data-theme=dark] .qa .menu,[data-theme=dark] dialog,[data-theme=dark] input[type=text],[data-theme=dark] input[type=number],[data-theme=dark] .state{background:#162124!important;color:var(--ink);border-color:var(--line)!important}
 [data-theme=dark] .btn.p{background:var(--teal)!important;border-color:var(--teal)!important;color:#06242A}
 [data-theme=dark] .qa .go{background:var(--teal);color:#06242A}[data-theme=dark] .qa .go svg{stroke:#06242A}
 [data-theme=dark] .qa .menu button{color:var(--ink)}[data-theme=dark] .qa .menu button:hover{background:#1D2E32}
@@ -138,7 +141,7 @@ main{padding-bottom:140px!important}
     <section class="card row" id="verdictCard" aria-label="Verdict" style="gap:24px">
       <div style="flex:1 1 360px"><span class="pill" id="vpill">…</span><h2 id="vtitle" style="font-size:22px;margin:12px 0 6px"></h2><p id="vreason" style="margin:0;font-size:15px;line-height:1.55;color:var(--ink2)"></p></div>
       <div class="row" style="gap:12px">
-        <div class="count lv-Needs"><b id="c1">0</b>Needs a look</div><div class="count lv-Worth"><b id="c2">0</b>Worth knowing</div><div class="count lv-For"><b id="c3">0</b>For info</div>
+        <button type="button" class="count lv-Needs" id="cb1" data-level="Needs a look"><b id="c1">0</b>Needs a look</button><button type="button" class="count lv-Worth" id="cb2" data-level="Worth knowing"><b id="c2">0</b>Worth knowing</button><button type="button" class="count lv-For" id="cb3" data-level="For info"><b id="c3">0</b>For info</button>
       </div>
     </section>
 
@@ -321,6 +324,7 @@ main{padding-bottom:140px!important}
   </div>
 </div>
 <dialog id="fnDlg" aria-labelledby="fnTitle"><div class="dh"><b id="fnTitle" style="font-size:17px"></b><button class="btn s" id="fnClose">Close</button></div><div class="db" id="fnBody"></div></dialog>
+<dialog id="lvDlg" aria-labelledby="lvTitle"><div class="dh"><div><b id="lvTitle" style="font-size:17px"></b><div class="sub" id="lvSub" style="margin-top:2px"></div></div><button class="btn s" id="lvClose">Close</button></div><div class="db" id="lvBody"></div></dialog>
 <dialog id="pickDlg"><h2>Customise tile</h2>
   <label for="pickFn" style="font-size:14px">Function on this tile</label><br><select id="pickFn" style="margin:8px 0 12px;height:40px;min-width:260px"></select><br>
   <label for="pickFace" style="font-size:14px">Name of this face</label><br><input id="pickFace" type="text" maxlength="24" style="margin:8px 0 12px">
@@ -402,6 +406,7 @@ function render(s) {
   $('vtitle').textContent = look ? `${s.counts['Needs a look']} ${s.counts['Needs a look'] === 1 ? 'thing needs' : 'things need'} a look` : 'Nothing needs your attention today';
   $('vreason').textContent = s.reason;
   $('c1').textContent = s.counts['Needs a look']; $('c2').textContent = s.counts['Worth knowing']; $('c3').textContent = s.counts['For info'];
+  LAST = s; [['cb1', 'Needs a look'], ['cb2', 'Worth knowing'], ['cb3', 'For info']].forEach(([id, w]) => { const n = s.counts[w] || 0; $(id).disabled = !n; $(id).setAttribute('aria-label', `${n} ${w}${n ? ': show them' : ''}`); });
   for (const st of ['active', 'sleeping', 'stasis']) {
     const list = s.agents.filter(a => a.state === st);
     $('n-' + st).textContent = list.length;
@@ -474,6 +479,25 @@ function render(s) {
   $('devices').replaceChildren(...dv.map(f => el('div', {class: 'item'}, el('span', {class: 'dot d-' + lv(f.level)}),
     el('div', {}, el('div', {class: 't'}, f.title), el('div', {class: 'm'}, f.detail)))));
 }
+let LAST = null;
+const LV_NOTE = {'Needs a look': 'Check these soon. DeezAI never acts on its own: you decide what to do.',
+  'Worth knowing': 'Not urgent. You may want to change a setting or keep an eye on these.',
+  'For info': 'Normal things DeezAI noticed. Nothing to do unless something looks unfamiliar.'};
+function showLevel(w) {
+  const items = ((LAST && LAST.findings) || []).filter(f => f.level === w);
+  $('lvTitle').textContent = `${items.length} ${w}`; $('lvSub').textContent = LV_NOTE[w];
+  $('lvBody').replaceChildren(...(items.length ? items.map(f => el('div', {class: 'item'}, el('span', {class: 'dot d-' + lv(f.level)}),
+    el('div', {style: 'flex:1;min-width:0'}, el('div', {class: 't'}, f.title),
+      el('div', {class: 'm'}, `${(f.time || '').slice(11, 16)} · ${f.section}${f.explain ? ' · ' + f.explain : ''}`),
+      f.detail ? el('div', {class: 'det'}, String(f.detail).slice(0, 600)) : '',
+      el('div', {style: 'margin-top:8px'}, el('button', {class: 'btn s', onclick: () => {
+        $('lvDlg').close(); if ($('fnDlg').open) $('fnClose').click(); if (!$('cubeView').hidden) setView('classic');
+        $('ask').value = `What does this mean: ${f.title}`; $('askf').requestSubmit(); $('helper').scrollIntoView({behavior: 'smooth'}); }}, 'Ask the helper'))))) 
+    : [el('div', {class: 'empty'}, 'Nothing at this level right now.')]));
+  $('lvDlg').showModal();
+}
+['cb1', 'cb2', 'cb3'].forEach(id => { $(id).onclick = () => showLevel($(id).dataset.level); });
+$('lvClose').onclick = () => $('lvDlg').close();
 function load() { return fetch('/api/state', {headers: H}).then(r => r.json()).then(render).catch(() => { $('host').textContent = 'Lost connection to DeezAI'; }); }
 
 $('check').onclick = () => post('/api/check').then(() => setTimeout(load, 2500));
