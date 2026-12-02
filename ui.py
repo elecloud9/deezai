@@ -6,7 +6,9 @@ Run:  python ai_watch.py --ui            (http://127.0.0.1:8765, this computer o
                protected by a one-off key shown in the terminal.
 Standard library only. Read-only: nothing here stops or changes other software.
 """
+import hmac
 import json
+import socket
 import os
 import secrets
 import threading
@@ -122,57 +124,123 @@ def _vault(aw):
     return STATE["vault_mod"], STATE["vault"]
 
 
+def _allowed_hosts(host):
+    names = {"127.0.0.1", "localhost", "::1"}
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        import psutil
+        for addrs in psutil.net_if_addrs().values():
+            for a in addrs:
+                if a.family in (socket.AF_INET, socket.AF_INET6):
+                    names.add(a.address.split("%")[0].lower())
+        names.add(socket.gethostname().lower())
+    return names
+
+
 def serve(aw, host="127.0.0.1", port=8765):
-    key = None if host in ("127.0.0.1", "localhost") else secrets.token_urlsafe(8)
+    key = None if host in ("127.0.0.1", "localhost") else secrets.token_urlsafe(16)
+    token = secrets.token_urlsafe(32)          # per-run secret every /api call must carry
+    hosts = _allowed_hosts(host)
     STATE["tripwires"] = aw.start_tripwires()
     threading.Thread(target=_background, args=(aw,), daemon=True).start()
     threading.Thread(target=_usage_loop, args=(aw,), daemon=True).start()
     if aw.FAMILY:
         threading.Thread(target=_family_loop, args=(aw,), daemon=True).start()
     here = os.path.dirname(os.path.abspath(__file__))
-    page = open(os.path.join(here, "dashboard.html"), encoding="utf-8").read()
-    sec_page = open(os.path.join(here, "security.html"), encoding="utf-8").read()
-    mini_page = open(os.path.join(here, "mini.html"), encoding="utf-8").read()
+    pages = {p: open(os.path.join(here, f), encoding="utf-8").read()
+             for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"))}
 
     class H(BaseHTTPRequestHandler):
+        server_version = "AIWatch"
+        sys_version = ""
+
         def log_message(self, *a):
             pass
 
-        def _ok(self, body, ctype="application/json", extra=None):
+        def _sec_headers(self, csp=None):
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+            if csp:
+                self.send_header("Content-Security-Policy", csp)
+
+        def _ok(self, body, ctype="application/json", extra=None, csp=None):
             data = body if isinstance(body, bytes) else body.encode()
             self.send_response(200)
             self.send_header("Content-Type", ctype)
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Length", str(len(data)))
+            self._sec_headers(csp)
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
             self.end_headers()
             self.wfile.write(data)
 
-        def _allowed(self):
-            if key is None:
-                return True
+        def _deny(self, code, msg):
+            self.send_response(code)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self._sec_headers()
+            self.end_headers()
+            self.wfile.write(msg.encode())
+
+        def _page(self, path):
+            nonce = secrets.token_urlsafe(16)
+            html = pages[path].replace("<script>", f'<script nonce="{nonce}">').replace("__AIW_TOKEN__", token)
+            csp = (f"default-src 'self'; script-src 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; "
+                   "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
+                   "form-action 'self'; object-src 'none'")
+            self._ok(html, "text/html; charset=utf-8", csp=csp)
+
+        def _guard(self):
+            """Host allow-list (DNS rebinding), Origin check, optional network key, per-run API token."""
+            hostname = (self.headers.get("Host") or "").strip().lower()
+            hostname = hostname[1:hostname.find("]")] if hostname.startswith("[") else hostname.rsplit(":", 1)[0]
+            if hostname not in hosts:
+                self._deny(403, "Unknown host")
+                return False
+            origin = (self.headers.get("Origin") or "").lower()
+            ext = origin.startswith(("chrome-extension://", "moz-extension://", "extension://"))
+            if origin and not ext and urlparse(origin).hostname not in hosts:
+                self._deny(403, "Cross-site request refused")
+                return False
             q = parse_qs(urlparse(self.path).query)
-            return q.get("k", [""])[0] == key or self.headers.get("X-Key") == key
+            if key is not None and not (hmac.compare_digest(q.get("k", [""])[0], key) or
+                                        hmac.compare_digest(self.headers.get("X-Key") or "", key)):
+                self._deny(403, "Key needed")
+                return False
+            path = urlparse(self.path).path
+            if path == "/api/token":
+                return True
+            if path.startswith("/api/") and not (hmac.compare_digest(self.headers.get("X-AIW-Token") or "", token) or
+                                                 hmac.compare_digest(q.get("t", [""])[0], token)):
+                self._deny(403, "Missing or wrong token")
+                return False
+            return True
 
         def _body(self):
-            n = min(int(self.headers.get("Content-Length") or 0), 10000)
+            try:
+                n = max(0, min(int(self.headers.get("Content-Length") or 0), 10000))
+            except ValueError:
+                n = 0
             try:
                 return json.loads(self.rfile.read(n) or b"{}")
             except ValueError:
                 return {}
 
         def do_GET(self):
-            if not self._allowed():
-                self.send_error(403, "Key needed")
+            if not self._guard():
                 return
             path = urlparse(self.path).path
-            if path == "/":
-                self._ok(page, "text/html; charset=utf-8")
-            elif path == "/mini":
-                self._ok(mini_page, "text/html; charset=utf-8")
-            elif path == "/security":
-                self._ok(sec_page, "text/html; charset=utf-8")
+            if path in pages:
+                self._page(path)
+            elif path == "/api/token":
+                # only browser extensions may fetch the token this way; web pages get it in the page itself
+                origin = (self.headers.get("Origin") or "").lower()
+                if not origin.startswith(("chrome-extension://", "moz-extension://", "extension://")):
+                    self._deny(403, "Extensions only")
+                    return
+                self._ok(json.dumps({"token": token}))
             elif path == "/api/sec/status":
                 self._ok(json.dumps({"set": aw.passcode_is_set(), "unlocked": aw.sec_ok(self.headers.get("X-Sec"))}))
             elif path == "/api/sec/data":
@@ -187,12 +255,17 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/state":
                 self._ok(json.dumps(_summary(aw)))
             elif path == "/api/data.zip":
+                import shutil
                 import tempfile
-                tmp = os.path.join(tempfile.mkdtemp(), f"AI_Watch_data_{aw.now()[:10]}.zip")
-                aw.export_data(tmp)
-                with open(tmp, "rb") as fh:
-                    self._ok(fh.read(), "application/zip",
-                             {"Content-Disposition": f'attachment; filename="{os.path.basename(tmp)}"'})
+                d = tempfile.mkdtemp()
+                try:
+                    tmp = os.path.join(d, f"AI_Watch_data_{aw.now()[:10]}.zip")
+                    aw.export_data(tmp)
+                    with open(tmp, "rb") as fh:
+                        data = fh.read()
+                finally:
+                    shutil.rmtree(d, ignore_errors=True)
+                self._ok(data, "application/zip", {"Content-Disposition": f'attachment; filename="{os.path.basename(tmp)}"'})
             elif path == "/api/report.xlsx":
                 out = aw.write_spreadsheet(aw.new_report_path(), aw.load_logs(aw.LOG_DIR))
                 with open(out, "rb") as fh:
@@ -203,9 +276,11 @@ def serve(aw, host="127.0.0.1", port=8765):
             else:
                 self.send_error(404)
 
+        def do_OPTIONS(self):          # no CORS: refuse every pre-flight
+            self._deny(403, "Cross-site request refused")
+
         def do_POST(self):
-            if not self._allowed():
-                self.send_error(403, "Key needed")
+            if not self._guard():
                 return
             path, b = urlparse(self.path).path, self._body()
             if path == "/api/check":

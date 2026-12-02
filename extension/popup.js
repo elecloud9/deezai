@@ -1,9 +1,10 @@
 const BASE = 'http://127.0.0.1:8765';
 const $ = id => document.getElementById(id);
 const say = t => { $('msg').textContent = t; };
-let key = '';
-chrome.storage.local.get('key').then(v => { key = v.key || ''; load(); });
-const hdr = () => Object.assign({'Content-Type': 'application/json'}, key ? {'X-Key': key} : {});
+let key = '', token = '';
+const hdr = () => Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': token}, key ? {'X-Key': key} : {});
+async function getToken() { token = (await (await fetch(BASE + '/api/token', {headers: key ? {'X-Key': key} : {}})).json()).token; }
+chrome.storage.local.get('key').then(v => { key = v.key || ''; return getToken(); }).then(load, load);
 const post = (p, b) => fetch(BASE + p, {method: 'POST', headers: hdr(), body: JSON.stringify(b || {})}).then(r => r.json());
 let state = null;
 async function load() {
@@ -23,7 +24,7 @@ async function load() {
 $('spot').onclick = async () => { $('spot').disabled = true; say('Checking…'); try { say((await post('/api/spot')).summary); } finally { $('spot').disabled = false; load(); } };
 $('holdall').onclick = async () => { const r = await post('/api/hold-all'); say(`Held back ${r.count} agent(s). You'll be alerted when any wakes.`); load(); };
 $('notice').onclick = async () => { await post('/api/notice', {on: !(state && state.notice)}); load(); };
-const open = p => chrome.tabs.create({url: BASE + p + (key ? (p.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(key) : '')});
+const open = p => chrome.tabs.create({url: BASE + p + (p.startsWith('/api/') ? '?t=' + encodeURIComponent(token) + (key ? '&k=' + encodeURIComponent(key) : '') : (key ? '?k=' + encodeURIComponent(key) : ''))});
 $('sheet').onclick = () => open('/api/report.xlsx');
 $('data').onclick = () => open('/api/data.zip');
 $('dash').onclick = () => open('/');
