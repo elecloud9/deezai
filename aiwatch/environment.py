@@ -8,6 +8,7 @@ Nothing is started, stopped or changed.
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 
@@ -47,7 +48,7 @@ def _run(cmd, timeout=10, limit=2_000_000):
 
 def _ai_words(text):
     t = text.lower()
-    return sorted({label for w, label in AI_IMAGE_WORDS.items() if w in t})
+    return sorted({label for w, label in AI_IMAGE_WORDS.items() if re.search(rf"(^|[^a-z0-9]){re.escape(w)}", t)})
 
 
 def containers():
