@@ -134,6 +134,12 @@ def main():
     ap.add_argument("--once", action="store_true", help="one-time quick check: save a report, then remove the app")
     ap.add_argument("--lan", action="store_true", help="survey your local network and router (asks permission)")
     ap.add_argument("--serial", action="store_true", help="list devices connected by USB/serial cable (pip install pyserial)")
+    ap.add_argument("--notify", action="store_true", help="calm desktop notifications for 'Needs a look' only (max one per 10 minutes, quiet 22:00-07:00)")
+    ap.add_argument("--install-service", action="store_true", help="start DeezAI in the background when you sign in (dashboard on this computer, notifications on)")
+    ap.add_argument("--uninstall-service", action="store_true", help="stop starting DeezAI in the background")
+    ap.add_argument("--service-status", action="store_true", help="is the background service installed?")
+    ap.add_argument("--pair", nargs=2, metavar=("HUB_URL", "CODE"), help="pair this device with a household hub (code from the hub's dashboard)")
+    ap.add_argument("--hub-send", action="store_true", help="send this check's finding titles and levels to the paired hub")
     ap.add_argument("--tracker", action="store_true", help="AI tracker: AI over time, training on this computer, and whether your data trains AI")
     ap.add_argument("--gpu", action="store_true", help="AI hardware gauge: GPU/NPU use and which programs use it (nvidia-smi first)")
     ap.add_argument("--inapp", action="store_true", help="AI inside your apps: editor and browser extensions, apps with built-in AI")
@@ -172,6 +178,21 @@ def main():
         once_mode(a)
         return
     os.makedirs(core.LOG_DIR, exist_ok=True)
+    if a.install_service or a.uninstall_service or a.service_status:
+        from . import service
+        if a.service_status:
+            print("Background service:", service.status())
+            return
+        if a.install_service and not a.yes:
+            if input("Start DeezAI in the background each time you sign in? It stays on this computer. [y/N] ").strip().lower() != "y":
+                print("Nothing changed.")
+                return
+        ok, msg = service.install() if a.install_service else service.uninstall()
+        print(("Done. " if ok else "Could not do that: ") + (msg or ""))
+        return
+    if a.notify:
+        from . import notify
+        notify.enable()
     if a.change_data_passphrase:
         import getpass
         from . import secure_store as ss
@@ -213,6 +234,10 @@ def main():
     if a.encrypt_data or os.path.exists(os.path.join(core.LOG_DIR, "datakey.bin")):
         setup_encryption(a.encrypt_existing)
     core.REPORT_DIR = a.reportdir
+    if a.pair:
+        from . import hub
+        print(hub.pair(a.pair[0], a.pair[1]))
+        return
     xlsx = a.xlsx or new_report_path()
     if a.export:
         print(f"Data exported to {export_data(a.export)}")
@@ -293,3 +318,6 @@ def main():
     if a.report:
         write_report(a.report)
         print(f"  Report saved to {a.report}")
+    if a.hub_send:
+        from . import hub
+        print("  Household hub:", hub.send_report())

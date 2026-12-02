@@ -63,6 +63,9 @@ Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program
 | **Containers and VMs** | `--containers`: AI in Docker/Podman and virtual machines, and risky container settings |
 | **Port safety** | `--ports`: risky listening ports open to the network |
 | **Code snippets** | In the Security lab vault: a static check (never runs code), and a run only in a locked-down container |
+| **Background service** | `--install-service` starts DeezAI when you sign in (Task Scheduler, launchd or systemd, per user, no admin); `--uninstall-service`, `--service-status` |
+| **Calm notifications** | `--notify`: only "Needs a look", at most one every 10 minutes, quiet 22:00–07:00 |
+| **Household hub** | Run the hub with `--ui-host 0.0.0.0`, press "Pair a device", then on the family device `--pair http://HUB:8765 CODE`. Titles and levels only, encrypted per device |
 | **Encrypted data mode** | `--encrypt-data` encrypts all kept data with a passphrase (AES-256-GCM, slow scrypt); `--encrypt-existing` converts old logs. Hardware addresses are shortened in spreadsheets unless `--full-mac` |
 
 ## Attention levels

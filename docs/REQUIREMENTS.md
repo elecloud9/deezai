@@ -113,9 +113,9 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-95 | Data retention | Logs older than the retention period (default 90 days) are deleted automatically. | Must | All | Done |
 | FR-96 | Change passphrases | Change the vault master password and the data passphrase without losing data. | Must | Desktop | Done |
 | FR-97 | Phone flip tiles | On Android, functions as tiles that flip in to show detail, like a fidget toy (spec: docs/android-flip-tiles.md). | Could | Android | Planned |
-| FR-98 | Background service | Install/uninstall DeezAI as a background service (Windows Task Scheduler, macOS launchd, Linux systemd user unit). | Should | Desktop | Planned |
-| FR-99 | Calm notifications | Desktop notification only for 'Needs a look', at most one per 10 minutes, with quiet hours. | Should | Desktop | Planned |
-| FR-100 | Household hub | Paired family devices send findings (never content) to one hub over the home network, signed per device. | Could | Desktop, Network | Planned |
+| FR-98 | Background service | Install/uninstall DeezAI as a background service (Windows Task Scheduler, macOS launchd, Linux systemd user unit). | Should | Desktop | Partial |
+| FR-99 | Calm notifications | Desktop notification only for 'Needs a look', at most one per 10 minutes, with quiet hours. | Should | Desktop | Partial |
+| FR-100 | Household hub | Paired family devices send finding titles and levels (never content) to one hub: one-time code, X25519 + HKDF key, AES-256-GCM, replay guard, private addresses only. | Could | Desktop, Network | Done |
 | FR-101 | DeezAI Enterprise | Organisation, sites, departments and devices; admin console; thin-client/VM window; policies; DPIA template; opt-out (docs/enterprise.md). | Could | All | Planned |
 
 ### A.2 Non-functional requirements
@@ -246,6 +246,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | EC-20 | No GPU, or nvidia-smi not installed | Falls back to system counters; otherwise says plainly no counters are available. | FR-89 |
 | EC-21 | No working container engine | The sandbox refuses to run code rather than running it unprotected. | FR-84, NFR-41 |
 | EC-22 | First look of the AI tracker | Everything found is the starting point; nothing is reported as new. | FR-90 |
+| EC-24 | Someone on the network tries to pair or send fake reports | Wrong code refused (5 tries, 10 minutes); reports need the device key; replays and old reports refused. | FR-100 |
 | EC-23 | A provider moves its training setting | The record shows when it was last checked and asks for a re-check after 90 days. | FR-92 |
 
 ### A.6 Prototype traceability

@@ -111,7 +111,7 @@ main{padding-bottom:140px!important}
   <nav aria-label="Main">
     <div class="brand"><svg width="28" height="28" viewBox="-12 -12 124 124" aria-hidden="true"><rect x="-12" y="-12" width="124" height="124" rx="28" fill="#16606B"/><path d="M63.2 28.3 L62.7 28.8 L62.3 29.3 L61.8 29.9 L61.5 30.6 L61.2 31.4 L61.0 32.2 L60.9 33.1 L61.0 33.9 L61.1 34.9 L61.3 35.8 L61.7 36.7 L62.2 37.6 L62.9 38.5 L63.6 39.3 L64.5 40.1 L65.6 40.7 L66.7 41.3 L67.9 41.7 L69.3 41.9 L70.7 42.0 L72.1 42.0 L73.6 41.7 L75.1 41.3 L76.6 40.6 L78.1 39.7 L79.5 38.6 L80.8 37.3 L81.9 35.8 L83.0 34.1 L83.8 32.3 L84.4 30.2 L84.8 28.0 L84.9 25.7 L84.7 23.4 L84.2 20.9 L83.4 18.5 L82.2 16.1 L80.8 13.7 L78.9 11.5 L76.7 9.5 L74.2 7.6 L71.4 6.1 L68.3 4.8 L64.9 3.9 L61.4 3.4 L57.6 3.3 L53.7 3.7 L49.8 4.6 L45.9 6.1 L42.0 8.1 L38.2 10.6 L34.7 13.7 L31.4 17.4 L28.6 21.6 L26.1 26.2 L24.2 31.3 L22.9 36.9 L22.2 42.7 L22.3 48.9 L23.1 55.2" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M26.3 53.4 L34.1 72.1 L25.8 69.5 L26.0 96.6 L15.0 70.0 L23.1 72.6 L19.7 54.2Z" fill="#FECC02" stroke="#FECC02" stroke-width="2" stroke-linejoin="round"/></svg>DeezAI</div>
     <a class="on" href="#top">Overview</a><a href="#family">Family audit</a><a href="#holding">Holding area</a><a href="#board">Agent message board</a><a href="#paid">Free and paid AI</a><a href="#agents">AI agents</a><a href="#touched">Who touched my device</a>
-    <a href="#tracker">AI tracker</a><a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a>
+    <a href="#tracker">AI tracker</a><a href="#household">Household</a><a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a>
     <a href="/security" id="seclink" style="margin-top:12px;border:1px solid var(--line)">🔒 Security lab</a>
     <div class="foot" id="foot">Everything stays on this computer</div>
   </nav>
@@ -196,6 +196,12 @@ main{padding-bottom:140px!important}
         <div id="trTrain"></div>
         <h3 style="font-size:15px;margin:16px 0 8px">Your AI over time</h3><div id="trItems"></div>
         <h3 style="font-size:15px;margin:16px 0 8px">Changes</h3><div id="trEvents"></div>
+      </section>
+      <section class="card" id="household" aria-label="Household hub">
+        <div class="row" style="justify-content:space-between"><h2>Household</h2><button class="btn s" id="hhPair">Pair a device</button></div>
+        <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">Family computers can send their DeezAI findings here: titles and attention levels only, never content. Encrypted with each device's own key.</p>
+        <div id="hhCode"></div><div id="hhList"><div class="empty">No devices paired yet.</div></div>
+        <div class="row" style="margin-top:10px"><button class="btn s" id="ntTest">Test a notification</button><span class="sub" id="ntOut"></span></div>
       </section>
       <section class="card" id="gpuCard" aria-label="AI hardware">
         <div class="row" style="justify-content:space-between"><h2>AI hardware (GPU / NPU)</h2><button class="btn s" id="gpuCheck">Check now</button></div>
@@ -532,6 +538,27 @@ $('gpuCheck').onclick = () => { $('gpuList').replaceChildren(el('div', {class: '
     $('gpuSpark').replaceChildren(h.length > 1 ? bars(h, 100, 300, 40, '#16606B', (r.history || []).map(x => new Date(x[0] * 1000).toLocaleTimeString()), '%') : '');
     $('gpuList').replaceChildren(...(rows.length ? rows.map(([t, m, c]) => el('div', {class: 'item'}, el('span', {class: 'dot ' + c}), el('div', {}, el('div', {class: 't'}, t), el('div', {class: 'm'}, m))))
       : [el('div', {class: 'empty'}, 'The AI chip is idle.')])); load(); }); };
+function hhRender(r) {
+  $('hhList').replaceChildren(...(r.devices.length ? r.devices.map(d => {
+    const rm = el('button', {class: 'btn s'}, 'Remove');
+    rm.onclick = () => post('/api/hub-remove', {id: d.id}).then(hhRender);
+    return el('div', {class: 'item'}, el('span', {class: 'dot ' + (d.counts.HIGH ? 'd-Needs' : d.counts.MEDIUM ? 'd-Worth' : 'd-For')}),
+      el('div', {style: 'flex:1'}, el('div', {class: 't'}, d.name + (d.host ? ' (' + d.host + ')' : '')),
+        el('div', {class: 'm'}, (d.last_seen ? 'last report ' + d.last_seen.slice(0, 16) : 'no report yet') + ` · ${d.counts.HIGH} need a look, ${d.counts.MEDIUM} worth knowing`),
+        ...d.top.map(f => el('div', {class: 'm'}, '• ' + f.title))), rm);
+  }) : [el('div', {class: 'empty'}, 'No devices paired yet.')]));
+}
+const hhLoad = () => fetch('/api/hub', {headers: H}).then(r => r.json()).then(hhRender);
+$('hhPair').onclick = () => post('/api/hub-pair').then(r => {
+  if (r.error) { $('hhCode').replaceChildren(el('div', {class: 'empty'}, r.error)); return; }
+  const addr = (r.addresses[0] || '<this-computer-ip>') + ':' + r.port;
+  $('hhCode').replaceChildren(el('div', {class: 'item'}, el('div', {},
+    el('div', {class: 't', style: 'font-size:22px;letter-spacing:2px'}, r.code),
+    el('div', {class: 'm'}, 'On the other device run (within 10 minutes):'),
+    el('code', {style: 'display:block;margin-top:6px;overflow-wrap:anywhere'}, `python deezai.py --pair http://${addr} ${r.code}`))));
+});
+$('ntTest').onclick = () => post('/api/notify-test').then(r => { $('ntOut').textContent = r.sent ? 'Sent. Check your notifications.' : 'This computer has no notification tool DeezAI can use.'; });
+hhLoad();
 const TR_WORD = {off: 'Off: not used for training', on: 'On: may be used for training', unknown: 'Not checked'};
 const TR_DOT = {off: 'd-For', on: 'd-Needs', unknown: 'd-Worth'};
 function trRender(r) {
@@ -693,6 +720,7 @@ const FN = {
   helper: {t: 'Ask the helper', panel: 'helper'}, models: {t: 'AI models', panel: 'models'}, learn: {t: 'Learning', panel: 'learn'},
   containers: {t: 'Containers & VMs', panel: 'containers', then: () => $('cvCheck').click()}, ports: {t: 'Port safety', panel: 'portsCard', then: () => $('ptCheck').click()},
   normal: {t: "What's normal", panel: 'normal', then: () => $('blLoad').click()},
+  household: {t: 'Household', panel: 'household', then: () => hhLoad()},
   tracker: {t: 'AI tracker', panel: 'tracker', then: () => trLoad()},
   gpu: {t: 'AI hardware', panel: 'gpuCard', then: () => $('gpuCheck').click()},
   inapp: {t: 'AI inside apps', panel: 'inapp', then: () => $('iaCheck').click()}, meter: {t: 'Usage meter', panel: 'meter', then: () => meterLoad()},
@@ -711,7 +739,7 @@ const DEFAULT_CUBE = {
     ['touched', 'notice', 'scannet', 'bt', 'serial', 'ports', 'containers', 'online', 'nearby'],
     ['sheet', 'data', 'meter', 'findings', 'holding', 'family', 'paid', 'spot', 'classic'],
     ['learn', 'helper', 'models', 'whoiswho', 'agents', 'paid', 'verdict', 'normal', 'tracker'],
-    ['theme', 'online', 'notice', 'mini', 'classic', 'data', 'security', 'vault', 'holdall']]},
+    ['theme', 'online', 'notice', 'mini', 'classic', 'data', 'security', 'vault', 'household']]},
   core: {names: ['Security', 'Holding', 'Exposure', 'Records', 'Help', 'Controls'], tiles: [
     ['security', 'vault', 'cve', 'holding'], ['holding', 'board', 'notice', 'holdall'], ['containers', 'ports', 'touched', 'normal'],
     ['data', 'sheet', 'vault', 'security'], ['helper', 'learn', 'spot', 'check'], ['theme', 'classic', 'mini', 'empty']]}};

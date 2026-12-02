@@ -322,3 +322,69 @@ def test_dashboard_api_protection(tmp_path):  # NFR-39
     finally:
         proc.terminate()
         proc.wait(timeout=10)
+
+
+def test_household_hub_pairing_and_reports(tmp_path, monkeypatch):
+    import time as _t
+    from deezai import hub
+    hubdir, devdir = tmp_path / "hub", tmp_path / "dev"
+    hubdir.mkdir(); devdir.mkdir()
+    core.LOG_DIR = str(hubdir)
+    code = hub.start_pairing()["code"]
+    sent = {}
+
+    def fake_post(url, body, timeout=15):            # device -> hub without a network
+        core.LOG_DIR = str(hubdir)
+        st, reply = hub.handle_pair(body) if url.endswith("/hub/pair") else hub.handle_report(body)
+        core.LOG_DIR = str(devdir)
+        sent["last"] = body
+        return st, reply
+    monkeypatch.setattr(hub, "_post", fake_post)
+    monkeypatch.setattr(hub.socket, "gethostbyname", lambda h: "192.168.1.20")
+    core.LOG_DIR = str(devdir)
+    assert "Pairing refused" in hub.pair("http://192.168.1.20:8765", "WRONG-CODE")       # wrong code
+    assert hub.pair("http://192.168.1.20:8765", code, name="kid-laptop").startswith("Paired")
+    assert "Pairing refused" in hub.pair("http://192.168.1.20:8765", code)              # one device per code
+    findings = [{"time": "t", "section": "probing", "risk": "HIGH", "title": "Tripwire touched", "detail": "SECRET-DETAIL 10.0.0.9"}]
+    assert hub.send_report(findings) == "Sent to the hub."
+    core.LOG_DIR = str(hubdir)
+    h = hub.household()["devices"][0]
+    assert h["name"] == "kid-laptop" and h["counts"]["HIGH"] == 1
+    assert "SECRET-DETAIL" not in (hubdir / "hub.json").read_text()                      # details never leave the device
+    assert hub.handle_report(sent["last"])[0] == 403                                      # replay refused
+    tampered = dict(sent["last"]); tampered["ct"] = tampered["ct"][:-4] + ("AAAA" if not tampered["ct"].endswith("AAAA") else "BBBB")
+    assert hub.handle_report(tampered)[0] == 403                                          # tampering refused
+    core.LOG_DIR = str(devdir)
+    client = core._jload(hub.client_path(), None)
+    old = hub.make_report(client, findings, now=_t.time() - 3600)
+    core.LOG_DIR = str(hubdir)
+    assert hub.handle_report(old)[0] == 403                                               # too old
+    assert hub.private_source("192.168.1.5") and not hub.private_source("8.8.8.8")
+
+
+def test_calm_notifications():
+    from deezai import notify
+    notify._last.update(t=0.0, held=0)
+    high, low = {"risk": "HIGH", "title": "x"}, {"risk": "LOW", "title": "y"}
+    assert not notify.should_notify(low, now=1000, hour=12)
+    assert notify.should_notify(high, now=1000, hour=12)
+    assert not notify.should_notify(high, now=1100, hour=12)                  # within 10 minutes
+    assert notify.should_notify(high, now=1000 + 601, hour=12)
+    assert not notify.should_notify(high, now=99999, hour=23)                 # quiet hours
+    assert notify._last["held"] == 2
+
+
+def test_service_unit_file(tmp_path, monkeypatch):
+    from deezai import service
+    monkeypatch.setattr(service.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(service.shutil, "which", lambda n: "/bin/systemctl")
+    monkeypatch.setattr(service.os.path, "expanduser", lambda p: str(tmp_path))
+    calls = []
+    monkeypatch.setattr(service, "_run", lambda cmd: (calls.append(cmd) or (True, "")))
+    core.LOG_DIR = str(tmp_path / "data")
+    ok, _ = service.install()
+    unit = (tmp_path / ".config" / "systemd" / "user" / "deezai.service").read_text()
+    assert ok and "--ui" in unit and "--notify" in unit and "0.0.0.0" not in unit and "NoNewPrivileges=yes" in unit
+    assert service.status() == "installed"
+    service.uninstall()
+    assert service.status() == "not installed" and any("disable" in c for c in calls)

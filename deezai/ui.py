@@ -48,6 +48,11 @@ def _refresh(aw, full=False):
             STATE["baseline_t"] = time.time()
             pairs = [(r["agent"], r["service"]) for r in aw.usage_rows() if r.get("requests")]
             baseline.observe(agents=agents, pairs=pairs, ports=port_safety(quiet=True))
+        if time.time() - STATE.get("hub_t", 0) > 600:                # household hub: send titles and levels if paired
+            from . import hub
+            STATE["hub_t"] = time.time()
+            if os.path.exists(hub.client_path()):
+                threading.Thread(target=hub.send_report, daemon=True).start()
         if time.time() - STATE.get("tracker_t", 0) > 1800:          # AI tracker: look for installs, updates, removals twice an hour
             from . import tracker
             STATE["tracker_t"] = time.time()
@@ -195,6 +200,40 @@ def serve(aw, host="127.0.0.1", port=8765):
             self.end_headers()
             self.wfile.write(data)
 
+        def _json(self, code, obj):
+            data = json.dumps(obj).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self._sec_headers()
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _hub(self, path):
+            """Household hub endpoints: no dashboard token (other devices call them), but private addresses only,
+            a known Host, a size cap, and the pairing code or the device's own key (see hub.py)."""
+            from . import hub
+            hostname = (self.headers.get("Host") or "").strip().lower()
+            hostname = hostname[1:hostname.find("]")] if hostname.startswith("[") else hostname.rsplit(":", 1)[0]
+            if hostname not in hosts or not hub.private_source(self.client_address[0]) or self.headers.get("Origin"):
+                self._json(403, {"error": "Refused."})
+                return
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                n = -1
+            if not 0 < n <= hub.MAX_BODY:
+                self._json(413, {"error": "Too large."})
+                return
+            try:
+                body = json.loads(self.rfile.read(n))
+                assert isinstance(body, dict)
+            except Exception:
+                self._json(400, {"error": "Bad request."})
+                return
+            code, reply = hub.handle_pair(body) if path == "/hub/pair" else hub.handle_report(body)
+            self._json(code, reply)
+
         def _deny(self, code, msg):
             self.send_response(code)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
@@ -270,6 +309,9 @@ def serve(aw, host="127.0.0.1", port=8765):
                                      "holding": list(aw.load_holding().values()), "cve": aw.last_cve_watch(),
                                      "owasp": aw.OWASP_LLM, "links": aw.AGENCY_LINKS, "online": core.ONLINE,
                                      "installed": STATE["installed"]}))
+            elif path == "/api/hub":
+                from . import hub
+                self._ok(json.dumps(hub.household()))
             elif path == "/api/tracker":
                 from . import tracker
                 self._ok(json.dumps(tracker.report()))
@@ -307,6 +349,9 @@ def serve(aw, host="127.0.0.1", port=8765):
             self._deny(403, "Cross-site request refused")
 
         def do_POST(self):
+            if urlparse(self.path).path in ("/hub/pair", "/hub/report"):
+                self._hub(urlparse(self.path).path)
+                return
             if not self._guard():
                 return
             path, b = urlparse(self.path).path, self._body()
@@ -490,6 +535,22 @@ def serve(aw, host="127.0.0.1", port=8765):
                 from . import meter
                 meter.set_enabled(bool(b.get("on")))
                 self._ok(json.dumps(meter.report()))
+            elif path == "/api/hub-pair":
+                from . import hub
+                if host in ("127.0.0.1", "localhost"):
+                    self._ok(json.dumps({"error": "The hub must be reachable from your network: restart DeezAI with --ui-host 0.0.0.0."}))
+                    return
+                p = hub.start_pairing()
+                p["addresses"] = sorted(h for h in hosts if h.count(".") == 3 and not h.startswith("127."))
+                p["port"] = port
+                self._ok(json.dumps(p))
+            elif path == "/api/hub-remove":
+                from . import hub
+                hub.remove_device(str(b.get("id", "")))
+                self._ok(json.dumps(hub.household()))
+            elif path == "/api/notify-test":
+                from . import notify
+                self._ok(json.dumps({"sent": notify.test_notification()}))
             elif path == "/api/tracker-check":
                 from . import tracker
                 self._ok(json.dumps(tracker.check_tracker(quiet=True, active=[a["name"] for a in STATE["agents"] if a["state"] == "active"])))
