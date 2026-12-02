@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. */
 const BASE = 'http://127.0.0.1:8765';
 const $ = id => document.getElementById(id);
 const say = t => { $('msg').textContent = t; };

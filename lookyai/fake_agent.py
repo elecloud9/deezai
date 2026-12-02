@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """DeezAI demo: a harmless pretend AI agent that probes ONE machine you own.
 
 It behaves the way automated AI agents commonly do, so you can watch DeezAI notice it:
@@ -8,8 +9,8 @@ It behaves the way automated AI agents commonly do, so you can watch DeezAI noti
      "sneaky" mode: ignores the notice and probes quickly instead
 Standard library only. Use it only against your own machine or VM.
 
-  python demo/fake_agent.py --target 192.168.56.10            # polite agent
-  python demo/fake_agent.py --target 192.168.56.10 --sneaky   # agent that ignores the notice
+  python lookyai/fake_agent.py --target 192.168.56.10            # polite agent
+  python lookyai/fake_agent.py --target 192.168.56.10 --sneaky   # agent that ignores the notice
 """
 import argparse
 import re

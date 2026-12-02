@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """AI hardware gauge: is the GPU/NPU working, and which programs are using it? (read-only)
 
 Sources, best first:

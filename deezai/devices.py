@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Nearby Bluetooth devices and USB/serial devices (read-only)."""
 import platform
 import os

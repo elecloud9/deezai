@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Code snippets: static check, and running ONLY inside a locked-down throwaway container.
 
 Static check never runs the code. Sandbox run needs Docker or Podman and uses:

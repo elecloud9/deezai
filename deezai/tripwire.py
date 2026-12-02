@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Tripwire ports, handshake fingerprints, agent notice and the agent message board."""
 import ipaddress
 import os

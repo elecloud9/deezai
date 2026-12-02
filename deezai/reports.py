@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Verdict, conclusive spreadsheet, HTML report and data export."""
 from collections import defaultdict
 import datetime as dt

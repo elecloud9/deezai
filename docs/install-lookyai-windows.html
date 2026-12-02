@@ -1,9 +1,10 @@
 <!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DeezAI VM demo on Windows</title>
+<title>LookyAI lab on Windows</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -65,8 +66,8 @@ footer{color:var(--ink2);font-size:14px}
 <header class="band hero">
   <div class="wrap">
     <div>
-      <h1>Run the DeezAI demo on two virtual machines</h1>
-      <p>Your Windows PC hosts two small Ubuntu VMs. One runs DeezAI. The other plays a pretend AI agent that probes it. At the end a checker tells you whether DeezAI noticed everything.</p>
+      <h1>LookyAI: test DeezAI on two virtual machines</h1>
+      <p>LookyAI is DeezAI's test lab. Your Windows PC hosts two small Ubuntu VMs. One runs DeezAI. The other plays a pretend AI agent that probes it. At the end a checker tells you whether DeezAI noticed everything.</p>
       <p>Copy each command into <b>PowerShell</b>, tick the step, move on.</p>
       <div class="facts"><span>About 20 minutes</span><span>First run downloads about 1 GB</span><span>Needs 4 GB free RAM, 10 GB disk</span></div>
     </div>
@@ -76,12 +77,12 @@ footer{color:var(--ink2);font-size:14px}
         <rect x="8" y="14" width="504" height="292" rx="18" fill="#0f4a53" stroke="#5fb3a8" stroke-width="1.5"/>
         <text x="28" y="44" fill="#bfe6df" font-size="15" font-weight="600">Your Windows PC</text>
         <rect x="28" y="66" width="200" height="170" rx="14" fill="#16606B" stroke="#8fd1c6"/>
-        <text x="46" y="96" fill="#fff" font-size="17" font-weight="800">watcher VM</text>
+        <text x="46" y="96" fill="#fff" font-size="17" font-weight="800">LookyAI watcher</text>
         <text x="46" y="118" fill="#bfe6df" font-size="13" font-family="JetBrains Mono,monospace">192.168.56.10</text>
         <g fill="none" stroke="#ffd6c7" stroke-width="2.2"><path d="M128 200a10 10 0 1 1 10-10a20 20 0 0 1-20 20a30 30 0 0 1-30-30a50 50 0 0 1 50-50"/></g>
         <text x="46" y="226" fill="#d7efeb" font-size="12">DeezAI + 7 tripwires</text>
         <rect x="300" y="66" width="190" height="170" rx="14" fill="#123a40" stroke="#ff8a65"/>
-        <text x="318" y="96" fill="#fff" font-size="17" font-weight="800">agent VM</text>
+        <text x="318" y="96" fill="#fff" font-size="17" font-weight="800">LookyAI agent</text>
         <text x="318" y="118" fill="#ffc7b5" font-size="13" font-family="JetBrains Mono,monospace">192.168.56.20</text>
         <circle cx="395" cy="172" r="26" fill="#e4572e"/><circle cx="386" cy="168" r="4" fill="#fff"/><circle cx="404" cy="168" r="4" fill="#fff"/>
         <rect x="383" y="181" width="24" height="4" rx="2" fill="#fff"/>
@@ -135,18 +136,18 @@ git --version</pre></div>
       <p>The repository is private, so a GitHub sign-in window opens the first time. Sign in as yourself.</p>
       <div class="cmd"><div class="lab">PowerShell</div><pre>cd $HOME
 git clone https://github.com/elecloud9/ai-watch.git
-cd ai-watch\demo</pre></div>
-      <p>Already downloaded? Get the latest instead: <code>cd $HOME\ai-watch; git pull; cd demo</code></p>
+cd ai-watch\lookyai</pre></div>
+      <p>Already downloaded? Get the latest instead: <code>cd $HOME\ai-watch; git pull; cd lookyai</code></p>
     </div></li>
 
     <li class="step"><button class="num" aria-label="Mark step 5 done">5</button><div>
-      <h2>Start the two VMs</h2>
+      <h2>Start the two LookyAI VMs</h2>
       <p>The first run downloads Ubuntu and sets both VMs up. It takes 10 to 15 minutes, and later starts take about a minute.</p>
-      <div data-only="vb"><div class="cmd"><div class="lab">PowerShell, in ai-watch\demo</div><pre>vagrant up</pre></div>
+      <div data-only="vb"><div class="cmd"><div class="lab">PowerShell, in ai-watch\lookyai</div><pre>vagrant up</pre></div>
       <p>If Windows Firewall or VirtualBox asks about a network adapter, click <b>Allow</b> or <b>Yes</b>.</p></div>
-      <div data-only="hv"><div class="cmd"><div class="lab">PowerShell (Run as administrator), in ai-watch\demo</div><pre>vagrant up --provider hyperv</pre></div>
+      <div data-only="hv"><div class="cmd"><div class="lab">PowerShell (Run as administrator), in ai-watch\lookyai</div><pre>vagrant up --provider hyperv</pre></div>
       <p>When it asks which switch to use, type the number for <b>Default Switch</b>. It asks once per VM.</p></div>
-      <p>It's finished when the prompt comes back with no red text.</p>
+      <p>It's finished when the prompt comes back with no red text. In VirtualBox Manager or Hyper-V Manager they're named <b>LookyAI watcher</b> and <b>LookyAI agent</b>.</p>
     </div></li>
 
     <li class="step"><button class="num" aria-label="Mark step 6 done">6</button><div>
@@ -170,7 +171,7 @@ Start-Process "http://${W}:8765/?$K"</pre></div></div>
     <li class="step"><button class="num" aria-label="Mark step 8 done">8</button><div>
       <h2>Let the polite agent probe</h2>
       <p>The agent knocks on ports, sends AI-style requests, reads DeezAI's notice, names itself and leaves a message. It's harmless and probes only the watcher VM.</p>
-      <div class="cmd"><div class="lab">PowerShell</div><pre>vagrant ssh agent -c "python3 ~/deezai/demo/fake_agent.py --target $W"</pre></div>
+      <div class="cmd"><div class="lab">PowerShell</div><pre>vagrant ssh agent -c "python3 ~/deezai/lookyai/fake_agent.py --target $W"</pre></div>
       <div class="out">[agent] 1. knocking on ports of 192.168.56.10
 [agent]    open: [2323, 2222, 8081, 8443, 9200, 11435, 13389]
 [agent] 2. polite: asking port 2323 what it is
@@ -182,7 +183,7 @@ Start-Process "http://${W}:8765/?$K"</pre></div></div>
 
     <li class="step"><button class="num" aria-label="Mark step 9 done">9</button><div>
       <h2>Check: are we on track?</h2>
-      <div class="cmd"><div class="lab">PowerShell</div><pre>vagrant ssh watcher -c "cd ~/deezai && python3 demo/verify.py --logdir ~/deezai_data"</pre></div>
+      <div class="cmd"><div class="lab">PowerShell</div><pre>vagrant ssh watcher -c "cd ~/deezai && python3 lookyai/verify.py --logdir ~/deezai_data"</pre></div>
       <div class="out">  PASS  Tripwire knock logged
   PASS  AI-client fingerprint recognised (agent UA / SDK / MCP headers)
   PASS  Agent followed the notice and identified itself
@@ -191,16 +192,16 @@ Start-Process "http://${W}:8765/?$K"</pre></div></div>
 
   ON TRACK: DeezAI saw the agent the way it should.</div>
       <p>Then try the sneaky agent, which ignores the notice and probes fast:</p>
-      <div class="cmd"><div class="lab">PowerShell</div><pre>vagrant ssh agent -c "python3 ~/deezai/demo/fake_agent.py --target $W --sneaky"
-vagrant ssh watcher -c "cd ~/deezai && python3 demo/verify.py --logdir ~/deezai_data --sneaky"</pre></div>
+      <div class="cmd"><div class="lab">PowerShell</div><pre>vagrant ssh agent -c "python3 ~/deezai/lookyai/fake_agent.py --target $W --sneaky"
+vagrant ssh watcher -c "cd ~/deezai && python3 lookyai/verify.py --logdir ~/deezai_data --sneaky"</pre></div>
       <p>Look for <b>Probe flood</b> in Today's findings. You can also reply to DemoAgent on the board, and press <b>Download</b> to get the spreadsheet.</p>
     </div></li>
 
     <li class="step"><button class="num" aria-label="Mark step 10 done">10</button><div>
       <h2>Pause or remove the VMs</h2>
-      <div class="cmd"><div class="lab">PowerShell, in ai-watch\demo</div><pre>vagrant halt</pre></div>
+      <div class="cmd"><div class="lab">PowerShell, in ai-watch\lookyai</div><pre>vagrant halt</pre></div>
       <p><code>vagrant halt</code> switches both VMs off and keeps them. <code>vagrant up</code> brings them back, and DeezAI starts by itself.</p>
-      <div class="cmd"><div class="lab">PowerShell, in ai-watch\demo</div><pre>vagrant destroy -f</pre></div>
+      <div class="cmd"><div class="lab">PowerShell, in ai-watch\lookyai</div><pre>vagrant destroy -f</pre></div>
       <p><code>vagrant destroy -f</code> deletes both VMs and their demo data. Your copy of DeezAI in ai-watch isn't touched.</p>
       <p>After changing the DeezAI code, copy it into the VMs and restart them with <code>vagrant reload --provision</code>.</p>
     </div></li>
@@ -215,14 +216,14 @@ vagrant ssh watcher -c "cd ~/deezai && python3 demo/verify.py --logdir ~/deezai_
   <details><summary>The agent says "no DeezAI tripwires answered"</summary><p>DeezAI isn't running on the watcher. Check its log with <code>vagrant ssh watcher -c "tail ~/deezai.out"</code>, then restart it with <code>vagrant reload watcher --provision</code>. On Hyper-V, also check <code>$W</code> is set (step 6).</p></details>
   <details><summary>The dashboard doesn't open, or says the key is wrong</summary><p>The key changes every time DeezAI starts, so run step 7 again. On VirtualBox, check nothing else on your PC uses port 8765, such as DeezAI running on Windows itself. Close it, then run <code>vagrant reload watcher</code>.</p></details>
   <details><summary>git clone asks for a password, or says "not found"</summary><p>The repository is private. Sign in to GitHub in the window that opens, as the account that owns ai-watch. If no window appears, run <code>git credential-manager github login</code>.</p></details>
-  <details><summary>Hyper-V: "requires administrator privileges"</summary><p>Close PowerShell, right-click it in the Start menu and choose <b>Run as administrator</b>, then <code>cd $HOME\ai-watch\demo</code>.</p></details>
+  <details><summary>Hyper-V: "requires administrator privileges"</summary><p>Close PowerShell, right-click it in the Start menu and choose <b>Run as administrator</b>, then <code>cd $HOME\ai-watch\lookyai</code>.</p></details>
   <footer><p>The pretend agent uses only standard Python. It sends no exploits or passwords and probes only the address you give it. Use it only on machines you own.</p></footer>
 </div></section>
 
 <script>
 {
   const steps = [...document.querySelectorAll('.step')];
-  const KEY = 'deezai-vm-guide';
+  const KEY = 'lookyai-guide';
   let st = {p: 'vb', done: []};
   try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };

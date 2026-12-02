@@ -1,0 +1,44 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# LookyAI: DeezAI lab as two separate machines on a private network (no internet needed after the image builds).
+#   watcher  runs DeezAI with tripwires and the dashboard
+#   agent    the pretend AI agent that probes the watcher
+#
+#   docker compose -f lookyai/docker-compose.yml up --build --abort-on-container-exit
+#   docker compose -f lookyai/docker-compose.yml run --rm check            # PASS / FAIL
+#   SNEAKY=1 docker compose -f lookyai/docker-compose.yml up --build ...   # the agent that ignores the notice
+# Dashboard while it runs: http://localhost:8765/?k=<key printed in the watcher log>
+name: lookyai
+
+x-base: &base
+  build: {context: .., dockerfile: lookyai/Dockerfile}
+  volumes: ["deezai-data:/data"]
+  networks: [demo-lan]
+
+services:
+  watcher:
+    <<: *base
+    hostname: lookyai-watcher
+    command: ["python", "deezai.py", "--ui", "--ui-host", "0.0.0.0", "--logdir", "/data", "--reportdir", "/data/reports"]
+    ports: ["8765:8765"]
+    networks: {demo-lan: {ipv4_address: 172.30.0.10}}
+
+  agent:
+    <<: *base
+    hostname: lookyai-agent
+    depends_on: [watcher]
+    environment: [SNEAKY]
+    entrypoint: ["sh", "-c", "sleep 8; python lookyai/fake_agent.py --target 172.30.0.10 $${SNEAKY:+--sneaky}; sleep 3"]
+    networks: {demo-lan: {ipv4_address: 172.30.0.20}}
+
+  check:
+    <<: *base
+    profiles: [check]
+    environment: [SNEAKY]
+    entrypoint: ["sh", "-c", "python lookyai/verify.py --logdir /data $${SNEAKY:+--sneaky}"]
+
+volumes:
+  deezai-data:
+
+networks:
+  demo-lan:
+    ipam: {config: [{subnet: 172.30.0.0/24}]}

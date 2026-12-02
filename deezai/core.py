@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Shared state, the finding record, the live log stream and encrypted JSON helpers."""
 import datetime as dt
 import json

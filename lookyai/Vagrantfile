@@ -1,8 +1,9 @@
-# DeezAI demo on two real virtual machines. Windows step-by-step guide: docs/install-windows-vagrant.html
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# LookyAI: the DeezAI lab on two real virtual machines. Windows step-by-step guide: docs/install-lookyai-windows.html
 #   VirtualBox (recommended):  cd demo ; vagrant up
 #   Hyper-V (admin PowerShell): cd demo ; vagrant up --provider hyperv   (pick "Default Switch" when asked)
-#   vagrant ssh agent -c "python3 ~/deezai/demo/fake_agent.py --target WATCHER_IP"
-#   vagrant ssh watcher -c "cd ~/deezai && python3 demo/verify.py --logdir ~/deezai_data"
+#   vagrant ssh agent -c "python3 ~/deezai/lookyai/fake_agent.py --target WATCHER_IP"
+#   vagrant ssh watcher -c "cd ~/deezai && python3 lookyai/verify.py --logdir ~/deezai_data"
 #   vagrant destroy -f   when finished
 # The DeezAI files are copied into each VM (no shared folder), so nothing on the VM can change your copy.
 START = "cd ~/deezai && setsid nohup python3 deezai.py --ui --ui-host 0.0.0.0 --logdir ~/deezai_data " \
@@ -23,11 +24,13 @@ Vagrant.configure("2") do |config|
   config.vm.provision "shell", inline: "mkdir -p /home/vagrant/deezai && chown vagrant /home/vagrant/deezai"
   config.vm.provision "file", source: "../deezai.py", destination: "~/deezai/deezai.py"
   config.vm.provision "file", source: "../deezai", destination: "~/deezai/deezai"
-  config.vm.provision "file", source: "fake_agent.py", destination: "~/deezai/demo/fake_agent.py"
-  config.vm.provision "file", source: "verify.py", destination: "~/deezai/demo/verify.py"
+  config.vm.provision "file", source: "fake_agent.py", destination: "~/deezai/lookyai/fake_agent.py"
+  config.vm.provision "file", source: "verify.py", destination: "~/deezai/lookyai/verify.py"
 
   config.vm.define "watcher" do |w|
-    w.vm.hostname = "watcher"
+    w.vm.hostname = "lookyai-watcher"
+    w.vm.provider("virtualbox") { |vb| vb.name = "LookyAI watcher" }
+    w.vm.provider("hyperv") { |hv| hv.vmname = "LookyAI watcher" }
     w.vm.network "private_network", ip: "192.168.56.10"           # VirtualBox only; Hyper-V picks its own address
     w.vm.network "forwarded_port", guest: 8765, host: 8765         # VirtualBox only
     w.vm.provision "shell", inline: "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq " \
@@ -36,7 +39,9 @@ Vagrant.configure("2") do |config|
   end
 
   config.vm.define "agent" do |a|
-    a.vm.hostname = "agent"
+    a.vm.hostname = "lookyai-agent"
+    a.vm.provider("virtualbox") { |vb| vb.name = "LookyAI agent" }
+    a.vm.provider("hyperv") { |hv| hv.vmname = "LookyAI agent" }
     a.vm.network "private_network", ip: "192.168.56.20"
   end
 end

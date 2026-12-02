@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """AI traffic, scan detection, watch loop and the local network survey."""
 import ipaddress
 import os

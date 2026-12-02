@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """AI programs on this device: running, installed, their state, the owner's choices, local models."""
 import datetime as dt
 import os

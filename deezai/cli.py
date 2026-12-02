@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Command line entry point, one-time quick check and encrypted data set-up."""
 import argparse
 import datetime as dt

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Single source for the DeezAI requirements catalogue.
 Run:  python docs/catalogue.py > docs/REQUIREMENTS.md
 Status: Done = met by the desktop prototype, Partial, Planned.

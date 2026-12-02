@@ -233,3 +233,6 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | Agents and holding area | FR-53 to FR-58 | agent_states(), hold(), holding_action(), dashboard | Covered |
 | Nearby Bluetooth | FR-59 | scan_nearby() (needs bleak) | Partial: untested on hardware |
 | Security, privacy and power-user | FR-62 to FR-81 | fingerprint(), route(), usage_sample(), security.html, vault.py, secure_store.py, extension/, mini.html, serial_listen() | Mostly covered; live online checks and extension untested here |
+
+---
+Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see [LICENSE](../LICENSE).

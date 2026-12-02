@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Family AI audit: which AI services a child's device uses (no content)."""
 import datetime as dt
 import socket

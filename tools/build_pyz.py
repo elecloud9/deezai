@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Build dist/deezai.pyz: one file you can download and run with  python deezai.pyz --once
 Third-party libraries (psutil, openpyxl, cryptography) are not bundled; --once fetches them temporarily."""
 import os

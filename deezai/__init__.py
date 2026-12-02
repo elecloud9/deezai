@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """DeezAI - see what AI is on your devices, what it talks to, and what is probing you.
 
 The package is split by job; this module re-exports the public functions so callers

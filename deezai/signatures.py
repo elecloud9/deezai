@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Known AI tools, services, ports and device IDs (built-in defaults; see signature_store for updates)."""
 import re
 

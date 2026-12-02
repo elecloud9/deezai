@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Port safety check: every listening port on this computer, explained, with risky ones flagged."""
 from .core import psutil
 from .core import add, header

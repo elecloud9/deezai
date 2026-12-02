@@ -132,6 +132,14 @@ Everything stays on your device. No message, page or file content is ever read. 
 pip install pytest && python -m pytest tests
 ```
 
+## LookyAI: the test lab
+
+LookyAI runs DeezAI on one VM and a harmless pretend AI agent on another, then checks that DeezAI noticed everything.
+Windows step-by-step with copy buttons: [docs/install-lookyai-windows.html](docs/install-lookyai-windows.html). Other ways: [lookyai/README.md](lookyai/README.md).
+
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+Proprietary, all rights reserved. Viewing this repository does not give permission to use or copy it. See [LICENSE](LICENSE).
+
+---
+Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see [LICENSE](LICENSE).

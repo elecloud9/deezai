@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """DeezAI demo checker: did DeezAI notice the pretend agent? Prints PASS / FAIL for each expectation.
 
-  python demo/verify.py --logdir deezai_data              # after a polite run
-  python demo/verify.py --logdir deezai_data --sneaky     # after a sneaky run
+  python lookyai/verify.py --logdir deezai_data              # after a polite run
+  python lookyai/verify.py --logdir deezai_data --sneaky     # after a sneaky run
 Exit code 0 = everything expected was seen.
 """
 import argparse

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 psutil>=5.9
 openpyxl>=3.1
 cryptography>=42

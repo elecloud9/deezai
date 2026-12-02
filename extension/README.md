@@ -7,3 +7,6 @@ A small window with one-press DeezAI actions, and a toolbar badge that shows how
 3. Pin **DeezAI** to the toolbar.
 
 The extension only talks to DeezAI on this computer (`127.0.0.1:8765`). It has no access to your browsing.
+
+---
+Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see [LICENSE](../LICENSE).

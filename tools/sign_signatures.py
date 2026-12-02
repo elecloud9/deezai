@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Publisher tool for signed AI-tool list updates.
 
   python tools/sign_signatures.py --new-key            # once: makes your signing key pair

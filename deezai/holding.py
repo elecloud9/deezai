@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Holding area for anything potentially malicious, and the person-initiated Freeze."""
 import os
 import threading

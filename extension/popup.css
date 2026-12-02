@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. */
 body{width:300px;margin:0;padding:12px 14px;font:13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172322;background:#F4F6F6}
 header{display:flex;align-items:center;gap:8px;font-size:15px}header span{margin-left:auto;font-size:11px;color:#5A6867}
 .verdict{margin:10px 0 8px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #E1E6E6;line-height:1.4}

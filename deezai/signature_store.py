@@ -1,3 +1,4 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
 """Editable list of known AI tools (FR-13).
 
 Three layers, later ones add to earlier ones:
