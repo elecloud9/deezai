@@ -34,11 +34,13 @@ For the sneaky version, set `SNEAKY=1` before both commands.
 
 ## 3. Two real virtual machines (VirtualBox or Hyper-V, with Vagrant)
 
+On Windows, follow the step-by-step page with copy buttons: [docs/install-windows-vagrant.html](../docs/install-windows-vagrant.html).
+
 ```sh
 cd demo
 vagrant up                                                            # watcher 192.168.56.10, agent 192.168.56.20
-vagrant ssh agent -c "python3 /deezai/demo/fake_agent.py --target 192.168.56.10"
-vagrant ssh watcher -c "cd /deezai && python3 demo/verify.py --logdir /home/vagrant/deezai_data"
+vagrant ssh agent -c "python3 ~/deezai/demo/fake_agent.py --target 192.168.56.10"
+vagrant ssh watcher -c "cd ~/deezai && python3 demo/verify.py --logdir ~/deezai_data"
 vagrant destroy -f
 ```
 

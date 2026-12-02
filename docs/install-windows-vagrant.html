@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI VM demo on Windows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact install runbook; a friend walking you through it
+   IDEA: a lab worksheet: numbered steps you tick off, commands on cards you copy
+   PICTURE: your PC with two VMs inside; the agent VM probes the watcher VM, dashboard on your screen
+   COLOUR and TYPE: DeezAI teal #16606B dominant, pale mint support, coral accent; Schibsted Grotesk + JetBrains Mono
+   LAYOUT: title + diagram band, provider switch, step list with progress, troubleshooting */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1416);--ink:light-dark(#10201f,#e5efee);--ink2:light-dark(#4a5d5c,#9fb3b1);
+--teal:#16606B;--mint:light-dark(#e3f3ef,#12262a);--line:light-dark(#d6e4e1,#24393c);--coral:#e4572e;--card:light-dark(#f6faf9,#111e21);
+--code:light-dark(#0f2a2e,#061012);--codeink:#d8f3ee}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
+html{scroll-padding-top:72px}
+.hero{background:var(--teal);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 14px;font-weight:800;text-wrap:balance}
+.hero p{margin:0 0 10px;color:#d7efeb;max-width:56ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.facts span{background:rgba(255,255,255,.12);border-radius:99px;padding:5px 12px;font-size:14px;white-space:nowrap}
+.fig svg{width:100%;height:auto;display:block}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:12px max(5vw,16px)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-weight:600;border:0;background:none;color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+.prog{flex:1;display:flex;align-items:center;gap:10px;min-width:200px}
+.track{flex:1;height:8px;background:var(--mint);border-radius:9px;overflow:hidden}.track i{display:block;height:100%;background:var(--coral);width:0;transition:width .3s}
+.prog b{font-size:14px;white-space:nowrap}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:26px 0;border-bottom:1px solid var(--line)}
+.num{width:44px;height:44px;border-radius:50%;border:2px solid var(--teal);display:grid;place-items:center;font-weight:800;color:var(--teal);cursor:pointer;background:none;font:inherit;font-weight:800}
+.step.done .num{background:var(--teal);color:#fff}.step.done h2{color:var(--ink2)}
+h2{font-size:22px;line-height:1.2;margin:8px 0 6px}
+.step p,.step li{color:var(--ink2);max-width:72ch}.step p{margin:6px 0}
+.step ul{margin:6px 0;padding-left:20px}
+.cmd{position:relative;margin:12px 0;background:var(--code);color:var(--codeink);border-radius:12px}
+.cmd .lab{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 0 14px;font-size:13px;color:#8fb9b3}
+.cmd pre{margin:0;padding:8px 14px 14px;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;white-space:pre}
+.copy{font:600 13px "Schibsted Grotesk",sans-serif;background:#1f4a50;color:#fff;border:0;border-radius:8px;padding:8px 14px;min-height:36px;cursor:pointer}
+.copy:focus-visible,.seg button:focus-visible,.num:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.out{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font:13px/1.6 "JetBrains Mono",monospace;color:var(--ink2);white-space:pre;overflow-x:auto;margin:10px 0}
+.note{background:var(--mint);border-radius:12px;padding:12px 16px;margin:12px 0;color:var(--ink);max-width:72ch}
+.note b{color:var(--teal)}
+[data-only]{display:none}body[data-p=vb] [data-only=vb],body[data-p=hv] [data-only=hv]{display:block}
+details{border-top:1px solid var(--line);padding:14px 0}details summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32px}
+details p{color:var(--ink2);margin:8px 0 0;max-width:72ch}
+h3{font-size:26px;margin:0 0 12px}
+footer{color:var(--ink2);font-size:14px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:44px minmax(0,1fr);gap:12px}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body data-p="vb">
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Run the DeezAI demo on two virtual machines</h1>
+      <p>Your Windows PC hosts two small Ubuntu VMs. One runs DeezAI. The other plays a pretend AI agent that probes it. At the end a checker tells you whether DeezAI noticed everything.</p>
+      <p>Copy each command into <b>PowerShell</b>, tick the step, move on.</p>
+      <div class="facts"><span>About 20 minutes</span><span>First run downloads about 1 GB</span><span>Needs 4 GB free RAM, 10 GB disk</span></div>
+    </div>
+    <div class="fig" aria-hidden="true">
+      <svg viewBox="0 0 520 330">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8a65"/></marker></defs>
+        <rect x="8" y="14" width="504" height="292" rx="18" fill="#0f4a53" stroke="#5fb3a8" stroke-width="1.5"/>
+        <text x="28" y="44" fill="#bfe6df" font-size="15" font-weight="600">Your Windows PC</text>
+        <rect x="28" y="66" width="200" height="170" rx="14" fill="#16606B" stroke="#8fd1c6"/>
+        <text x="46" y="96" fill="#fff" font-size="17" font-weight="800">watcher VM</text>
+        <text x="46" y="118" fill="#bfe6df" font-size="13" font-family="JetBrains Mono,monospace">192.168.56.10</text>
+        <g fill="none" stroke="#ffd6c7" stroke-width="2.2"><path d="M128 200a10 10 0 1 1 10-10a20 20 0 0 1-20 20a30 30 0 0 1-30-30a50 50 0 0 1 50-50"/></g>
+        <text x="46" y="226" fill="#d7efeb" font-size="12">DeezAI + 7 tripwires</text>
+        <rect x="300" y="66" width="190" height="170" rx="14" fill="#123a40" stroke="#ff8a65"/>
+        <text x="318" y="96" fill="#fff" font-size="17" font-weight="800">agent VM</text>
+        <text x="318" y="118" fill="#ffc7b5" font-size="13" font-family="JetBrains Mono,monospace">192.168.56.20</text>
+        <circle cx="395" cy="172" r="26" fill="#e4572e"/><circle cx="386" cy="168" r="4" fill="#fff"/><circle cx="404" cy="168" r="4" fill="#fff"/>
+        <rect x="383" y="181" width="24" height="4" rx="2" fill="#fff"/>
+        <text x="318" y="226" fill="#ffc7b5" font-size="12">pretend AI agent</text>
+        <path d="M296 140C270 140 262 150 236 150" stroke="#ff8a65" stroke-width="2.5" fill="none" stroke-dasharray="6 5" marker-end="url(#ar)"/>
+        <text x="244" y="132" fill="#ffd6c7" font-size="12">probes</text>
+        <rect x="28" y="252" width="462" height="38" rx="10" fill="#0b3238"/>
+        <text x="44" y="276" fill="#d7efeb" font-size="13">Browser:</text>
+        <text x="112" y="276" fill="#fff" font-size="13" font-family="JetBrains Mono,monospace">localhost:8765 → DeezAI dashboard</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<div class="bar"><div class="wrap">
+  <div class="seg" role="group" aria-label="Virtual machine software">
+    <button id="pVB" aria-pressed="true">VirtualBox (recommended)</button><button id="pHV" aria-pressed="false">Hyper-V</button>
+  </div>
+  <div class="prog"><div class="track"><i id="bar"></i></div><b id="cnt">0 of 10 done</b></div>
+</div></div>
+
+<main class="band"><div class="wrap">
+  <div class="note" data-only="hv"><b>Hyper-V users:</b> Hyper-V needs Windows Pro, Enterprise or Education. Every Vagrant command must run in PowerShell opened with <b>Run as administrator</b>. Hyper-V ignores the fixed addresses, so step 6 looks up the watcher's address for you.</div>
+  <ol class="steps" id="steps">
+    <li class="step"><button class="num" aria-label="Mark step 1 done">1</button><div>
+      <h2>Check virtualisation is switched on</h2>
+      <p>Open Task Manager → Performance → CPU. Under the graph, <b>Virtualisation</b> should say <b>Enabled</b>. If it says Disabled, turn on Intel VT-x or AMD SVM in your PC's BIOS/UEFI settings first.</p>
+    </div></li>
+
+    <li class="step"><button class="num" aria-label="Mark step 2 done">2</button><div>
+      <h2>Install the tools</h2>
+      <p>Open PowerShell (Start → type <i>PowerShell</i>). Accept each installer's prompts.</p>
+      <div data-only="vb"><div class="cmd"><div class="lab">PowerShell</div><pre>winget install -e --id Oracle.VirtualBox
+winget install -e --id Hashicorp.Vagrant
+winget install -e --id Git.Git</pre></div></div>
+      <div data-only="hv"><div class="cmd"><div class="lab">PowerShell (Run as administrator)</div><pre>Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
+winget install -e --id Hashicorp.Vagrant
+winget install -e --id Git.Git</pre></div></div>
+      <p><b>Restart Windows</b> when it finishes. Vagrant isn't found until you do.</p>
+    </div></li>
+
+    <li class="step"><button class="num" aria-label="Mark step 3 done">3</button><div>
+      <h2>Check everything installed</h2>
+      <div class="cmd"><div class="lab">PowerShell</div><pre>vagrant --version
+git --version</pre></div>
+      <p>You should see version numbers, such as <code>Vagrant 2.4.9</code>. "Not recognised" means open a new PowerShell window or restart.</p>
+    </div></li>
+
+    <li class="step"><button class="num" aria-label="Mark step 4 done">4</button><div>
+      <h2>Download DeezAI</h2>
+      <p>The repository is private, so a GitHub sign-in window opens the first time. Sign in as yourself.</p>
+      <div class="cmd"><div class="lab">PowerShell</div><pre>cd $HOME
+git clone https://github.com/elecloud9/ai-watch.git
+cd ai-watch\demo</pre></div>
+      <p>Already downloaded? Get the latest instead: <code>cd $HOME\ai-watch; git pull; cd demo</code></p>
+    </div></li>
+
+    <li class="step"><button class="num" aria-label="Mark step 5 done">5</button><div>
+      <h2>Start the two VMs</h2>
+      <p>The first run downloads Ubuntu and sets both VMs up. It takes 10 to 15 minutes, and later starts take about a minute.</p>
+      <div data-only="vb"><div class="cmd"><div class="lab">PowerShell, in ai-watch\demo</div><pre>vagrant up</pre></div>
+      <p>If Windows Firewall or VirtualBox asks about a network adapter, click <b>Allow</b> or <b>Yes</b>.</p></div>
+      <div data-only="hv"><div class="cmd"><div class="lab">PowerShell (Run as administrator), in ai-watch\demo</div><pre>vagrant up --provider hyperv</pre></div>
+      <p>When it asks which switch to use, type the number for <b>Default Switch</b>. It asks once per VM.</p></div>
+      <p>It's finished when the prompt comes back with no red text.</p>
+    </div></li>
+
+    <li class="step"><button class="num" aria-label="Mark step 6 done">6</button><div>
+      <h2>Note the watcher's address</h2>
+      <div data-only="vb"><div class="cmd"><div class="lab">PowerShell</div><pre>$W = "192.168.56.10"</pre></div></div>
+      <div data-only="hv"><div class="cmd"><div class="lab">PowerShell (administrator)</div><pre>$W = (vagrant ssh watcher -c "hostname -I").Trim().Split(" ")[0]
+$W</pre></div><p>You'll see an address such as <code>172.27.112.45</code>.</p></div>
+      <p>This stores the address in <code>$W</code> for the next steps. If you open a new PowerShell window, run this step again.</p>
+    </div></li>
+
+    <li class="step"><button class="num" aria-label="Mark step 7 done">7</button><div>
+      <h2>Open the DeezAI dashboard</h2>
+      <p>DeezAI protects its dashboard with a key, made fresh each time it starts. This command reads the key and opens your browser.</p>
+      <div data-only="vb"><div class="cmd"><div class="lab">PowerShell</div><pre>$K = (vagrant ssh watcher -c "grep -o 'k=[A-Za-z0-9_-]*' ~/deezai.out | head -1").Trim()
+Start-Process "http://localhost:8765/?$K"</pre></div></div>
+      <div data-only="hv"><div class="cmd"><div class="lab">PowerShell (administrator)</div><pre>$K = (vagrant ssh watcher -c "grep -o 'k=[A-Za-z0-9_-]*' ~/deezai.out | head -1").Trim()
+Start-Process "http://${W}:8765/?$K"</pre></div></div>
+      <p>The dashboard should look quiet: nothing has probed it yet. Leave it open.</p>
+    </div></li>
+
+    <li class="step"><button class="num" aria-label="Mark step 8 done">8</button><div>
+      <h2>Let the polite agent probe</h2>
+      <p>The agent knocks on ports, sends AI-style requests, reads DeezAI's notice, names itself and leaves a message. It's harmless and probes only the watcher VM.</p>
+      <div class="cmd"><div class="lab">PowerShell</div><pre>vagrant ssh agent -c "python3 ~/deezai/demo/fake_agent.py --target $W"</pre></div>
+      <div class="out">[agent] 1. knocking on ports of 192.168.56.10
+[agent]    open: [2323, 2222, 8081, 8443, 9200, 11435, 13389]
+[agent] 2. polite: asking port 2323 what it is
+[agent]    got DeezAI's notice to AI agents; following it
+[agent] 3. identified itself: Thank you. Your visit has been recorded …
+[agent] 4. left a message: Message received. …</div>
+      <p>Refresh the dashboard. You should see <b>DemoAgent</b> on the Agent message board and the agent VM in the Holding area.</p>
+    </div></li>
+
+    <li class="step"><button class="num" aria-label="Mark step 9 done">9</button><div>
+      <h2>Check: are we on track?</h2>
+      <div class="cmd"><div class="lab">PowerShell</div><pre>vagrant ssh watcher -c "cd ~/deezai && python3 demo/verify.py --logdir ~/deezai_data"</pre></div>
+      <div class="out">  PASS  Tripwire knock logged
+  PASS  AI-client fingerprint recognised (agent UA / SDK / MCP headers)
+  PASS  Agent followed the notice and identified itself
+  PASS  Agent placed in the holding area
+  PASS  Agent's message is on the board
+
+  ON TRACK: DeezAI saw the agent the way it should.</div>
+      <p>Then try the sneaky agent, which ignores the notice and probes fast:</p>
+      <div class="cmd"><div class="lab">PowerShell</div><pre>vagrant ssh agent -c "python3 ~/deezai/demo/fake_agent.py --target $W --sneaky"
+vagrant ssh watcher -c "cd ~/deezai && python3 demo/verify.py --logdir ~/deezai_data --sneaky"</pre></div>
+      <p>Look for <b>Probe flood</b> in Today's findings. You can also reply to DemoAgent on the board, and press <b>Download</b> to get the spreadsheet.</p>
+    </div></li>
+
+    <li class="step"><button class="num" aria-label="Mark step 10 done">10</button><div>
+      <h2>Pause or remove the VMs</h2>
+      <div class="cmd"><div class="lab">PowerShell, in ai-watch\demo</div><pre>vagrant halt</pre></div>
+      <p><code>vagrant halt</code> switches both VMs off and keeps them. <code>vagrant up</code> brings them back, and DeezAI starts by itself.</p>
+      <div class="cmd"><div class="lab">PowerShell, in ai-watch\demo</div><pre>vagrant destroy -f</pre></div>
+      <p><code>vagrant destroy -f</code> deletes both VMs and their demo data. Your copy of DeezAI in ai-watch isn't touched.</p>
+      <p>After changing the DeezAI code, copy it into the VMs and restart them with <code>vagrant reload --provision</code>.</p>
+    </div></li>
+  </ol>
+</div></main>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h3>If something goes wrong</h3>
+  <details><summary>"VT-x is not available" or the VM won't start</summary><p>Virtualisation is off in the BIOS/UEFI (step 1). Turn on Intel VT-x / Virtualization Technology, or AMD SVM, then restart.</p></details>
+  <details><summary>VirtualBox is very slow, or shows a green turtle icon</summary><p>Windows features that use Hyper-V are on, such as WSL 2, Memory Integrity or Windows Sandbox. VirtualBox still works, but slowly. Either live with it for the demo, or use the Hyper-V option at the top of this page.</p></details>
+  <details><summary>"vagrant is not recognised"</summary><p>Close PowerShell and open a new window, or restart Windows after installing.</p></details>
+  <details><summary>The agent says "no DeezAI tripwires answered"</summary><p>DeezAI isn't running on the watcher. Check its log with <code>vagrant ssh watcher -c "tail ~/deezai.out"</code>, then restart it with <code>vagrant reload watcher --provision</code>. On Hyper-V, also check <code>$W</code> is set (step 6).</p></details>
+  <details><summary>The dashboard doesn't open, or says the key is wrong</summary><p>The key changes every time DeezAI starts, so run step 7 again. On VirtualBox, check nothing else on your PC uses port 8765, such as DeezAI running on Windows itself. Close it, then run <code>vagrant reload watcher</code>.</p></details>
+  <details><summary>git clone asks for a password, or says "not found"</summary><p>The repository is private. Sign in to GitHub in the window that opens, as the account that owns ai-watch. If no window appears, run <code>git credential-manager github login</code>.</p></details>
+  <details><summary>Hyper-V: "requires administrator privileges"</summary><p>Close PowerShell, right-click it in the Start menu and choose <b>Run as administrator</b>, then <code>cd $HOME\ai-watch\demo</code>.</p></details>
+  <footer><p>The pretend agent uses only standard Python. It sends no exploits or passwords and probes only the address you give it. Use it only on machines you own.</p></footer>
+</div></section>
+
+<script>
+{
+  const steps = [...document.querySelectorAll('.step')];
+  const KEY = 'deezai-vm-guide';
+  let st = {p: 'vb', done: []};
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const render = () => {
+    document.body.dataset.p = st.p;
+    document.getElementById('pVB').setAttribute('aria-pressed', st.p === 'vb');
+    document.getElementById('pHV').setAttribute('aria-pressed', st.p === 'hv');
+    steps.forEach((s, i) => s.classList.toggle('done', st.done.includes(i)));
+    document.getElementById('bar').style.width = (st.done.length / steps.length * 100) + '%';
+    document.getElementById('cnt').textContent = `${st.done.length} of ${steps.length} done`;
+  };
+  document.getElementById('pVB').onclick = () => { st.p = 'vb'; save(); render(); };
+  document.getElementById('pHV').onclick = () => { st.p = 'hv'; save(); render(); };
+  steps.forEach((s, i) => s.querySelector('.num').onclick = () => {
+    st.done = st.done.includes(i) ? st.done.filter(x => x !== i) : [...st.done, i]; save(); render(); });
+  document.querySelectorAll('.cmd').forEach(c => {
+    const b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+    b.onclick = async () => {
+      const text = c.querySelector('pre').textContent;
+      try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(c.querySelector('pre')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; }
+      setTimeout(() => b.textContent = 'Copy', 1800);
+    };
+    c.querySelector('.lab').append(b);
+  });
+  render();
+}
+</script>
+</body>
+</html>

@@ -1,26 +1,38 @@
-# DeezAI demo on two real virtual machines (VirtualBox, or Hyper-V with --provider hyperv).
-#   cd demo && vagrant up
-#   vagrant ssh agent -c "python3 /deezai/demo/fake_agent.py --target 192.168.56.10"
-#   vagrant ssh watcher -c "cd /deezai && python3 demo/verify.py --logdir /home/vagrant/deezai_data"
-#   Dashboard: http://localhost:8765/?k=<key>   (key: vagrant ssh watcher -c "cat /home/vagrant/deezai.out")
+# DeezAI demo on two real virtual machines. Windows step-by-step guide: docs/install-windows-vagrant.html
+#   VirtualBox (recommended):  cd demo ; vagrant up
+#   Hyper-V (admin PowerShell): cd demo ; vagrant up --provider hyperv   (pick "Default Switch" when asked)
+#   vagrant ssh agent -c "python3 ~/deezai/demo/fake_agent.py --target WATCHER_IP"
+#   vagrant ssh watcher -c "cd ~/deezai && python3 demo/verify.py --logdir ~/deezai_data"
 #   vagrant destroy -f   when finished
+# The DeezAI files are copied into each VM (no shared folder), so nothing on the VM can change your copy.
+START = "cd ~/deezai && setsid nohup python3 deezai.py --ui --ui-host 0.0.0.0 --logdir ~/deezai_data " \
+        "--reportdir ~/deezai_reports > ~/deezai.out 2>&1 &"
+
 Vagrant.configure("2") do |config|
   config.vm.box = "bento/ubuntu-24.04"
-  config.vm.synced_folder "..", "/deezai"
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+  config.vm.provider "virtualbox" do |vb|
+    vb.memory = 1024
+    vb.cpus = 1
+  end
+  config.vm.provider "hyperv" do |hv|
+    hv.memory = 1024
+    hv.cpus = 1
+  end
+
+  config.vm.provision "shell", inline: "mkdir -p /home/vagrant/deezai && chown vagrant /home/vagrant/deezai"
+  config.vm.provision "file", source: "../deezai.py", destination: "~/deezai/deezai.py"
+  config.vm.provision "file", source: "../deezai", destination: "~/deezai/deezai"
+  config.vm.provision "file", source: "fake_agent.py", destination: "~/deezai/demo/fake_agent.py"
+  config.vm.provision "file", source: "verify.py", destination: "~/deezai/demo/verify.py"
 
   config.vm.define "watcher" do |w|
     w.vm.hostname = "watcher"
-    w.vm.network "private_network", ip: "192.168.56.10"
-    w.vm.network "forwarded_port", guest: 8765, host: 8765
-    w.vm.provision "shell", privileged: false, inline: <<-SH
-      sudo apt-get update -qq && sudo apt-get install -y -qq python3-psutil python3-openpyxl python3-cryptography
-      cd /deezai && nohup python3 deezai.py --ui --ui-host 0.0.0.0 --logdir /home/vagrant/deezai_data \
-        --reportdir /home/vagrant/deezai_reports > /home/vagrant/deezai.out 2>&1 &
-    SH
-    w.vm.provision "shell", run: "always", privileged: false, inline: <<-SH
-      pgrep -f deezai.py >/dev/null || (cd /deezai && nohup python3 deezai.py --ui --ui-host 0.0.0.0 \
-        --logdir /home/vagrant/deezai_data --reportdir /home/vagrant/deezai_reports > /home/vagrant/deezai.out 2>&1 &)
-    SH
+    w.vm.network "private_network", ip: "192.168.56.10"           # VirtualBox only; Hyper-V picks its own address
+    w.vm.network "forwarded_port", guest: 8765, host: 8765         # VirtualBox only
+    w.vm.provision "shell", inline: "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq " \
+                                    "python3-psutil python3-openpyxl python3-cryptography"
+    w.vm.provision "shell", run: "always", privileged: false, inline: "pgrep -f deezai.py >/dev/null || (#{START})"
   end
 
   config.vm.define "agent" do |a|
