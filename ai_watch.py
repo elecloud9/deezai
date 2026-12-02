@@ -923,6 +923,7 @@ EXPLAIN = {
     "usage": "How much an AI program uses AI services. Pay-per-use APIs bill per token; prompts are encrypted, so AI Watch counts requests and connected minutes as a gauge. Set a daily limit to be warned about over-use.",
     "installed": "An AI app or agent installed on this device. It may not be running now.",
     "models": "An AI model stored on this device. It only runs when an app loads it; large models use lots of disk space.",
+    "serial": "A device plugged in by USB or serial cable. AI Watch only lists it, or listens read-only if you ask; it never sends anything to it.",
     "lan": "A device on your network. If you don't recognise it, check the router's list of connected devices.",
 }
 
@@ -1249,6 +1250,74 @@ def scan_nearby(seconds=8, assume_yes=False):
 
 
 # --------------------------------------------------------------------------
+# 7. Devices connected by USB / serial cable (read-only)
+# Lists ports; with permission, LISTENS for a few seconds (never sends).
+# Needs:  pip install pyserial
+# --------------------------------------------------------------------------
+USB_IDS = {"0403": "FTDI USB-serial (common console cable)", "10c4": "Silicon Labs CP210x USB-serial",
+           "1a86": "WCH CH340 USB-serial", "067b": "Prolific PL2303 USB-serial", "2341": "Arduino",
+           "303a": "Espressif (ESP32)", "2e8a": "Raspberry Pi (Pico)", "0483": "STMicroelectronics",
+           "1366": "SEGGER J-Link debugger", "05ac": "Apple", "18d1": "Google / Android (ADB)",
+           "04e8": "Samsung", "2c7c": "Quectel cellular modem", "1199": "Sierra Wireless modem"}
+
+
+def serial_devices():
+    try:
+        from serial.tools import list_ports
+    except ImportError:
+        return None
+    out = []
+    for p in list_ports.comports():
+        vid = f"{p.vid:04x}" if p.vid is not None else ""
+        pid = f"{p.pid:04x}" if p.pid is not None else ""
+        out.append({"port": p.device, "description": p.description or "", "manufacturer": p.manufacturer or "",
+                    "product": p.product or "", "serial": p.serial_number or "", "vid_pid": f"{vid}:{pid}" if vid else "",
+                    "kind": USB_IDS.get(vid, "")})
+    return out
+
+
+def scan_serial():
+    header("7. Devices connected by USB / serial")
+    devs = serial_devices()
+    if devs is None:
+        print("  USB/serial listing needs:  pip install pyserial")
+        return []
+    for d in devs:
+        add("serial", "INFO", f"Connected device on {d['port']}: {d['kind'] or d['description'] or 'unknown'}",
+            f"{d['manufacturer']} {d['product']}  id={d['vid_pid']}  serial={d['serial'] or '-'}")
+    if not devs:
+        print("  No USB/serial devices connected.")
+    return devs
+
+
+def serial_listen(port, baud=115200, seconds=5):
+    """Read-only: open the port, never write, capture what the device prints."""
+    try:
+        import serial
+    except ImportError:
+        return {"error": "Needs:  pip install pyserial"}
+    if port not in {d["port"] for d in (serial_devices() or [])}:
+        return {"error": "That port is not connected."}
+    baud = int(baud) if int(baud) in (9600, 19200, 38400, 57600, 115200, 230400) else 115200
+    seconds = max(1, min(int(seconds), 15))
+    try:
+        with serial.Serial(port, baud, timeout=0.5, write_timeout=0, dsrdtr=False, rtscts=False) as ser:
+            ser.dtr = False          # don't reset boards that reboot on DTR
+            data, end = b"", time.time() + seconds
+            while time.time() < end and len(data) < 8192:
+                data += ser.read(512)
+    except Exception as e:
+        return {"error": f"Could not open {port}: {e}"}
+    text = data.decode("utf-8", "replace")
+    text = "".join(ch for ch in text if ch in "\n\t" or ch.isprintable())[:4000]
+    hints = [w for w in ("U-Boot", "OpenWrt", "RouterOS", "Cisco", "Juniper", "Linux version", "login:", "BusyBox",
+                         "ESP-ROM", "Arduino", "ollama", "llama") if w.lower() in text.lower()]
+    add("serial", "LOW", f"Listened to {port} for {seconds}s (read-only)",
+        f"{len(data)} bytes at {baud} baud; recognised: {', '.join(hints) or 'nothing specific'}")
+    return {"port": port, "baud": baud, "bytes": len(data), "text": text, "hints": hints}
+
+
+# --------------------------------------------------------------------------
 # Report
 # --------------------------------------------------------------------------
 def write_report(path):
@@ -1515,8 +1584,8 @@ def write_spreadsheet(path, events):
     # --- Nearby Devices (network + Bluetooth) ---
     nd = wb.create_sheet("Nearby Devices")
     table(nd, ["Time", "Where", "Attention", "Device", "Detail", "Mine? (Y/N)"],
-          [[e["time"], "Network" if e["section"] == "lan" else "Bluetooth", W(e["risk"]), e["title"], e["detail"], ""]
-           for e in events if e["section"] in ("lan", "nearby")],
+          [[e["time"], {"lan": "Network", "nearby": "Bluetooth", "serial": "USB/serial"}[e["section"]], W(e["risk"]), e["title"], e["detail"], ""]
+           for e in events if e["section"] in ("lan", "nearby", "serial")],
           [20, 11, 14, 55, 80, 12], risk_col=2)
 
     # --- Timeline (findings per day) ---
@@ -2164,11 +2233,13 @@ def main():
     ap.add_argument("--family", metavar="CHILD_NAME", help="family AI audit for a child's device (visible to the child; no content recorded)")
     ap.add_argument("--once", action="store_true", help="one-time quick check: save a report, then remove the app")
     ap.add_argument("--lan", action="store_true", help="survey your local network and router (asks permission)")
+    ap.add_argument("--serial", action="store_true", help="list devices connected by USB/serial cable (pip install pyserial)")
     ap.add_argument("--nearby", action="store_true", help="listen for nearby Bluetooth devices / AI wearables (asks permission)")
     ap.add_argument("--yes", action="store_true", help="answer yes to permission questions (only for your own network)")
     ap.add_argument("--ui", action="store_true", help="open the dashboard in your browser")
     ap.add_argument("--ui-host", default="127.0.0.1", help="dashboard address (0.0.0.0 = reachable from phone/tablet, key-protected)")
     ap.add_argument("--ui-port", type=int, default=8765)
+    ap.add_argument("--mini", action="store_true", help="with --ui: also open the small quick-actions window")
     ap.add_argument("--watch", type=int, metavar="SECONDS", help="keep watching, with tripwire ports")
     ap.add_argument("--report", metavar="FILE", help="also save an HTML or JSON report")
     ap.add_argument("--logdir", default="ai_watch_data", help="folder where the data is kept (default ai_watch_data)")
@@ -2230,6 +2301,8 @@ def main():
         add("models", "LOW", f"AI model on this device: {m['name']}",
             f"{m['source']}  size={m['size_gb']} GB" + (f"  who's who: {m['who']['task']}, {m['who']['downloads']} downloads" if m.get("who") else ""))
     if a.ui:
+        if a.mini:
+            os.environ["AIW_OPEN_MINI"] = "1"
         import importlib.util
         spec = importlib.util.spec_from_file_location("ai_watch_ui", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.py"))
         ui = importlib.util.module_from_spec(spec)
@@ -2240,6 +2313,8 @@ def main():
         survey_lan(a.yes)
     if a.nearby:
         scan_nearby(assume_yes=a.yes)
+    if a.serial:
+        scan_serial()
     if a.watch:
         watch(a.watch, ai_pids)
 

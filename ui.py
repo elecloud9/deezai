@@ -132,6 +132,7 @@ def serve(aw, host="127.0.0.1", port=8765):
     here = os.path.dirname(os.path.abspath(__file__))
     page = open(os.path.join(here, "dashboard.html"), encoding="utf-8").read()
     sec_page = open(os.path.join(here, "security.html"), encoding="utf-8").read()
+    mini_page = open(os.path.join(here, "mini.html"), encoding="utf-8").read()
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -168,6 +169,8 @@ def serve(aw, host="127.0.0.1", port=8765):
             path = urlparse(self.path).path
             if path == "/":
                 self._ok(page, "text/html; charset=utf-8")
+            elif path == "/mini":
+                self._ok(mini_page, "text/html; charset=utf-8")
             elif path == "/security":
                 self._ok(sec_page, "text/html; charset=utf-8")
             elif path == "/api/sec/status":
@@ -348,6 +351,14 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok('{"ok":true}')
             elif path == "/api/isp":
                 self._ok(json.dumps(aw.isp_lookup(str(b.get("ip", ""))[:45])))
+            elif path == "/api/serial":
+                devs = aw.scan_serial()
+                self._ok(json.dumps({"devices": devs} if devs is not None else {"error": "Needs:  pip install pyserial"}))
+            elif path == "/api/serial-listen":
+                if b.get("permission") is not True:
+                    self._ok('{"error":"Permission is needed before listening."}')
+                    return
+                self._ok(json.dumps(aw.serial_listen(str(b.get("port", ""))[:200], b.get("baud", 115200), b.get("seconds", 5))))
             elif path == "/api/notice":
                 aw.AGENT_NOTICE = bool(b.get("on"))
                 self._ok('{"ok":true}')
@@ -384,12 +395,32 @@ def serve(aw, host="127.0.0.1", port=8765):
     if key:
         print(f"  From a phone or tablet on your network use this computer's address, e.g. "
               f"http://<this-computer-ip>:{port}/?k={key}")
+    print(f"  Mini window: {url.split('?')[0]}mini" + (f"?k={key}" if key else ""))
     print("  Ctrl+C to stop.")
+    if os.environ.get("AIW_OPEN_MINI"):
+        _open_mini(url.split("?")[0] + "mini" + (f"?k={key}" if key else ""))
     try:
         ThreadingHTTPServer((host, port), H).serve_forever()
     except KeyboardInterrupt:
         aw.usage_summary()
         print("\nDashboard stopped.")
+
+
+def _open_mini(url):
+    """Open the mini window as a small app window if Chrome/Edge is installed, else a normal tab."""
+    import shutil
+    import subprocess
+    import webbrowser
+    for b in ("google-chrome", "chrome", "chromium", "chromium-browser", "msedge", "microsoft-edge",
+              r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+              r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+              "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+              "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"):
+        exe = shutil.which(b) or (b if os.path.exists(b) else None)
+        if exe:
+            subprocess.Popen([exe, f"--app={url}", "--window-size=360,520"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+    webbrowser.open(url)
 
 
 def _has_bleak():
