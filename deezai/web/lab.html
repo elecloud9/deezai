@@ -35,7 +35,7 @@ td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}td.n{text
 .chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;margin:2px 4px 2px 0;background:var(--line2);color:var(--ink2);white-space:nowrap}
 .chip.s{background:var(--amb-t);color:var(--amb)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.set{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;background:var(--panel)}
+.set{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;background:var(--panel);display:flex;flex-direction:column;justify-content:flex-start;gap:4px}
 .set[aria-pressed=true]{border:2px solid var(--teal);padding:11px}
 .set b{display:block}.set span{font-size:12.5px;color:var(--ink2)}
 .step{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
@@ -160,7 +160,7 @@ $('tkDays').onchange = take; $('tkRefresh').onclick = take;
 let SET = null, DS = null, MODEL = 'kmeans';
 const SET_NAMES = {ai_activity: 'What AI programs took', computer: 'Computer statistics', findings: 'Findings', usage: 'AI usage meter', csv: 'Your own CSV'};
 get('/api/datalab/sets').then(sets => $('sets').replaceChildren(...sets.map(s => el('button', {class: 'set', 'data-s': s.id, 'aria-pressed': 'false', onclick: () => pickSet(s.id)},
-  el('b', {}, SET_NAMES[s.id] || s.id), el('span', {}, s.about)))));
+  el('b', {}, SET_NAMES[s.id] || s.id), el('span', {}, s.about.replace(/^[^:]+:\s*/, ''))))));
 function pickSet(id) { SET = id; document.querySelectorAll('#sets .set').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id)));
   $('csvBox').hidden = id !== 'csv'; if (id !== 'csv') load(); else ['s2', 's3', 's4', 's5'].forEach(s => $(s).hidden = true); }
 $('csvFile').onchange = async () => { const f = $('csvFile').files[0]; if (!f) return; if (f.size > 5 * 1024 * 1024) { alert('That file is over 5 MB.'); return; } $('csvText').value = await f.text(); };
