@@ -10,6 +10,7 @@ Standard library only. Read-only: nothing here stops or changes other software.
 import hmac
 import pkgutil
 import re
+import base64
 import json
 import socket
 import os
@@ -70,6 +71,8 @@ def _refresh(aw, full=False):
         STATE["agents"] = agents
         STATE["checked"] = aw.now()
         if full:
+            from . import tally
+            tally.bump("checks"); tally.bump("programs", len(agents))
             _step("full", 5, 5, "Done")
     finally:
         STATE["checking"] = False
@@ -188,7 +191,7 @@ def serve(aw, host="127.0.0.1", port=8765):
         threading.Thread(target=_family_loop, args=(aw,), daemon=True).start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
-                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"))}
+                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"))}
 
     class H(BaseHTTPRequestHandler):
         timeout = 15                    # slow or stalled clients are dropped
@@ -372,6 +375,24 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/baseline":
                 from . import baseline
                 self._ok(json.dumps(baseline.summary()))
+            elif path.startswith("/api/ctf/"):
+                if not aw.sec_ok(self.headers.get("X-Sec")):
+                    self.send_error(401, "Locked")
+                    return
+                from . import ctf, sandbox
+                if path == "/api/ctf/data":
+                    self._ok(json.dumps(ctf.load()))
+                elif path == "/api/ctf/guide":
+                    self._ok(json.dumps(ctf.guide()))
+                elif path == "/api/ctf/sandbox":
+                    self._ok(json.dumps(sandbox.ready()))
+                else:
+                    self.send_error(404)
+            elif path == "/api/abacus":
+                from . import tally
+                r = tally.today()
+                r["needs"] = _summary(aw)["counts"].get("Needs a look", 0)
+                self._ok(json.dumps(r))
             elif path == "/api/state":
                 self._ok(json.dumps(_summary(aw)))
             elif path in ("/api/report-options", "/api/report-count", "/api/report-custom"):
@@ -441,7 +462,41 @@ def serve(aw, host="127.0.0.1", port=8765):
                     self._deny(413, "File too large (25 MB at most here; use --ai-content for bigger files)")
                     return
                 name = os.path.basename(unquote(self.headers.get("X-File-Name", "file")))[:200] or "file"
+                from . import tally
+                tally.bump("files")
                 self._ok(json.dumps(aicontent.check_bytes(self.rfile.read(n), name)))
+                return
+            if urlparse(self.path).path in ("/api/ctf/inspect", "/api/ctf/run"):   # Security lab only; files read, never run here
+                if not aw.sec_ok(self.headers.get("X-Sec")):
+                    self.send_error(401, "Locked")
+                    return
+                from . import ctf, sandbox, tally
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    n = -1
+                if not 0 <= n <= 28 * 1024 * 1024:
+                    self._deny(413, "File too large (20 MB at most)")
+                    return
+                raw = self.rfile.read(n)
+                tally.bump("ctf")
+                if urlparse(self.path).path == "/api/ctf/inspect":
+                    name = os.path.basename(unquote(self.headers.get("X-File-Name", "file")))[:200] or "file"
+                    self._ok(json.dumps(ctf.inspect(raw, name)))
+                    return
+                try:
+                    b = json.loads(raw or b"{}")
+                    files = {str(f.get("name", "file")): base64.b64decode(f.get("b64", ""), validate=True) for f in (b.get("files") or [])[:5]}
+                except (ValueError, TypeError, AttributeError):
+                    self._ok('{"ran":false,"error":"Could not read the request."}')
+                    return
+                lang = str(b.get("language") or "python")
+                code = str(b.get("code") or "")
+                r = {"static": sandbox.static_check(code, "shell" if lang == "kali" else lang)}
+                r.update(sandbox.run_in_sandbox(code, lang, files))
+                aw.add("security", "INFO", "CTF sandbox run", f"language={lang}; files={len(files)}; exit={r.get('exit')}; "
+                                                              f"timed_out={r.get('timed_out')}; {r.get('error', '')}"[:300])
+                self._ok(json.dumps(r))
                 return
             if urlparse(self.path).path == "/api/notes-save":          # notes (up to ~1 MB JSON)
                 from . import notes
@@ -462,6 +517,8 @@ def serve(aw, host="127.0.0.1", port=8765):
                     text = json.loads(self.rfile.read(n) or b"{}").get("text", "")
                 except ValueError:
                     text = ""
+                from . import tally
+                tally.bump("files")
                 self._ok(json.dumps(aicontent.check_text(str(text))))
                 return
             path, b = urlparse(self.path).path, self._body()
@@ -494,6 +551,10 @@ def serve(aw, host="127.0.0.1", port=8765):
                     if devs == [] and not _has_bleak():
                         self._ok('{"error":"Bluetooth listening needs the bleak package:  pip install bleak"}')
                         return
+                from . import tally
+                if path == "/api/scan-network":
+                    tally.bump("scans")
+                tally.bump("devices", len(devs or []))
                 self._ok(json.dumps({"ok": True, "count": len(devs)}))
             elif path == "/api/holding":
                 ok, msg = aw.holding_action(str(b.get("id", "")), b.get("action"))
@@ -506,10 +567,12 @@ def serve(aw, host="127.0.0.1", port=8765):
                 else:
                     self._ok('{"ok":false}')
             elif path == "/api/firmware-check":
-                from . import firmware
+                from . import firmware, tally
+                tally.bump("system")
                 self._ok(json.dumps(firmware.check_updates()))
             elif path == "/api/hardening":
-                from . import hardening
+                from . import hardening, tally
+                tally.bump("system")
                 self._ok(json.dumps(hardening.report([a for a in STATE["agents"]])))
             elif path == "/api/servers-add":
                 from . import servers
@@ -520,6 +583,8 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/servers-check":
                 from . import servers
                 servers.check_all(manual=True)
+                from . import tally
+                tally.bump("servers", len(servers.load()["servers"]))
                 self._ok(json.dumps(servers.report()))
             elif path == "/api/cloud-refresh":
                 from . import servers
@@ -567,6 +632,8 @@ def serve(aw, host="127.0.0.1", port=8765):
                 msg = (f"Spot check done at {aw.now()[11:16]}: {len(STATE['agents'])} AI programs ({act} active), "
                        f"{look} need a look." + (f" New in holding area: {', '.join(held)}." if held else " Nothing new is held."))
                 aw.add("spot", "INFO", "Spot check", msg)
+                from . import tally
+                tally.bump("spots"); tally.bump("programs", len(STATE["agents"]))
                 _step("spot", 4, 4, "Done")
                 self._ok(json.dumps({"summary": msg}))
             elif path == "/api/hold-all":
@@ -585,6 +652,19 @@ def serve(aw, host="127.0.0.1", port=8765):
                     lim = 0
                 aw.set_budget(str(b.get("agent", ""))[:120], max(0, min(lim, 1_000_000)))
                 self._ok('{"ok":true}')
+            elif path in ("/api/ctf/event", "/api/ctf/save", "/api/ctf/delete", "/api/ctf/used"):
+                if not aw.sec_ok(self.headers.get("X-Sec")):
+                    self.send_error(401, "Locked")
+                    return
+                from . import ctf
+                if path == "/api/ctf/used":
+                    from . import tally
+                    tally.bump("ctf")
+                    self._ok('{"ok":true}')
+                    return
+                r = (ctf.save_event(b) if path == "/api/ctf/event" else ctf.save_challenge(b) if path == "/api/ctf/save"
+                     else ctf.delete_challenge(b.get("id")))
+                self._ok(json.dumps(r))
             elif path == "/api/sec/set":
                 ok, msg = aw.set_passcode(str(b.get("code", ""))[:200])
                 self._ok(json.dumps({"ok": ok, "message": msg}))

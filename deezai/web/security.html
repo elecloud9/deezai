@@ -52,7 +52,7 @@ details.sum summary:focus-visible{outline:2px solid var(--teal);outline-offset:2
 <div class="wrap" id="lab" hidden>
   <header>
     <div><div class="sub">DeezAI</div><h1>Security lab</h1></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">Dashboard</a><button class="btn" id="lockBtn">Lock</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="toCtf" href="/ctf" style="display:inline-flex;align-items:center;text-decoration:none">CTF corner &amp; Kali</a><a class="btn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">Dashboard</a><button class="btn" id="lockBtn">Lock</button></div>
   </header>
 
   <section class="card"><h2>Security agents on this device</h2><div id="agents"></div>
@@ -111,6 +111,7 @@ details.sum summary:focus-visible{outline:2px solid var(--teal);outline-offset:2
 <script>
 const $ = id => document.getElementById(id);
 let TOK = null;
+try { TOK = sessionStorage.getItem('deezai-sec'); } catch (e) {}   // this tab only; cleared when the tab closes or on Lock
 function el(tag, attrs, ...kids) { const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) { if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
   for (const c of kids) if (c != null) e.append(c instanceof Node ? c : document.createTextNode(String(c))); return e; }
@@ -131,8 +132,8 @@ $('lockForm').onsubmit = async e => { e.preventDefault(); const code = $('code')
   if (!s.set) { const r = await (await api('/api/sec/set', {code})).json(); if (!r.ok) { $('lockErr').textContent = r.message; return; } }
   const r = await (await api('/api/sec/unlock', {code})).json();
   if (!r.token) { $('lockErr').textContent = r.message; return; }
-  TOK = r.token; $('lock').hidden = true; $('lab').hidden = false; load(); vStatus(); };
-$('lockBtn').onclick = async () => { await api('/api/sec/lock', {}); TOK = null; $('lab').hidden = true; $('lock').hidden = false; };
+  TOK = r.token; try { sessionStorage.setItem('deezai-sec', TOK); } catch (e) {} $('lock').hidden = true; $('lab').hidden = false; load(); vStatus(); };
+$('lockBtn').onclick = async () => { await api('/api/sec/lock', {}); TOK = null; try { sessionStorage.removeItem('deezai-sec'); } catch (e) {} $('lab').hidden = true; $('lock').hidden = false; };
 
 let CVE = null, CVE_PICK = null;
 try { CVE_PICK = localStorage.getItem('deezai-cve-prod'); } catch (e) {}
@@ -243,7 +244,8 @@ $('vChange').onclick = async () => {
 $('vBackup').onclick = async () => { const r = await vapi('backup'); if (!r.file) return;
   const a = el('a', {href: 'data:application/octet-stream;base64,' + r.file, download: r.name}); document.body.append(a); a.click(); a.remove(); };
 
-status();
+if (K) $('toCtf').href = '/ctf?k=' + encodeURIComponent(K);
+status().then(st => { if (st.unlocked && TOK) { $('lock').hidden = true; $('lab').hidden = false; load(); vStatus(); } else { TOK = null; try { sessionStorage.removeItem('deezai-sec'); } catch (e) {} } });
 </script>
 </body>
 </html>

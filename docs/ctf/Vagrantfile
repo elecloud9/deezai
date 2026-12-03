@@ -1,0 +1,22 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# A throwaway Kali VM for CTF practice, using the official Kali Vagrant box.
+#   vagrant up          start it (first run downloads the box)
+#   vagrant snapshot save clean      take a clean snapshot before you start
+#   vagrant snapshot restore clean   roll back after each challenge
+#   vagrant destroy     delete it completely
+# Change the default password (kali/kali) the first time you log in.
+Vagrant.configure("2") do |config|
+  config.vm.box = "kalilinux/rolling"
+  config.vm.hostname = "ctf-kali"
+  # Vagrant's default NAT adapter gives internet (needed for the organisers' VPN); this extra
+  # host-only adapter lets you reach the VM from this computer only. Nothing is bridged onto your home network.
+  config.vm.network "private_network", type: "dhcp"
+  # No shared folders by default, so a challenge file cannot touch your own files.
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+  config.vm.provider "virtualbox" do |vb|
+    vb.gui = true
+    vb.memory = 4096
+    vb.cpus = 2
+    vb.customize ["modifyvm", :id, "--clipboard-mode", "disabled", "--draganddrop", "disabled"]
+  end
+end

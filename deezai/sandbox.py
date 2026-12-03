@@ -15,7 +15,10 @@ import subprocess
 
 IMAGES = {"python": ("python:3.12-alpine", ["python3", "-I", "-"]),
           "javascript": ("node:22-alpine", ["node", "-"]),
-          "shell": ("alpine:3.20", ["sh", "-s"])}
+          "shell": ("alpine:3.20", ["sh", "-s"]),
+          # CTF: a local Kali image the person builds once from docs/ctf/Dockerfile.kali (never pulled automatically)
+          "kali": ("deezai-ctf-kali:latest", ["bash", "-s"])}
+MAX_FILES = 20 * 1024 * 1024
 MAX_CODE = 100_000
 MAX_OUT = 64 * 1024
 TIMEOUT = 15
@@ -98,7 +101,25 @@ def engine():
     return None
 
 
-def run_in_sandbox(code, language="python"):
+def _stage(files):
+    """Write challenge files to a private temp folder that is mounted read-only at /chal."""
+    import os
+    import tempfile
+    d = tempfile.mkdtemp(prefix="deezai-chal-")
+    total = 0
+    for name, data in (files or {}).items():
+        name = os.path.basename(str(name)).lstrip(".")[:120] or "file"
+        total += len(data)
+        if total > MAX_FILES:
+            break
+        with open(os.path.join(d, name), "wb") as fh:
+            fh.write(data)
+        os.chmod(os.path.join(d, name), 0o444)
+    os.chmod(d, 0o555)
+    return d
+
+
+def run_in_sandbox(code, language="python", files=None):
     if language not in IMAGES:
         return {"ran": False, "error": f"Language must be one of: {', '.join(IMAGES)}"}
     exe = engine()
@@ -110,7 +131,21 @@ def run_in_sandbox(code, language="python"):
     args = [exe, "run", "--rm", "-i", "--name", name, "--pull=never", "--network", "none", "--read-only",
             "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=16m", "--memory", "256m", "--memory-swap", "256m",
             "--cpus", "0.5", "--pids-limit", "64", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-            "--user", "65534:65534", "--ipc", "none", image, *cmd]
+            "--user", "65534:65534", "--ipc", "none", "-e", "HOME=/tmp", "-w", "/tmp"]
+    chal = _stage(files) if files else None
+    if chal:
+        args += ["-v", f"{chal}:/chal:ro"]
+    args += [image, *cmd]
+    try:
+        return _go(exe, name, args, code, image)
+    finally:
+        if chal:
+            import os
+            os.chmod(chal, 0o700)
+            shutil.rmtree(chal, ignore_errors=True)
+
+
+def _go(exe, name, args, code, image):
     try:
         r = subprocess.run(args, input=code[:MAX_CODE].encode(), capture_output=True, timeout=TIMEOUT)
     except subprocess.TimeoutExpired:
@@ -120,6 +155,22 @@ def run_in_sandbox(code, language="python"):
         return {"ran": False, "error": f"Could not start the container: {e}"}
     err = r.stderr[:MAX_OUT].decode("utf-8", "replace")
     if r.returncode == 125 or "No such image" in err or "image not known" in err:
-        return {"ran": False, "error": f"The sandbox image is not on this computer. Prepare it once with:  docker pull {image}"}
+        how = ("docker build -t deezai-ctf-kali -f docs/ctf/Dockerfile.kali ." if image.startswith("deezai-ctf-kali")
+               else f"docker pull {image}")
+        return {"ran": False, "error": f"The sandbox image is not on this computer. Prepare it once with:  {how}"}
     return {"ran": True, "timed_out": False, "exit": r.returncode, "image": image,
             "stdout": r.stdout[:MAX_OUT].decode("utf-8", "replace"), "stderr": err}
+
+
+def ready():
+    """Which sandbox images are already on this computer (nothing is downloaded)."""
+    exe = engine()
+    if not exe:
+        return {"engine": None, "images": {}}
+    out = {}
+    for lang, (image, _) in IMAGES.items():
+        try:
+            out[lang] = subprocess.run([exe, "image", "inspect", image], capture_output=True, timeout=8).returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            out[lang] = False
+    return {"engine": shutil.os.path.basename(exe), "images": out}

@@ -151,6 +151,18 @@ FR = [
         ("FR-116", "Safe paste: text", "Find personal data in pasted text (emails, phones, card numbers, IBAN, NI/SSN, sort codes, addresses, postcodes, IPs, keys, passwords) and copy a redacted version.", "Should", "All", "Done"),
         ("FR-117", "Safe paste: pictures", "Show hidden photo data (GPS, device, serial, dates); let the user cover parts; copy or download a clean copy with no metadata.", "Should", "All", "Done"),
     ]),
+    ("Function cube, CTF corner and awareness", [
+        ("FR-118", "Cube arrows on their sides", "The cube's turn buttons sit on the side they turn: up above, left on the left, right on the right, down below.", "Should", "All", "Done"),
+        ("FR-119", "Abacus of the day", "On the cube screen, an abacus counts today's jobs done and things checked; beads slide left as jobs finish, amber beads slide right while something needs a look; at most five beads a rod (each bead can stand for 2, 5, 10...); can be switched off.", "Could", "All", "Done"),
+        ("FR-120", "CTF corner", "Inside the Security lab (same passcode): CTF formats, categories, rules and ethics, free learning links.", "Could", "Desktop", "Done"),
+        ("FR-121", "CTF toolbox", "Offline decoders (Base64/32, hex, binary, URL, ROT-N, ROT47, Atbash, Morse, XOR), 'try everything', hash identifier with hashcat modes, flag finder using the tournament's flag format.", "Could", "Desktop", "Done"),
+        ("FR-122", "Challenge file inspector", "Real type, hashes, entropy chart, embedded files, data after image end, strings, flag-shaped text, checksec; the file is never run.", "Could", "Desktop", "Done"),
+        ("FR-123", "CTF sandbox", "Run a short script with challenge files mounted read-only at /chal in a locked-down container (no network, read-only, non-root, 15 s), including an offline Kali tools image the user builds once.", "Could", "Desktop", "Done"),
+        ("FR-124", "Kali Linux and VM guide", "Ways to run Kali (VM image, Vagrant, WSL/Win-KeX, container, live USB), safety rules, tools by category, and a locked-down Vagrantfile to download.", "Could", "Desktop", "Done"),
+        ("FR-125", "Tournament notebook", "Event details, flag format, countdown, and per-challenge notes, points, status and flag; stored encrypted when encryption is on.", "Could", "Desktop", "Done"),
+        ("FR-126", "Social engineering and human error awareness", "Common tricks (phishing, smishing, vishing and AI voice clones, quishing, BEC, MFA fatigue, tailgating, baiting, deepfakes) with red flags and what to do; human-error fixes; UK reporting routes; practice quiz with made-up messages.", "Should", "All", "Done"),
+        ("FR-127", "Message checker", "Paste a message and see warning signs (pressure, codes, gift cards, safe accounts, look-alike or shortened links) checked on the device only.", "Should", "All", "Done"),
+    ]),
 ]
 
 NFR = [
@@ -294,6 +306,8 @@ EDGE = [
     ("EC-26", "Screenshot with words in it", "DeezAI cannot read text inside pictures; it says so and offers cover-up boxes.", "FR-117"),
     ("EC-27", "A watched server's certificate is not trusted", "Shown as 'Certificate problem' with the reason; no data is sent.", "FR-112"),
     ("EC-28", "Online lookups switched off", "Cloud status asks to switch them on; the BIOS check uses fwupd's existing list.", "FR-103, FR-113"),
+    ("EC-30", "No Docker or Podman for the CTF sandbox", "Nothing runs; the page says what to install. The file inspector and toolbox still work.", "FR-123"),
+    ("EC-31", "Message checker finds nothing", "It says that no signs found is not a guarantee and to check another way before giving money, codes or logins.", "FR-127"),
     ("EC-29", "An AI program runs in an interpreter", "The memory check names the runtime (e.g. Python) and explains that the language itself prevents most buffer overflows.", "FR-104, FR-105"),
 ]
 
@@ -313,6 +327,7 @@ TRACE = [
     ("Cryptography and quantum", "FR-106 to FR-109", "cryptocheck.py, web/crypto.html", "Covered; FR-109 planned"),
     ("Editors, agent managers, servers", "FR-110 to FR-114", "editors.py, servers.py, signatures.py, web/code.html, web/stats.html", "Covered; cloud feeds untested from the build sandbox; FR-114 planned"),
     ("Notes and personal data", "FR-115 to FR-117", "notes.py, web/notes.html", "Covered"),
+    ("Cube, CTF corner and awareness", "FR-118 to FR-127", "tally.py, ctf.py, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
 ]
 
 

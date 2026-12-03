@@ -1,0 +1,14 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# DeezAI CTF sandbox image: official Kali base plus a small set of OFFLINE file-analysis tools.
+# Build once (this is the only step that uses the internet):
+#   docker build -t deezai-ctf-kali -f docs/ctf/Dockerfile.kali .
+# DeezAI then runs it with no network, a read-only filesystem, no root and all capabilities dropped,
+# with your challenge files mounted read-only at /chal.
+FROM docker.io/kalilinux/kali-rolling
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        binwalk libimage-exiftool-perl foremost steghide file xxd binutils \
+        python3 python3-pwntools python3-pycryptodome gdb radare2 ltrace strace \
+        hashid john zsteg ruby \
+    && rm -rf /var/lib/apt/lists/*
+USER 65534:65534
+WORKDIR /tmp

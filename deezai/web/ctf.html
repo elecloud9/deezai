@@ -1,0 +1,484 @@
+<!doctype html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · CTF corner &amp; cyber awareness</title>
+<style>
+:root{--bg:#0F1719;--panel:#162124;--line:#26363A;--ink:#E6EEEE;--quiet:#9DB0B0;--teal:#3FB4C2;--red:#F0857A;--amb:#F2B45C;--ok:#7FD1A8}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+a{color:var(--teal)}button,input,select,textarea{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 60px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:26px}h2{margin:0 0 10px;font-size:18px}h3{margin:14px 0 6px;font-size:15px}
+.sub{font-size:13px;color:var(--quiet)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.btn{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#1D2B2F;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#06242A;font-weight:700}.btn.s{height:32px;padding:0 10px;font-size:12.5px}
+.vi,textarea,select{border-radius:10px;border:1px solid var(--line);background:#0B1214;color:var(--ink);padding:8px 10px;min-width:0}
+.vi,select{height:40px}textarea{width:100%;min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tabs button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#06242A}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.t-red{background:#3A1F1C;color:var(--red)}.t-amb{background:#3A2E18;color:var(--amb)}.t-ok{background:#183126;color:var(--ok)}.t-q{background:#1D2B2F;color:var(--quiet)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px}
+td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+td:first-child{min-width:110px;overflow-wrap:normal}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#BFD6D6}
+pre{background:#0B1214;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto;white-space:pre-wrap;margin:6px 0}
+.lock{max-width:420px;margin:12vh auto;text-align:center}
+.lock input{width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:#0B1214;color:var(--ink);padding:0 14px;margin:14px 0}
+.out{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.res{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#0E1A1D}
+.res b{font-size:12.5px;color:var(--quiet);font-weight:600}.res .v{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;white-space:pre-wrap}
+.res.hit{border-color:var(--ok)}.res.flag{border-color:var(--amb);box-shadow:0 0 0 1px var(--amb)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;cursor:pointer}.drop.over{border-color:var(--teal)}
+.ent{display:flex;align-items:flex-end;gap:1px;height:60px;margin:6px 0}.ent span{flex:1;min-width:1px;background:var(--teal);border-radius:1px 1px 0 0}
+.warn{border-left:4px solid var(--amb);padding:8px 12px;background:#2A2416;border-radius:6px}
+.sep{border-left:4px solid var(--teal);padding:8px 12px;background:#132428;border-radius:6px}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}details summary{cursor:pointer;font-weight:600}
+ul{margin:6px 0;padding-left:20px}li{margin:2px 0}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.q pre{margin:0 0 8px}
+.chal{display:grid;grid-template-columns:1fr auto;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
+.kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#0B1214;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#3FB4C2" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
+  <h1 style="margin-top:10px">CTF corner &amp; cyber awareness</h1>
+  <p class="sub" id="lockMsg">Part of the Security lab. Enter the Security lab passcode.</p>
+  <form id="lockForm"><label for="code" style="position:absolute;left:-9999px">Passcode</label>
+    <input id="code" type="password" autocomplete="current-password" placeholder="Passcode">
+    <button class="btn p" style="width:100%;justify-content:center">Unlock</button></form>
+  <p class="sub" id="lockErr" role="alert"></p>
+  <p class="sub"><a href="/security" class="keepk">Security lab</a> · <a href="/" class="keepk">Dashboard</a></p>
+</div>
+
+<div class="wrap" id="lab" hidden>
+  <header>
+    <div><div class="sub">DeezAI · Security lab</div><h1>CTF corner &amp; cyber awareness</h1></div>
+    <div class="row"><a class="btn keepk" href="/security">Security lab</a><a class="btn keepk" href="/">Dashboard</a><button class="btn" id="lockBtn">Lock</button></div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="CTF corner">
+    <button role="tab" data-p="start" aria-selected="true">Start here</button>
+    <button role="tab" data-p="people" aria-selected="false">People &amp; scams</button>
+    <button role="tab" data-p="tools" aria-selected="false">Toolbox</button>
+    <button role="tab" data-p="file" aria-selected="false">File inspector</button>
+    <button role="tab" data-p="sbx" aria-selected="false">Sandbox</button>
+    <button role="tab" data-p="kali" aria-selected="false">Kali Linux &amp; VMs</button>
+    <button role="tab" data-p="mine" aria-selected="false">My tournament</button>
+  </div>
+
+  <!-- START -->
+  <section role="tabpanel" id="p-start">
+    <div class="warn"><b>The one rule.</b> Only touch the targets the organisers give you. Other players, the scoreboard and the CTF's own servers are off limits unless the rules say so. Outside a CTF, testing anything without written permission is a crime in the UK (Computer Misuse Act 1990) and most other countries.</div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card"><h2>What a CTF is</h2><p>Capture the Flag: puzzles where the answer is a hidden string called a <b>flag</b>, often like <span class="kbd">flag{s0m3_t3xt}</span>. You find it, submit it, and score points.</p><div id="formats"></div></div>
+      <div class="card"><h2>Categories</h2><div id="cats"></div></div>
+      <div class="card"><h2>A first-day routine</h2><ol style="padding-left:20px;margin:6px 0">
+        <li>Read the rules and the flag format. Put them in <b>My tournament</b>.</li>
+        <li>Set up Kali in a VM, take a snapshot, connect the organisers' VPN inside the VM.</li>
+        <li>Sort challenges by points; do the lowest first in each category.</li>
+        <li>Keep notes for every challenge: what you tried matters as much as what worked.</li>
+        <li>Stuck for 30 minutes? Switch challenge, come back later.</li>
+        <li>After the event, read other teams' write-ups on CTFtime.</li></ol></div>
+      <div class="card"><h2>Free places to learn</h2><div id="learn"></div></div>
+    </div>
+  </section>
+
+  <!-- PEOPLE -->
+  <section role="tabpanel" id="p-people" hidden>
+    <div class="sep">Most real attacks go through people, not code. This page is for spotting tricks and recovering from mistakes. It does not teach how to trick anyone.</div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card" style="grid-column:1/-1"><h2>Check a message</h2>
+        <p class="sub">Paste an email, text or chat message. It is checked here on this computer only and is not saved or sent anywhere.</p>
+        <label for="msgIn" class="sub">Message</label><textarea id="msgIn" placeholder="Paste the message here"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn p" id="msgGo">Check it</button><button class="btn" id="msgClear">Clear</button></div>
+        <div id="msgOut" class="out" aria-live="polite"></div></div>
+      <div class="card" style="grid-column:1/-1"><h2>Common tricks and what to do</h2><div id="social"></div></div>
+      <div class="card"><h2>Spot the scam</h2><p class="sub">Practice with made-up messages from made-up companies.</p><div id="quiz"></div><p class="sub" id="quizScore"></p></div>
+      <div class="card"><h2>Human error: the usual suspects</h2><div id="human"></div></div>
+      <div class="card"><h2>Report it (UK)</h2><div id="report"></div>
+        <p class="sub">If you clicked or typed a password: change it from a device you trust, turn on two-step login, and tell your bank if card or bank details were involved.</p></div>
+    </div>
+  </section>
+
+  <!-- TOOLBOX -->
+  <section role="tabpanel" id="p-tools" hidden>
+    <div class="grid">
+      <div class="card" style="grid-column:1/-1"><h2>Decode and transform</h2>
+        <p class="sub">Runs in this page only. "Try everything" tries every decoder and lights up results that look like readable text or a flag.</p>
+        <label for="tIn" class="sub">Input</label><textarea id="tIn" placeholder="ZmxhZ3toZWxsb30="></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn p" id="tAll">Try everything</button>
+          <select id="tOp" aria-label="Single operation"></select><button class="btn" id="tOne">Run</button>
+          <label class="sub" for="tKey">XOR key / ROT</label><input class="vi" id="tKey" style="width:120px" placeholder="13 or 0x2a or key">
+        </div>
+        <div id="tOut" class="out" aria-live="polite"></div></div>
+      <div class="card"><h2>What hash is this?</h2>
+        <label for="hIn" class="sub">Hash</label><input class="vi" id="hIn" style="width:100%" placeholder="5f4dcc3b5aa765d61d8327deb882cf99">
+        <div id="hOut" class="out" aria-live="polite"></div>
+        <p class="sub">Crack only hashes from your own challenge. Tools: hashcat (the mode number is shown) or John the Ripper, in your VM.</p></div>
+      <div class="card"><h2>Flag finder</h2>
+        <p class="sub">Uses your tournament's flag format (set in My tournament). Paste any text or tool output.</p>
+        <label for="fIn" class="sub">Text</label><textarea id="fIn"></textarea>
+        <div id="fOut" class="out" aria-live="polite"></div></div>
+    </div>
+  </section>
+
+  <!-- FILE -->
+  <section role="tabpanel" id="p-file" hidden>
+    <div class="card"><h2>File inspector</h2>
+      <p class="sub">Describes a challenge file from its bytes: real type, hashes, hidden files inside it, data after the end of an image, readable strings, flag-looking text, and protections on programs. The file is read in memory and never run.</p>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file to inspect">Drop a file here or press to choose (20 MB at most)<input type="file" id="fileIn" hidden></div>
+      <div id="fiOut" aria-live="polite"></div></div>
+  </section>
+
+  <!-- SANDBOX -->
+  <section role="tabpanel" id="p-sbx" hidden>
+    <div class="grid">
+      <div class="card" style="grid-column:1/-1"><h2>Locked-down sandbox</h2>
+        <p>Run a short script against a challenge file inside a throwaway container: <b>no network</b>, read-only system, not root, all capabilities dropped, 256 MB memory, 15 seconds. Your files are mounted read-only at <span class="kbd">/chal</span>. It needs Docker or Podman.</p>
+        <div id="sbxState" class="sub"></div>
+        <div class="row" style="margin:10px 0"><label class="sub" for="sLang">Run with</label><select id="sLang">
+          <option value="kali">Kali tools (bash)</option><option value="python">Python</option><option value="shell">Shell (Alpine)</option><option value="javascript">JavaScript (Node)</option></select>
+          <label class="btn" for="sFiles" style="cursor:pointer">Add challenge files</label><input type="file" id="sFiles" multiple hidden><span class="sub" id="sFileList">No files</span></div>
+        <label for="sCode" class="sub">Script</label><textarea id="sCode" style="min-height:150px">ls -la /chal
+file /chal/*
+binwalk /chal/* 2>/dev/null | head -40
+strings -n 6 /chal/* | grep -iE 'flag|ctf' | head</textarea>
+        <div class="row" style="margin-top:8px"><button class="btn p" id="sRun">Run in sandbox</button><span class="sub">Every run is noted in the Security lab log (language, exit code; not the code itself).</span></div>
+        <div id="sOut" aria-live="polite"></div></div>
+      <div class="card"><h2>Set up the Kali sandbox image (once)</h2>
+        <p>This is the only step that uses the internet. It starts from the official Kali image and adds offline file tools (binwalk, exiftool, foremost, steghide, zsteg, pwntools, radare2, gdb, john).</p>
+        <pre>docker build -t deezai-ctf-kali -f docs/ctf/Dockerfile.kali .</pre>
+        <p class="sub">Run it in the DeezAI folder. For Python, Shell and JavaScript: <span class="kbd">docker pull python:3.12-alpine</span>, <span class="kbd">alpine:3.20</span>, <span class="kbd">node:22-alpine</span>.</p></div>
+      <div class="card"><h2>When to use a full VM instead</h2>
+        <ul><li>The challenge needs the network or the organisers' VPN.</li><li>You need a desktop app (Ghidra, Burp, Wireshark).</li><li>Running a challenge program longer than 15 seconds, or debugging it.</li></ul>
+        <p>See <a href="#" data-go="kali">Kali Linux &amp; VMs</a> for a ready Vagrantfile.</p></div>
+    </div>
+  </section>
+
+  <!-- KALI -->
+  <section role="tabpanel" id="p-kali" hidden>
+    <div class="grid">
+      <div class="card" style="grid-column:1/-1"><h2>Kali Linux</h2><p id="kWhat"></p><div id="kWays"></div></div>
+      <div class="card"><h2>Stay safe with a CTF VM</h2><ul id="kSafe"></ul></div>
+      <div class="card"><h2>DeezAI Vagrantfile</h2>
+        <p class="sub">A throwaway Kali VM: official <span class="kbd">kalilinux/rolling</span> box, no shared folders, clipboard and drag-and-drop off.</p>
+        <pre id="vagrant"></pre>
+        <div class="row"><button class="btn p" id="vDl">Download Vagrantfile</button></div>
+        <pre>vagrant up
+vagrant snapshot save clean
+vagrant snapshot restore clean   # after each challenge
+vagrant destroy                  # when the event is over</pre></div>
+      <div class="card" style="grid-column:1/-1"><h2>Tools by category</h2><div id="kTools"></div></div>
+    </div>
+  </section>
+
+  <!-- MINE -->
+  <section role="tabpanel" id="p-mine" hidden>
+    <div class="grid">
+      <div class="card"><h2>The tournament</h2>
+        <div style="display:grid;gap:8px">
+          <label class="sub">Name<input class="vi" id="eName" style="width:100%"></label>
+          <label class="sub">Format<select id="eFmt" style="width:100%"></select></label>
+          <label class="sub">Flag format<input class="vi" id="eFlag" style="width:100%" placeholder="flag{...}"></label>
+          <div class="row"><label class="sub">Starts<input class="vi" id="eStart" type="datetime-local"></label><label class="sub">Ends<input class="vi" id="eEnd" type="datetime-local"></label></div>
+          <label class="sub">Scope and rules in your words<textarea id="eRules" style="min-height:70px" placeholder="Targets: 10.10.0.0/16 only. No attacking the scoreboard. No sharing flags."></textarea></label>
+          <div class="row"><button class="btn p" id="eSave">Save</button><span class="sub" id="eMsg" role="status"></span><span class="sub" id="eCount"></span></div>
+        </div>
+        <p class="sub">Saved on this computer, encrypted when DeezAI encryption is on.</p></div>
+      <div class="card"><h2>Challenges</h2>
+        <div class="row"><button class="btn p" id="cNew">Add a challenge</button><select id="cFilter" aria-label="Filter by status"><option value="">All</option></select><span class="sub" id="cScore"></span></div>
+        <div id="cList"></div></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="cDlg" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(640px,94vw)">
+  <form method="dialog" id="cForm" style="display:grid;gap:8px">
+    <b style="font-size:17px">Challenge</b>
+    <label class="sub">Name<input class="vi" id="cName" style="width:100%" required></label>
+    <div class="row"><label class="sub">Category<select id="cCat"></select></label><label class="sub">Points<input class="vi" id="cPts" type="number" min="0" style="width:100px"></label><label class="sub">Status<select id="cStat"></select></label></div>
+    <label class="sub">Notes (what you tried, what worked)<textarea id="cNotes" style="min-height:140px"></textarea></label>
+    <label class="sub">Flag<input class="vi" id="cFlag" style="width:100%"></label>
+    <div class="row" style="justify-content:space-between"><button class="btn" value="del" id="cDel">Delete</button><div class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn p" value="ok">Save</button></div></div>
+  </form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) { const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const c of kids) if (c != null) e.append(c instanceof Node ? c : document.createTextNode(String(c))); return e; }
+const K = new URLSearchParams(location.search).get('k');
+const TOKEN = '__AIW_TOKEN__';
+let TOK = null;
+try { TOK = sessionStorage.getItem('deezai-sec'); } catch (e) {}
+const hdr = (x) => Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {}, TOK ? {'X-Sec': TOK} : {}, x || {});
+const api = (u, body) => fetch(u, body === undefined ? {headers: hdr()} : {method: 'POST', headers: hdr(), body: JSON.stringify(body)});
+const safeUrl = u => /^https:\/\//.test(u) ? u : '#';
+if (K) document.querySelectorAll('.keepk').forEach(a => a.href = a.getAttribute('href') + '?k=' + encodeURIComponent(K));
+let G = null, D = null;
+
+/* ---------- lock ---------- */
+async function status() { return (await api('/api/sec/status')).json(); }
+async function open_() { $('lock').hidden = true; $('lab').hidden = false; await boot(); }
+$('lockForm').onsubmit = async e => { e.preventDefault(); const code = $('code').value; $('code').value = ''; $('lockErr').textContent = '';
+  const s = await status();
+  if (!s.set) { $('lockErr').textContent = 'Set a Security lab passcode first, in the Security lab.'; return; }
+  const r = await (await api('/api/sec/unlock', {code})).json();
+  if (!r.token) { $('lockErr').textContent = r.message; return; }
+  TOK = r.token; try { sessionStorage.setItem('deezai-sec', TOK); } catch (e) {} open_(); };
+$('lockBtn').onclick = async () => { await api('/api/sec/lock', {}); TOK = null; try { sessionStorage.removeItem('deezai-sec'); } catch (e) {} $('lab').hidden = true; $('lock').hidden = false; };
+status().then(s => { if (s.unlocked && TOK) open_(); else { TOK = null; if (!s.set) $('lockMsg').textContent = 'Set a Security lab passcode in the Security lab first, then come back.'; } });
+
+/* ---------- tabs ---------- */
+function tab(p) { document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === p)));
+  document.querySelectorAll('[role=tabpanel]').forEach(s => s.hidden = s.id !== 'p-' + p);
+  if (p === 'sbx') sbxState(); try { sessionStorage.setItem('deezai-ctf-tab', p); } catch (e) {} }
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.p));
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); tab(a.dataset.go); } });
+
+async function boot() {
+  G = await (await api('/api/ctf/guide')).json();
+  D = await (await api('/api/ctf/data')).json();
+  $('formats').replaceChildren(...G.formats.map(f => el('details', {}, el('summary', {}, f.name), el('p', {style: 'margin:6px 0'}, f.about))));
+  const CAT_ABOUT = {Web: 'Websites: hidden pages, injections, cookies.', Crypto: 'Codes and ciphers, from Base64 to RSA.', Pwn: 'Break a program to make it do something new.',
+    Reverse: 'Work out what a program does without the source.', Forensics: 'Dig evidence out of files, disk images, memory and packet captures.',
+    Stego: 'Messages hidden inside pictures or sound.', OSINT: 'Find answers in public information (only what the challenge asks).', Misc: 'Anything else: puzzles, scripting, trivia.',
+    Network: 'Traffic captures and services on the game network.'};
+  $('cats').replaceChildren(el('table', {}, ...G.cats.map(c => el('tr', {}, el('td', {}, el('b', {}, c)), el('td', {}, CAT_ABOUT[c] || '')))));
+  $('learn').replaceChildren(...G.learn.filter(l => !l.aware).map(l => el('div', {style: 'margin:6px 0'}, el('a', {href: safeUrl(l.url), target: '_blank', rel: 'noopener noreferrer'}, l.name), el('div', {class: 'sub'}, l.why))));
+  people(); kali(); mine();
+  let t = 'start'; try { t = sessionStorage.getItem('deezai-ctf-tab') || 'start'; } catch (e) {}
+  tab(t);
+}
+
+/* ---------- people ---------- */
+function people() {
+  $('social').replaceChildren(...G.social.map(s => el('details', {}, el('summary', {}, s.name),
+    el('p', {style: 'margin:6px 0'}, s.how), el('b', {class: 'sub'}, 'Red flags'), el('ul', {}, ...s.flags.map(f => el('li', {}, f))),
+    el('p', {style: 'margin:6px 0'}, el('b', {}, 'What to do: '), s.do))));
+  $('human').replaceChildren(el('table', {}, ...G.human.map(h => el('tr', {}, el('td', {}, el('b', {}, h.name)), el('td', {}, h.fix)))));
+  $('report').replaceChildren(el('table', {}, ...G.report.map(r => el('tr', {}, el('td', {}, el('b', {}, r.what)), el('td', {}, r.how)))),
+    ...G.learn.filter(l => l.aware).map(l => el('div', {style: 'margin:6px 0'}, el('a', {href: safeUrl(l.url), target: '_blank', rel: 'noopener noreferrer'}, l.name), el('span', {class: 'sub'}, ' · ' + l.why))));
+  let right = 0, done = 0;
+  $('quiz').replaceChildren(...G.quiz.map((q, i) => { const box = el('div', {class: 'q'}, el('pre', {}, q.msg));
+    const ans = el('p', {class: 'sub', 'aria-live': 'polite', style: 'margin:6px 0 0'});
+    const pick = v => { if (box.dataset.done) return; box.dataset.done = 1; done++; const ok = v === q.scam; if (ok) right++;
+      ans.replaceChildren(el('span', {class: 'tag ' + (ok ? 't-ok' : 't-red')}, ok ? 'Right' : 'Not quite'), ' ', q.scam ? 'Scam. ' : 'Looks genuine. ', q.why);
+      $('quizScore').textContent = `${right} of ${done} right so far.`; };
+    box.append(el('div', {class: 'row'}, el('button', {class: 'btn s', onclick: () => pick(true)}, 'Scam'), el('button', {class: 'btn s', onclick: () => pick(false)}, 'Looks genuine')), ans);
+    return box; }));
+}
+const MSG_RULES = [
+  [/\b(urgent|immediately|within (\d+|24|48) hours?|final (notice|warning)|act now|today only|expires? (today|soon)|suspend|closed|locked)\b/i, 'Pressure or a deadline', 'Scammers rush you so you do not stop to check.'],
+  [/\b(verify|confirm|update|validate)\b.{0,40}\b(account|details|identity|password|payment|card)\b/i, 'Asks you to verify an account or details', 'Real firms rarely ask for this by message.'],
+  [/\b(password|passcode|pin|one[- ]time|otp|security code|verification code|2fa code)\b/i, 'Mentions a password or code', 'Never share a code someone sends you; that is how accounts are taken over.'],
+  [/\b(gift ?cards?|itunes|steam card|google play card|bitcoin|crypto|usdt|wallet address)\b/i, 'Gift cards or crypto', 'No real business or official body asks for payment like this.'],
+  [/\b(safe account|new (bank|account) details|changed? (our|my) bank|sort code)\b/i, 'Bank details or a "safe account"', 'Banks never ask you to move money to a safe account. Check by phone on a number you already have.'],
+  [/\b(new number|lost my phone|dropped my phone|broke my phone)\b/i, '"New number" story', 'Call the person on the number you already have.'],
+  [/\b(remote access|anydesk|teamviewer|quick ?assist|install (this|the) app)\b/i, 'Wants remote access', 'Do not let a caller or message install remote-control software.'],
+  [/\b(prize|winner|won|lottery|refund (is )?due|tax rebate|compensation)\b/i, 'Prize, refund or rebate', 'Unexpected money is a classic hook.'],
+  [/\b(redelivery|parcel|package|customs fee|delivery fee)\b/i, 'Parcel or delivery fee', 'A small fee is a way to get your card details.'],
+  [/\b(don'?t tell|keep (this|it) (quiet|between us|confidential)|can'?t talk|in a meeting)\b/i, 'Secrecy or "can\'t talk"', 'Asking you not to check with anyone is a warning sign.'],
+  [/\b(dear (customer|user|sir|madam|client))\b/i, 'Generic greeting', 'Real services usually use your name.'],
+  [/\b(approve|approval) (request|sign[- ]?in|login)\b/i, 'Login approval request', 'If you did not start it, deny it and change your password.'],
+];
+const SHORT = /\b(bit\.ly|tinyurl\.com|t\.co|is\.gd|cutt\.ly|ow\.ly|rb\.gy|shorturl\.at|t\.ly|qrco\.de)\b/i;
+function checkMsg(t) {
+  const hits = [];
+  for (const [rx, what, why] of MSG_RULES) if (rx.test(t)) hits.push([what, why]);
+  const urls = [...t.matchAll(/\bhttps?:\/\/[^\s<>"')]+|\b(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|co\.uk|uk|net|org|info|xyz|top|co|io|app|site|online|link|click|shop)(?:\/[^\s<>"')]*)?/gi)].map(m => m[0]);
+  for (const u of urls) {
+    let host = u.replace(/^https?:\/\//i, '').split(/[/?#]/)[0].toLowerCase();
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) hits.push(['Link to a bare IP address: ' + host, 'Real sites use names, not numbers.']);
+    if (SHORT.test(host)) hits.push(['Shortened link: ' + host, 'You cannot see where it really goes.']);
+    if (/^http:\/\//i.test(u)) hits.push(['Link without https: ' + host, 'Any login or payment page must use https.']);
+    if (/xn--/.test(host)) hits.push(['Disguised characters in link: ' + host, 'Look-alike letters from other alphabets.']);
+    if ((host.match(/-/g) || []).length >= 2 || /(secure|login|verify|account|update|support)[.-]/.test(host)) hits.push(['Look-alike address: ' + host, 'Words like "secure-login" bolted onto a name are a common trick.']);
+    if (host.split('.').length >= 5) hits.push(['Very long address: ' + host, 'The real owner is the last part before the ending; the start can say anything.']);
+  }
+  if (/\.(zip|exe|scr|js|vbs|iso|img|html?|lnk|msi)\b/i.test(t)) hits.push(['Mentions a risky attachment type', 'Do not open unexpected attachments, especially .zip, .exe, .html or .iso.']);
+  const seen = new Set(); return {hits: hits.filter(h => !seen.has(h[0]) && seen.add(h[0])), urls};
+}
+$('msgGo').onclick = () => { const t = $('msgIn').value; if (!t.trim()) return; const r = checkMsg(t);
+  const lvl = r.hits.length >= 3 ? ['t-red', 'Very likely a scam'] : r.hits.length ? ['t-amb', 'Be careful'] : ['t-ok', 'No common warning signs found'];
+  $('msgOut').replaceChildren(el('div', {}, el('span', {class: 'tag ' + lvl[0]}, lvl[1]), ' ', el('span', {class: 'sub'}, `${r.hits.length} warning sign${r.hits.length === 1 ? '' : 's'}`)),
+    ...r.hits.map(([w, y]) => el('div', {class: 'res'}, el('b', {}, w), el('div', {}, y))),
+    el('p', {class: 'sub'}, r.hits.length ? 'When in doubt, contact the company or person using a number or website you already know, not anything in the message.' :
+      'No signs found is not a guarantee: a careful scammer can avoid all of these. If it asks for money, codes or logins, check another way first.')); };
+$('msgClear').onclick = () => { $('msgIn').value = ''; $('msgOut').replaceChildren(); };
+
+/* ---------- toolbox ---------- */
+const enc = new TextEncoder(), dec = new TextDecoder('utf-8', {fatal: false});
+const bytesToStr = b => dec.decode(b instanceof Uint8Array ? b : new Uint8Array(b));
+const latin = b => Array.from(b, c => String.fromCharCode(c)).join('');
+function b64d(s) { s = s.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/'); if (!/^[A-Za-z0-9+/]+=*$/.test(s) || s.length < 4) throw 0; while (s.length % 4) s += '=';
+  return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+function b32d(s) { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; s = s.replace(/\s+|=+$/g, '').toUpperCase(); if (!/^[A-Z2-7]+$/.test(s)) throw 0;
+  let bits = 0, val = 0; const out = []; for (const c of s) { val = (val << 5) | A.indexOf(c); bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } } return new Uint8Array(out); }
+function hexd(s) { s = s.replace(/0x|\\x|[\s:,]/gi, ''); if (!/^([0-9a-f]{2})+$/i.test(s)) throw 0; return new Uint8Array(s.match(/../g).map(h => parseInt(h, 16))); }
+function bind(s) { const p = s.trim().split(/[\s,]+/); if (!p.every(x => /^[01]{7,8}$/.test(x))) { const c = s.replace(/\s+/g, ''); if (!/^[01]+$/.test(c) || c.length % 8) throw 0; return new Uint8Array(c.match(/.{8}/g).map(x => parseInt(x, 2))); } return new Uint8Array(p.map(x => parseInt(x, 2))); }
+function decd(s) { const p = s.trim().split(/[\s,]+/); if (!p.length || !p.every(x => /^\d{1,3}$/.test(x) && +x < 256)) throw 0; return new Uint8Array(p.map(Number)); }
+function octd(s) { const p = s.trim().split(/[\s,\\]+/).filter(Boolean); if (!p.every(x => /^[0-7]{3}$/.test(x))) throw 0; return new Uint8Array(p.map(x => parseInt(x, 8))); }
+function rot(s, n) { return s.replace(/[a-z]/gi, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - b + n + 26) % 26 + b); }); }
+const rot47 = s => s.replace(/[!-~]/g, c => String.fromCharCode(33 + (c.charCodeAt(0) + 14) % 94));
+const atbash = s => s.replace(/[a-z]/gi, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode(25 - (c.charCodeAt(0) - b) + b); });
+const MORSE = {'.-': 'A', '-...': 'B', '-.-.': 'C', '-..': 'D', '.': 'E', '..-.': 'F', '--.': 'G', '....': 'H', '..': 'I', '.---': 'J', '-.-': 'K', '.-..': 'L', '--': 'M', '-.': 'N', '---': 'O', '.--.': 'P', '--.-': 'Q', '.-.': 'R', '...': 'S', '-': 'T', '..-': 'U', '...-': 'V', '.--': 'W', '-..-': 'X', '-.--': 'Y', '--..': 'Z',
+  '-----': '0', '.----': '1', '..---': '2', '...--': '3', '....-': '4', '.....': '5', '-....': '6', '--...': '7', '---..': '8', '----.': '9', '.-.-.-': '.', '--..--': ',', '..--..': '?', '-.-.--': '!', '-..-.': '/', '-.--.': '(', '-.--.-': ')', '..--.-': '_', '-...-': '=', '---...': ':'};
+function morse(s) { if (!/^[.\-\s/|]+$/.test(s.trim())) throw 0; return s.trim().split(/\s*[/|]\s*|\s{3,}/).map(w => w.split(/\s+/).map(c => MORSE[c] || '?').join('')).join(' '); }
+function keyBytes(k) { k = (k || '').trim(); if (/^0x[0-9a-f]+$/i.test(k)) return hexd(k.slice(2).padStart(2, '0')); if (/^\d+$/.test(k)) return new Uint8Array([+k & 255]); return enc.encode(k); }
+function xor(b, key) { return b.map((x, i) => x ^ key[i % key.length]); }
+function inputBytes(s) { for (const f of [hexd, b64d]) { try { return f(s); } catch (e) {} } return enc.encode(s); }
+function printable(s) { if (!s) return 0; let p = 0; for (const c of s) { const n = c.charCodeAt(0); if ((n >= 32 && n < 127) || n === 10 || n === 13 || n === 9) p++; } return p / s.length; }
+function englishy(s) { const m = s.toLowerCase().match(/\b(the|and|flag|ctf|you|is|of|to|a|in|that|key|password|secret)\b/g); return (m ? m.length : 0) + (/[a-z]{2,10}\{/i.test(s) ? 5 : 0); }
+let FLAGRX = /[A-Za-z0-9_]{2,20}\{[^{}\s]{3,120}\}/g;
+function setFlagRx(fmt) { const m = /^([A-Za-z0-9_]{1,20})\{/.exec(fmt || ''); FLAGRX = m ? new RegExp(m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{[^{}]{1,200}\\}', 'gi') : /[A-Za-z0-9_]{2,20}\{[^{}\s]{3,120}\}/g; }
+const OPS = {
+  'Base64 decode': s => bytesToStr(b64d(s)), 'Base64 encode': s => btoa(latin(enc.encode(s))), 'Base32 decode': s => bytesToStr(b32d(s)),
+  'Hex decode': s => bytesToStr(hexd(s)), 'Hex encode': s => Array.from(enc.encode(s), b => b.toString(16).padStart(2, '0')).join(''),
+  'URL decode': s => { const r = decodeURIComponent(s.replace(/\+/g, ' ')); if (r === s) throw 0; return r; }, 'URL encode': s => encodeURIComponent(s),
+  'Binary decode': s => bytesToStr(bind(s)), 'Decimal (ASCII codes) decode': s => bytesToStr(decd(s)), 'Octal decode': s => bytesToStr(octd(s)),
+  'ROT13': s => rot(s, 13), 'ROT47': s => rot47(s), 'Atbash': s => atbash(s), 'Morse decode': s => morse(s), 'Reverse': s => [...s].reverse().join(''),
+  'ROT-N (use key)': (s, k) => rot(s, parseInt(k) || 13), 'XOR with key': (s, k) => { if (!k) throw 0; return bytesToStr(xor(inputBytes(s), keyBytes(k))); },
+};
+$('tOp').replaceChildren(...Object.keys(OPS).map(k => el('option', {value: k}, k)));
+function showRes(target, rows) { target.replaceChildren(...rows.map(([name, v, cls]) => el('div', {class: 'res ' + (cls || '')}, el('b', {}, name), el('div', {class: 'v'}, v),
+  el('div', {class: 'row', style: 'margin-top:4px'}, el('button', {class: 'btn s', onclick: () => { $('tIn').value = v; }}, 'Use as input'), el('button', {class: 'btn s', onclick: () => navigator.clipboard && navigator.clipboard.writeText(v)}, 'Copy'))))); }
+function grade(v) { FLAGRX.lastIndex = 0; return FLAGRX.test(v) ? 'flag' : printable(v) > 0.95 && englishy(v) ? 'hit' : ''; }
+$('tOne').onclick = () => { const s = $('tIn').value; try { const v = OPS[$('tOp').value](s, $('tKey').value); showRes($('tOut'), [[$('tOp').value, v, grade(v)]]); }
+  catch (e) { $('tOut').replaceChildren(el('p', {class: 'sub'}, 'That input does not decode with ' + $('tOp').value + '.')); } bump(); };
+$('tAll').onclick = () => { const s = $('tIn').value.trim(); if (!s) return; const rows = [];
+  for (const [name, f] of Object.entries(OPS)) { if (/encode|Reverse|use key|XOR with/.test(name)) continue; try { const v = f(s, ''); if (v && v !== s && printable(v) > 0.85) rows.push([name, v, grade(v)]); } catch (e) {} }
+  for (let n = 1; n < 26; n++) { if (n === 13) continue; const v = rot(s, n); const g = grade(v); if (g) rows.push(['ROT' + n, v, g]); }
+  const b = inputBytes(s); if (b.length >= 4) for (let k = 1; k < 256; k++) { const v = latin(xor(b, [k])); if (printable(v) > 0.97 && (englishy(v) >= 2 || grade(v) === 'flag')) rows.push(['XOR 0x' + k.toString(16).padStart(2, '0'), v, grade(v)]); }
+  try { const r = [...s].reverse().join(''); for (const [name, f] of Object.entries(OPS)) { if (!/decode/.test(name)) continue; try { const v = f(r, ''); if (printable(v) > 0.9 && grade(v)) rows.push(['Reverse then ' + name, v, grade(v)]); } catch (e) {} } } catch (e) {}
+  rows.sort((a, b) => (b[2] === 'flag') - (a[2] === 'flag') || (b[2] === 'hit') - (a[2] === 'hit'));
+  showRes($('tOut'), rows.slice(0, 40)); if (!rows.length) $('tOut').replaceChildren(el('p', {class: 'sub'}, 'Nothing readable. It may be a hash, an encryption with a key, or several layers. Try one step at a time.')); bump(); };
+const HASHES = [
+  [/^\$2[abxy]\$\d\d\$[./A-Za-z0-9]{53}$/, 'bcrypt', 3200], [/^\$1\$/, 'md5crypt (old Linux)', 500], [/^\$5\$/, 'sha256crypt (Linux)', 7400], [/^\$6\$/, 'sha512crypt (Linux)', 1800],
+  [/^\$y\$/, 'yescrypt (modern Linux)', null], [/^\$argon2(id|i|d)\$/, 'Argon2', null], [/^\$apr1\$/, 'Apache MD5', 1600], [/^[a-f0-9]{32}:[a-f0-9]{32}$/i, 'NetNTLM-like pair / salted MD5', null],
+  [/^[a-f0-9]{8}$/i, 'CRC32 (a checksum, not a password hash)', 11500], [/^[a-f0-9]{16}$/i, 'MySQL 3.2.3 or half MD5', 200], [/^[a-f0-9]{32}$/i, 'MD5 · or NTLM (Windows) · or MD4', 0],
+  [/^\*[A-F0-9]{40}$/i, 'MySQL 4.1+', 300], [/^[a-f0-9]{40}$/i, 'SHA-1', 100], [/^[a-f0-9]{56}$/i, 'SHA-224 / SHA3-224', 1300], [/^[a-f0-9]{64}$/i, 'SHA-256 · or SHA3-256 · or Keccak-256', 1400],
+  [/^[a-f0-9]{96}$/i, 'SHA-384', 10800], [/^[a-f0-9]{128}$/i, 'SHA-512 · or SHA3-512 · or Whirlpool', 1700],
+];
+$('hIn').oninput = () => { const h = $('hIn').value.trim(); if (!h) { $('hOut').replaceChildren(); return; }
+  const m = HASHES.filter(([rx]) => rx.test(h)); $('hOut').replaceChildren(...(m.length ? m.map(([, n, mode]) => el('div', {class: 'res hit'}, el('b', {}, 'Probably'), el('div', {}, n), mode != null ? el('div', {class: 'sub'}, 'hashcat -m ' + mode) : null))
+    : [el('p', {class: 'sub'}, `Not a common hash shape (${h.length} characters). It may be encoded: try the decoder.`)])); };
+$('fIn').oninput = () => { FLAGRX.lastIndex = 0; const t = $('fIn').value; const m = [...new Set(t.match(FLAGRX) || [])];
+  $('fOut').replaceChildren(...(m.length ? m.map(f => el('div', {class: 'res flag'}, el('div', {class: 'v'}, f))) : [el('p', {class: 'sub'}, t ? 'No flag-shaped text yet.' : '')])); };
+let bumpT = 0; function bump() { if (Date.now() - bumpT > 30000) { bumpT = Date.now(); api('/api/ctf/used', {}).catch(() => {}); } }   // one bead on the abacus, at most every 30 s
+
+/* ---------- file inspector ---------- */
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n > 1024 ? (n / 1024).toFixed(1) + ' KB' : n + ' bytes';
+async function inspect(f) {
+  if (f.size > 20 * 1024 * 1024) { $('fiOut').replaceChildren(el('p', {class: 'sub'}, 'That file is over 20 MB. Use binwalk and strings in your VM instead.')); return; }
+  $('fiOut').replaceChildren(el('p', {class: 'sub'}, 'Reading…'));
+  const r = await (await fetch('/api/ctf/inspect', {method: 'POST', headers: hdr({'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(f.name)}), body: await f.arrayBuffer()})).json();
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  const out = [el('h3', {}, r.name), el('table', {},
+    el('tr', {}, el('td', {}, 'Real type'), el('td', {}, r.kind, ext && !r.kind.toLowerCase().includes(ext) && r.kind !== 'text' ? el('span', {class: 'tag t-amb', style: 'margin-left:8px'}, 'name says .' + ext) : null)),
+    el('tr', {}, el('td', {}, 'Size'), el('td', {}, kb(r.size))),
+    el('tr', {}, el('td', {}, 'SHA-256'), el('td', {}, el('code', {}, r.sha256))), el('tr', {}, el('td', {}, 'MD5'), el('td', {}, el('code', {}, r.md5))),
+    el('tr', {}, el('td', {}, 'Entropy'), el('td', {}, `${r.entropy} bits per byte `, el('span', {class: 'sub'}, r.entropy > 7.5 ? '(very random: compressed or encrypted)' : r.entropy < 5 ? '(low: text or plain data)' : '(mixed)'))))];
+  if (r.blocks.length > 1) out.push(el('div', {class: 'sub'}, 'Entropy across the file (each bar is 4 KB; a sudden jump can mean something hidden there)'), el('div', {class: 'ent', role: 'img', 'aria-label': 'Entropy chart'}, ...r.blocks.map(b => el('span', {style: `height:${Math.max(2, b / 8 * 100)}%`, title: b}))));
+  if (r.flags.length) out.push(el('h3', {}, 'Flag-shaped text'), ...r.flags.map(f => el('div', {class: 'res flag'}, el('div', {class: 'v'}, f))));
+  if (r.after_end) out.push(el('div', {class: 'res hit'}, el('b', {}, 'Extra data after the end of the image'), el('div', {}, `${kb(r.after_end)} sit after the image ends. Classic hiding place: try binwalk -e or carve it out in the sandbox.`)));
+  if (r.embedded.length) out.push(el('h3', {}, 'Other files inside'), el('table', {}, el('tr', {}, el('th', {}, 'Offset'), el('th', {}, 'Looks like')), ...r.embedded.map(e => el('tr', {}, el('td', {}, el('code', {}, e.hex)), el('td', {}, e.what)))));
+  if (r.checksec) out.push(el('h3', {}, 'Program protections (checksec)'), el('table', {}, ...r.checksec.map(c => el('tr', {}, el('td', {}, c.name), el('td', {}, el('span', {class: 'tag ' + (c.ok ? 't-ok' : c.ok === false ? 't-amb' : 't-q')}, c.value))))),
+    el('p', {class: 'sub'}, 'Missing protections are usually the intended way in for a Pwn challenge. Debug it inside the VM, not on this computer.'));
+  const sbox = el('input', {class: 'vi', placeholder: 'Filter strings', style: 'width:100%;margin:6px 0', 'aria-label': 'Filter strings'}); const pre = el('pre', {style: 'max-height:320px'});
+  const paint = () => { const q = sbox.value.toLowerCase(); pre.textContent = r.strings.filter(s => !q || s.toLowerCase().includes(q)).join('\n'); };
+  sbox.oninput = paint; paint();
+  out.push(el('h3', {}, `Readable strings (${r.strings_count}${r.strings_count > 400 ? ', first 400 shown' : ''})`), sbox, pre);
+  $('fiOut').replaceChildren(...out);
+}
+$('drop').onclick = () => $('fileIn').click(); $('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fileIn').click(); } };
+$('fileIn').onchange = () => { if ($('fileIn').files[0]) inspect($('fileIn').files[0]); };
+['dragover', 'dragenter'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.remove('over'); if (t === 'drop' && e.dataTransfer.files[0]) inspect(e.dataTransfer.files[0]); }));
+
+/* ---------- sandbox ---------- */
+let SFILES = [];
+async function sbxState() { const s = await (await api('/api/ctf/sandbox')).json();
+  if (!s.engine) { $('sbxState').replaceChildren(el('span', {class: 'tag t-amb'}, 'No Docker or Podman found'), ' Install Docker Desktop (Windows/macOS) or docker.io / podman (Linux). Nothing will run without it.'); return; }
+  $('sbxState').replaceChildren(el('span', {class: 'tag t-ok'}, s.engine + ' ready'), ' Images: ', ...Object.entries(s.images).map(([k, v]) => el('span', {class: 'tag ' + (v ? 't-ok' : 't-q'), style: 'margin-right:4px'}, k + (v ? ' ✓' : ' not built')))); }
+$('sFiles').onchange = async () => { SFILES = []; let total = 0;
+  for (const f of [...$('sFiles').files].slice(0, 5)) { total += f.size; if (total > 20 * 1024 * 1024) break;
+    const b = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); SFILES.push({name: f.name, b64: btoa(s)}); }
+  $('sFileList').textContent = SFILES.length ? SFILES.map(f => f.name).join(', ') + ' → /chal' : 'No files'; };
+$('sRun').onclick = async () => { $('sRun').disabled = true; $('sOut').replaceChildren(el('p', {class: 'sub'}, 'Running in the sandbox…'));
+  try { const r = await (await fetch('/api/ctf/run', {method: 'POST', headers: hdr(), body: JSON.stringify({language: $('sLang').value, code: $('sCode').value, files: SFILES})})).json();
+    const out = [];
+    if (r.static && r.static.findings.length) out.push(el('details', {}, el('summary', {}, `Static check: ${r.static.findings.length} thing(s) this script could do`), el('ul', {}, ...r.static.findings.map(f => el('li', {}, `line ${f.line}: ${f.what} — ${f.why}`)))));
+    if (!r.ran) out.push(el('div', {class: 'warn'}, r.error));
+    else { out.push(el('p', {}, el('span', {class: 'tag ' + (r.exit === 0 ? 't-ok' : 't-amb')}, r.timed_out ? 'Stopped (time limit)' : 'Exit ' + r.exit), ' ', el('span', {class: 'sub'}, r.image)));
+      if (r.stdout) out.push(el('h3', {}, 'Output'), el('pre', {}, r.stdout)); if (r.stderr) out.push(el('h3', {}, 'Errors'), el('pre', {}, r.stderr));
+      FLAGRX.lastIndex = 0; const fl = [...new Set(((r.stdout || '') + (r.stderr || '')).match(FLAGRX) || [])]; if (fl.length) out.unshift(...fl.map(f => el('div', {class: 'res flag'}, el('b', {}, 'Flag-shaped text'), el('div', {class: 'v'}, f)))); }
+    $('sOut').replaceChildren(...out);
+  } finally { $('sRun').disabled = false; } };
+
+/* ---------- kali ---------- */
+const VAGRANT = `# DeezAI CTF VM: official Kali Vagrant box
+Vagrant.configure("2") do |config|
+  config.vm.box = "kalilinux/rolling"
+  config.vm.hostname = "ctf-kali"
+  config.vm.network "private_network", type: "dhcp"
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+  config.vm.provider "virtualbox" do |vb|
+    vb.gui = true
+    vb.memory = 4096
+    vb.cpus = 2
+    vb.customize ["modifyvm", :id, "--clipboard-mode", "disabled", "--draganddrop", "disabled"]
+  end
+end
+`;
+function kali() { const k = G.kali; $('kWhat').textContent = k.what;
+  $('kWays').replaceChildren(...k.ways.map((w, i) => el('details', i === 0 ? {open: ''} : {}, el('summary', {}, w.how), el('p', {style: 'margin:6px 0'}, w.detail), w.cmd ? el('pre', {}, w.cmd) : null,
+    el('a', {href: safeUrl(w.link), target: '_blank', rel: 'noopener noreferrer'}, 'Official guide ↗'))));
+  $('kSafe').replaceChildren(...k.safety.map(s => el('li', {}, s)));
+  $('kTools').replaceChildren(el('div', {class: 'grid'}, ...Object.entries(k.tools).map(([c, t]) => el('div', {}, el('b', {}, c), el('ul', {}, ...t.map(x => el('li', {}, x)))))));
+  $('vagrant').textContent = VAGRANT; }
+$('vDl').onclick = () => { const a = el('a', {href: URL.createObjectURL(new Blob([VAGRANT], {type: 'text/plain'})), download: 'Vagrantfile'}); document.body.append(a); a.click(); a.remove(); };
+
+/* ---------- my tournament ---------- */
+function mine() { const e = D.event; $('eFmt').replaceChildren(...G.formats.map(f => el('option', {}, f.name)));
+  $('eName').value = e.name; $('eFmt').value = e.format || 'Jeopardy'; $('eFlag').value = e.flag; $('eStart').value = e.start; $('eEnd').value = e.end; $('eRules').value = e.rules; setFlagRx(e.flag);
+  $('cCat').replaceChildren(...G.cats.map(c => el('option', {}, c))); $('cStat').replaceChildren(...G.statuses.map(c => el('option', {}, c)));
+  if ($('cFilter').options.length === 1) $('cFilter').append(...G.statuses.map(c => el('option', {}, c)));
+  countdown(); list(); }
+function countdown() { const s = Date.parse($('eStart').value), e = Date.parse($('eEnd').value), now = Date.now(); let t = '';
+  if (s && now < s) t = `Starts in ${fmtDur(s - now)}`; else if (e && now < e) t = `Ends in ${fmtDur(e - now)}`; else if (e) t = 'Finished'; $('eCount').textContent = t; }
+const fmtDur = ms => { const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return (d ? d + 'd ' : '') + (h ? h + 'h ' : '') + (m % 60) + 'm'; };
+setInterval(() => { if (D) countdown(); }, 30000);
+$('eSave').onclick = async () => { await api('/api/ctf/event', {name: $('eName').value, format: $('eFmt').value, flag: $('eFlag').value, start: $('eStart').value, end: $('eEnd').value, rules: $('eRules').value});
+  D.event = {name: $('eName').value, format: $('eFmt').value, flag: $('eFlag').value, start: $('eStart').value, end: $('eEnd').value, rules: $('eRules').value}; setFlagRx(D.event.flag); countdown(); $('eMsg').textContent = 'Saved'; setTimeout(() => $('eMsg').textContent = '', 2000); };
+const ST = {'To do': 't-q', Working: 't-amb', Solved: 't-ok', Stuck: 't-red'};
+function list() { const f = $('cFilter').value; const rows = D.challenges.filter(c => !f || c.status === f).sort((a, b) => a.cat.localeCompare(b.cat) || a.points - b.points);
+  const solved = D.challenges.filter(c => c.status === 'Solved'); $('cScore').textContent = `${solved.length} solved · ${solved.reduce((s, c) => s + c.points, 0)} points`;
+  $('cList').replaceChildren(...(rows.length ? rows.map(c => el('div', {class: 'chal'}, el('div', {}, el('b', {}, c.name), ' ', el('span', {class: 'sub'}, `${c.cat} · ${c.points} pts · ${c.updated || ''}`)),
+    el('div', {class: 'row'}, el('span', {class: 'tag ' + ST[c.status]}, c.status), el('button', {class: 'btn s', onclick: () => edit(c)}, 'Open')))) : [el('p', {class: 'sub'}, 'No challenges yet.')])); }
+$('cFilter').onchange = list;
+let EDIT = null;
+function edit(c) { EDIT = c || null; c = c || {name: '', cat: 'Misc', points: 100, status: 'To do', notes: '', flag: ''};
+  $('cName').value = c.name; $('cCat').value = c.cat; $('cPts').value = c.points; $('cStat').value = c.status; $('cNotes').value = c.notes; $('cFlag').value = c.flag; $('cDel').hidden = !EDIT; $('cDlg').showModal(); }
+$('cNew').onclick = () => edit(null);
+$('cDlg').onclose = async () => { const v = $('cDlg').returnValue;
+  if (v === 'ok') { await api('/api/ctf/save', {id: EDIT && EDIT.id, name: $('cName').value, cat: $('cCat').value, points: $('cPts').value, status: $('cStat').value, notes: $('cNotes').value, flag: $('cFlag').value}); }
+  else if (v === 'del' && EDIT && confirm('Delete this challenge and its notes?')) { await api('/api/ctf/delete', {id: EDIT.id}); }
+  else return;
+  D = await (await api('/api/ctf/data')).json(); list(); };
+</script>
+</body>
+</html>

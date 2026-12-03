@@ -176,7 +176,28 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 #cubeView{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow:auto;padding:20px 16px 120px}
 #cubeView .bar{width:100%;max-width:980px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 #cubeView h1{font-size:24px}
-.scene{width:var(--S);height:var(--S);perspective:1400px;margin:56px auto 40px;touch-action:none}
+.stage{display:grid;grid-template-columns:48px var(--S) 48px;grid-template-rows:48px var(--S) 48px;gap:22px;align-items:center;justify-items:center;margin:26px auto 10px}
+.scene{width:var(--S);height:var(--S);perspective:1400px;margin:0;touch-action:none;grid-column:2;grid-row:2}
+.arr.up{grid-column:2;grid-row:1}.arr.left{grid-column:1;grid-row:2}.arr.right{grid-column:3;grid-row:2}.arr.down{grid-column:2;grid-row:3}
+@media (max-width:560px){.stage{gap:10px;grid-template-columns:40px var(--S) 40px;grid-template-rows:40px var(--S) 40px}.stage .arr{width:40px;height:40px}}
+/* abacus: jobs done slide left, things needing a look slide right */
+.abacus{width:100%;max-width:560px;margin:18px auto 0;padding:14px 18px 16px;border-radius:18px;border:2px solid #8A6A45;background:linear-gradient(#F7F1E6,#EFE5D2);box-shadow:inset 0 0 0 4px #B48E5E33}
+[data-theme=dark] .abacus{background:linear-gradient(#1B2528,#152024);border-color:#6E5537}
+.abacus .ah{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:6px}
+.abacus .ah b{font-size:16px}
+.ab-row{display:grid;grid-template-columns:minmax(120px,190px) 150px 56px;gap:12px;align-items:center;padding:5px 0}
+.ab-row .lab{font:600 12.5px Inter,system-ui;line-height:1.2}
+.ab-row .lab small{display:block;font-weight:500;color:var(--quiet);font-size:11px}
+.ab-row .num{font:700 15px Inter,system-ui;text-align:right;font-variant-numeric:tabular-nums}
+.rod{position:relative;height:24px}
+.rod::before{content:'';position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:#8A6A45}
+.bead{position:absolute;top:1px;width:22px;height:22px;border-radius:50%;opacity:0;left:calc(100% - 22px);
+  background:radial-gradient(circle at 35% 32%,#BFEFF5 0,#3FB4C2 45%,#1A6E79 100%);box-shadow:0 1px 2px rgba(0,0,0,.3);
+  transition:left .9s cubic-bezier(.3,.8,.3,1),opacity .6s ease}
+.bead.on{opacity:1}
+.ab-row.needs .bead{left:0;background:radial-gradient(circle at 35% 32%,#FFE9C2 0,#F2B45C 45%,#A8701F 100%)}
+@media (prefers-reduced-motion: reduce){.bead{transition:opacity .2s}}
+@media (max-width:560px){.abacus{padding:12px}.ab-row{grid-template-columns:1fr 124px 30px;gap:8px}.ab-row .lab{font-size:12px}}
 .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 .face{position:absolute;inset:0;display:grid;gap:8px;padding:10px;border-radius:18px;background:var(--fbg);border:2px solid var(--fc);backface-visibility:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .face::after{content:'';position:absolute;inset:0;border-radius:16px;background:var(--flag) center/cover no-repeat;opacity:.2;pointer-events:none;mix-blend-mode:multiply;z-index:2}
@@ -185,9 +206,9 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 .face .tile:hover,.face .tile:focus-visible{background:color-mix(in srgb,var(--fc) 18%,var(--tbg));outline:2px solid var(--fc);outline-offset:1px}
 .face .tile.empty{opacity:.45;border-style:dashed}
 .editing .face .tile{border-style:dashed}
-.cnav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.cnav button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:18px}
-[data-theme=dark] .cnav button{background:#162124}
+.arr{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:18px}
+[data-theme=dark] .arr{background:#162124}
+.arr{cursor:pointer}.arr:hover,.arr:focus-visible{outline:2px solid var(--teal,#3FB4C2);outline-offset:2px}
 .facechip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-weight:600}
 #fnDlg{width:min(940px,94vw);max-height:88vh;padding:0;overflow:auto}
 #fnDlg .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:inherit;border-bottom:1px solid var(--line);z-index:2}
@@ -213,6 +234,7 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
     <a href="/crypto" class="pagelink">Cryptography &amp; quantum ↗</a>
     <a href="/code" class="pagelink">Code editors &amp; agent managers ↗</a>
     <a href="/notes" class="pagelink">Notepad &amp; safe paste ↗</a>
+    <a href="/ctf" class="pagelink" id="ctflink">CTF corner &amp; cyber awareness ↗</a>
     <a href="/router" class="pagelink">Router &amp; internet provider ↗</a>
     <a href="/security" id="seclink" style="margin-top:4px;border:1px solid var(--line)">🔒 Security lab</a>
     <div class="foot" id="foot">Everything stays on this computer</div>
@@ -412,15 +434,22 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
       <button class="btn" id="cubeEdit" aria-pressed="false">Customise</button>
       <button class="btn" id="cubeReset" hidden>Reset layout</button>
       <button class="btn" id="cubeFlags" aria-pressed="true" title="Show the UK flags on the cube">Flags</button>
+      <button class="btn" id="cubeAbacus" aria-pressed="true" title="Show today's jobs as an abacus">Abacus on</button>
       <button class="btn p" id="cubeClassic">Classic view</button>
     </div>
   </div>
   <p class="sub" id="cubeHint" style="margin:10px 0 0;text-align:center">Drag, swipe or use the arrow keys to turn the cube. Each tile runs an action or opens a panel.</p>
-  <div class="scene" id="scene" tabindex="0" aria-label="Cube. Use arrow keys to turn it."><div class="cube" id="cube"></div></div>
-  <div class="cnav" aria-label="Turn the cube">
-    <button id="cUp" aria-label="Turn up">▲</button><button id="cLeft" aria-label="Turn left">◀</button>
-    <button id="cRight" aria-label="Turn right">▶</button><button id="cDown" aria-label="Turn down">▼</button>
+  <div class="stage" id="stage" role="group" aria-label="Turn the cube">
+    <button class="arr up" id="cUp" aria-label="Turn up" title="Turn up">▲</button>
+    <button class="arr left" id="cLeft" aria-label="Turn left" title="Turn left">◀</button>
+    <div class="scene" id="scene" tabindex="0" aria-label="Cube. Use arrow keys to turn it."><div class="cube" id="cube"></div></div>
+    <button class="arr right" id="cRight" aria-label="Turn right" title="Turn right">▶</button>
+    <button class="arr down" id="cDown" aria-label="Turn down" title="Turn down">▼</button>
   </div>
+  <section class="abacus" id="abacus" aria-labelledby="abT">
+    <div class="ah"><b id="abT">Today's abacus</b><span class="sub" id="abNote">Beads slide left as jobs are done and things are checked. Amber beads slide right while something needs a look.</span></div>
+    <div id="abRows"></div>
+  </section>
 </div>
 <dialog id="fnDlg" aria-labelledby="fnTitle"><div class="dh"><b id="fnTitle" style="font-size:17px"></b><button class="btn s" id="fnClose">Close</button></div><div class="db" id="fnBody"></div></dialog>
 <dialog id="ddDlg" class="xdlg" aria-labelledby="ddT"><div class="dh"><div><b id="ddT" style="font-size:17px">Download data</b><div class="sub">Tick what to include. Secrets (vault, keys, household pairing keys) are never included.</div></div><button class="btn s" id="ddClose">Close</button></div>
@@ -575,7 +604,7 @@ function render(s) {
   }));
   $('greet').textContent = s.greeting; $('cubeGreet').textContent = s.greeting;
   $('seclink').textContent = s.security_count ? `🔒 Security lab · ${s.security_count} security tool${s.security_count === 1 ? '' : 's'}` : '🔒 Security lab';
-  if (K) $('seclink').href = '/security?k=' + encodeURIComponent(K);
+  if (K) { $('seclink').href = '/security?k=' + encodeURIComponent(K); $('ctflink').href = '/ctf?k=' + encodeURIComponent(K); }
   renderDock(s);
   $('mcount').textContent = `${s.models.length} found`;
   $('modelList').replaceChildren(...(s.models.length ? s.models.slice(0, 12).map(m => el('div', {class: 'item'}, el('span', {class: 'dot d-For'}),
@@ -1218,9 +1247,9 @@ $('cubeFlags').onclick = () => { FLAGS_ON = !FLAGS_ON; try { localStorage.setIte
 flagBtn();
 setInterval(() => { if (FLAGS_ON && !document.hidden && !$('cubeView').hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) { FLAG_SHIFT = (FLAG_SHIFT + 1) % FLAGS.length; paintFlags(); } }, 12000);
 function buildCube() {
-  const L = CUBE[layer], n = layer === 'outer' ? 3 : 2, S = layer === 'outer' ? 'min(78vw, 420px)' : 'min(60vw, 300px)';
-  $('scene').style.setProperty('--S', S);
-  const half = layer === 'outer' ? 'min(39vw, 210px)' : 'min(30vw, 150px)'; HALF = half;
+  const L = CUBE[layer], n = layer === 'outer' ? 3 : 2, S = layer === 'outer' ? 'min(66vw, 420px)' : 'min(54vw, 300px)';
+  $('stage').style.setProperty('--S', S);
+  const half = layer === 'outer' ? 'min(33vw, 210px)' : 'min(27vw, 150px)'; HALF = half;
   $('cube').replaceChildren(...L.tiles.map((tiles, i) => {
     const [, col] = FACE_STYLE[i];
     const f = el('div', {class: 'face', 'data-face': i, style: `transform:${FACE_POS[i]} translateZ(${half});grid-template-columns:repeat(${n},1fr);--fc:${col};--fbg:color-mix(in srgb,${col} 10%,var(--bg));--tbg:color-mix(in srgb,${col} 6%,var(--tile-base))`});
@@ -1277,7 +1306,44 @@ let drag = null;
 $('scene').addEventListener('pointerdown', e => { if (e.target.closest('.tile')) return; drag = [e.clientX, e.clientY]; });
 window.addEventListener('pointerup', e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = null;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return; turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'left' : 'right') : (dy > 0 ? 'down' : 'up')); });
-function setView(v) { $('cubeView').hidden = v !== 'cube'; try { localStorage.setItem('aiw-view', v); } catch (e) {} if (v === 'cube') buildCube(); }
+// ---- abacus: today's jobs done (beads slide left) and things needing a look (beads slide right) ----
+let ABACUS_ON = true;
+try { ABACUS_ON = localStorage.getItem('aiw-abacus') !== 'off'; } catch (e) {}
+const BEADS = 5;      // five beads a rod at most: easy to take in at a glance
+function beadScale(n) { const steps = [1, 2, 5]; let s = 1, i = 0, m = 1; while (Math.ceil(n / s) > BEADS) { i++; if (i === 3) { i = 0; m *= 10; } s = steps[i] * m; } return s; }
+function abRow(key, label, count, needs) {
+  let row = document.getElementById('ab-' + key);
+  if (!row) {
+    const rod = el('div', {class: 'rod', 'aria-hidden': 'true'});
+    for (let i = 0; i < BEADS; i++) rod.append(el('span', {class: 'bead', style: `transition-delay:${i * 70}ms`}));
+    row = el('div', {class: 'ab-row' + (needs ? ' needs' : ''), id: 'ab-' + key, role: 'img'},
+      el('div', {class: 'lab'}, label, el('small', {})), rod, el('div', {class: 'num'}, '0'));
+    $('abRows').append(row);
+  }
+  const scale = beadScale(count), lit = Math.min(BEADS, Math.ceil(count / scale));
+  row.querySelectorAll('.bead').forEach((b, i) => {
+    const on = i < lit;
+    b.classList.toggle('on', on);
+    // done beads stack from the left; "needs a look" beads stack from the right
+    b.style.left = needs ? (on ? `calc(100% - ${(i + 1) * 24}px)` : '0px') : (on ? `${i * 24}px` : 'calc(100% - 22px)');
+  });
+  row.querySelector('small').textContent = scale > 1 ? `each bead = ${scale}` : '';
+  row.querySelector('.num').textContent = count;
+  row.setAttribute('aria-label', `${label}: ${count}`);
+}
+async function loadAbacus() {
+  if (!ABACUS_ON || $('cubeView').hidden || document.hidden) return;
+  try {
+    const r = await (await fetch('/api/abacus?' + AUTHQ, {headers: H})).json();
+    r.rows.forEach(x => abRow(x.key, x.label, x.count, false));
+    abRow('needs', 'Needs a look', r.needs || 0, true);
+  } catch (e) {}
+}
+const abBtn = () => { $('cubeAbacus').setAttribute('aria-pressed', String(ABACUS_ON)); $('cubeAbacus').textContent = ABACUS_ON ? 'Abacus on' : 'Abacus off'; $('abacus').hidden = !ABACUS_ON; };
+$('cubeAbacus').onclick = () => { ABACUS_ON = !ABACUS_ON; try { localStorage.setItem('aiw-abacus', ABACUS_ON ? 'on' : 'off'); } catch (e) {} abBtn(); loadAbacus(); };
+abBtn();
+setInterval(loadAbacus, 4000);
+function setView(v) { $('cubeView').hidden = v !== 'cube'; try { localStorage.setItem('aiw-view', v); } catch (e) {} if (v === 'cube') { buildCube(); loadAbacus(); } }
 $('cubeClassic').onclick = () => setView('classic');
 
 say('bot', 'Hi, I can explain anything on this page. Ask about an agent, a finding, or what "in stasis" means. With online lookups on, paste a web address and I will read it for you.');
