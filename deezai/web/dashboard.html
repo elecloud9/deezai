@@ -178,7 +178,7 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 #cubeView h1{font-size:24px}
 .stage{display:grid;grid-template-columns:48px var(--S) 48px;grid-template-rows:48px var(--S) 48px;gap:22px;align-items:center;justify-items:center;margin:26px auto 10px}
 .scene{width:var(--S);height:var(--S);perspective:1400px;margin:0;touch-action:none;grid-column:2;grid-row:2}
-.arr.up{grid-column:2;grid-row:1}.arr.left{grid-column:1;grid-row:2}.arr.right{grid-column:3;grid-row:2}.arr.down{grid-column:2;grid-row:3}
+.stage .arr{position:relative;z-index:10}.arr.up{grid-column:2;grid-row:1}.arr.left{grid-column:1;grid-row:2}.arr.right{grid-column:3;grid-row:2}.arr.down{grid-column:2;grid-row:3}
 @media (max-width:560px){.stage{gap:10px;grid-template-columns:40px var(--S) 40px;grid-template-rows:40px var(--S) 40px}.stage .arr{width:40px;height:40px}}
 /* abacus: jobs done slide left, things needing a look slide right */
 .abacus{width:100%;max-width:560px;margin:18px auto 0;padding:14px 18px 16px;border-radius:18px;border:2px solid #8A6A45;background:linear-gradient(#F7F1E6,#EFE5D2);box-shadow:inset 0 0 0 4px #B48E5E33}
@@ -1319,12 +1319,16 @@ function applyTurn() {
   document.querySelectorAll('#cube .face').forEach(f => { const on = +f.dataset.face === fi; f.inert = !on; f.setAttribute('aria-hidden', on ? 'false' : 'true'); });
   $('cubeFace').innerHTML = shapeSvg(fi, 16); $('cubeFace').append(` ${layer === 'core' ? 'Core · ' : ''}${L.names[fi]}`);
 }
+let RY_BEFORE = 0;
 function turn(dir) {
   if (dir === 'left') { if (rx) { rx = 0; } else ry += 90; }
   if (dir === 'right') { if (rx) { rx = 0; } else ry -= 90; }
   // up/down tip the cube to its top or bottom face; pressing the same arrow again tips it back (it used to get stuck)
-  if (dir === 'up') { if (rx) rx = 0; else rx = -90; }
-  if (dir === 'down') { if (rx) rx = 0; else rx = 90; }
+  // the top/bottom face is shown upright (the cube squares itself to the front first) and the same arrow tips it back
+  if (dir === 'up' || dir === 'down') {
+    if (rx) { rx = 0; ry = RY_BEFORE; }
+    else { RY_BEFORE = ry; ry = Math.round(ry / 360) * 360; rx = dir === 'up' ? -90 : 90; }
+  }
   applyTurn();
 }
 let pickAt = null;
