@@ -188,7 +188,7 @@ def serve(aw, host="127.0.0.1", port=8765):
         threading.Thread(target=_family_loop, args=(aw,), daemon=True).start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
-                                ("/code", "code.html"), ("/notes", "notes.html"))}
+                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"))}
 
     class H(BaseHTTPRequestHandler):
         timeout = 15                    # slow or stalled clients are dropped
@@ -349,6 +349,9 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/firmware":
                 from . import firmware
                 self._ok(json.dumps(firmware.info()))
+            elif path == "/api/unifi":
+                from . import unifi
+                self._ok(json.dumps(unifi.status()))
             elif path == "/api/net-progress":
                 from . import network as _net
                 self._ok(json.dumps({k: v for k, v in _net.SCAN.items() if k != "t0"}))
@@ -518,6 +521,16 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/cloud-refresh":
                 from . import servers
                 self._ok(json.dumps(servers.cloud(force=True)))
+            elif path in ("/api/unifi-fingerprint", "/api/unifi-save", "/api/unifi-forget", "/api/unifi-refresh"):
+                from . import unifi
+                if path == "/api/unifi-fingerprint":
+                    self._ok(json.dumps(unifi.fingerprint(str(b.get("host") or "")[:120])))
+                elif path == "/api/unifi-save":
+                    self._ok(json.dumps(unifi.save(str(b.get("host") or "")[:120], str(b.get("key") or "")[:300], str(b.get("fingerprint") or "")[:200])))
+                elif path == "/api/unifi-forget":
+                    self._ok(json.dumps(unifi.forget()))
+                else:
+                    self._ok(json.dumps(unifi.status(force=True)))
             elif path == "/api/notes-delete":
                 from . import notes
                 self._ok(json.dumps(notes.delete(str(b.get("id") or "")[:32])))

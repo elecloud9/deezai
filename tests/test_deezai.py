@@ -520,3 +520,17 @@ def test_custom_report_and_data_export(tmp_path):
             continue                                                                              # optional library not installed
         assert data[:2] in (b"PK", b"%P", b"<!") and name.endswith("." + fmt)
     assert cr.clean({"format": "exe", "theme": "x", "columns": ["password"]})["format"] == "xlsx"
+
+
+def test_unifi_address_and_key_rules(tmp_path):
+    from deezai import unifi
+    core.CIPHER = None
+    core.LOG_DIR = str(tmp_path / "u")
+    for good in ("192.168.1.1", "10.0.0.1:8443", "unifi.lan", "router.home.arpa"):
+        assert unifi._private_host(good)
+    for bad in ("127.0.0.1", "8.8.8.8", "example.com", "192.168.1.1/x", "a@192.168.1.1", "", "192.168.1.1:abc"):
+        assert unifi._private_host(bad) is None
+    assert unifi.status()["configured"] is False
+    assert not unifi.save("8.8.8.8", "k" * 32, "AA")["ok"]
+    assert not unifi.save("192.168.1.1", "short", "AA")["ok"]
+    assert unifi._short("aa:bb:cc:dd:ee:ff") == "aa:bb:••:••:••:ff"

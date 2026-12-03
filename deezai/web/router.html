@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Router</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
+--red:#B3261E;--red-t:#FBE9E7;--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA;--blue:#006AA7}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;
+--red:#F0857A;--red-t:#3A1F1C;--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;--blue:#7FB8E6;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button,input,select{font:inherit}button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 22px 80px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 8px;font-size:18px}.sub{font-size:13px;color:var(--quiet)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}[data-theme=dark] .btn.p{color:#06242A}.btn:disabled{opacity:.55;cursor:default}
+.inp{height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 10px;width:100%}
+.steps{display:grid;gap:14px;max-width:720px}.step{display:grid;grid-template-columns:34px 1fr;gap:10px}.step .n{width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+[data-theme=dark] .step .n{color:#06242A}.step p{margin:2px 0 6px;font-size:14px;line-height:1.55;color:var(--ink2)}
+.note{padding:10px 12px;border-radius:10px;background:var(--teal-t);font-size:13.5px;line-height:1.5}.warn{background:var(--amb-t)}.bad{background:var(--red-t)}
+code{font-size:12.5px;word-break:break-all}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.tile{border-radius:14px;background:var(--line2);padding:14px}
+.tile b{display:block;font-size:28px;line-height:1.1}.tile span{font-size:13px;color:var(--quiet)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px}td{padding:8px 6px;border-top:1px solid var(--line2);vertical-align:top}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}.on{background:var(--ok-t);color:var(--ok)}.off{background:var(--red-t);color:var(--red)}.upd{background:var(--amb-t);color:var(--amb)}
+.spark{width:140px;height:28px;display:block}
+.bar{height:8px;border-radius:4px;background:var(--line2);overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--teal)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="sub" id="sub">Router</div><h1>Your router, live</h1></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/">← Dashboard</a><a class="btn" id="openUi" target="_blank" rel="noopener noreferrer" href="#" hidden>Open UniFi dashboard ↗</a></div>
+</header>
+
+<section class="card" id="setup" hidden aria-labelledby="h-setup">
+  <h2 id="h-setup">Connect your UniFi router</h2>
+  <p class="sub" style="max-width:62em;line-height:1.55;margin:0 0 14px">DeezAI reads your UniFi console through UniFi's own API: devices, who is connected, and how busy the network is. It only reads; it never changes a setting. UniFi does not allow its own page to be shown inside other apps, so "Open UniFi dashboard" opens it in a new tab.</p>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><div><b>Make a read-only key in UniFi</b><p>In the UniFi console, open <b>Network › Settings › Control Plane › Integrations</b>, give the key a name such as "DeezAI" and create it. A key has the same rights as the account that makes it, so if you can, sign in as a <b>View Only</b> admin first.</p></div></div>
+    <div class="step"><span class="n">2</span><div><b>Router address</b><p>Usually 192.168.1.1. Only private addresses are allowed.</p>
+      <div style="display:flex;gap:8px;max-width:420px"><label for="host" class="sub" style="position:absolute;left:-9999px">Router address</label><input id="host" class="inp" value="192.168.1.1" maxlength="120"><button class="btn" id="fpBtn">Check</button></div>
+      <div id="fpOut" style="margin-top:8px"></div></div></div>
+    <div class="step"><span class="n">3</span><div><b>Paste the key</b><p>Kept on this computer only, never shown again, and encrypted when data encryption is on.</p>
+      <div style="display:flex;gap:8px;max-width:520px"><label for="key" class="sub" style="position:absolute;left:-9999px">API key</label><input id="key" class="inp" type="password" autocomplete="off" placeholder="UniFi API key" maxlength="300" disabled><button class="btn p" id="saveBtn" disabled>Connect</button></div>
+      <div id="saveOut" class="sub" role="alert" style="margin-top:6px"></div></div></div>
+  </div>
+</section>
+
+<div id="live" hidden>
+<section class="card" aria-label="Summary"><div class="tiles" id="tiles"></div><div id="err" style="margin-top:10px"></div></section>
+<section class="card" aria-labelledby="h-dev" style="margin-top:18px"><h2 id="h-dev">UniFi devices</h2><div style="overflow-x:auto"><table><thead><tr><th>Device</th><th>Status</th><th>CPU</th><th>Memory</th><th>Up / down now</th><th>Traffic</th><th>Up time</th></tr></thead><tbody id="devs"></tbody></table></div></section>
+<section class="card" aria-labelledby="h-cl" style="margin-top:18px"><h2 id="h-cl">Connected now</h2>
+  <div class="tools"><label for="find" class="sub" style="position:absolute;left:-9999px">Search</label><input id="find" class="inp" placeholder="Search name or address" style="max-width:260px">
+    <select id="kind" class="inp" style="max-width:200px" aria-label="Connection type"><option value="">Wired and wireless</option><option value="Wired">Wired</option><option value="Wireless">Wireless</option></select><span class="sub" id="clCount"></span></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Address</th><th>Hardware</th><th>Type</th><th>Connected since</th></tr></thead><tbody id="cls"></tbody></table></div></section>
+<section class="card" style="margin-top:18px"><div class="tools" style="margin:0"><button class="btn" id="refresh">Refresh now</button><span class="sub" id="pin"></span><span style="flex:1"></span><button class="btn" id="forget">Disconnect router</button></div></section>
+</div>
+</div>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+if (K) document.querySelectorAll('a[href^="/"]').forEach(a => { const u = new URL(a.getAttribute('href'), location.origin); u.searchParams.set('k', K); a.setAttribute('href', u.pathname + u.search + u.hash); });
+function el(tag, attrs, ...kids) {
+  const n = ['svg', 'polyline', 'rect'].includes(tag) ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let th = null; try { th = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = th || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const post = (p, b) => fetch(p, {method: 'POST', headers: H, body: JSON.stringify(b || {})}).then(r => r.json());
+let FP = null, S = null; const HIST = {};
+
+$('fpBtn').onclick = () => { $('fpOut').replaceChildren(el('span', {class: 'sub'}, 'Checking…'));
+  post('/api/unifi-fingerprint', {host: $('host').value}).then(r => {
+    if (!r.ok) { $('fpOut').replaceChildren(el('div', {class: 'note bad'}, r.error)); return; }
+    FP = r; $('key').disabled = false; $('saveBtn').disabled = false;
+    $('fpOut').replaceChildren(el('div', {class: 'note'}, el('b', {}, `Found ${r.host}. `), 'Its certificate fingerprint is ', el('code', {}, r.fingerprint),
+      '. To be sure it is really your router, compare the start and end with the one your browser shows when you open the router page (click the padlock › certificate). DeezAI will refuse to send the key if this ever changes.'));
+    $('key').focus(); }); };
+$('saveBtn').onclick = () => { $('saveOut').textContent = 'Connecting…';
+  post('/api/unifi-save', {host: FP.host, key: $('key').value, fingerprint: FP.fingerprint}).then(r => {
+    $('key').value = ''; if (!r.ok) { $('saveOut').textContent = r.error; return; } $('saveOut').textContent = ''; load(true); }); };
+$('forget').onclick = () => { if (confirm('Disconnect the router? DeezAI deletes the saved key. You can also delete the key in UniFi.')) post('/api/unifi-forget').then(() => load(true)); };
+$('refresh').onclick = () => post('/api/unifi-refresh').then(render);
+$('find').addEventListener('input', clients); $('kind').addEventListener('change', clients);
+
+function spark(arr) {
+  const svg = el('svg', {class: 'spark', viewBox: '0 0 140 28', preserveAspectRatio: 'none', 'aria-hidden': 'true'}); if (arr.length < 2) return svg;
+  const max = Math.max(0.1, ...arr.flat()), x = i => i / (arr.length - 1) * 140, y = v => 26 - v / max * 24;
+  svg.append(el('polyline', {points: arr.map((p, i) => `${x(i)},${y(p[0])}`).join(' '), fill: 'none', stroke: 'var(--teal)', 'stroke-width': 2}),
+             el('polyline', {points: arr.map((p, i) => `${x(i)},${y(p[1])}`).join(' '), fill: 'none', stroke: 'var(--blue)', 'stroke-width': 2, 'stroke-dasharray': '4 3'}));
+  return svg;
+}
+const pct = v => v == null ? '–' : el('div', {style: 'display:flex;gap:6px;align-items:center'}, el('div', {class: 'bar'}, el('i', {style: `width:${Math.min(100, v)}%`})), Math.round(v) + '%');
+function clients() {
+  if (!S || !S.clients) return; const q = $('find').value.toLowerCase(), k = $('kind').value;
+  const list = S.clients.filter(c => (!k || c.type === k) && (!q || (c.name + ' ' + c.ip).toLowerCase().includes(q)));
+  $('clCount').textContent = `${list.length} of ${S.clients.length}`;
+  $('cls').replaceChildren(...list.map(c => el('tr', {}, el('td', {}, c.name), el('td', {}, c.ip), el('td', {}, el('code', {}, c.mac)), el('td', {}, c.type), el('td', {}, c.since))));
+}
+function render(s) {
+  S = s;
+  if (!s.configured) { $('setup').hidden = false; $('live').hidden = true; $('openUi').hidden = true; if (s.gateway && !FP) $('host').value = s.gateway; $('sub').textContent = 'Router · not connected'; return; }
+  $('setup').hidden = true; $('live').hidden = false; $('openUi').hidden = false; $('openUi').href = 'https://' + s.host + '/';
+  $('sub').textContent = `UniFi ${s.site || ''} at ${s.host}${s.app ? ' · Network ' + s.app : ''} · updated ${s.checked}`;
+  $('pin').textContent = 'Pinned certificate: ' + s.fingerprint.slice(0, 23) + '…';
+  $('err').replaceChildren(...(s.ok === false ? [el('div', {class: 'note bad'}, s.error)] : []));
+  if (!s.ok) return;
+  const c = s.counts;
+  $('tiles').replaceChildren(...[[c.clients, 'connected now'], [c.wired, 'wired'], [c.wireless, 'wireless'], [c.devices, 'UniFi devices'], [c.offline_devices, 'devices offline']]
+    .map(([v, l]) => el('div', {class: 'tile'}, el('b', {}, v), el('span', {}, l))));
+  for (const st of s.stats) { (HIST[st.name] = HIST[st.name] || []).push([st.tx_mbps, st.rx_mbps]); if (HIST[st.name].length > 60) HIST[st.name].shift(); }
+  const byName = Object.fromEntries(s.stats.map(x => [x.name, x]));
+  $('devs').replaceChildren(...s.devices.map(d => { const st = byName[d.name] || {};
+    return el('tr', {}, el('td', {}, el('b', {}, d.name), el('div', {class: 'sub'}, `${d.model}${d.ip ? ' · ' + d.ip : ''}${d.firmware ? ' · firmware ' + d.firmware : ''}`)),
+      el('td', {}, el('span', {class: 'chip ' + (/online|connected/i.test(d.state) ? 'on' : 'off')}, d.state || '?'), d.update ? el('div', {style: 'margin-top:4px'}, el('span', {class: 'chip upd'}, 'Update available')) : null),
+      el('td', {}, pct(st.cpu)), el('td', {}, pct(st.mem)), el('td', {}, st.tx_mbps != null ? `${st.tx_mbps} / ${st.rx_mbps} Mbit/s` : '–'),
+      el('td', {}, spark(HIST[d.name] || [])), el('td', {}, st.uptime_h != null ? (st.uptime_h >= 48 ? Math.round(st.uptime_h / 24) + ' days' : st.uptime_h + ' h') : '–')); }));
+  clients();
+}
+function load() { return fetch('/api/unifi', {headers: H}).then(r => r.json()).then(render).catch(() => { $('sub').textContent = 'Lost connection to DeezAI'; }); }
+load(); setInterval(() => { if (!document.hidden && S && S.configured) load(); }, 20000);
+</script>
+</body>
+</html>
