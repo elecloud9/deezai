@@ -151,6 +151,8 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-128 | Cookies in folders | On request, list browser cookies (Chrome, Edge, Brave, Vivaldi, Opera, Chromium, Firefox) sorted into folders: tracking and advertising, analytics, sign-in, consent and preferences, other; per site with expiry and last use. Names and dates only, never values; on this computer only; nothing is changed. | Should | Desktop | Done |
 | FR-129 | Site and app permissions | Show which sites may use camera, microphone, location, notifications and devices in each browser, and on Windows which apps may use camera, microphone and location and when they last did. | Should | Desktop | Done |
 | FR-130 | Permissions log | Record every permission given to DeezAI and every withdrawal, with time and scope; show which standing permissions are still on. | Must | All | Done |
+| FR-131 | Vagrant explained | In the CTF corner, explain Vagrant (box, provider, Vagrantfile, provisioning), the commands for a CTF VM's life, and how to start. | Could | Desktop | Done |
+| FR-132 | Learn to code with the VS Code agent | On the code editors page, explain Ask and Agent modes, the free plan, tutor prompts, and the extension to add for each language (Python, HTML/CSS, JavaScript, Bash, C#, C/C++, Java, Go, Rust). | Could | All | Done |
 
 ### A.2 Non-functional requirements
 
@@ -316,4 +318,4 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | Cryptography and quantum | FR-106 to FR-109 | cryptocheck.py, web/crypto.html | Covered; FR-109 planned |
 | Editors, agent managers, servers | FR-110 to FR-114 | editors.py, servers.py, signatures.py, web/code.html, web/stats.html | Covered; cloud feeds untested from the build sandbox; FR-114 planned |
 | Notes and personal data | FR-115 to FR-117 | notes.py, web/notes.html | Covered |
-| Cube, CTF corner and awareness | FR-118 to FR-130 | tally.py, ctf.py, cookies.py, perms.py, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/ | Covered |
+| Cube, CTF corner and awareness | FR-118 to FR-132 | tally.py, ctf.py, cookies.py, perms.py, web/code.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/ | Covered |

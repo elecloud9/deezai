@@ -34,6 +34,9 @@ h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}.sub{font-size:13px;
 .mg{border-top:1px solid var(--line2);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}
 .mg .m{font-size:13.5px;line-height:1.55;color:var(--ink2)}.mg .w{font-size:13px;line-height:1.5;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--amb-t)}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.learn{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.lcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.lcard b{display:block;margin-bottom:4px}.lcard p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.5}.lcard code{display:block;font-size:12.5px;line-height:1.5;color:var(--ink2);white-space:normal}
+.lt{width:100%;border-collapse:collapse;font-size:13.5px}.lt th{text-align:left;color:var(--quiet);font-weight:500;padding:6px}.lt td{padding:7px 6px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -49,6 +52,42 @@ h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}.sub{font-size:13px;
   <p class="lead" style="margin-top:8px">Editors found on this computer come first. AI-first editors have an agent that can change files and run commands, so they are worth knowing about. "Open" buttons ask your browser for permission first.</p>
   <div class="filters" role="group" aria-label="Show editor types" id="filters"></div>
   <div class="grid" id="eds"><div class="sub">Looking…</div></div>
+</section>
+
+<section class="card" aria-labelledby="h-learn">
+  <h2 id="h-learn">Learn to code with the agent in VS Code</h2>
+  <p class="lead">VS Code has an AI helper built in (GitHub Copilot Chat). It is a good personal tutor for learning a new language such as Python, CSS, Bash or C#: it explains code line by line, sets you exercises and checks your answers. There is a free plan with a monthly limit, and verified students can get the full version free through the GitHub Student Developer Pack.</p>
+  <div class="grid learn">
+    <div class="lcard"><b>Ask mode: for learning</b><p>Only answers and explains. Nothing in your files changes. Best while you are learning, because you still type the code yourself.</p></div>
+    <div class="lcard"><b>Agent mode: for building</b><p>Creates and edits files and can run commands. It shows each change and asks before running commands: read them before you allow them.</p></div>
+    <div class="lcard"><b>Getting it</b><p>Open VS Code, open the Chat view (View menu → Chat), and sign in with a GitHub account when asked. Pick Ask or Agent in the chat box.</p></div>
+  </div>
+  <h3 style="margin:16px 0 6px;font-size:15px">Tutor prompts that work well</h3>
+  <div class="grid learn">
+    <div class="lcard"><b>Step by step</b><code>Teach me Python from scratch. One small idea at a time, then give me an exercise and wait for my answer. Don't write the solution for me.</code></div>
+    <div class="lcard"><b>Explain this</b><code>Explain this Bash script line by line in plain English, and tell me what could go wrong if I run it.</code></div>
+    <div class="lcard"><b>Check my work</b><code>Here is my CSS. Don't rewrite it: point out what is wrong and give me a hint so I can fix it myself.</code></div>
+    <div class="lcard"><b>Mini project</b><code>Plan a beginner C# console project in 5 steps. Explain step 1, then stop until I say next.</code></div>
+  </div>
+  <h3 style="margin:16px 0 6px;font-size:15px">Add the right extension for each language</h3>
+  <table class="lt">
+    <tr><th>Language</th><th>Extension (from the Extensions panel)</th><th>What it adds</th></tr>
+    <tr><td>Python</td><td>Python (Microsoft)</td><td>Run and debug, error hints, notebooks</td></tr>
+    <tr><td>HTML and CSS</td><td>Built in, plus Live Preview (Microsoft)</td><td>See the page update as you type</td></tr>
+    <tr><td>JavaScript / TypeScript</td><td>Built in</td><td>Run with Node.js, debugging</td></tr>
+    <tr><td>Bash / shell</td><td>ShellCheck, Bash IDE</td><td>Warns about common script mistakes</td></tr>
+    <tr><td>C#</td><td>C# Dev Kit (Microsoft)</td><td>Projects, run and debug, tests</td></tr>
+    <tr><td>C / C++</td><td>C/C++ (Microsoft)</td><td>Compile and debug</td></tr>
+    <tr><td>Java</td><td>Extension Pack for Java (Microsoft)</td><td>Run, debug, Maven/Gradle</td></tr>
+    <tr><td>Go / Rust</td><td>Go (Go team) / rust-analyzer</td><td>Run, debug, error hints</td></tr>
+  </table>
+  <p class="sub" style="margin-top:10px">Other AI agent extensions work in VS Code too (for example Claude Code, Gemini Code Assist and Continue). Whichever you use: never paste passwords or keys into the chat, and check what an agent wants to run before you allow it. DeezAI lists AI extensions it finds under each editor above.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+    <a class="btn" href="https://code.visualstudio.com/docs/agents/agents-tutorial" target="_blank" rel="noopener noreferrer">VS Code agent tutorial ↗</a>
+    <a class="btn" href="https://code.visualstudio.com/learn" target="_blank" rel="noopener noreferrer">VS Code Learn courses ↗</a>
+    <a class="btn" href="https://code.visualstudio.com/docs/copilot/getting-started" target="_blank" rel="noopener noreferrer">Set up Copilot (free plan) ↗</a>
+    <a class="btn" href="https://learn.microsoft.com/training/modules/github-copilot-agent-mode" target="_blank" rel="noopener noreferrer">Microsoft Learn: agent mode ↗</a>
+  </div>
 </section>
 
 <section class="card" aria-labelledby="h-web">
