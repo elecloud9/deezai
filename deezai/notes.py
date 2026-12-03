@@ -15,6 +15,7 @@ from . import core
 MAX_NOTE = 200_000          # characters per note
 MAX_NOTES = 300
 MAX_TITLE = 120
+_last_copy = None
 
 
 def _path():
@@ -64,9 +65,11 @@ def open_in_system_editor(note_id):
     note = next((n for n in load()["notes"] if n.get("id") == note_id), None)
     if not note:
         return {"ok": False, "error": "Note not found."}
-    folder = os.path.join(tempfile.gettempdir(), f"deezai-notes-{os.getuid() if hasattr(os, 'getuid') else 'u'}")
-    shutil.rmtree(folder, ignore_errors=True)
-    core.private_dir(folder)
+    global _last_copy
+    if _last_copy:
+        shutil.rmtree(_last_copy, ignore_errors=True)          # remove the previous plain-text copy
+    folder = tempfile.mkdtemp(prefix="deezai-note-")            # random name, private (0700), owned by this user
+    _last_copy = folder
     safe = "".join(c for c in note["title"] if c.isalnum() or c in " -_")[:60].strip() or "note"
     path = os.path.join(folder, safe + ".txt")
     with core.private_open(path) as f:
@@ -84,4 +87,4 @@ def open_in_system_editor(note_id):
             subprocess.Popen([opener, path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError as e:
         return {"ok": False, "error": e.strerror or "Could not open the editor."}
-    return {"ok": True, "path": path, "note": "This copy is not encrypted. It is deleted the next time you open a note this way."}
+    return {"ok": True, "path": path, "note": "This copy is not encrypted. It is deleted the next time you open a note this way, or when your computer clears its temporary files."}

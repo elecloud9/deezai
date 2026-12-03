@@ -944,6 +944,7 @@ function setProg(f) { const pc = Math.round(f * 100); $('progF').style.width = p
 function finishProg() { clearInterval(progPoll); setProg(1); $('prog').classList.add('done'); if (!/Finished|Stopped/.test($('progL').textContent)) $('progL').textContent = 'Finished';
   progress.hide = setTimeout(() => { $('prog').hidden = true; }, 2500); }
 
+if (K) document.querySelectorAll('a.pagelink').forEach(a => { const u = new URL(a.getAttribute('href'), location.origin); u.searchParams.set('k', K); a.setAttribute('href', u.pathname + u.search + u.hash); });
 // ---- Side menu: stays on screen, splits into numbered pages when it is taller than the window ----
 (function () {
   const box = $('navlinks'), pager = $('navpager'), links = [...box.querySelectorAll('a')];

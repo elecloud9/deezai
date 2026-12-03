@@ -139,7 +139,11 @@ def check_updates():
     d = info()
     res = {"info": d, "checked": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "updates": [], "how": d.get("updates_via")}
     if platform.system() == "Linux" and shutil.which("fwupdmgr"):
-        _run(["fwupdmgr", "refresh", "--force", "--no-reboot-check"], 60)   # fetch LVFS metadata (no install)
+        from . import core as _core
+        if _core.ONLINE:
+            _run(["fwupdmgr", "refresh", "--force", "--no-reboot-check"], 60)   # fetch LVFS metadata (no install)
+        else:
+            res["offline"] = "Online lookups are off, so this uses the firmware list fwupd already has. Switch them on for the newest list."
         code, out, err = _run(["fwupdmgr", "get-updates", "--json", "--no-reboot-check"], 60)
         try:
             data = json.loads(out) if out.strip() else {}
@@ -154,7 +158,7 @@ def check_updates():
             msg = (err or out).strip().splitlines()[-1:] or [""]
             res["note"] = "fwupd: " + (msg[0][:200] or "no answer") if "No updatable devices" not in (err + out) else "fwupd found no devices it can update on this computer."
         elif not res["updates"]:
-            res["note"] = "fwupd: no firmware updates are offered for this computer right now."
+            res["note"] = "fwupd: no firmware updates are offered for this computer right now." + (" " + res["offline"] if res.get("offline") else "")
     elif platform.system() == "Linux":
         res["note"] = "fwupd is not installed. Install it with:  sudo apt install fwupd   then check again. Or use the maker's support page."
     else:

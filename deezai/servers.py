@@ -146,7 +146,13 @@ def check_one(s):
     return res
 
 
-def check_all():
+_last_all = {"t": 0}
+
+
+def check_all(manual=False):
+    if manual and time.time() - _last_all["t"] < 20:      # a pressed button cannot keep the computer busy
+        return
+    _last_all["t"] = time.time()
     for s in load()["servers"]:
         check_one(s)
 

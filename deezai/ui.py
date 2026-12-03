@@ -415,8 +415,9 @@ def serve(aw, host="127.0.0.1", port=8765):
                     b = json.loads(self.rfile.read(n) or b"{}")
                 except ValueError:
                     b = {}
-                if not isinstance(b, dict):
-                    b = {}
+                if not isinstance(b, dict) or not ({"title", "text"} & set(b)):
+                    self._ok(json.dumps({"ok": False, "error": "Nothing to save."}))
+                    return
                 self._ok(json.dumps(notes.save(str(b.get("id") or "")[:32], b.get("title"), b.get("text"))))
                 return
             if urlparse(self.path).path == "/api/aicontent-text":      # pasted text (up to 2 MB)
@@ -479,7 +480,7 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok(json.dumps(servers.remove_server(str(b.get("id") or "")[:20])))
             elif path == "/api/servers-check":
                 from . import servers
-                servers.check_all()
+                servers.check_all(manual=True)
                 self._ok(json.dumps(servers.report()))
             elif path == "/api/cloud-refresh":
                 from . import servers
