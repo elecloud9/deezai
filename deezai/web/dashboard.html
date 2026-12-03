@@ -156,7 +156,8 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 #dial .hub2 img{width:100%;height:100%;object-fit:cover}
 #dial .hub2 b{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:700 11px Inter,system-ui;color:#fff;text-shadow:0 1px 3px #000}
 #dial .stop{position:absolute;width:30px;height:7px;border-radius:4px;background:linear-gradient(#eef2f3,#9aa6aa);box-shadow:0 1px 3px rgba(0,0,0,.45);transform-origin:0 50%}
-#dial .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 40px;text-align:center;font:600 12px Inter,system-ui;color:#fff}
+#dial .none{position:absolute;left:18%;right:18%;top:66%;display:flex;align-items:center;justify-content:center;text-align:center;font:600 11.5px/1.3 Inter,system-ui;color:#DDEFF1}
+#dial .hole.cloud{border-style:dashed;background:rgba(20,40,90,.85)}
 #dial.min .face2,#dial.min .dgrip{display:none}
 #dial .legend{display:flex;justify-content:center;gap:10px;margin-top:6px;font:600 11px Inter,system-ui;color:var(--ink2)}
 #dial .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
@@ -554,7 +555,7 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div id="prog" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Check progress"><div class="pt"><span id="progT">Spot check</span><span id="progP">0%</span></div><div class="pl" id="progL"></div><div class="ptrack"><div class="pfill" id="progF"></div></div></div>
-<div id="dial" aria-label="AI on this device"><div class="dhead"><button class="dgrip" id="dialGrip" aria-label="AI on this device dial. Drag it, or use the arrow keys to move it. Home puts it back."><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>AI on this device</button><button class="dmin" id="dialMin" aria-label="Shrink the dial" aria-expanded="true">–</button></div><div class="face2" id="dialFace"><div class="rotor" id="dialRotor"></div><div class="hub2"><img id="dialOrb" alt=""><b id="dialN"></b></div><span class="stop" aria-hidden="true"></span></div><div class="legend" aria-hidden="true"><span><i style="background:#3FB4C2"></i>Active</span><span><i style="background:#8F94E0"></i>Sleeping</span><span><i style="background:#6FA8D6"></i>Stasis</span><span><i style="background:#9AA6A5"></i>Installed</span></div></div>
+<div id="dial" aria-label="AI on this device"><div class="dhead"><button class="dgrip" id="dialGrip" aria-label="AI on this device dial. Drag it, or use the arrow keys to move it. Home puts it back."><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>AI on this device</button><button class="dmin" id="dialMin" aria-label="Shrink the dial" aria-expanded="true">–</button></div><div class="face2" id="dialFace"><div class="rotor" id="dialRotor"></div><div class="hub2"><img id="dialOrb" alt=""><b id="dialN"></b></div><span class="stop" aria-hidden="true"></span></div><div class="legend" aria-hidden="true"><span><i style="background:#3FB4C2"></i>Active</span><span><i style="background:#8F94E0"></i>Sleeping</span><span><i style="background:#6FA8D6"></i>Stasis</span><span><i style="background:#9AA6A5"></i>Installed</span><span><i style="background:transparent;border:1.5px dashed #8FB4FF"></i>Cloud</span></div></div>
 <div class="dock" id="dock" role="navigation" aria-label="Installed AI agents"></div>
 <div class="dockpop" id="dockpop" role="dialog" aria-label="Agent details" hidden></div>
 
@@ -1145,6 +1146,7 @@ function renderDock(s) {
   const byName = {};
   for (const a of s.installed) byName[a.name] = {name: a.name, kind: a.kind, state: a.serving ? 'sleeping' : 'installed', where: a.where, serving: a.serving};
   for (const a of s.agents) byName[a.name] = Object.assign(byName[a.name] || {}, a);
+  for (const a of (s.connected || [])) byName[a.name] = Object.assign(byName[a.name] || {}, a);
   const list = Object.values(byName).sort((x, y) => (ORDER[x.state] ?? 9) - (ORDER[y.state] ?? 9) || x.name.localeCompare(y.name));
   const sig = JSON.stringify(list.map(a => [a.name, a.state, a.choice, (a.serving || []).length]));
   if (sig === renderDock.sig) return; renderDock.sig = sig;
@@ -1154,11 +1156,11 @@ function renderDock(s) {
   $('dialRotor').replaceChildren(...(n ? shown.map((a, i) => {
     const t = (95 - i * step) * Math.PI / 180, ring = DIAL_RING[a.state] || DIAL_RING.installed, word = (STATE_STYLE[a.state] || STATE_STYLE.installed)[2];
     const scale = ($('dialFace').offsetWidth || 272) / 272;
-    return el('button', {class: 'hole' + (a.state === 'active' ? ' active' : ''), 'aria-label': `${a.name}: ${word}`, title: `${a.name}: ${word}`,
+    return el('button', {class: 'hole' + (a.state === 'active' ? ' active' : '') + (a.kind === 'cloud-helper' ? ' cloud' : ''), 'aria-label': `${a.name}: ${word}`, title: `${a.name}: ${word}`,
       style: `left:${(C + R * Math.sin(t)) * scale}px;top:${(C - R * Math.cos(t)) * scale}px;border-color:${ring}`,
       onclick: e => { e.stopPropagation(); openPop(a); }}, (() => { const nm = dialName(a.name), lw = Math.max(...nm.split(/\s+/).map(w => w.length));
       return el('span', {style: `font-size:${Math.max(7, Math.min(9.5, 46 / (lw * 0.66))).toFixed(1)}px`}, nm); })()); })
-    : [el('div', {class: 'none'}, 'No AI apps found on this device yet')]));
+    : [el('div', {class: 'none'}, 'No AI programs or AI in use yet')]));
   if (n > 10) $('dialN').textContent = `${n} AI · 10 shown`;
 }
 function openPop(a) {

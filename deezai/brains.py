@@ -191,6 +191,7 @@ def disk():
         except OSError:
             pass
     return {"path": path, "exists": exists, "free": u.free, "total": u.total, "models_use": used}
+LAST_ANSWER = {}          # provider -> time it last answered, for the dial
 PULL = {"model": None, "status": "", "done": 0, "total": 0, "error": None, "finished": True}
 
 
@@ -360,7 +361,28 @@ def _ask_one(s, pid, model, consent, prompt, system):
         where = "is it running?" if p["where"] == "local" else "check the internet connection."
         return None, who, f"Could not reach {p['name']} ({type(e).__name__}); {where} Built-in answer instead."
     ans = (ans or "").strip()[:4000]
+    if ans:
+        LAST_ANSWER[pid] = time.time()
     from .helper import HELPER_TOKENS
     HELPER_TOKENS["prompt"] += len(prompt) // 4
     HELPER_TOKENS["answer"] += len(ans) // 4
     return (ans or None), who, None
+
+
+def in_use():
+    """The helper's chosen AI (and backup), as entries for the AI-on-this-device dial."""
+    s = settings()
+    out = []
+    for role, pid, model in (("helper", s["provider"], s["model"]), ("backup", (s.get("backup") or {}).get("provider"), (s.get("backup") or {}).get("model"))):
+        if not pid or pid == "builtin" or pid not in PROVIDERS:
+            continue
+        p = PROVIDERS[pid]
+        if p["where"] == "local":          # local servers already appear on the dial as programs
+            continue
+        recent = time.time() - LAST_ANSWER.get(pid, 0) < 120
+        out.append({"name": f"{p['name']} (DeezAI {'helper' if role == 'helper' else 'backup helper'})", "kind": "cloud-helper",
+                    "state": "active" if recent else "sleeping", "where": f"Cloud · model {model or p.get('model', '')} · asked only when you use Ask the helper"
+                    + ("" if core.ONLINE else " · online lookups are off, so it is not being asked"),
+                    "explain": f"The AI that answers DeezAI's helper questions. It runs on {p['name'].split(' (')[0]}'s servers, not on this computer. "
+                               "Only what is listed in the helper's brain card is sent."})
+    return out
