@@ -57,18 +57,31 @@ details.sum summary:focus-visible{outline:2px solid var(--teal);outline-offset:2
 .aichip{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;border-radius:999px;vertical-align:middle;font:800 10.5px/1 Inter,system-ui;letter-spacing:.08em;color:#FECC02;background:#0B0C0E;box-shadow:0 0 0 1px #3A3F47}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:560px}
 dialog::backdrop{background:rgba(0,0,0,.55)}
+a.homebtn{color:#3A1E08!important;font-weight:700;border:2px solid #E8A23A!important;border-radius:12px 12px 12px 4px!important;
+  background:linear-gradient(135deg,#FFE7C2,#F9C97A 55%,#EFA25A)!important;box-shadow:0 4px 14px #E8A23A77,0 0 20px #FFC97A55}
+a.homebtn:hover,a.homebtn:focus-visible{box-shadow:0 6px 20px #E8A23AAA,0 0 28px #FFC97A88}
+[data-theme=dark] a.homebtn{color:#FFF4E2!important;background:linear-gradient(135deg,#7A3A14,#A9561F 55%,#C8742A)!important}
+#lock{position:relative;padding:34px 30px 28px;border-radius:6px;background:linear-gradient(160deg,#0B0F14,#151C26 60%,#1E2733);
+  border:1px solid #B3121E;box-shadow:0 0 0 1px #000 inset,0 10px 40px #B3121E44,0 0 60px #FF2B3A22;color:#E8EDF2}
+#lock::before{content:'';position:absolute;left:0;right:0;top:0;height:8px;border-radius:6px 6px 0 0;background:repeating-linear-gradient(135deg,#E0A100 0 9px,#0B0F14 9px 18px)}
+#lock h1{letter-spacing:.16em;text-transform:uppercase;font-size:22px;color:#E8EDF2}
+#lock .sub{color:#9AA7B4}
+#lock input{background:#06090D!important;border:1px solid #3A4654!important;color:#E8EDF2!important;letter-spacing:.2em}
+#lock input:focus{border-color:#FF4655!important;outline:2px solid #B3121E66}
+#lock button{background:linear-gradient(180deg,#B3121E,#7E0C15)!important;color:#fff!important;border:1px solid #FF4655!important;letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:0 4px 16px #B3121E66}
 </style>
 </head>
 <body>
 <div class="lock" id="lock">
-  <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#3FB4C2" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+  <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#FF4655" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
   <h1 style="margin-top:10px">Security lab</h1>
   <p class="sub" id="lockMsg">Security tools, CVE watch and agency resources, kept apart from the everyday dashboard.</p>
   <form id="lockForm"><label for="code" style="position:absolute;left:-9999px">Passcode</label>
     <input id="code" type="password" autocomplete="current-password" placeholder="Passcode">
     <button class="btn p" style="width:100%">Unlock</button></form>
   <p class="sub" id="lockErr" role="alert"></p>
-  <p class="sub"><a href="/">Back to the dashboard</a></p>
+  <p class="sub"><a href="/" class="homebtn" style="display:inline-block;padding:8px 14px;text-decoration:none">⌂ Back to the dashboard</a></p>
 </div>
 
 <div class="shell" id="lab" hidden>
@@ -87,12 +100,12 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <a class="kk" href="/router">Router, provider &amp; VPN</a><a class="kk" href="/secmine">Security analytics</a><a class="kk" href="/notes">Safe paste</a></nav></div>
   <div class="box"><div class="row2"><span>Online lookups</span><b id="sideOnline">…</b></div><div class="row2"><span>Security tools running</span><b id="sideTools">…</b></div><div class="row2"><span>CVE list checked</span><b id="sideCve">…</b></div></div>
   <button class="hack" id="hackBtn">Think you've been hacked?</button>
-  <a class="btn kk" href="/" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">← Dashboard</a>
+  <a class="btn kk homebtn" href="/" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">⌂ Dashboard</a>
 </aside>
 <div class="wrap">
   <header>
     <div><div class="sub">DeezAI</div><h1>Security lab</h1></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="toCtf" href="/ctf" style="display:inline-flex;align-items:center;text-decoration:none">CTF corner &amp; Kali</a><a class="btn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">Dashboard</a><button class="btn" id="lockBtn">Lock</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="toCtf" href="/ctf" style="display:inline-flex;align-items:center;text-decoration:none">CTF corner &amp; Kali</a><a class="btn homebtn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">⌂ Dashboard</a><button class="btn" id="lockBtn">Lock</button></div>
   </header>
 
   <section class="card" id="secmine"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Security analytics: data mining for cyber security</h2><a class="btn p kk2" href="/secmine" style="text-decoration:none;display:inline-flex;align-items:center">Open Security analytics →</a></div>
