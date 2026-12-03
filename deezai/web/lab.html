@@ -1,0 +1,281 @@
+<!doctype html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Data lab</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
+--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA;--red:#A3352A;--red-t:#FBE7E4;
+--obsidian:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23050607'/%3E%3Cstop offset='.45' stop-color='%231D2027'/%3E%3Cstop offset='.7' stop-color='%2308090B'/%3E%3Cstop offset='1' stop-color='%2317191E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='160' fill='url(%23g)'/%3E%3Ccircle cx='72.4' cy='89.6' r='1.0' fill='%23FFF2A8' fill-opacity='0.7'/%3E%3Ccircle cx='29.5' cy='81.9' r='1.5' fill='%23C99A00' fill-opacity='0.7'/%3E%3Ccircle cx='15.1' cy='48.5' r='0.6' fill='%23C99A00' fill-opacity='0.55'/%3E%3Ccircle cx='95.3' cy='63.4' r='1.0' fill='%23C99A00' fill-opacity='0.7'/%3E%3Ccircle cx='99.7' cy='133.1' r='0.6' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='30.4' cy='38.7' r='0.6' fill='%23FFF2A8' fill-opacity='0.85'/%3E%3Ccircle cx='70.5' cy='134.8' r='1.2' fill='%23FFE066' fill-opacity='0.85'/%3E%3Ccircle cx='80.0' cy='106.0' r='1.0' fill='%23E0AE00' fill-opacity='1'/%3E%3Ccircle cx='159.6' cy='159.3' r='0.6' fill='%23E0AE00' fill-opacity='0.85'/%3E%3Ccircle cx='121.3' cy='82.1' r='0.6' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='64.1' cy='135.5' r='1.0' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='135.6' cy='0.1' r='0.8' fill='%23FECC02' fill-opacity='1'/%3E%3Ccircle cx='60.1' cy='113.4' r='1.0' fill='%23FECC02' fill-opacity='0.7'/%3E%3Ccircle cx='124.6' cy='43.2' r='0.6' fill='%23E0AE00' fill-opacity='0.85'/%3E%3Ccircle cx='2.4' cy='65.6' r='0.6' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='113.1' cy='1.8' r='1.0' fill='%23FFF2A8' fill-opacity='0.7'/%3E%3Ccircle cx='109.1' cy='30.1' r='1.2' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='67.1' cy='61.4' r='1.0' fill='%23FFF2A8' fill-opacity='0.7'/%3E%3Ccircle cx='0.1' cy='138.3' r='1.2' fill='%23E0AE00' fill-opacity='0.55'/%3E%3Ccircle cx='33.7' cy='63.1' r='1.2' fill='%23C99A00' fill-opacity='0.55'/%3E%3Ccircle cx='6.7' cy='23.4' r='1.0' fill='%23E0AE00' fill-opacity='0.55'/%3E%3Ccircle cx='123.6' cy='52.6' r='0.9' fill='%23FFF2A8' fill-opacity='0.55'/%3E%3Ccircle cx='11.9' cy='33.4' r='1.5' fill='%23FFE066' fill-opacity='0.55'/%3E%3Ccircle cx='96.2' cy='59.5' r='1.0' fill='%23FFE066' fill-opacity='1'/%3E%3Ccircle cx='133.2' cy='21.7' r='1.0' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='49.7' cy='36.5' r='1.2' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='25.4' cy='100.6' r='1.2' fill='%23FFE066' fill-opacity='1'/%3E%3Ccircle cx='141.2' cy='96.6' r='1.0' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='17.4' cy='82.0' r='0.9' fill='%23FFE066' fill-opacity='1'/%3E%3Ccircle cx='41.1' cy='131.8' r='1.2' fill='%23FFF2A8' fill-opacity='0.85'/%3E%3Ccircle cx='83.2' cy='148.7' r='0.6' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='76.7' cy='104.6' r='1.2' fill='%23C99A00' fill-opacity='0.55'/%3E%3Ccircle cx='44.8' cy='146.8' r='0.8' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='43.1' cy='71.3' r='0.6' fill='%23FECC02' fill-opacity='0.7'/%3E%3Ccircle cx='45.1' cy='85.0' r='0.8' fill='%23FECC02' fill-opacity='0.85'/%3E%3Ccircle cx='22.1' cy='72.1' r='0.9' fill='%23C99A00' fill-opacity='0.7'/%3E%3Ccircle cx='94.4' cy='147.8' r='1.0' fill='%23E0AE00' fill-opacity='0.85'/%3E%3Ccircle cx='154.0' cy='3.4' r='1.5' fill='%23FECC02' fill-opacity='1'/%3E%3Ccircle cx='10.8' cy='49.8' r='0.8' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='72.5' cy='58.8' r='0.6' fill='%23FFE066' fill-opacity='0.85'/%3E%3Ccircle cx='56.3' cy='109.6' r='0.6' fill='%23FFF2A8' fill-opacity='0.55'/%3E%3Ccircle cx='138.2' cy='91.6' r='1.2' fill='%23FFF2A8' fill-opacity='1'/%3E%3Ccircle cx='93.2' cy='97.4' r='0.6' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='158.9' cy='140.8' r='1.5' fill='%23E0AE00' fill-opacity='1'/%3E%3Ccircle cx='149.5' cy='111.1' r='1.0' fill='%23FFF2A8' fill-opacity='1'/%3E%3Ccircle cx='134.1' cy='13.4' r='1.2' fill='%23FECC02' fill-opacity='0.85'/%3E%3Ccircle cx='96.2' cy='77.0' r='0.8' fill='%23FECC02' fill-opacity='1'/%3E%3Ccircle cx='124.8' cy='105.6' r='1.0' fill='%23E0AE00' fill-opacity='0.55'/%3E%3Ccircle cx='58.9' cy='22.9' r='1.2' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='120.6' cy='54.8' r='1.0' fill='%23FFF2A8' fill-opacity='0.7'/%3E%3Ccircle cx='52.3' cy='106.5' r='0.8' fill='%23FFF2A8' fill-opacity='0.7'/%3E%3Ccircle cx='140.8' cy='61.5' r='1.2' fill='%23E0AE00' fill-opacity='0.7'/%3E%3Ccircle cx='21.8' cy='79.4' r='0.6' fill='%23FECC02' fill-opacity='0.85'/%3E%3Ccircle cx='131.5' cy='18.1' r='1.0' fill='%23E0AE00' fill-opacity='0.7'/%3E%3Ccircle cx='132.9' cy='61.2' r='1.2' fill='%23FFF2A8' fill-opacity='0.85'/%3E%3Ccircle cx='114.6' cy='134.7' r='1.2' fill='%23FFF2A8' fill-opacity='0.85'/%3E%3Ccircle cx='11.9' cy='5.0' r='1.2' fill='%23FECC02' fill-opacity='0.85'/%3E%3Ccircle cx='91.3' cy='49.4' r='1.2' fill='%23FECC02' fill-opacity='0.7'/%3E%3Ccircle cx='64.8' cy='30.4' r='0.9' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='127.5' cy='157.4' r='0.6' fill='%23FFF2A8' fill-opacity='0.55'/%3E%3Ccircle cx='100.8' cy='104.8' r='0.9' fill='%23FECC02' fill-opacity='0.7'/%3E%3Ccircle cx='31.9' cy='76.0' r='0.8' fill='%23FECC02' fill-opacity='1'/%3E%3Ccircle cx='85.6' cy='5.8' r='0.8' fill='%23E0AE00' fill-opacity='0.85'/%3E%3Ccircle cx='86.4' cy='151.5' r='1.2' fill='%23C99A00' fill-opacity='0.7'/%3E%3Ccircle cx='63.0' cy='126.7' r='0.8' fill='%23FECC02' fill-opacity='1'/%3E%3Ccircle cx='149.2' cy='115.6' r='0.8' fill='%23FFF2A8' fill-opacity='1'/%3E%3Ccircle cx='31.5' cy='142.0' r='0.6' fill='%23FFF2A8' fill-opacity='0.85'/%3E%3Ccircle cx='74.2' cy='104.2' r='0.8' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='34.1' cy='144.0' r='0.6' fill='%23E0AE00' fill-opacity='0.85'/%3E%3Ccircle cx='41.9' cy='114.9' r='0.6' fill='%23E0AE00' fill-opacity='0.55'/%3E%3C/svg%3E") 0 0/160px 160px;
+--c0:#16606B;--c1:#D08A1E;--c2:#3B6FD8;--c3:#B23A48;--c4:#6B4FB8;--c5:#2E8B57;--c6:#8C6D3F;--c7:#C2509B;--c8:#4A7A8C;--c9:#7A7F2A}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;
+--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;--red:#F0857A;--red-t:#3A1F1C;color-scheme:dark;
+--c0:#3FB4C2;--c1:#F2B45C;--c2:#7FA6F5;--c3:#F0857A;--c4:#A994F0;--c5:#7FD1A8;--c6:#D3B07C;--c7:#EB8FCB;--c8:#8FC3D3;--c9:#C9CF6A}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+a{color:var(--teal)}button,select,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 22px 80px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}h3{margin:16px 0 6px;font-size:15px}.sub{font-size:13px;color:var(--quiet)}
+.lead{font-size:15px;color:var(--ink2);margin:0 0 14px;max-width:62em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+.card.ai{position:relative;border-color:transparent}.card.ai::before{content:'';position:absolute;inset:-1px;padding:5px;border-radius:inherit;background:var(--obsidian);pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}[data-theme=dark] .card.ai{box-shadow:0 0 0 1px #3A3F47}
+.aichip{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;border-radius:999px;vertical-align:middle;font:800 10.5px/1 Inter,system-ui;letter-spacing:.08em;color:#FECC02;background:var(--obsidian);box-shadow:0 0 0 1px #3A3F47}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}[data-theme=dark] .btn.p{color:#06242A}.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,input[type=number],textarea{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px;height:38px}
+textarea{width:100%;height:120px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px;white-space:nowrap}
+td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:12px}
+.scroll table td,.scroll table th{white-space:nowrap;font-size:12.5px}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;margin:2px 4px 2px 0;background:var(--line2);color:var(--ink2);white-space:nowrap}
+.chip.s{background:var(--amb-t);color:var(--amb)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.set{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;background:var(--panel)}
+.set[aria-pressed=true]{border:2px solid var(--teal);padding:11px}
+.set b{display:block}.set span{font-size:12.5px;color:var(--ink2)}
+.step{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.step > h3{margin-top:0}.step > h3 .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font-size:12.5px;margin-right:8px}
+[data-theme=dark] .step > h3 .num{color:#06242A}
+.cols{display:flex;flex-wrap:wrap;gap:6px}.cols label{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.cols label:has(input:checked){border-color:var(--teal);background:var(--teal-t)}
+.cols .t{font-size:11px;color:var(--quiet)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.metric{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.metric b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.metric span{font-size:12.5px;color:var(--ink2)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.chart{border:1px solid var(--line);border-radius:12px;padding:10px}.chart svg{width:100%;height:auto;display:block}
+.chart .ax{stroke:var(--line);stroke-width:1}.chart text{fill:var(--quiet);font-size:11px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto;font-size:12.5px;max-height:360px}
+.note{border-left:4px solid var(--teal);background:var(--teal-t);padding:8px 12px;border-radius:6px;font-size:13.5px;margin:6px 0}
+.err{border-left:4px solid var(--red);background:var(--red-t);padding:8px 12px;border-radius:6px}
+.bar{height:10px;border-radius:5px;background:var(--teal)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink2);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="sub">Tools</div><h1>Data lab</h1></div>
+  <div class="row"><a class="btn keepk" href="/">← Dashboard</a><a class="btn keepk" href="/stats">Statistics</a></div>
+</header>
+
+<section class="card ai" aria-labelledby="h-take">
+  <div class="row" style="justify-content:space-between"><h2 id="h-take" style="margin:0">What AI programs take<span class="aichip">AI</span></h2>
+    <div class="row"><label class="sub" for="tkDays">Over</label><select id="tkDays"><option value="1">the last 24 hours</option><option value="7">the last 7 days</option></select><button class="btn" id="tkRefresh">Refresh</button></div></div>
+  <p class="lead" style="margin-top:8px">DeezAI looks at each AI program every 30 seconds: how much it reads and writes, how many addresses it talks to, and which <b>kinds</b> of folder its open files are in. File names and contents are never recorded. Kinds marked amber are sensitive (keys, browser logins, passwords, messages).</p>
+  <div id="take"><p class="sub">Looking…</p></div>
+</section>
+
+<section class="card" aria-labelledby="h-lab">
+  <h2 id="h-lab">Analyse your own data</h2>
+  <p class="lead">Put DeezAI's records, or a CSV of your own, through simple models: clusters, linear regression and decision trees, with the preparation and testing steps shown. It all runs on this computer. Nothing is collected from anyone else, nothing is sent anywhere, and a pasted CSV is used for one run and not kept.</p>
+
+  <div class="step"><h3><span class="num">1</span>Choose the data</h3>
+    <div class="steps" id="sets" role="group" aria-label="Data set"></div>
+    <div id="csvBox" hidden style="margin-top:10px">
+      <div class="row"><label class="btn" for="csvFile" style="cursor:pointer">Choose a CSV file</label><input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" hidden><span class="sub">or paste it below (first row = column names, 5 MB at most). The file is read in this page.</span></div>
+      <label for="csvText" class="sub" style="display:block;margin-top:8px">CSV</label><textarea id="csvText" placeholder="hours,coffee,mood&#10;7,2,good&#10;5,4,tired"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn p" id="csvLoad">Use this CSV</button></div>
+    </div>
+  </div>
+
+  <div class="step" id="s2" hidden><h3><span class="num">2</span>Look at it first</h3>
+    <p class="sub" id="dsAbout"></p>
+    <div class="scroll"><table id="dsStats"></table></div>
+    <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">First 15 rows</summary><div class="scroll" style="margin-top:6px"><table id="dsHead"></table></div></details>
+  </div>
+
+  <div class="step" id="s3" hidden><h3><span class="num">3</span>Choose a model and what to learn from</h3>
+    <div class="row" role="radiogroup" aria-label="Model" id="models">
+      <button class="set" data-m="kmeans" aria-pressed="true" style="flex:1 1 220px"><b>Find groups (k-means clusters)</b><span>Sorts rows into groups that are alike. No answer column needed.</span></button>
+      <button class="set" data-m="linear" aria-pressed="false" style="flex:1 1 220px"><b>Predict a number (linear regression)</b><span>Draws the best straight-line rule from your columns to one number.</span></button>
+      <button class="set" data-m="tree" aria-pressed="false" style="flex:1 1 220px"><b>Decision tree</b><span>Learns simple yes/no questions that lead to an answer (a category or a number).</span></button>
+    </div>
+    <div class="row" style="margin-top:12px" id="targetRow" hidden><label for="target"><b>Column to predict</b></label><select id="target"></select><span class="sub" id="targetHint"></span></div>
+    <p class="sub" style="margin:12px 0 6px"><b>Columns to learn from</b> · <a href="#" id="allCols">all</a> · <a href="#" id="noCols">none</a></p>
+    <div class="cols" id="cols"></div>
+  </div>
+
+  <div class="step" id="s4" hidden><h3><span class="num">4</span>Prepare the data</h3>
+    <div class="row">
+      <label for="missing">Missing values</label><select id="missing"><option value="drop">Drop those rows</option><option value="mean">Fill with the average</option><option value="median">Fill with the middle value</option></select>
+      <label for="scale">Scaling</label><select id="scale"><option value="standard">Standardise (mean 0, spread 1)</option><option value="minmax">Min-max (0 to 1)</option><option value="none">None</option></select>
+      <label><input type="checkbox" id="outliers"> Remove outliers (over 3 spreads from average)</label>
+    </div>
+    <p class="sub">Words (categories) are turned into yes/no columns automatically (one-hot encoding). Scaling matters for clusters, because otherwise a big-number column like memory in MB would drown out small ones like hour of day.</p>
+  </div>
+
+  <div class="step" id="s5" hidden><h3><span class="num">5</span>Settings and testing</h3>
+    <div class="row">
+      <span id="kRow"><label for="k">Groups (k)</label> <input type="number" id="k" min="1" max="10" value="3" style="width:80px"></span>
+      <span id="depthRow" hidden><label for="depth">Tree depth</label> <input type="number" id="depth" min="1" max="8" value="3" style="width:80px"> <label for="minLeaf">Smallest leaf</label> <input type="number" id="minLeaf" min="1" max="200" value="5" style="width:80px"></span>
+      <span id="testRow" hidden><label for="test">Hold back for testing</label> <select id="test"><option value="0.2">20%</option><option value="0.25" selected>25%</option><option value="0.3">30%</option></select></span>
+      <label for="seed">Random seed</label> <input type="number" id="seed" value="7" style="width:80px">
+      <button class="btn p" id="run">Run</button><span class="sub" id="runMsg" role="status"></span>
+    </div>
+    <p class="sub" id="evalNote">Predicting models are tested on rows they never saw, and again with 5-fold cross-validation (five different splits), so you can tell a real pattern from luck.</p>
+  </div>
+
+  <div id="out" aria-live="polite"></div>
+</section>
+</div>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'X-AIW-Token': TOKEN, 'Content-Type': 'application/json'}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) { const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c))); return n; }
+const svg = (tag, attrs, ...kids) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v); kids.flat().forEach(c => n.append(c.nodeType ? c : document.createTextNode(String(c)))); return n; };
+let th = null; try { th = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = th || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+if (K) document.querySelectorAll('.keepk').forEach(a => a.href = a.getAttribute('href') + '?k=' + encodeURIComponent(K));
+const get = u => fetch(u, {headers: H}).then(r => r.json());
+const post = (u, b) => fetch(u, {method: 'POST', headers: H, body: JSON.stringify(b)}).then(r => r.json());
+const fmt = v => v == null ? '' : typeof v === 'number' ? (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : +v.toFixed(3)) : String(v);
+const COL = i => `var(--c${i % 10})`;
+
+/* ---------- what AI takes ---------- */
+async function take() {
+  const r = await get('/api/datawatch?days=' + $('tkDays').value);
+  if (!r.programs.length) { $('take').replaceChildren(el('p', {class: 'sub'}, r.running ? 'No AI programs seen yet. The first look happens within 30 seconds of DeezAI starting.' : 'The watcher starts with the dashboard.')); return; }
+  $('take').replaceChildren(el('div', {class: 'scroll', style: 'max-height:none'}, el('table', {},
+    el('tr', {}, ...['AI program', 'Watched', 'Read from disk', 'Wrote to disk', 'Most connections', 'Internet addresses', 'Folder kinds it opened'].map(h => el('th', {}, h))),
+    ...r.programs.map(p => el('tr', {}, el('td', {}, el('b', {}, p.program), el('div', {class: 'sub'}, p.kind)), el('td', {class: 'n'}, p.minutes_watched + ' min'),
+      el('td', {class: 'n'}, p.read_mb + ' MB'), el('td', {class: 'n'}, p.write_mb + ' MB'), el('td', {class: 'n'}, p.max_connections), el('td', {class: 'n'}, p.max_internet_addresses),
+      el('td', {}, ...(Object.keys(p.folders).length ? Object.entries(p.folders).sort((a, b) => (b[0] in p.sensitive) - (a[0] in p.sensitive) || b[1] - a[1])
+        .map(([k, v]) => el('span', {class: 'chip' + (k in p.sensitive ? ' s' : ''), title: `${v} file(s) open at once, at most`}, `${k} · ${v}`)) : [el('span', {class: 'sub'}, 'none seen')])))))),
+    el('p', {class: 'sub'}, r.note + ' To look closer, choose "What AI programs took" in the Data lab below.'));
+}
+$('tkDays').onchange = take; $('tkRefresh').onclick = take;
+
+/* ---------- lab ---------- */
+let SET = null, DS = null, MODEL = 'kmeans';
+const SET_NAMES = {ai_activity: 'What AI programs took', computer: 'Computer statistics', findings: 'Findings', usage: 'AI usage meter', csv: 'Your own CSV'};
+get('/api/datalab/sets').then(sets => $('sets').replaceChildren(...sets.map(s => el('button', {class: 'set', 'data-s': s.id, 'aria-pressed': 'false', onclick: () => pickSet(s.id)},
+  el('b', {}, SET_NAMES[s.id] || s.id), el('span', {}, s.about)))));
+function pickSet(id) { SET = id; document.querySelectorAll('#sets .set').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id)));
+  $('csvBox').hidden = id !== 'csv'; if (id !== 'csv') load(); else ['s2', 's3', 's4', 's5'].forEach(s => $(s).hidden = true); }
+$('csvFile').onchange = async () => { const f = $('csvFile').files[0]; if (!f) return; if (f.size > 5 * 1024 * 1024) { alert('That file is over 5 MB.'); return; } $('csvText').value = await f.text(); };
+$('csvLoad').onclick = load;
+async function load() {
+  $('out').replaceChildren();
+  const r = await post('/api/datalab/describe', {set: SET, csv: SET === 'csv' ? $('csvText').value : undefined});
+  if (r.error) { $('out').replaceChildren(el('div', {class: 'err'}, r.error)); return; }
+  DS = r; $('dsAbout').textContent = `${r.count.toLocaleString()} rows · ${r.columns.length} columns. ${r.about}`;
+  if (!r.count) { ['s3', 's4', 's5'].forEach(s => $(s).hidden = true); $('s2').hidden = false; $('dsStats').replaceChildren(el('tr', {}, el('td', {}, 'No rows yet. ' + (SET === 'ai_activity' ? 'The watcher adds a row per AI program every 30 seconds; come back later.' : '')))); $('dsHead').replaceChildren(); return; }
+  $('dsStats').replaceChildren(el('tr', {}, ...['Column', 'Type', 'Missing', 'Min', 'Middle', 'Average', 'Max', 'Spread (sd)', 'Most common'].map(h => el('th', {}, h))),
+    ...r.stats.map(s => el('tr', {}, el('td', {}, el('b', {}, s.column)), el('td', {}, s.type === 'number' ? 'number' : s.type === 'category' ? `words (${s.levels})` : s.type),
+      el('td', {class: 'n'}, s.missing), ...['min', 'median', 'mean', 'max', 'sd'].map(k => el('td', {class: 'n'}, fmt(s[k]))),
+      el('td', {}, (s.top || []).map(([v, n]) => `${v} (${n})`).join(', ')))));
+  $('dsHead').replaceChildren(el('tr', {}, ...r.columns.map(c => el('th', {}, c))), ...r.head.map(row => el('tr', {}, ...row.map(v => el('td', {}, fmt(v))))));
+  ['s2', 's3', 's4', 's5'].forEach(s => $(s).hidden = false);
+  setModel(MODEL);
+}
+function usable(c) { return DS.types[c] === 'number' || DS.types[c] === 'category'; }
+function cols() { const tgt = MODEL === 'kmeans' ? null : $('target').value;
+  const skip = c => c === tgt || /^(time|date)$/i.test(c);
+  $('cols').replaceChildren(...DS.columns.filter(c => usable(c) && c !== tgt).map(c => el('label', {}, el('input', {type: 'checkbox', value: c, ...(skip(c) || (DS.types[c] === 'category' && MODEL === 'kmeans') ? {} : {checked: ''})}), c, el('span', {class: 't'}, DS.types[c] === 'number' ? '123' : 'abc')))); }
+function setModel(m) { MODEL = m; document.querySelectorAll('#models .set').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+  $('targetRow').hidden = m === 'kmeans'; $('kRow').hidden = m !== 'kmeans'; $('depthRow').hidden = m !== 'tree'; $('testRow').hidden = m === 'kmeans';
+  if (m !== 'kmeans') { const opts = DS.columns.filter(c => (m === 'linear' ? DS.types[c] === 'number' : usable(c)));
+    const prev = $('target').value; $('target').replaceChildren(...opts.map(c => el('option', {value: c}, c))); if (opts.includes(prev)) $('target').value = prev;
+    $('targetHint').textContent = m === 'linear' ? 'A number column.' : 'A words column sorts rows into classes; a number column predicts a value.'; }
+  cols(); }
+document.querySelectorAll('#models .set').forEach(b => b.onclick = () => setModel(b.dataset.m));
+$('target').onchange = cols;
+$('allCols').onclick = e => { e.preventDefault(); document.querySelectorAll('#cols input').forEach(i => i.checked = true); };
+$('noCols').onclick = e => { e.preventDefault(); document.querySelectorAll('#cols input').forEach(i => i.checked = false); };
+
+$('run').onclick = async () => {
+  const features = [...document.querySelectorAll('#cols input:checked')].map(i => i.value);
+  const cfg = {set: SET, csv: SET === 'csv' ? $('csvText').value : undefined, model: MODEL, features, target: MODEL === 'kmeans' ? null : $('target').value,
+    missing: $('missing').value, scale: $('scale').value, outliers: $('outliers').checked, k: +$('k').value, depth: +$('depth').value, min_leaf: +$('minLeaf').value, test: +$('test').value, seed: +$('seed').value};
+  $('run').disabled = true; $('runMsg').textContent = 'Working…';
+  try { const r = await post('/api/datalab/run', cfg); $('runMsg').textContent = r.error ? '' : `Done in ${r.seconds} s`; show(r, cfg); }
+  finally { $('run').disabled = false; } };
+
+/* ---------- results ---------- */
+function metric(v, label, help) { return el('div', {class: 'metric', title: help || ''}, el('b', {}, v), el('span', {}, label)); }
+function scatter(points, {xl, yl, color = () => 'var(--c0)', line = false}) {
+  const W = 420, Hh = 300, P = 40; const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  if (line) { x0 = y0 = Math.min(x0, y0); x1 = y1 = Math.max(x1, y1); }
+  if (x1 === x0) x1 = x0 + 1; if (y1 === y0) y1 = y0 + 1;
+  const sx = v => P + (v - x0) / (x1 - x0) * (W - P - 10), sy = v => Hh - P + 10 - (v - y0) / (y1 - y0) * (Hh - P);
+  return svg('svg', {viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': `${yl} against ${xl}`},
+    svg('line', {class: 'ax', x1: P, y1: Hh - P + 10, x2: W - 10, y2: Hh - P + 10}), svg('line', {class: 'ax', x1: P, y1: 10, x2: P, y2: Hh - P + 10}),
+    line ? svg('line', {x1: sx(x0), y1: sy(y0), x2: sx(x1), y2: sy(y1), stroke: 'var(--quiet)', 'stroke-dasharray': '4 4'}) : '',
+    ...points.map((p, i) => svg('circle', {cx: sx(p[0]).toFixed(1), cy: sy(p[1]).toFixed(1), r: 3, fill: color(p, i), 'fill-opacity': .7})),
+    svg('text', {x: W / 2, y: Hh - 6, 'text-anchor': 'middle'}, xl), svg('text', {x: 12, y: Hh / 2, transform: `rotate(-90 12 ${Hh / 2})`, 'text-anchor': 'middle'}, yl),
+    svg('text', {x: P, y: Hh - P + 24}, fmt(x0)), svg('text', {x: W - 10, y: Hh - P + 24, 'text-anchor': 'end'}, fmt(x1)), svg('text', {x: P - 4, y: Hh - P + 10, 'text-anchor': 'end'}, fmt(y0)), svg('text', {x: P - 4, y: 16, 'text-anchor': 'end'}, fmt(y1)));
+}
+function lineChart(pts, mark, xl, yl) {
+  const W = 420, Hh = 240, P = 40; const ys = pts.map(p => p[1]); const y1 = Math.max(...ys) || 1, x0 = pts[0][0], x1 = pts[pts.length - 1][0] || 1;
+  const sx = v => P + (v - x0) / ((x1 - x0) || 1) * (W - P - 14), sy = v => Hh - P + 6 - v / y1 * (Hh - P - 10);
+  return svg('svg', {viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': yl + ' by ' + xl},
+    svg('line', {class: 'ax', x1: P, y1: Hh - P + 6, x2: W - 10, y2: Hh - P + 6}),
+    svg('polyline', {points: pts.map(p => `${sx(p[0])},${sy(p[1])}`).join(' '), fill: 'none', stroke: 'var(--c0)', 'stroke-width': 2}),
+    ...pts.map(p => svg('circle', {cx: sx(p[0]), cy: sy(p[1]), r: p[0] === mark ? 6 : 3.5, fill: p[0] === mark ? 'var(--c1)' : 'var(--c0)'})),
+    ...pts.map(p => svg('text', {x: sx(p[0]), y: Hh - P + 22, 'text-anchor': 'middle'}, p[0])),
+    svg('text', {x: W / 2, y: Hh - 4, 'text-anchor': 'middle'}, xl));
+}
+function bars(rows, key, label) { const mx = Math.max(...rows.map(r => Math.abs(r[key]))) || 1;
+  return el('table', {}, ...rows.slice(0, 15).map(r => el('tr', {}, el('td', {style: 'width:40%'}, r.column), el('td', {}, el('div', {class: 'bar', style: `width:${Math.max(2, Math.abs(r[key]) / mx * 100)}%;${r[key] < 0 ? 'background:var(--c1)' : ''}`})), el('td', {class: 'n'}, fmt(r[key]))))); }
+function show(r, cfg) {
+  if (r.error) { $('out').replaceChildren(el('div', {class: 'err', style: 'margin-top:14px'}, r.error)); return; }
+  const o = [el('h3', {class: 'step'}, 'Results')];
+  if (r.notes.length) o.push(el('div', {class: 'note'}, el('b', {}, 'Preparation: '), r.notes.join(' ')));
+  if (r.model === 'kmeans') {
+    o.push(el('div', {class: 'metrics'}, metric(r.k, 'groups'), metric(r.rows_used.toLocaleString(), 'rows used'),
+      metric(r.silhouette ?? '–', 'silhouette (−1 to 1)', 'How well separated the groups are. Above 0.5 is clear, 0.25–0.5 is fair, below 0.25 the groups overlap.'),
+      metric(fmt(r.spread), 'spread inside groups', 'Total squared distance from each row to its group centre. Smaller is tighter.')));
+    o.push(el('p', {class: 'sub'}, r.silhouette == null ? '' : r.silhouette > 0.5 ? 'The groups are clearly separate.' : r.silhouette > 0.25 ? 'The groups are fairly separate.' : 'The groups overlap a lot: there may be no real groups, or try a different k.'));
+    o.push(el('div', {class: 'charts'},
+      el('div', {class: 'chart'}, el('b', {}, 'Rows as dots, coloured by group'), el('div', {class: 'sub'}, 'Squashed to two directions (PCA) so it fits on a flat chart.'),
+        scatter(r.points, {xl: 'direction 1', yl: 'direction 2', color: p => COL(p[2])}), el('div', {class: 'legend'}, ...r.clusters.map((c, i) => el('span', {}, el('i', {style: `background:${COL(i)}`}), `Group ${c.cluster} (${c.size})`)))),
+      el('div', {class: 'chart'}, el('b', {}, 'Elbow check'), el('div', {class: 'sub'}, 'Spread for 1 to 8 groups. A good k is where the line stops falling steeply (the "elbow").'),
+        lineChart(r.elbow.map(e => [e.k, e.spread]), r.k, 'number of groups (k)', 'spread'))));
+    o.push(el('h3', {}, 'What each group looks like'), el('div', {class: 'scroll', style: 'max-height:none'}, el('table', {},
+      el('tr', {}, el('th', {}, 'Group'), el('th', {}, 'Rows'), el('th', {}, 'Stands out for'), ...r.names.slice(0, 8).map(n => el('th', {}, n))),
+      ...r.clusters.map((c, i) => el('tr', {}, el('td', {}, el('i', {style: `display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:${COL(i)}`}), c.cluster), el('td', {class: 'n'}, c.size),
+        el('td', {}, c.stands_out.join(', ')), ...c.centre.slice(0, 8).map(v => el('td', {class: 'n'}, fmt(v))))))));
+  } else if (r.model === 'linear') {
+    o.push(el('div', {class: 'metrics'}, metric(r.test.r2, 'R² on test rows', 'Share of the ups and downs the rule explains: 1 is perfect, 0 is no better than guessing the average.'),
+      metric(r.cv_mean, 'R² across 5 folds', 'The same score on five different splits. Close to the test score means the result is stable.'),
+      metric(fmt(r.test.mae), 'average miss (MAE)'), metric(fmt(r.test.rmse), 'typical miss (RMSE)', 'Like the average miss but punishes big misses more.'),
+      metric(`${r.train_rows} / ${r.test_rows}`, 'learn / test rows')));
+    o.push(el('p', {class: 'sub'}, `Rule: ${cfg.target} ≈ ${fmt(r.intercept)} ${r.weights.slice(0, 4).map(w => `${w.weight < 0 ? '−' : '+'} ${fmt(Math.abs(w.weight))} × ${w.column}`).join(' ')}${r.weights.length > 4 ? ' …' : ''} (in scaled units).`));
+    o.push(el('div', {class: 'charts'},
+      el('div', {class: 'chart'}, el('b', {}, 'Predicted against real, on test rows'), el('div', {class: 'sub'}, 'Dots on the dashed line are perfect guesses.'), scatter(r.pairs, {xl: 'real ' + cfg.target, yl: 'predicted', line: true})),
+      el('div', {class: 'chart'}, el('b', {}, 'Which columns matter'), el('div', {class: 'sub'}, 'Weight per one spread of each column; amber pulls the answer down. "Per unit" is the change for +1 in the original column.'),
+        bars(r.weights, 'weight'), el('details', {}, el('summary', {class: 'sub'}, 'Per original unit'), el('table', {}, ...r.weights.map(w => el('tr', {}, el('td', {}, w.column), el('td', {class: 'n'}, fmt(w.per_unit)))))))));
+  } else {
+    if (r.task === 'classify') {
+      o.push(el('div', {class: 'metrics'}, metric((r.accuracy * 100).toFixed(1) + '%', 'right on test rows'), metric((r.cv_mean * 100).toFixed(1) + '%', 'right across 5 folds'),
+        metric((r.baseline * 100).toFixed(1) + '%', 'always guessing the most common', 'Compare with this: a model is only useful if it beats it clearly.'), metric(`${r.train_rows} / ${r.test_rows}`, 'learn / test rows')));
+      o.push(el('h3', {}, 'Confusion matrix (test rows)'), el('p', {class: 'sub'}, 'Rows are the real answer, columns what the tree guessed. The diagonal is right.'),
+        el('div', {class: 'scroll', style: 'max-height:none'}, el('table', {}, el('tr', {}, el('th', {}, 'real ↓ / guessed →'), ...r.labels.map(l => el('th', {}, l))),
+          ...r.confusion.map((row, i) => el('tr', {}, el('td', {}, el('b', {}, r.labels[i])), ...row.map((v, j) => el('td', {class: 'n', style: i === j && v ? 'background:var(--ok-t);font-weight:700' : v ? 'background:var(--amb-t)' : ''}, v)))))));
+    } else {
+      o.push(el('div', {class: 'metrics'}, metric(r.test.r2, 'R² on test rows'), metric(r.cv_mean, 'R² across 5 folds'), metric(fmt(r.test.mae), 'average miss (MAE)'), metric(`${r.train_rows} / ${r.test_rows}`, 'learn / test rows')));
+      o.push(el('div', {class: 'chart', style: 'max-width:480px'}, el('b', {}, 'Predicted against real'), scatter(r.pairs, {xl: 'real ' + cfg.target, yl: 'predicted', line: true})));
+    }
+    o.push(el('div', {class: 'charts'}, el('div', {}, el('h3', {}, 'The questions the tree asks'), el('pre', {}, r.rules.join('\n'))),
+      el('div', {}, el('h3', {}, 'Which columns it used most'), r.importance.length ? bars(r.importance, 'share') : el('p', {class: 'sub'}, 'It found no useful question to ask.'))));
+    o.push(el('p', {class: 'sub'}, 'A deeper tree fits the learning rows better but can memorise noise. If the test score is much lower than you expect, try a smaller depth.'));
+  }
+  o.push(el('p', {class: 'sub'}, `Used ${r.rows_used.toLocaleString()} rows and ${r.columns_used.length} prepared columns in ${r.seconds} s.`));
+  $('out').replaceChildren(...o);
+}
+take(); setInterval(take, 60000);
+</script>
+</body>
+</html>

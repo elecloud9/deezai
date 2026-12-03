@@ -197,6 +197,19 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 .bead.on{opacity:1}
 .ab-row.needs .bead{left:0;background:radial-gradient(circle at 35% 32%,#FFE9C2 0,#F2B45C 45%,#A8701F 100%)}
 @media (prefers-reduced-motion: reduce){.bead{transition:opacity .2s}}
+/* ---- AI marker: obsidian border with yellow speckles, on anything that is about AI ---- */
+:root{--obsidian:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23050607'/%3E%3Cstop offset='.45' stop-color='%231D2027'/%3E%3Cstop offset='.7' stop-color='%2308090B'/%3E%3Cstop offset='1' stop-color='%2317191E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='160' fill='url(%23g)'/%3E%3Ccircle cx='72.4' cy='89.6' r='1.0' fill='%23FFF2A8' fill-opacity='0.7'/%3E%3Ccircle cx='29.5' cy='81.9' r='1.5' fill='%23C99A00' fill-opacity='0.7'/%3E%3Ccircle cx='15.1' cy='48.5' r='0.6' fill='%23C99A00' fill-opacity='0.55'/%3E%3Ccircle cx='95.3' cy='63.4' r='1.0' fill='%23C99A00' fill-opacity='0.7'/%3E%3Ccircle cx='99.7' cy='133.1' r='0.6' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='30.4' cy='38.7' r='0.6' fill='%23FFF2A8' fill-opacity='0.85'/%3E%3Ccircle cx='70.5' cy='134.8' r='1.2' fill='%23FFE066' fill-opacity='0.85'/%3E%3Ccircle cx='80.0' cy='106.0' r='1.0' fill='%23E0AE00' fill-opacity='1'/%3E%3Ccircle cx='159.6' cy='159.3' r='0.6' fill='%23E0AE00' fill-opacity='0.85'/%3E%3Ccircle cx='121.3' cy='82.1' r='0.6' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='64.1' cy='135.5' r='1.0' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='135.6' cy='0.1' r='0.8' fill='%23FECC02' fill-opacity='1'/%3E%3Ccircle cx='60.1' cy='113.4' r='1.0' fill='%23FECC02' fill-opacity='0.7'/%3E%3Ccircle cx='124.6' cy='43.2' r='0.6' fill='%23E0AE00' fill-opacity='0.85'/%3E%3Ccircle cx='2.4' cy='65.6' r='0.6' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='113.1' cy='1.8' r='1.0' fill='%23FFF2A8' fill-opacity='0.7'/%3E%3Ccircle cx='109.1' cy='30.1' r='1.2' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='67.1' cy='61.4' r='1.0' fill='%23FFF2A8' fill-opacity='0.7'/%3E%3Ccircle cx='0.1' cy='138.3' r='1.2' fill='%23E0AE00' fill-opacity='0.55'/%3E%3Ccircle cx='33.7' cy='63.1' r='1.2' fill='%23C99A00' fill-opacity='0.55'/%3E%3Ccircle cx='6.7' cy='23.4' r='1.0' fill='%23E0AE00' fill-opacity='0.55'/%3E%3Ccircle cx='123.6' cy='52.6' r='0.9' fill='%23FFF2A8' fill-opacity='0.55'/%3E%3Ccircle cx='11.9' cy='33.4' r='1.5' fill='%23FFE066' fill-opacity='0.55'/%3E%3Ccircle cx='96.2' cy='59.5' r='1.0' fill='%23FFE066' fill-opacity='1'/%3E%3Ccircle cx='133.2' cy='21.7' r='1.0' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='49.7' cy='36.5' r='1.2' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='25.4' cy='100.6' r='1.2' fill='%23FFE066' fill-opacity='1'/%3E%3Ccircle cx='141.2' cy='96.6' r='1.0' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='17.4' cy='82.0' r='0.9' fill='%23FFE066' fill-opacity='1'/%3E%3Ccircle cx='41.1' cy='131.8' r='1.2' fill='%23FFF2A8' fill-opacity='0.85'/%3E%3Ccircle cx='83.2' cy='148.7' r='0.6' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='76.7' cy='104.6' r='1.2' fill='%23C99A00' fill-opacity='0.55'/%3E%3Ccircle cx='44.8' cy='146.8' r='0.8' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='43.1' cy='71.3' r='0.6' fill='%23FECC02' fill-opacity='0.7'/%3E%3Ccircle cx='45.1' cy='85.0' r='0.8' fill='%23FECC02' fill-opacity='0.85'/%3E%3Ccircle cx='22.1' cy='72.1' r='0.9' fill='%23C99A00' fill-opacity='0.7'/%3E%3Ccircle cx='94.4' cy='147.8' r='1.0' fill='%23E0AE00' fill-opacity='0.85'/%3E%3Ccircle cx='154.0' cy='3.4' r='1.5' fill='%23FECC02' fill-opacity='1'/%3E%3Ccircle cx='10.8' cy='49.8' r='0.8' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='72.5' cy='58.8' r='0.6' fill='%23FFE066' fill-opacity='0.85'/%3E%3Ccircle cx='56.3' cy='109.6' r='0.6' fill='%23FFF2A8' fill-opacity='0.55'/%3E%3Ccircle cx='138.2' cy='91.6' r='1.2' fill='%23FFF2A8' fill-opacity='1'/%3E%3Ccircle cx='93.2' cy='97.4' r='0.6' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='158.9' cy='140.8' r='1.5' fill='%23E0AE00' fill-opacity='1'/%3E%3Ccircle cx='149.5' cy='111.1' r='1.0' fill='%23FFF2A8' fill-opacity='1'/%3E%3Ccircle cx='134.1' cy='13.4' r='1.2' fill='%23FECC02' fill-opacity='0.85'/%3E%3Ccircle cx='96.2' cy='77.0' r='0.8' fill='%23FECC02' fill-opacity='1'/%3E%3Ccircle cx='124.8' cy='105.6' r='1.0' fill='%23E0AE00' fill-opacity='0.55'/%3E%3Ccircle cx='58.9' cy='22.9' r='1.2' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='120.6' cy='54.8' r='1.0' fill='%23FFF2A8' fill-opacity='0.7'/%3E%3Ccircle cx='52.3' cy='106.5' r='0.8' fill='%23FFF2A8' fill-opacity='0.7'/%3E%3Ccircle cx='140.8' cy='61.5' r='1.2' fill='%23E0AE00' fill-opacity='0.7'/%3E%3Ccircle cx='21.8' cy='79.4' r='0.6' fill='%23FECC02' fill-opacity='0.85'/%3E%3Ccircle cx='131.5' cy='18.1' r='1.0' fill='%23E0AE00' fill-opacity='0.7'/%3E%3Ccircle cx='132.9' cy='61.2' r='1.2' fill='%23FFF2A8' fill-opacity='0.85'/%3E%3Ccircle cx='114.6' cy='134.7' r='1.2' fill='%23FFF2A8' fill-opacity='0.85'/%3E%3Ccircle cx='11.9' cy='5.0' r='1.2' fill='%23FECC02' fill-opacity='0.85'/%3E%3Ccircle cx='91.3' cy='49.4' r='1.2' fill='%23FECC02' fill-opacity='0.7'/%3E%3Ccircle cx='64.8' cy='30.4' r='0.9' fill='%23FFE066' fill-opacity='0.7'/%3E%3Ccircle cx='127.5' cy='157.4' r='0.6' fill='%23FFF2A8' fill-opacity='0.55'/%3E%3Ccircle cx='100.8' cy='104.8' r='0.9' fill='%23FECC02' fill-opacity='0.7'/%3E%3Ccircle cx='31.9' cy='76.0' r='0.8' fill='%23FECC02' fill-opacity='1'/%3E%3Ccircle cx='85.6' cy='5.8' r='0.8' fill='%23E0AE00' fill-opacity='0.85'/%3E%3Ccircle cx='86.4' cy='151.5' r='1.2' fill='%23C99A00' fill-opacity='0.7'/%3E%3Ccircle cx='63.0' cy='126.7' r='0.8' fill='%23FECC02' fill-opacity='1'/%3E%3Ccircle cx='149.2' cy='115.6' r='0.8' fill='%23FFF2A8' fill-opacity='1'/%3E%3Ccircle cx='31.5' cy='142.0' r='0.6' fill='%23FFF2A8' fill-opacity='0.85'/%3E%3Ccircle cx='74.2' cy='104.2' r='0.8' fill='%23FECC02' fill-opacity='0.55'/%3E%3Ccircle cx='34.1' cy='144.0' r='0.6' fill='%23E0AE00' fill-opacity='0.85'/%3E%3Ccircle cx='41.9' cy='114.9' r='0.6' fill='%23E0AE00' fill-opacity='0.55'/%3E%3C/svg%3E") 0 0/160px 160px}
+.card.ai{border-color:transparent!important}.card.ai::before{content:'';position:absolute;inset:-1px;padding:5px;border-radius:inherit;background:var(--obsidian);pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+[data-theme=dark] .card.ai{box-shadow:0 0 0 1px #3A3F47}
+.aichip{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;border-radius:999px;vertical-align:middle;font:800 10.5px/1 Inter,system-ui;letter-spacing:.08em;color:#FECC02;background:var(--obsidian);box-shadow:0 0 0 1px #3A3F47}
+.navlinks a.ai-link::before,.pagelink.ai-link::before{content:'';display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;vertical-align:1px;background:var(--obsidian);box-shadow:0 0 0 1px #2A2D33}
+.face .tile.ai{position:relative;border-color:transparent}.face .tile.ai::before{content:'';position:absolute;inset:-1px;padding:3px;border-radius:inherit;background:var(--obsidian);pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.popout{margin-left:auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--quiet);cursor:pointer;font-size:15px;line-height:1;flex:none}
+.popout:hover,.popout:focus-visible{color:var(--ink);border-color:var(--teal)}
+.card{position:relative}.popout{margin-left:8px}
+body.only nav,body.only header,body.only .dock,body.only #cubeView,body.only .qa,body.only #dial,body.only footer{display:none!important}
+body.only .only-hide{display:none!important}body.only main{max-width:none}body.only .only-keep{display:block!important;grid-column:1/-1}body.only .popout{display:none}
+
 .ckf{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}.ckf>summary{cursor:pointer;font-weight:600}
 .cktab{width:100%;border-collapse:collapse;font-size:13px}.cktab th{text-align:left;color:var(--ink2);font-weight:500;padding:4px 6px}
 .cktab td{padding:6px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.cktab .tag{white-space:nowrap}#plKind,#ckBrowser{height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 8px;font:600 13px Inter,system-ui;cursor:pointer}[data-theme=dark] #plKind,[data-theme=dark] #ckBrowser{background:#162124}[data-theme=dark] #plKind option,[data-theme=dark] #ckBrowser option{background:#162124;color:var(--ink)}#ckFind{height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 10px;font:inherit;min-width:160px}[data-theme=dark] #ckFind{background:#162124;color:var(--ink);border-color:var(--line)}.cktab details summary{cursor:pointer}
@@ -233,7 +246,8 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
     <a href="#tracker">AI tracker</a><a href="#household">Household</a><a href="#aicontent">AI-made content</a><a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a><a href="#cookies">Cookies</a><a href="#permlog">Permissions log</a>
     </div>
     <div class="navpager" id="navpager" hidden role="group" aria-label="Menu pages"></div>
-    <a href="/stats" class="pagelink" style="margin-top:12px">Computer statistics ↗</a>
+    <a href="/lab" class="pagelink ai-link" style="margin-top:12px">Data lab: what AI takes ↗</a>
+    <a href="/stats" class="pagelink">Computer statistics ↗</a>
     <a href="/crypto" class="pagelink">Cryptography &amp; quantum ↗</a>
     <a href="/code" class="pagelink">Code editors &amp; agent managers ↗</a>
     <a href="/notes" class="pagelink">Notepad &amp; safe paste ↗</a>
@@ -1283,7 +1297,7 @@ function buildCube() {
     const [, col] = FACE_STYLE[i];
     const f = el('div', {class: 'face', 'data-face': i, style: `transform:${FACE_POS[i]} translateZ(${half});grid-template-columns:repeat(${n},1fr);--fc:${col};--fbg:color-mix(in srgb,${col} 10%,var(--bg));--tbg:color-mix(in srgb,${col} 6%,var(--tile-base))`});
     tiles.forEach((key, t) => { const fn = FN[key] || FN.empty;
-      const b = el('button', {class: 'tile' + (key === 'empty' ? ' empty' : ''), 'aria-label': `${fn.t} (${L.names[i]} face)`, onclick: () => tileClick(i, t)});
+      const b = el('button', {class: 'tile' + (key === 'empty' ? ' empty' : '') + (AI_CARDS.includes(fn.panel) ? ' ai' : ''), 'aria-label': `${fn.t} (${L.names[i]} face)`, onclick: () => tileClick(i, t)});
       b.innerHTML = shapeSvg(i, layer === 'outer' ? 22 : 26); b.append(el('span', {}, fn.t)); f.append(b); });
     return f; }));
   paintFlags();
@@ -1423,13 +1437,40 @@ function plPaint() { const k = $('plKind').value; const rows = PL.log.filter(r =
     : el('p', {class: 'sub'}, 'No permissions recorded yet.')); }
 $('plKind').onchange = plPaint; $('plRefresh').onclick = loadPerms;
 loadPerms().catch(() => {});
-function setView(v) { $('cubeView').hidden = v !== 'cube'; try { localStorage.setItem('aiw-view', v); } catch (e) {} if (v === 'cube') { buildCube(); loadAbacus(); } }
+
+// ---- AI marker and pop-out windows ----
+const AI_CARDS = ['agents', 'family', 'models', 'learn', 'inapp', 'tracker', 'aicontent', 'gpuCard', 'meter', 'paid', 'board', 'holding', 'helper'];
+const POPOUT = ['agents', 'models', 'portsCard', 'inapp', 'tracker', 'aicontent', 'normal', 'paid', 'board', 'findingsCard', 'touched', 'nearby', 'cookies', 'permlog', 'containers', 'meter'];
+function markAI() {
+  AI_CARDS.forEach(id => { const c = document.getElementById(id); if (!c) return; c.classList.add('ai');
+    const h = c.querySelector('h2'); if (h && !h.querySelector('.aichip')) h.append(el('span', {class: 'aichip', title: 'About AI'}, 'AI')); });
+  document.querySelectorAll('#navlinks a').forEach(a => a.classList.toggle('ai-link', AI_CARDS.includes((a.getAttribute('href') || '').slice(1))));
+}
+function popOut(id) {
+  const q = new URLSearchParams({only: id}); if (K) q.set('k', K);
+  const w = window.open('/?' + q, 'deezai-' + id, 'popup,width=980,height=760');
+  if (!w) toast('Your browser blocked the new window. Allow pop-ups for this page.');
+}
+POPOUT.forEach(id => { const c = document.getElementById(id); if (!c || c.querySelector('.popout')) return;
+  const h = c.querySelector('h2'), row = h && h.parentElement.classList.contains('row') ? (h.parentElement.lastElementChild !== h && h.parentElement.lastElementChild.classList.contains('row') ? h.parentElement.lastElementChild : h.parentElement) : null;
+  const btn = el('button', {class: 'popout', type: 'button', title: 'Open in its own window', 'aria-label': 'Open ' + (c.getAttribute('aria-label') || id) + ' in its own window', onclick: () => popOut(id)}, '⧉');
+  if (row) { btn.style.marginLeft = '8px'; row.append(btn); } else if (h) { btn.style.marginLeft = '10px'; btn.style.verticalAlign = 'middle'; h.append(btn); } else c.prepend(btn); });
+markAI();
+const ONLY = new URLSearchParams(location.search).get('only');
+if (ONLY && document.getElementById(ONLY)) {
+  document.body.classList.add('only');
+  let n = document.getElementById(ONLY);
+  while (n && n.tagName !== 'MAIN') { n.classList.add('only-keep'); [...n.parentElement.children].forEach(x => { if (x !== n) x.classList.add('only-hide'); }); n = n.parentElement; }
+  document.getElementById(ONLY).hidden = false;
+  document.title = 'DeezAI · ' + (document.getElementById(ONLY).getAttribute('aria-label') || ONLY);
+}
+function setView(v) { $('cubeView').hidden = v !== 'cube'; if (!ONLY) try { localStorage.setItem('aiw-view', v); } catch (e) {} if (v === 'cube') { buildCube(); loadAbacus(); } }
 $('cubeClassic').onclick = () => setView('classic');
 
 say('bot', 'Hi, I can explain anything on this page. Ask about an agent, a finding, or what "in stasis" means. With online lookups on, paste a web address and I will read it for you.');
 $('toCube').onclick = () => setView('cube');
 let _v = 'cube'; try { _v = localStorage.getItem('aiw-view') || 'cube'; } catch (e) {}
-setView(_v);
+setView(ONLY ? 'classic' : _v);
 load(); setInterval(load, 5000);
 </script>
 </body>

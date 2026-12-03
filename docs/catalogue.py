@@ -167,6 +167,10 @@ FR = [
         ("FR-130", "Permissions log", "Record every permission given to DeezAI and every withdrawal, with time and scope; show which standing permissions are still on.", "Must", "All", "Done"),
         ("FR-131", "Vagrant explained", "In the CTF corner, explain Vagrant (box, provider, Vagrantfile, provisioning), the commands for a CTF VM's life, and how to start.", "Could", "Desktop", "Done"),
         ("FR-132", "Learn to code with the VS Code agent", "On the code editors page, explain Ask and Agent modes, the free plan, tutor prompts, and the extension to add for each language (Python, HTML/CSS, JavaScript, Bash, C#, C/C++, Java, Go, Rust).", "Could", "All", "Done"),
+        ("FR-133", "AI things stand out", "Every AI card, cube tile, menu link and page section has an obsidian border with yellow speckles and an 'AI' tag.", "Should", "All", "Done"),
+        ("FR-134", "Pop-out windows", "Information-heavy dashboard cards open in their own window with one button, showing just that card.", "Should", "Desktop", "Done"),
+        ("FR-135", "What AI programs take", "Every 30 s, for each AI program: CPU, memory, disk read and write, connections, internet addresses, and the kinds of folder its open files are in (sensitive kinds highlighted). Folder kinds only, never file names or contents; kept 7 days.", "Must", "Desktop", "Done"),
+        ("FR-136", "Data lab", "Run k-means clusters (with elbow and silhouette), linear regression (R², MAE, RMSE, weights) and decision trees (rules, importance, accuracy, confusion matrix) on DeezAI's own records or a pasted CSV, with missing-value handling, one-hot encoding, scaling, outlier removal, a test split and 5-fold cross-validation. Runs on this computer; a pasted CSV is not kept.", "Could", "Desktop", "Done"),
     ]),
 ]
 
@@ -313,6 +317,7 @@ EDGE = [
     ("EC-28", "Online lookups switched off", "Cloud status asks to switch them on; the BIOS check uses fwupd's existing list.", "FR-103, FR-113"),
     ("EC-30", "No Docker or Podman for the CTF sandbox", "Nothing runs; the page says what to install. The file inspector and toolbox still work.", "FR-123"),
     ("EC-31", "Message checker finds nothing", "It says that no signs found is not a guarantee and to check another way before giving money, codes or logins.", "FR-127"),
+    ("EC-32", "Too few rows for a model", "The Data lab says how many usable rows there are and that it needs at least 10; nothing crashes.", "FR-136"),
     ("EC-29", "An AI program runs in an interpreter", "The memory check names the runtime (e.g. Python) and explains that the language itself prevents most buffer overflows.", "FR-104, FR-105"),
 ]
 
@@ -332,7 +337,7 @@ TRACE = [
     ("Cryptography and quantum", "FR-106 to FR-109", "cryptocheck.py, web/crypto.html", "Covered; FR-109 planned"),
     ("Editors, agent managers, servers", "FR-110 to FR-114", "editors.py, servers.py, signatures.py, web/code.html, web/stats.html", "Covered; cloud feeds untested from the build sandbox; FR-114 planned"),
     ("Notes and personal data", "FR-115 to FR-117", "notes.py, web/notes.html", "Covered"),
-    ("Cube, CTF corner and awareness", "FR-118 to FR-132", "tally.py, ctf.py, cookies.py, perms.py, web/code.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
+    ("Cube, CTF corner and awareness", "FR-118 to FR-136", "tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
 ]
 
 

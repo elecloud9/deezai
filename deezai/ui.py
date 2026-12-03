@@ -185,13 +185,15 @@ def serve(aw, host="127.0.0.1", port=8765):
     threading.Thread(target=_usage_loop, args=(aw,), daemon=True).start()
     from . import stats as _stats
     threading.Thread(target=_stats.loop, daemon=True).start()
+    from . import datawatch as _dw
+    threading.Thread(target=_dw.loop, daemon=True).start()      # what AI programs take (folder kinds, never file names)
     from . import servers as _servers
     threading.Thread(target=_servers.loop, daemon=True).start()
     if core.FAMILY:
         threading.Thread(target=_family_loop, args=(aw,), daemon=True).start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
-                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"))}
+                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"))}
 
     class H(BaseHTTPRequestHandler):
         timeout = 15                    # slow or stalled clients are dropped
@@ -391,6 +393,17 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/permissions":
                 from . import perms
                 self._ok(json.dumps(perms.report()))
+            elif path == "/api/datawatch":
+                from . import datawatch
+                q = parse_qs(urlparse(self.path).query)
+                try:
+                    days = max(1, min(int((q.get("days") or ["1"])[0]), 7))
+                except ValueError:
+                    days = 1
+                self._ok(json.dumps(datawatch.summary(days)))
+            elif path == "/api/datalab/sets":
+                from . import analysis
+                self._ok(json.dumps([{"id": k, "about": v} for k, v in analysis.SETS.items()]))
             elif path == "/api/abacus":
                 from . import tally
                 r = tally.today()
@@ -500,6 +513,27 @@ def serve(aw, host="127.0.0.1", port=8765):
                 aw.add("security", "INFO", "CTF sandbox run", f"language={lang}; files={len(files)}; exit={r.get('exit')}; "
                                                               f"timed_out={r.get('timed_out')}; {r.get('error', '')}"[:300])
                 self._ok(json.dumps(r))
+                return
+            if urlparse(self.path).path in ("/api/datalab/run", "/api/datalab/describe"):   # your own data, this computer only
+                from . import analysis, tally
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    n = -1
+                if not 0 <= n <= 6 * 1024 * 1024:
+                    self._deny(413, "Too large (5 MB of CSV at most)")
+                    return
+                try:
+                    b = json.loads(self.rfile.read(n) or b"{}")
+                    csv_text = str(b.get("csv") or "") if b.get("set") == "csv" else None
+                    if urlparse(self.path).path.endswith("/describe"):
+                        r = analysis.describe(str(b.get("set", "")), csv_text)
+                    else:
+                        r = analysis.run(b, csv_text)
+                        tally.bump("system")
+                except (ValueError, TypeError, KeyError, ZeroDivisionError) as e:
+                    r = {"error": str(e) or "That did not work with this data."}
+                self._ok(json.dumps(r, default=str))
                 return
             if urlparse(self.path).path == "/api/notes-save":          # notes (up to ~1 MB JSON)
                 from . import notes
