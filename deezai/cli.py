@@ -172,6 +172,9 @@ def main():
     core.LOG_DIR = a.logdir
     core.FAMILY = (a.family or "").strip()[:40] or None
     core.ONLINE = a.online
+    if not a.online and core.LOG_DIR:          # the person's own last choice from the dashboard switch
+        saved = core._jload(os.path.join(core.LOG_DIR, "online.json"), {})
+        core.ONLINE = bool(isinstance(saved, dict) and saved.get("on"))
     core.AGENT_NOTICE = not a.no_agent_notice
     if a.update_whoiswho:
         print(update_whoiswho())

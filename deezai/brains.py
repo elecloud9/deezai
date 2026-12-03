@@ -9,6 +9,7 @@
 API keys are stored like other DeezAI data (AES-256-GCM when encryption is on) and never sent back to the page.
 """
 import json
+import re
 import os
 import time
 import urllib.error
@@ -29,7 +30,7 @@ PROVIDERS = {
                "about": "OpenAI's models. Needs an API key from platform.openai.com (paid per use).", "site": "https://platform.openai.com/"},
     "grok": {"name": "Grok (xAI)", "where": "cloud", "model": "grok-4",
              "about": "xAI's models. Needs an API key from console.x.ai (paid per use).", "site": "https://console.x.ai/"},
-    "gemini": {"name": "Gemini (Google)", "where": "cloud", "model": "gemini-2.5-flash",
+    "gemini": {"name": "Gemini (Google)", "where": "cloud", "model": "gemini-flash-latest",
                "about": "Google's models. Needs an API key from Google AI Studio (free tier available).", "site": "https://aistudio.google.com/"},
     "mistral": {"name": "Mistral", "where": "cloud", "model": "mistral-small-latest",
                 "about": "Mistral AI's models (EU based). Needs an API key from console.mistral.ai.", "site": "https://console.mistral.ai/"},
@@ -109,6 +110,31 @@ def local_models():
     return out
 
 
+
+def _err_detail(e):
+    """The provider's own short error message, without echoing any key."""
+    try:
+        d = json.loads(e.read(20_000) or b"{}")
+        m = d.get("error", {}).get("message") if isinstance(d.get("error"), dict) else d.get("error") or d.get("message")
+        m = re.sub(r"(AIza|sk-|xai-)[\w-]{8,}", "[key]", str(m or ""))
+        return m.strip()[:160]
+    except Exception:
+        return ""
+
+
+def _gemini_pick(hdr):
+    """First text model the key can use, preferring Flash."""
+    try:
+        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", headers=hdr)
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            ms = json.loads(r.read(2_000_000)).get("models", [])
+    except Exception:
+        return None
+    ok = [m["name"].removeprefix("models/") for m in ms if "generateContent" in m.get("supportedGenerationMethods", [])
+          and not re.search(r"tts|image|embed|live|audio|vision|robot|computer", m["name"])]
+    flash = [n for n in ok if "flash" in n and "lite" not in n] or ok
+    return flash[0] if flash else None
+
 def ask(prompt, system="You are DeezAI's helper. Explain calmly and plainly to a non-technical person. Never suggest anything harmful."):
     """Returns (answer or None, who answered, error or None)."""
     s = settings()
@@ -144,15 +170,33 @@ def ask(prompt, system="You are DeezAI's helper. Explain calmly and plainly to a
                       {"x-api-key": s["_keys"][pid], "anthropic-version": "2023-06-01"})
             ans = "".join(c.get("text", "") for c in d.get("content", []) if c.get("type") == "text")
         elif pid == "gemini":
-            d = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                      {"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"parts": [{"text": prompt}]}]},
-                      {"x-goog-api-key": s["_keys"][pid]})
-            ans = "".join(pt.get("text", "") for pt in d["candidates"][0]["content"]["parts"])
+            g = "https://generativelanguage.googleapis.com/v1beta/models"
+            body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"parts": [{"text": prompt}]}]}
+            hdr = {"x-goog-api-key": s["_keys"][pid]}
+            name = (model or "gemini-flash-latest").removeprefix("models/")
+            try:
+                d = _post(f"{g}/{name}:generateContent", body, hdr)
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    raise
+                name = _gemini_pick(hdr)                     # model retired or misspelt: use one the key can reach
+                if not name:
+                    raise
+                d = _post(f"{g}/{name}:generateContent", body, hdr)
+                who = f"{p['name']} · {name}"
+            parts = (d.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+            ans = "".join(pt.get("text", "") for pt in parts)
+            if not ans and d.get("promptFeedback", {}).get("blockReason"):
+                return None, who, f"Gemini declined to answer ({d['promptFeedback']['blockReason']}). Built-in answer instead."
         else:
             return None, who, "Unknown helper"
     except urllib.error.HTTPError as e:
-        msg = {401: "the API key was refused", 403: "access was refused", 404: "that model name was not found", 429: "the provider says too many requests or no credit"}.get(e.code, f"error {e.code}")
-        return None, who, f"{p['name']} did not answer: {msg}. Built-in answer instead."
+        msg = {401: "the API key was refused", 403: "access was refused (check the key and that the API is enabled)", 404: "that model name was not found",
+               429: "the provider says too many requests or no credit"}.get(e.code, f"error {e.code}")
+        detail = _err_detail(e)
+        if detail and ("API key" in detail or "API_KEY" in detail):
+            msg = "the API key was refused"
+        return None, who, f"{p['name']} did not answer: {msg}" + (f" ({detail})" if detail else "") + ". Built-in answer instead."
     except Exception as e:
         where = "is it running?" if p["where"] == "local" else "check the internet connection."
         return None, who, f"Could not reach {p['name']} ({type(e).__name__}); {where} Built-in answer instead."

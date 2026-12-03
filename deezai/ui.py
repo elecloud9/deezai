@@ -888,6 +888,8 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok(json.dumps(r))
             elif path == "/api/online":
                 core.ONLINE = bool(b.get("on"))
+                if core.LOG_DIR:
+                    core._jdump(os.path.join(core.LOG_DIR, "online.json"), {"on": core.ONLINE, "when": time.strftime("%Y-%m-%d %H:%M:%S")})
                 from . import perms
                 perms.log("online", core.ONLINE)
                 aw.add("settings", "INFO", f"Online lookups turned {'on' if core.ONLINE else 'off'}", "by the person")

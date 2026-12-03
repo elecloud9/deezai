@@ -846,7 +846,7 @@ function load() { return fetch('/api/state', {headers: H}).then(r => r.json()).t
 
 $('check').onclick = () => { progress('full'); post('/api/check').then(() => setTimeout(load, 2500)); };
 $('notice').onchange = e => post('/api/notice', {on: e.target.checked});
-$('online').onchange = e => post('/api/online', {on: e.target.checked});
+$('online').onchange = async e => { await post('/api/online', {on: e.target.checked}); BR_PICK = null; loadBrain(); };
 function whoOwns(ip, box) {
   box.replaceChildren(el('div', {class: 'sub'}, 'Looking up…'));
   post('/api/isp', {ip}).then(r => box.replaceChildren(el('div', {class: 'sub', style: 'margin-top:6px;line-height:1.5;color:var(--ink2)'},
@@ -1629,7 +1629,10 @@ $('brSave').onclick = async () => { const g = id => document.getElementById(id);
   const r = await post('/api/brain-save', {provider: BR_PICK, model: g('brModel') ? g('brModel').value : '', url: g('brUrl') ? g('brUrl').value : '',
     key: g('brKey') ? g('brKey').value : '', forget_key: g('brForget') ? g('brForget').checked : false, consent: g('brConsent') ? g('brConsent').checked : false});
   $('brMsg').textContent = r.ok ? 'Saved.' : r.message; if (r.ok) { BR_PICK = null; await loadBrain(); } };
-$('brTest').onclick = async () => { $('brMsg').textContent = 'Asking…'; const r = await post('/api/brain-test', {});
+$('brTest').onclick = async () => { const g = id => document.getElementById(id);
+  if (BR_PICK !== BR.provider || (g('brKey') && g('brKey').value) || (g('brModel') && g('brModel').value !== BR.model) || (g('brConsent') && g('brConsent').checked !== BR.consent)) {
+    $('brMsg').textContent = 'Saving first…'; await $('brSave').onclick(); if (!/^Saved/.test($('brMsg').textContent)) return; }
+  $('brMsg').textContent = 'Asking…'; const r = await post('/api/brain-test', {});
   $('brMsg').textContent = r.ok ? `${r.who} answered in ${r.seconds} s: “${r.answer.slice(0, 140)}”` : (r.note || 'Built in: no AI model is used.'); };
 function openBrain() { goSection('brain'); }
 loadBrain();
