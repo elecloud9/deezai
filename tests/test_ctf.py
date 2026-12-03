@@ -40,7 +40,7 @@ def test_sandbox_stage_is_read_only_and_flat():
     d = sandbox._stage({"../../etc/passwd": b"x", ".hidden": b"y"})
     names = sorted(os.listdir(d))
     assert names == ["hidden", "passwd"]
-    assert not os.access(d, os.W_OK) or os.geteuid() == 0
-    os.chmod(d, 0o700)
-    import shutil
-    shutil.rmtree(d)
+    if os.name != "nt":                                   # Windows has no read-only folders in this sense
+        assert not os.access(d, os.W_OK) or os.geteuid() == 0
+    sandbox._unstage(d)
+    assert not os.path.exists(d)

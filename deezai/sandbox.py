@@ -119,6 +119,19 @@ def _stage(files):
     return d
 
 
+def _unstage(d):
+    """Delete a staged challenge folder (files were made read-only, which Windows refuses to delete as they are)."""
+    import os
+    import stat
+    try:
+        os.chmod(d, 0o700)
+        for n in os.listdir(d):
+            os.chmod(os.path.join(d, n), stat.S_IWRITE | stat.S_IREAD)
+    except OSError:
+        pass
+    shutil.rmtree(d, ignore_errors=True)
+
+
 def run_in_sandbox(code, language="python", files=None):
     if language not in IMAGES:
         return {"ran": False, "error": f"Language must be one of: {', '.join(IMAGES)}"}
@@ -140,9 +153,7 @@ def run_in_sandbox(code, language="python", files=None):
         return _go(exe, name, args, code, image)
     finally:
         if chal:
-            import os
-            os.chmod(chal, 0o700)
-            shutil.rmtree(chal, ignore_errors=True)
+            _unstage(chal)
 
 
 def _go(exe, name, args, code, image):
