@@ -535,8 +535,17 @@ def serve(aw, host="127.0.0.1", port=8765):
                     ctype = ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                              if name.endswith(".xlsx") else "text/csv")
                     self._ok(fh.read(), ctype, {"Content-Disposition": f'attachment; filename="{name}"'})
+            elif path in ("/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"):
+                self.send_response(204)                 # browsers ask for these on their own; nothing to send
+                self.end_headers()
             else:
                 self.send_error(404)
+
+        def handle(self):
+            try:
+                super().handle()
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass                                    # the browser closed the tab or moved on mid-reply: harmless
 
         def do_OPTIONS(self):          # no CORS: refuse every pre-flight
             self._deny(403, "Cross-site request refused")
@@ -1101,7 +1110,16 @@ def serve(aw, host="127.0.0.1", port=8765):
     if os.environ.get("AIW_OPEN_MINI"):
         _open_mini(url.split("?")[0] + "mini" + (f"?k={key}" if key else ""))
     try:
-        ThreadingHTTPServer((host, port), H).serve_forever()
+        srv = ThreadingHTTPServer((host, port), H)
+        _orig = srv.handle_error
+
+        def _quiet(request, client_address):
+            import sys
+            if isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+                return                                  # a closed connection is not an error worth a traceback
+            _orig(request, client_address)
+        srv.handle_error = _quiet
+        srv.serve_forever()
     except KeyboardInterrupt:
         aw.usage_summary()
         print("\nDashboard stopped.")
