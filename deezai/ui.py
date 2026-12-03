@@ -388,6 +388,9 @@ def serve(aw, host="127.0.0.1", port=8765):
                     self._ok(json.dumps(sandbox.ready()))
                 else:
                     self.send_error(404)
+            elif path == "/api/permissions":
+                from . import perms
+                self._ok(json.dumps(perms.report()))
             elif path == "/api/abacus":
                 from . import tally
                 r = tally.today()
@@ -536,6 +539,9 @@ def serve(aw, host="127.0.0.1", port=8765):
                 if b.get("permission") is not True:
                     self._ok('{"error":"Permission is needed before scanning."}')
                     return
+                from . import perms
+                perms.log("network-scan" if path == "/api/scan-network" else "bluetooth", True,
+                          str(aw.local_network()[1] or "") if path == "/api/scan-network" else "", "permission ticked for this scan")
                 if path == "/api/scan-network":
                     _, net = aw.local_network()
                     if not net or not net.is_private:
@@ -576,9 +582,15 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok(json.dumps(hardening.report([a for a in STATE["agents"]])))
             elif path == "/api/servers-add":
                 from . import servers
-                self._ok(json.dumps(servers.add_server(b.get("name"), b.get("target"))))
+                r = servers.add_server(b.get("name"), b.get("target"))
+                if r.get("ok"):
+                    from . import perms
+                    perms.log("server", True, str(b.get("target") or "")[:120], str(b.get("name") or "")[:60])
+                self._ok(json.dumps(r))
             elif path == "/api/servers-remove":
                 from . import servers
+                from . import perms
+                perms.log("server", False, str(b.get("id") or "")[:20])
                 self._ok(json.dumps(servers.remove_server(str(b.get("id") or "")[:20])))
             elif path == "/api/servers-check":
                 from . import servers
@@ -590,19 +602,27 @@ def serve(aw, host="127.0.0.1", port=8765):
                 from . import servers
                 self._ok(json.dumps(servers.cloud(force=True)))
             elif path == "/api/router-grant":
-                from . import router
-                self._ok(json.dumps(router.grant(str(b.get("address") or "")[:60], bool(b.get("isp")))
-                                    if b.get("permission") is True else {"ok": False, "error": "Tick the box to give permission."}))
+                from . import router, perms
+                r = (router.grant(str(b.get("address") or "")[:60], bool(b.get("isp")))
+                     if b.get("permission") is True else {"ok": False, "error": "Tick the box to give permission."})
+                if r.get("ok"):
+                    perms.log("router", True, str(b.get("address") or "")[:60], "with internet-provider lookup" if b.get("isp") else "")
+                self._ok(json.dumps(r))
             elif path == "/api/router-revoke":
-                from . import router
+                from . import router, perms
+                perms.log("router", False, (router.permission() or {}).get("address", ""), "UniFi key also removed")
                 self._ok(json.dumps(router.revoke()))
             elif path in ("/api/unifi-fingerprint", "/api/unifi-save", "/api/unifi-forget", "/api/unifi-refresh"):
                 from . import unifi
                 if path == "/api/unifi-fingerprint":
                     self._ok(json.dumps(unifi.fingerprint(str(b.get("host") or "")[:120])))
                 elif path == "/api/unifi-save":
+                    from . import perms
+                    perms.log("unifi", True, str(b.get("host") or "")[:120], "certificate pinned")
                     self._ok(json.dumps(unifi.save(str(b.get("host") or "")[:120], str(b.get("key") or "")[:300], str(b.get("fingerprint") or "")[:200])))
                 elif path == "/api/unifi-forget":
+                    from . import perms
+                    perms.log("unifi", False, "", "key deleted")
                     self._ok(json.dumps(unifi.forget()))
                 else:
                     self._ok(json.dumps(unifi.status(force=True)))
@@ -665,8 +685,23 @@ def serve(aw, host="127.0.0.1", port=8765):
                 r = (ctf.save_event(b) if path == "/api/ctf/event" else ctf.save_challenge(b) if path == "/api/ctf/save"
                      else ctf.delete_challenge(b.get("id")))
                 self._ok(json.dumps(r))
+            elif path == "/api/cookies":
+                if self.client_address[0] not in ("127.0.0.1", "::1"):        # cookie lists are browsing history
+                    self._ok('{"error":"Cookie lists can only be opened on this computer, not over the network."}')
+                    return
+                if b.get("permission") is not True:
+                    self._ok('{"error":"Permission is needed before reading the cookie lists."}')
+                    return
+                from . import cookies, perms, tally
+                perms.log("cookies", True, "", "names, sites and dates only; values never read")
+                r = cookies.report()
+                tally.bump("system")
+                self._ok(json.dumps(r))
             elif path == "/api/sec/set":
                 ok, msg = aw.set_passcode(str(b.get("code", ""))[:200])
+                if ok:
+                    from . import perms
+                    perms.log("security-lab", True, "", "passcode set (stored as a salted hash)")
                 self._ok(json.dumps({"ok": ok, "message": msg}))
             elif path == "/api/sec/unlock":
                 tok, msg = aw.unlock(str(b.get("code", ""))[:200])
@@ -757,6 +792,8 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok(json.dumps(r))
             elif path == "/api/online":
                 core.ONLINE = bool(b.get("on"))
+                from . import perms
+                perms.log("online", core.ONLINE)
                 aw.add("settings", "INFO", f"Online lookups turned {'on' if core.ONLINE else 'off'}", "by the person")
                 self._ok('{"ok":true}')
             elif path == "/api/isp":
@@ -768,6 +805,8 @@ def serve(aw, host="127.0.0.1", port=8765):
                 if b.get("permission") is not True:
                     self._ok('{"error":"Permission is needed before listening."}')
                     return
+                from . import perms
+                perms.log("serial", True, str(b.get("port", ""))[:120], f"{b.get('seconds', 5)} seconds")
                 self._ok(json.dumps(aw.serial_listen(str(b.get("port", ""))[:200], b.get("baud", 115200), b.get("seconds", 5))))
             elif path == "/api/containers":
                 from .environment import check_environment
@@ -778,6 +817,8 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/meter-toggle":
                 from . import meter
                 meter.set_enabled(bool(b.get("on")))
+                from . import perms
+                perms.log("meter", bool(b.get("on")))
                 self._ok(json.dumps(meter.report()))
             elif path == "/api/hub-pair":
                 from . import hub
@@ -785,12 +826,16 @@ def serve(aw, host="127.0.0.1", port=8765):
                     self._ok(json.dumps({"error": "The hub must be reachable from your network: restart DeezAI with --ui-host 0.0.0.0."}))
                     return
                 p = hub.start_pairing()
+                from . import perms
+                perms.log("hub", True, "pairing code shown", "a device can join while the code is valid")
                 p["addresses"] = sorted(h for h in hosts if h.count(".") == 3 and not h.startswith("127."))
                 p["port"] = port
                 self._ok(json.dumps(p))
             elif path == "/api/hub-remove":
                 from . import hub
                 hub.remove_device(str(b.get("id", "")))
+                from . import perms
+                perms.log("hub", False, str(b.get("id", ""))[:40])
                 self._ok(json.dumps(hub.household()))
             elif path == "/api/notify-test":
                 from . import notify

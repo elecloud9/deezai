@@ -11,8 +11,8 @@
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--teal)}button{font:inherit;cursor:pointer}
 .app{display:flex;flex-wrap:wrap;min-height:100vh}
-nav{flex:1 1 220px;max-width:260px;min-width:200px;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;align-self:flex-start;height:100vh;overflow:hidden}
-.navlinks{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-height:0}.navlinks a[data-hidden]{display:none}
+nav{flex:1 1 220px;max-width:260px;min-width:200px;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;align-self:flex-start;height:100vh;overflow:hidden auto}
+.navlinks{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-height:0}.navlinks.paged{min-height:168px}.navlinks a[data-hidden]{display:none}
 .ptshow{height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px Inter,system-ui;padding:0 8px}
 [data-theme=dark] .ptshow{background:#162124}[data-theme=dark] .ptshow option{background:#162124;color:var(--ink)}
 .navpager{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 4px}
@@ -197,6 +197,9 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 .bead.on{opacity:1}
 .ab-row.needs .bead{left:0;background:radial-gradient(circle at 35% 32%,#FFE9C2 0,#F2B45C 45%,#A8701F 100%)}
 @media (prefers-reduced-motion: reduce){.bead{transition:opacity .2s}}
+.ckf{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}.ckf>summary{cursor:pointer;font-weight:600}
+.cktab{width:100%;border-collapse:collapse;font-size:13px}.cktab th{text-align:left;color:var(--ink2);font-weight:500;padding:4px 6px}
+.cktab td{padding:6px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.cktab .tag{white-space:nowrap}#plKind,#ckBrowser{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);padding:0 8px}.cktab details summary{cursor:pointer}
 @media (max-width:560px){.abacus{padding:12px}.ab-row{grid-template-columns:1fr 124px 30px;gap:8px}.ab-row .lab{font-size:12px}}
 .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 .face{position:absolute;inset:0;display:grid;gap:8px;padding:10px;border-radius:18px;background:var(--fbg);border:2px solid var(--fc);backface-visibility:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
@@ -227,7 +230,7 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
     <div class="brand"><img src="data:image/png;base64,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" width="30" height="30" alt="" aria-hidden="true" style="flex:none">DeezAI</div>
     <div class="navlinks" id="navlinks">
     <a class="on" href="#top">Overview</a><a href="#family">Family audit</a><a href="#holding">Holding area</a><a href="#board">Agent message board</a><a href="#paid">Free and paid AI</a><a href="#agents">AI agents</a><a href="#touched">Fingerprints</a>
-    <a href="#tracker">AI tracker</a><a href="#household">Household</a><a href="#aicontent">AI-made content</a><a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a>
+    <a href="#tracker">AI tracker</a><a href="#household">Household</a><a href="#aicontent">AI-made content</a><a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a><a href="#cookies">Cookies</a><a href="#permlog">Permissions log</a>
     </div>
     <div class="navpager" id="navpager" hidden role="group" aria-label="Menu pages"></div>
     <a href="/stats" class="pagelink" style="margin-top:12px">Computer statistics ↗</a>
@@ -405,6 +408,25 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
         <div class="row"><svg width="44" height="44" aria-hidden="true"><use href="#spiral"/></svg><div><h2 style="margin:0">Ask the helper</h2><div class="sub" id="hsub">Runs on this computer</div></div><button class="btn s hclose" id="hclose" aria-label="Close the helper">Close</button></div>
         <div class="chat" id="chat" aria-live="polite"></div>
         <form class="row" id="askf" style="flex-wrap:nowrap"><label for="ask" class="vh">Ask a question</label><input id="ask" type="text" placeholder="Ask about any finding or agent" autocomplete="off"><button class="btn p">Ask</button></form>
+      </section>
+    </div>
+    <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:20px;margin-top:20px">
+      <section class="card" id="cookies" aria-labelledby="ckT">
+        <h2 id="ckT">Cookies &amp; site permissions</h2>
+        <p class="sub" style="margin:0 0 10px">Cookies in your browsers, sorted into folders, and which sites may use your camera, microphone, location and more. DeezAI reads only names, sites and dates, never cookie values, and changes nothing. Clear them in the browser's own settings.</p>
+        <div class="row"><button class="btn" id="ckGo">Look at my cookies</button><select id="ckBrowser" aria-label="Browser" hidden></select><input id="ckFind" class="vi" placeholder="Find a site" aria-label="Find a site" hidden style="height:38px"></div>
+        <div id="ckSum" class="sub" style="margin-top:8px" aria-live="polite"></div>
+        <div id="ckFolders"></div>
+        <h3 style="margin:16px 0 6px;font-size:15px" id="spT" hidden>Site permissions</h3>
+        <div id="ckPerms"></div>
+      </section>
+      <section class="card" id="permlog" aria-labelledby="plT">
+        <div class="row" style="justify-content:space-between"><h2 id="plT" style="margin:0">Permissions log</h2><button class="btn s" id="plRefresh">Refresh</button></div>
+        <p class="sub" style="margin:6px 0 10px">Every permission you have given DeezAI, and taken back, with the time. Standing permissions stay on until you withdraw them.</p>
+        <h3 style="margin:8px 0 6px;font-size:15px">Still on</h3><div id="plActive"></div>
+        <h3 style="margin:14px 0 6px;font-size:15px">History</h3>
+        <div class="row" style="margin-bottom:6px"><select id="plKind" aria-label="Filter by kind"><option value="">All kinds</option></select></div>
+        <div id="plLog" style="max-height:360px;overflow:auto"></div>
       </section>
     </div>
   </main>
@@ -1148,19 +1170,25 @@ if (K) document.querySelectorAll('a.pagelink').forEach(a => { const u = new URL(
   const box = $('navlinks'), pager = $('navpager'), links = [...box.querySelectorAll('a')];
   let pages = [[...links]], page = 0;
   function layout() {
-    links.forEach(a => a.removeAttribute('data-hidden'));
+    links.forEach(a => a.removeAttribute('data-hidden')); box.classList.remove('paged');
     if (matchMedia('(max-width:700px)').matches) { pager.hidden = true; return; }
     pager.hidden = true;
     const room = box.clientHeight;
     if (box.scrollHeight <= room + 1) { pages = [[...links]]; page = 0; return; }
-    pager.hidden = false;
-    const avail = box.clientHeight;                       // smaller now the pager shows
-    pages = []; let cur = [], used = 0;
-    for (const a of links) { const h = a.offsetHeight + 4;
-      if (used + h > avail && cur.length) { pages.push(cur); cur = []; used = 0; }
-      cur.push(a); used += h; }
-    if (cur.length) pages.push(cur);
-    page = Math.min(page, pages.length - 1); show(page, false);
+    pager.hidden = false; box.classList.add('paged');     // short windows: keep room for at least four links; the menu scrolls for the rest
+    pager.replaceChildren(el('button', {type: 'button', tabindex: '-1'}, '1'));   // measure with the pager at its real height
+    const heights = links.map(a => a.offsetHeight + 4);
+    // the pager can wrap onto more rows once its buttons are in, which shrinks the room: repeat until every page fits
+    for (let tries = 0; tries < 4; tries++) {
+      const avail = box.clientHeight - 2;
+      pages = []; let cur = [], used = 0;
+      links.forEach((a, i) => { const h = heights[i];
+        if (used + h > avail && cur.length) { pages.push(cur); cur = []; used = 0; }
+        cur.push(a); used += h; });
+      if (cur.length) pages.push(cur);
+      page = Math.min(page, pages.length - 1); show(page, false);
+      if (pages.every(pg => pg.reduce((n, a) => n + heights[links.indexOf(a)], 0) <= box.clientHeight + 1)) break;
+    }
   }
   function show(i, focus) {
     page = i;
@@ -1185,6 +1213,7 @@ if (K) document.querySelectorAll('a.pagelink').forEach(a => { const u = new URL(
   addEventListener('resize', () => { layout(); spy(); });
   addEventListener('scroll', () => { cancelAnimationFrame(spy.f); spy.f = requestAnimationFrame(spy); }, {passive: true});
   layout(); spy();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); spy(); });
 })();
 
 // ---- Function cube ----
@@ -1343,6 +1372,57 @@ const abBtn = () => { $('cubeAbacus').setAttribute('aria-pressed', String(ABACUS
 $('cubeAbacus').onclick = () => { ABACUS_ON = !ABACUS_ON; try { localStorage.setItem('aiw-abacus', ABACUS_ON ? 'on' : 'off'); } catch (e) {} abBtn(); loadAbacus(); };
 abBtn();
 setInterval(loadAbacus, 4000);
+// ---- cookies (folders) and permissions log ----
+let CK = null;
+const CK_ICON = {'Tracking & advertising': '🎯', 'Analytics': '📊', 'Sign-in & sessions': '🔑', 'Consent & preferences': '⚙️', 'Other': '📁'};
+const CK_WHY = {'Tracking & advertising': 'Follow you across sites to build an advertising profile. Safe to clear or block.',
+  'Analytics': 'Count visits and clicks for the site owner. Usually harmless; you can refuse them in the cookie banner.',
+  'Sign-in & sessions': 'Keep you logged in. Clearing them logs you out. Anyone who copies these can act as you, which is why DeezAI never reads them.',
+  'Consent & preferences': 'Remember your cookie choices, language or theme.', 'Other': 'Not recognised. Mostly site features.'};
+$('ckGo').onclick = async () => {
+  if (!confirm('Read the list of cookies and site permissions in your browsers? Only site names, cookie names and dates are read; cookie values are never read and nothing is changed.')) return;
+  $('ckGo').disabled = true; $('ckSum').textContent = 'Reading…';
+  try { CK = await post('/api/cookies', {permission: true}); } finally { $('ckGo').disabled = false; }
+  if (CK.error) { $('ckSum').textContent = CK.error; return; }
+  if (!CK.browsers.length) { $('ckSum').textContent = 'No supported browser profiles found for this user (Chrome, Edge, Brave, Vivaldi, Opera, Chromium, Firefox).'; return; }
+  $('ckBrowser').replaceChildren(...CK.browsers.map((b, i) => el('option', {value: i}, `${b.label} (${b.total})`))); $('ckBrowser').hidden = CK.browsers.length < 2; $('ckFind').hidden = false;
+  ckPaint(); loadPerms(); };
+$('ckBrowser').onchange = () => ckPaint(); $('ckFind').oninput = () => ckPaint();
+function ckPaint() {
+  const b = CK.browsers[+$('ckBrowser').value || 0], q = $('ckFind').value.trim().toLowerCase();
+  if (b.error) { $('ckSum').textContent = b.label + ': ' + b.error; $('ckFolders').replaceChildren(); }
+  else { $('ckSum').textContent = `${b.label}: ${b.total} cookies from ${CK.folders.reduce((n, f) => n + b.folders[f].site_count, 0)} sites · ${b.long} last over 13 months · checked ${CK.checked}`;
+    $('ckFolders').replaceChildren(...CK.folders.map(f => { const fo = b.folders[f]; const sites = fo.sites.filter(s => !q || s.site.includes(q));
+      return el('details', {class: 'ckf'}, el('summary', {}, `${CK_ICON[f]} ${f} `, el('span', {class: 'sub'}, `${fo.count} cookies · ${fo.site_count} sites`)),
+        el('p', {class: 'sub', style: 'margin:4px 0 8px'}, CK_WHY[f]),
+        sites.length ? el('table', {class: 'cktab'}, el('tr', {}, el('th', {}, 'Site'), el('th', {}, 'Cookies'), el('th', {}, 'Lasts until'), el('th', {}, 'Last used')),
+          ...sites.slice(0, 150).map(s => el('tr', {}, el('td', {}, el('details', {}, el('summary', {}, s.site), el('div', {class: 'sub'}, s.names.map(n => n.name).join(', ')))),
+            el('td', {}, s.count), el('td', {}, s.longest, s.flags.includes('lasts over 13 months') ? el('span', {class: 'tag', style: 'margin:0 0 0 6px;background:#FFF1DA;color:#8A5A00'}, '13+ months') : null), el('td', {}, s.last))))
+          : el('p', {class: 'sub'}, q ? 'No matching sites.' : 'Empty.')); })); }
+  const sp = CK.site_permissions.filter(p => !q || p.site.toLowerCase().includes(q)); $('spT').hidden = false;
+  $('ckPerms').replaceChildren(sp.length ? el('table', {class: 'cktab'}, el('tr', {}, el('th', {}, 'Site'), el('th', {}, 'May use'), el('th', {}, ''), el('th', {}, 'Browser')),
+    ...sp.slice(0, 300).map(p => el('tr', {}, el('td', {}, p.site), el('td', {}, p.what), el('td', {}, el('span', {class: 'tag', style: 'margin:0;' + (p.allowed ? 'background:#FFF1DA;color:#8A5A00' : 'background:#E6F4EC;color:#1F6B45')}, p.allowed ? 'Allowed' : 'Blocked')), el('td', {class: 'sub'}, p.browser))))
+    : el('p', {class: 'sub'}, 'No sites have been given or refused special permissions.'));
+  const ap = (CK.app_permissions || []).filter(p => !q || p.app.toLowerCase().includes(q));
+  if (ap.length) $('ckPerms').append(el('h3', {style: 'margin:16px 0 6px;font-size:15px'}, 'Apps on this computer (Windows privacy settings)'),
+    el('table', {class: 'cktab'}, el('tr', {}, el('th', {}, 'App'), el('th', {}, 'May use'), el('th', {}, ''), el('th', {}, 'Last used')),
+      ...ap.map(p => el('tr', {}, el('td', {}, p.app), el('td', {}, p.what), el('td', {}, el('span', {class: 'tag', style: 'margin:0;' + (p.allowed ? 'background:#FFF1DA;color:#8A5A00' : 'background:#E6F4EC;color:#1F6B45')}, p.allowed ? 'Allowed' : 'Blocked')), el('td', {class: 'sub'}, p.last_used)))),
+    el('p', {class: 'sub'}, 'Change these in Settings → Privacy & security → Camera / Microphone / Location.'));
+}
+let PL = null;
+async function loadPerms() { PL = await (await fetch('/api/permissions?' + AUTHQ, {headers: H})).json();
+  const kinds = [...new Set(PL.log.map(r => r.kind))]; const cur = $('plKind').value;
+  $('plKind').replaceChildren(el('option', {value: ''}, 'All kinds'), ...kinds.map(k => el('option', {value: k}, PL.log.find(r => r.kind === k).what))); $('plKind').value = kinds.includes(cur) ? cur : '';
+  $('plActive').replaceChildren(PL.active.length ? el('table', {class: 'cktab'}, ...PL.active.map(r => el('tr', {}, el('td', {}, el('b', {}, r.what)), el('td', {}, r.target || ''), el('td', {class: 'sub'}, 'since ' + r.time))))
+    : el('p', {class: 'sub'}, 'Nothing is switched on.'));
+  plPaint(); }
+function plPaint() { const k = $('plKind').value; const rows = PL.log.filter(r => !k || r.kind === k);
+  $('plLog').replaceChildren(rows.length ? el('table', {class: 'cktab'}, el('tr', {}, el('th', {}, 'When'), el('th', {}, 'Permission'), el('th', {}, ''), el('th', {}, 'For')),
+    ...rows.map(r => el('tr', {}, el('td', {class: 'sub', style: 'white-space:nowrap'}, r.time), el('td', {}, r.what, r.detail ? el('div', {class: 'sub'}, r.detail) : null),
+      el('td', {}, el('span', {class: 'tag', style: 'margin:0;' + (r.granted ? 'background:#E6F4EC;color:#1F6B45' : 'background:#EEF1F2;color:#4A5A5E')}, r.granted ? 'Given' : 'Withdrawn')), el('td', {}, r.target || ''))))
+    : el('p', {class: 'sub'}, 'No permissions recorded yet.')); }
+$('plKind').onchange = plPaint; $('plRefresh').onclick = loadPerms;
+loadPerms().catch(() => {});
 function setView(v) { $('cubeView').hidden = v !== 'cube'; try { localStorage.setItem('aiw-view', v); } catch (e) {} if (v === 'cube') { buildCube(); loadAbacus(); } }
 $('cubeClassic').onclick = () => setView('classic');
 
