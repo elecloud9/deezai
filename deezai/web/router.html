@@ -32,13 +32,21 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;co
 .bar{height:8px;border-radius:4px;background:var(--line2);overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--teal)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+/* the one Dashboard button, the same on every page */
+a.homebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px 12px 12px 4px;
+  font:700 14px Inter,system-ui,sans-serif;text-decoration:none;color:#4A2A10;border:1px solid #D9A25E;
+  background:linear-gradient(135deg,#F7E3C6,#EBC58E 60%,#DFA86C);box-shadow:0 2px 8px #C98A3A44,0 0 12px #E8B06A2E;transition:box-shadow .2s,transform .2s}
+a.homebtn svg{flex:none;color:#8A4418}
+a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;box-shadow:0 4px 12px #C98A3A66,0 0 16px #E8B06A55;text-decoration:none}
+[data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24);box-shadow:0 2px 8px #00000055,0 0 10px #C98A3A33}
+[data-theme=dark] a.homebtn svg{color:#E9BE86}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div><div class="sub" id="sub">Router</div><h1>Router and internet provider</h1></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/">← Dashboard</a><a class="btn" id="openUi" target="_blank" rel="noopener noreferrer" href="#" hidden>Open UniFi dashboard ↗</a></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" id="openUi" target="_blank" rel="noopener noreferrer" href="#" hidden>Open UniFi dashboard ↗</a></div>
 </header>
 
 <section class="card" id="vpnCard" aria-labelledby="h-vpn" style="margin-bottom:18px">
@@ -99,6 +107,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;co
 <script>
 const TOKEN = '__AIW_TOKEN__';
 const K = new URLSearchParams(location.search).get('k');
+(function () { const home = () => document.querySelectorAll('a.homebtn').forEach(a => { if (K) a.href = '/?k=' + encodeURIComponent(K); }); document.readyState === 'loading' ? addEventListener('DOMContentLoaded', home) : home(); })();
 const H = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
 const $ = id => document.getElementById(id);
 if (K) document.querySelectorAll('a[href^="/"]').forEach(a => { const u = new URL(a.getAttribute('href'), location.origin); u.searchParams.set('k', K); a.setAttribute('href', u.pathname + u.search + u.hash); });

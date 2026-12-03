@@ -744,7 +744,7 @@ function render(s) {
   }));
   $('greet').textContent = s.greeting; $('cubeGreet').textContent = s.greeting;
   $('secCount').hidden = !s.security_count; $('secCount').textContent = s.security_count ? `Locked · ${s.security_count} security tool${s.security_count === 1 ? '' : 's'} found` : '';
-  if (K) { $('seclink').href = '/security?k=' + encodeURIComponent(K); $('ctflink').href = '/ctf?k=' + encodeURIComponent(K); }
+  if (K) document.querySelectorAll('nav a.pagelink, #seclink').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + '?k=' + encodeURIComponent(K); });
   renderDock(s);
   $('mcount').textContent = `${s.models.length} found`;
   $('modelList').replaceChildren(...(s.models.length ? s.models.slice(0, 12).map(m => el('div', {class: 'item'}, el('span', {class: 'dot d-For'}),

@@ -44,6 +44,14 @@ pre{background:#0B1214;border:1px solid var(--line);border-radius:10px;padding:1
 .idea{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .idea .chips{display:flex;flex-wrap:wrap;gap:4px}.idea .chips span{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#1D2B2F;color:var(--ink2)}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+/* the one Dashboard button, the same on every page */
+a.homebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px 12px 12px 4px;
+  font:700 14px Inter,system-ui,sans-serif;text-decoration:none;color:#4A2A10;border:1px solid #D9A25E;
+  background:linear-gradient(135deg,#F7E3C6,#EBC58E 60%,#DFA86C);box-shadow:0 2px 8px #C98A3A44,0 0 12px #E8B06A2E;transition:box-shadow .2s,transform .2s}
+a.homebtn svg{flex:none;color:#8A4418}
+a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;box-shadow:0 4px 12px #C98A3A66,0 0 16px #E8B06A55;text-decoration:none}
+[data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24);box-shadow:0 2px 8px #00000055,0 0 10px #C98A3A33}
+[data-theme=dark] a.homebtn svg{color:#E9BE86}
 </style>
 </head>
 <body>
@@ -53,13 +61,13 @@ pre{background:#0B1214;border:1px solid var(--line);border-radius:10px;padding:1
   <form id="lockForm"><label for="code" style="position:absolute;left:-9999px">Passcode</label><input id="code" type="password" autocomplete="current-password" placeholder="Passcode">
     <button class="btn p" style="width:100%;justify-content:center">Unlock</button></form>
   <p class="sub" id="lockErr" role="alert"></p>
-  <p class="sub"><a class="kk" href="/security">Security lab</a> · <a class="kk" href="/">Dashboard</a></p>
+  <p class="sub"><a class="kk" href="/security">Security lab</a> · <a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a></p>
 </div>
 
 <div class="wrap" id="app" hidden>
 <header>
   <div><div class="sub">DeezAI · Security lab</div><h1>Security analytics: data mining for cyber security</h1></div>
-  <div class="row"><a class="btn kk" href="/security">Security lab</a><a class="btn kk" href="/lab">Data lab</a><a class="btn kk" href="/">Dashboard</a></div>
+  <div class="row"><a class="btn kk" href="/security">Security lab</a><a class="btn kk" href="/lab">Data lab</a><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a></div>
 </header>
 <div class="tabs" role="tablist" aria-label="Security analytics">
   <button role="tab" data-p="map" aria-selected="true">Overview</button>
@@ -144,6 +152,7 @@ function el(tag, attrs, ...kids) { const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); return e; }
 const K = new URLSearchParams(location.search).get('k');
+(function () { const home = () => document.querySelectorAll('a.homebtn').forEach(a => { if (K) a.href = '/?k=' + encodeURIComponent(K); }); document.readyState === 'loading' ? addEventListener('DOMContentLoaded', home) : home(); })();
 const TOKEN = '__AIW_TOKEN__';
 let TOK = null; try { TOK = sessionStorage.getItem('deezai-sec'); } catch (e) {}
 const hdr = () => Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {}, TOK ? {'X-Sec': TOK} : {});
