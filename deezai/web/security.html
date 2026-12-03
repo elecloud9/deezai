@@ -28,6 +28,13 @@ code{font-size:12.5px;color:#BFD6D6}
 .vi{height:40px;border-radius:10px;border:1px solid var(--line);background:#0B1214;color:var(--ink);padding:0 10px;min-width:0}
 .btn.s{height:32px;padding:0 10px;font-size:12.5px}
 .empty{color:var(--quiet);font-size:14px}
+.cvebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 10px}.cvebar label{font-size:13px;color:var(--quiet)}.cvebar select{min-width:220px;cursor:pointer}
+details.sum summary{cursor:pointer;list-style:none;color:var(--ink)}details.sum summary::-webkit-details-marker{display:none}
+details.sum summary::before{content:'\25B8';display:inline-block;width:14px;color:var(--teal);transition:transform .15s}details.sum[open] summary::before{transform:rotate(90deg)}
+details.sum summary .more{color:var(--teal);font-weight:600;margin-left:6px}details.sum .h,details.sum[open] .r{display:none}details.sum[open] .h{display:inline;margin-left:0}
+.nw{white-space:nowrap}details.sum[open] summary .pre{display:none}
+details.sum p{margin:6px 0 2px 14px;line-height:1.55;color:#C8D8D8}
+details.sum summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -88,7 +95,8 @@ code{font-size:12.5px;color:#BFD6D6}
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">CVE watch</h2>
       <button class="btn p" id="cveBtn">Check installed AI software now</button></div>
     <p class="sub" id="cveSub">Searches NIST's NVD and CISA's Known Exploited Vulnerabilities for the AI software on this computer. Needs online lookups (switch on the dashboard).</p>
-    <div style="overflow-x:auto"><table><thead><tr><th>Product</th><th>CVE</th><th>CVSS</th><th>Published</th><th>Summary</th></tr></thead><tbody id="cves"></tbody></table></div>
+    <div class="cvebar" id="cveBar" hidden><label for="cveProd">Product</label><select id="cveProd" class="vi"></select><span class="sub" id="cveProdInfo"></span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>CVE</th><th>CVSS</th><th>Published</th><th>Summary</th></tr></thead><tbody id="cves"></tbody></table></div>
   </section>
 
   <section class="card"><h2>Prober handshakes and agent traffic</h2>
@@ -126,19 +134,37 @@ $('lockForm').onsubmit = async e => { e.preventDefault(); const code = $('code')
   TOK = r.token; $('lock').hidden = true; $('lab').hidden = false; load(); vStatus(); };
 $('lockBtn').onclick = async () => { await api('/api/sec/lock', {}); TOK = null; $('lab').hidden = true; $('lock').hidden = false; };
 
+let CVE = null, CVE_PICK = null;
+try { CVE_PICK = localStorage.getItem('deezai-cve-prod'); } catch (e) {}
+function worst(p) { return p.error ? -1 : Math.max(-0.5, ...(p.items || []).map(i => (i.kev ? 20 : 0) + (i.score || 0))); }
+function summaryCell(text) {
+  const t = String(text || ''); if (!t) return td('-');
+  if (t.length <= 90) return td(t);
+  return td(el('details', {class: 'sum'}, el('summary', {}, el('span', {class: 'pre'}, t.slice(0, 80).replace(/\s+\S*$/, '') + '…'), el('span', {class: 'more r'}, 'Read'), el('span', {class: 'more h'}, 'Hide')), el('p', {}, t)));
+}
 function renderCve(c) {
-  if (!c) { $('cves').replaceChildren(el('tr', {}, el('td', {colspan: 5, class: 'empty'}, 'Not checked yet.'))); return; }
+  if (c !== undefined) CVE = c;
+  c = CVE;
+  if (!c) { $('cveBar').hidden = true; $('cves').replaceChildren(el('tr', {}, el('td', {colspan: 4, class: 'empty'}, 'Not checked yet.'))); return; }
   if (c.error) { $('cveSub').textContent = c.error; return; }
   $('cveSub').textContent = `Checked ${c.checked}. Known exploited (CISA KEV): ${c.kev.length ? c.kev.join(', ') : 'none among these'}.`;
-  const rows = [];
-  for (const [prod, p] of Object.entries(c.products)) {
-    if (p.error) { rows.push(el('tr', {}, td(prod), el('td', {colspan: 4, class: 'empty'}, 'Lookup failed: ' + p.error))); continue; }
-    if (!p.items.length) rows.push(el('tr', {}, td(prod), el('td', {colspan: 4, class: 'empty'}, 'No CVEs found by keyword.')));
-    for (const i of p.items) rows.push(el('tr', {}, td(prod), td(el('a', {href: safeUrl(i.url), target: '_blank', rel: 'noopener noreferrer'}, i.id), i.kev ? el('span', {class: 'tag t-red', style: 'margin-left:6px'}, 'KEV') : null),
-      td(i.score == null ? '-' : el('span', {class: 'tag ' + (i.score >= 9 ? 't-red' : i.score >= 7 ? 't-amb' : 't-ok')}, i.score)), td(i.published), td(i.summary)));
-  }
-  $('cves').replaceChildren(...rows);
+  const names = Object.keys(c.products).sort((x, y) => worst(c.products[y]) - worst(c.products[x]) || x.localeCompare(y));
+  if (!names.length) { $('cveBar').hidden = true; $('cves').replaceChildren(el('tr', {}, el('td', {colspan: 4, class: 'empty'}, 'No AI software to look up.'))); return; }
+  if (!names.includes(CVE_PICK)) CVE_PICK = names[0];
+  $('cveBar').hidden = false;
+  $('cveProd').replaceChildren(...names.map(n => { const p = c.products[n], k = (p.items || []).length;
+    const o = el('option', {value: n}, n + (p.error ? ' · lookup failed' : k ? ` · ${k} CVE${k === 1 ? '' : 's'}` : ' · none found')); o.selected = n === CVE_PICK; return o; }));
+  const p = c.products[CVE_PICK], items = [...(p.items || [])].sort((a, b) => (b.kev - a.kev) || ((b.score || 0) - (a.score || 0)));
+  const top = items.length ? Math.max(...items.map(i => i.score || 0)) : null;
+  $('cveProdInfo').textContent = p.error ? '' : items.length ? `${items.length} found · highest CVSS ${top || '-'}${items.some(i => i.kev) ? ' · includes a known exploited one' : ''}` : '';
+  if (p.error) { $('cves').replaceChildren(el('tr', {}, el('td', {colspan: 4, class: 'empty'}, 'Lookup failed: ' + p.error))); return; }
+  if (!items.length) { $('cves').replaceChildren(el('tr', {}, el('td', {colspan: 4, class: 'empty'}, 'No CVEs found by keyword.'))); return; }
+  const tdn = (...k) => el('td', {class: 'nw'}, ...k);
+  $('cves').replaceChildren(...items.map(i => el('tr', {},
+    tdn(el('a', {href: safeUrl(i.url), target: '_blank', rel: 'noopener noreferrer'}, i.id), i.kev ? el('span', {class: 'tag t-red', style: 'margin-left:6px'}, 'KEV') : null),
+    tdn(i.score == null ? '-' : el('span', {class: 'tag ' + (i.score >= 9 ? 't-red' : i.score >= 7 ? 't-amb' : 't-ok')}, i.score)), tdn(i.published), summaryCell(i.summary))));
 }
+$('cveProd').onchange = () => { CVE_PICK = $('cveProd').value; try { localStorage.setItem('deezai-cve-prod', CVE_PICK); } catch (e) {} renderCve(); };
 async function load() {
   const r = await api('/api/sec/data'); if (r.status === 401) { $('lockBtn').click(); return; }
   const d = await r.json();
