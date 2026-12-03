@@ -59,7 +59,7 @@ vagrant destroy -f
 
 | Expectation | Where it shows |
 |---|---|
-| Tripwire knocks logged, with the agent's address | Who touched my device; Today's findings |
+| Tripwire knocks logged, with the agent's address | Fingerprints; Today's findings |
 | AI-client fingerprint (User-Agent, SDK, MCP headers) | Holding-area evidence |
 | Agent followed the notice and named itself | Agent message board |
 | Agent held for review, with Release and "Who owns this address?" | Holding area |

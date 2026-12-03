@@ -35,7 +35,7 @@ The phone version of the function cube. Each function is a tile in a rectangular
 ## Tiles (default order)
 1. AI agents: active / sleeping / in stasis counts
 2. Holding area: number held
-3. Who touched me: probes today
+3. Fingerprints: probes today
 4. AI tracker: services not yet checked
 5. Nearby: last scan (asks permission first)
 6. AI hardware: NPU/GPU busy %
