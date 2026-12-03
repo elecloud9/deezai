@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Computer statistics</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
+--red:#C0392B;--red-t:#FBE9E7;--amb:#B87400;--amb-t:#FDF1DE;--ok:#2E7D4F;--ok-t:#E3F3EA;--c1:#16606B;--c2:#4A4F8C;--c3:#C77700;--c4:#BA3B5F;--c5:#2C6E9E}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;
+--red:#F0857A;--red-t:#3A1F1C;--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;--c1:#3FB4C2;--c2:#A9AEF0;--c3:#F2B45C;--c4:#F08AA8;--c5:#7FB8E6;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button,select{font:inherit;cursor:pointer}
+.wrap{max-width:1220px;margin:0 auto;padding:24px 22px 80px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 12px;font-size:17px}.sub{font-size:13px;color:var(--quiet)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.gauge{display:flex;align-items:center;gap:14px}
+.gauge svg{flex:none}.gauge .big{font-size:26px;font-weight:800;line-height:1}.gauge .lbl{font-weight:700;font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;margin-top:6px}
+.c-ok{background:var(--ok-t);color:var(--ok)}.c-amb{background:var(--amb-t);color:var(--amb)}.c-red{background:var(--red-t);color:var(--red)}.c-q{background:var(--line2);color:var(--quiet)}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}[data-theme=dark] .btn.p{color:#06242A}
+.btn:disabled{opacity:.6;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:transparent;color:var(--ink2);padding:6px 12px;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:700}[data-theme=dark] .seg button[aria-pressed=true]{color:#06242A}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tog{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;background:transparent;color:var(--ink2)}
+.tog i{width:10px;height:10px;border-radius:50%;display:inline-block}.tog[aria-pressed=false]{opacity:.45}
+.chart{width:100%;height:220px;display:block}
+.bar{height:10px;border-radius:5px;background:var(--line2);overflow:hidden}.bar>div{height:100%;border-radius:5px;background:var(--teal);transition:width .4s}
+.row{display:flex;align-items:center;gap:10px}.rowx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line2)}
+.cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.core{height:64px;border-radius:8px;background:var(--line2);position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.core>div{position:absolute;left:0;right:0;bottom:0;background:var(--teal);opacity:.85;transition:height .4s}.core span{position:relative;font-size:11px;font-weight:700;padding-bottom:3px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px}td{padding:7px 6px;border-top:1px solid var(--line2);word-break:break-word}
+.num{text-align:right;white-space:nowrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}.kv b{color:var(--quiet);font-weight:500}
+.note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--teal-t);font-size:13.5px;line-height:1.5}
+.warn{background:var(--amb-t)}
+details.prog{border-top:1px solid var(--line2);padding:8px 0}details.prog summary{cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none}
+details.prog summary::-webkit-details-marker{display:none}details.prog summary::before{content:'\25B8';color:var(--teal);transition:transform .15s}details.prog[open] summary::before{transform:rotate(90deg)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin:8px 0 0 18px}
+.ck{font-size:13px;padding:6px 8px;border-radius:8px;background:var(--line2)}.ck b{display:block}
+code{font-size:12.5px;word-break:break-all}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="sub" id="host">Loading…</div><h1>Computer statistics</h1></div>
+  <div class="row" style="flex-wrap:wrap"><a class="btn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">← Dashboard</a><a class="btn" href="/crypto" style="display:inline-flex;align-items:center;text-decoration:none">Cryptography</a></div>
+</header>
+
+<section class="card" aria-label="Live use"><div class="gauges" id="gauges"></div></section>
+
+<section class="card" aria-label="History">
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2 style="margin:0">Over time</h2>
+    <div class="seg" role="group" aria-label="Time range"><button data-r="300" aria-pressed="false">5 min</button><button data-r="900" aria-pressed="true">15 min</button><button data-r="3600" aria-pressed="false">1 hour</button></div></div>
+  <div class="toggles" id="toggles"></div>
+  <svg class="chart" id="chart" role="img" aria-label="Usage over time" preserveAspectRatio="none"></svg>
+  <p class="sub" id="chartNote" style="margin:6px 0 0">History is kept in memory only while DeezAI runs, one point every 5 seconds.</p>
+</section>
+
+<div class="grid">
+  <section class="card" aria-label="Temperatures"><h2>Temperatures</h2><div id="temps"></div></section>
+  <section class="card" aria-label="Processor cores"><h2 id="coresT">Processor cores</h2><div class="cores" id="cores"></div><div class="sub" id="cpuMore" style="margin-top:10px"></div></section>
+  <section class="card" aria-label="Drives"><h2>Drives</h2><div id="disks"></div><div class="sub" id="io" style="margin-top:10px"></div></section>
+  <section class="card" aria-label="Busiest programs">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Busiest programs</h2><div class="seg" role="group" aria-label="Sort by"><button id="byCpu" aria-pressed="true">CPU</button><button id="byRam" aria-pressed="false">Memory</button></div></div>
+    <table><thead><tr><th>Program</th><th class="num" id="colH">CPU %</th></tr></thead><tbody id="top"></tbody></table>
+  </section>
+</div>
+
+<div class="grid">
+  <section class="card" aria-label="BIOS and firmware">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2 style="margin:0">BIOS / firmware</h2><button class="btn p" id="fwBtn">Check for updates</button></div>
+    <p class="sub" style="margin:6px 0 12px">DeezAI only reads and checks. It never installs or flashes firmware.</p>
+    <div class="kv" id="fw"></div><div id="fwAdvice"></div><div id="fwUpd"></div>
+  </section>
+  <section class="card" aria-label="Buffer overflow defences">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2 style="margin:0">Buffer-overflow defences</h2><button class="btn p" id="hdBtn">Analyse</button></div>
+    <p class="sub" style="margin:6px 0 12px;line-height:1.5">A buffer overflow is a bug where a program writes past the end of its memory. These protections stop such a bug being turned into an attack. DeezAI checks this computer and the files of the AI programs running now. It only reads file headers.</p>
+    <div id="hd"><div class="sub">Not analysed yet.</div></div>
+  </section>
+</div>
+</div>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const n = tag === 'svg' || ['path', 'line', 'circle', 'text', 'polyline', 'g', 'rect'].includes(tag) ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let t = null; try { t = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const level = (v, warn, bad) => v == null ? 'c-q' : v >= bad ? 'c-red' : v >= warn ? 'c-amb' : 'c-ok';
+const fmt = (v, u = '%') => v == null ? '–' : (Math.round(v * 10) / 10) + u;
+
+function ring(pc, color) {
+  const r = 30, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, pc || 0));
+  return el('svg', {width: 76, height: 76, viewBox: '0 0 76 76', 'aria-hidden': 'true'},
+    el('circle', {cx: 38, cy: 38, r, fill: 'none', stroke: css('--line2'), 'stroke-width': 9}),
+    el('circle', {cx: 38, cy: 38, r, fill: 'none', stroke: color, 'stroke-width': 9, 'stroke-linecap': 'round',
+      'stroke-dasharray': `${c * v / 100} ${c}`, transform: 'rotate(-90 38 38)'}));
+}
+function gauge(label, pc, sub, temp, color) {
+  return el('div', {class: 'gauge', role: 'img', 'aria-label': `${label}: ${pc == null ? 'not available' : Math.round(pc) + ' percent'}${temp != null ? ', ' + temp + ' degrees' : ''}`},
+    ring(pc, color), el('div', {}, el('div', {class: 'lbl'}, label), el('div', {class: 'big'}, pc == null ? '–' : Math.round(pc) + '%'),
+      el('div', {class: 'sub'}, sub), temp != null ? el('span', {class: 'chip ' + level(temp, 75, 90)}, temp + ' °C') : null));
+}
+
+const SERIES = [['cpu', 'CPU', '--c1'], ['gpu', 'GPU', '--c2'], ['ram', 'Memory', '--c3'], ['cpu_temp', 'CPU °C', '--c4'], ['gpu_temp', 'GPU °C', '--c5']];
+let RANGE = 900, ON = {cpu: true, gpu: true, ram: true, cpu_temp: true, gpu_temp: false}, LAST = null, BY = 'cpu';
+try { Object.assign(ON, JSON.parse(localStorage.getItem('aiw-stats-on') || '{}')); RANGE = +localStorage.getItem('aiw-stats-range') || 900; } catch (e) {}
+document.querySelectorAll('[data-r]').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.r === RANGE));
+  b.onclick = () => { RANGE = +b.dataset.r; document.querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); try { localStorage.setItem('aiw-stats-range', RANGE); } catch (e) {} draw(); }; });
+$('toggles').replaceChildren(...SERIES.map(([k, n, c]) => el('button', {class: 'tog', 'aria-pressed': String(ON[k]), onclick: e => { ON[k] = !ON[k];
+  e.currentTarget.setAttribute('aria-pressed', String(ON[k])); try { localStorage.setItem('aiw-stats-on', JSON.stringify(ON)); } catch (er) {} draw(); }},
+  el('i', {style: `background:var(${c})`}), n)));
+
+function draw() {
+  const svg = $('chart'); if (!LAST) return;
+  const W = svg.clientWidth || 800, Hh = 220, pad = {l: 34, r: 8, t: 10, b: 22};
+  svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+  const now = Date.now() / 1000, from = now - RANGE, pts = LAST.history.filter(p => p.t >= from);
+  const x = tt => pad.l + (tt - from) / RANGE * (W - pad.l - pad.r), y = v => Hh - pad.b - Math.min(100, v) / 100 * (Hh - pad.t - pad.b);
+  const kids = [];
+  for (const g of [0, 25, 50, 75, 100]) kids.push(el('line', {x1: pad.l, x2: W - pad.r, y1: y(g), y2: y(g), stroke: css('--line2')}),
+    el('text', {x: pad.l - 6, y: y(g) + 4, 'text-anchor': 'end', 'font-size': 11, fill: css('--quiet')}, g));
+  for (const [lab, s] of [['now', 0], [RANGE >= 3600 ? '30 min ago' : Math.round(RANGE / 120) + ' min ago', RANGE / 2], [RANGE / 60 + ' min ago', RANGE]])
+    kids.push(el('text', {x: x(now - s), y: Hh - 4, 'text-anchor': s === 0 ? 'end' : s === RANGE ? 'start' : 'middle', 'font-size': 11, fill: css('--quiet')}, lab));
+  for (const [k, , c] of SERIES) {
+    if (!ON[k]) continue;
+    const d = pts.filter(p => p[k] != null).map(p => `${x(p.t).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ');
+    if (d) kids.push(el('polyline', {points: d, fill: 'none', stroke: css(c), 'stroke-width': 2, 'stroke-linejoin': 'round'}));
+  }
+  svg.replaceChildren(...kids);
+  $('chartNote').textContent = pts.length < 3 ? 'Collecting… the chart fills in as DeezAI runs (one point every 5 seconds, kept in memory only).'
+    : 'Temperatures use the same 0–100 scale in °C. History is kept in memory only while DeezAI runs.';
+}
+
+function render(d) {
+  LAST = d; const n = d.now;
+  const up = Math.floor((Date.now() / 1000 - d.boot) / 3600);
+  $('host').textContent = `${d.system} · ${d.machine} · up ${up >= 24 ? Math.floor(up / 24) + ' days ' + (up % 24) + ' h' : up + ' h'}`;
+  const disk = d.disks.find(x => x.mount === '/' || /^[A-Z]:\\?$/i.test(x.mount)) || d.disks.reduce((a, b) => (b.total_gb > (a ? a.total_gb : -1) ? b : a), null);
+  $('gauges').replaceChildren(
+    gauge('CPU', n.cpu, `${d.physical_cores || '?'} cores · ${d.cores} threads${n.freq_mhz ? ' · ' + (n.freq_mhz / 1000).toFixed(2) + ' GHz' : ''}`, n.cpu_temp, css('--c1')),
+    gauge('GPU', n.gpu, n.gpu == null ? 'No GPU counters found' : `memory ${fmt(n.gpu_mem)}`, n.gpu_temp, css('--c2')),
+    gauge('Memory', n.ram, `${n.ram_used_gb} of ${n.ram_total_gb} GB${n.swap ? ' · swap ' + fmt(n.swap) : ''}`, null, css('--c3')),
+    gauge('Drive', disk ? disk.percent : null, disk ? `${disk.mount} · ${disk.free_gb} GB free` : 'No drives found', null, css('--c5')),
+    d.battery ? gauge('Battery', d.battery.percent, d.battery.plugged ? 'Plugged in' : d.battery.mins_left ? `${Math.floor(d.battery.mins_left / 60)} h ${d.battery.mins_left % 60} min left` : 'On battery', null, css('--c4')) : '');
+  $('temps').replaceChildren(...(d.temps.length ? d.temps.slice(0, 16).map(t => el('div', {class: 'rowx'},
+    el('div', {}, el('div', {style: 'font-weight:600;font-size:14px'}, t.label), el('div', {class: 'sub'}, t.sensor + (t.high ? ` · high ${t.high} °C` : ''))),
+    el('span', {class: 'chip ' + level(t.c, t.high || 75, t.critical || 90)}, t.c + ' °C')))
+    : [el('div', {class: 'sub', style: 'line-height:1.5'}, 'This computer does not share temperature readings with programs. Virtual machines never do; on Windows they often need administrator rights. ' +
+       (n.gpu_temp != null ? `GPU: ${n.gpu_temp} °C.` : ''))]));
+  $('coresT').textContent = `Processor cores (${n.cores.length})`;
+  $('cores').replaceChildren(...n.cores.map((v, i) => el('div', {class: 'core', title: `Core ${i + 1}: ${Math.round(v)}%`, role: 'img', 'aria-label': `Core ${i + 1}: ${Math.round(v)} percent`},
+    el('div', {style: `height:${Math.max(2, v)}%`}), el('span', {}, Math.round(v) + '%'))));
+  $('cpuMore').textContent = n.load ? `Load average (1, 5, 15 min): ${n.load.join(', ')}` : '';
+  $('disks').replaceChildren(...d.disks.map(x => el('div', {class: 'rowx'},
+    el('div', {}, el('div', {style: 'font-weight:600;font-size:14px'}, x.mount), el('div', {class: 'sub'}, `${x.used_gb} of ${x.total_gb} GB used · ${x.fs}`),
+      el('div', {class: 'bar', style: 'margin-top:6px'}, el('div', {style: `width:${x.percent}%;background:var(${x.percent >= 90 ? '--red' : x.percent >= 75 ? '--amb' : '--teal'})`}))),
+    el('b', {}, x.percent + '%'))));
+  $('io').textContent = n.disk_read != null ? `Drive read ${n.disk_read} MB/s · write ${n.disk_write} MB/s · Network down ${n.net_down} MB/s · up ${n.net_up} MB/s` : '';
+  renderTop(); draw();
+}
+function renderTop() {
+  if (!LAST) return; const rows = BY === 'cpu' ? LAST.top.by_cpu : LAST.top.by_ram;
+  $('colH').textContent = BY === 'cpu' ? 'CPU %' : 'Memory';
+  $('top').replaceChildren(...rows.map(p => el('tr', {}, el('td', {}, p.name, el('span', {class: 'sub'}, ` · PID ${p.pid}`)), el('td', {class: 'num'}, BY === 'cpu' ? fmt(p.cpu) : p.ram_mb >= 1024 ? (p.ram_mb / 1024).toFixed(1) + ' GB' : p.ram_mb + ' MB'))));
+}
+$('byCpu').onclick = () => { BY = 'cpu'; $('byCpu').setAttribute('aria-pressed', 'true'); $('byRam').setAttribute('aria-pressed', 'false'); renderTop(); };
+$('byRam').onclick = () => { BY = 'ram'; $('byRam').setAttribute('aria-pressed', 'true'); $('byCpu').setAttribute('aria-pressed', 'false'); renderTop(); };
+
+const get = p => fetch(p, {headers: H}).then(r => r.json());
+const post = (p, b) => fetch(p, {method: 'POST', headers: H, body: JSON.stringify(b || {})}).then(r => r.json());
+function tick() { if (document.hidden) return; get('/api/stats').then(render).catch(() => { $('host').textContent = 'Lost connection to DeezAI'; }); }
+tick(); setInterval(tick, 5000); addEventListener('resize', draw);
+
+// ---- firmware ----
+function fwRender(d, upd) {
+  if (d.error) { $('fw').replaceChildren(el('div', {class: 'sub'}, d.error)); return; }
+  const rows = [['Maker', d.maker], ['Model', d.model], ['Board', d.board], ['BIOS maker', d.bios_vendor], ['BIOS version', d.bios_version],
+    ['BIOS date', d.bios_date ? d.bios_date + (d.age_years != null ? ` (${d.age_years} years old)` : '') : null], ['Start-up mode', d.mode],
+    ['Secure Boot', d.secure_boot == null ? 'Unknown (may need admin rights)' : d.secure_boot ? 'On' : 'Off'], ['Virtual machine', d.virtual ? (d.hypervisor || 'Yes') : 'No']];
+  $('fw').replaceChildren(...rows.filter(r => r[1]).flatMap(([k, v]) => [el('b', {}, k), el('span', {}, v)]));
+  $('fwAdvice').replaceChildren(...(d.note ? [el('p', {class: 'note'}, d.note)] : []), ...d.advice.map(a => el('p', {class: 'note warn'}, a)),
+    d.support_url ? el('p', {class: 'sub', style: 'margin-top:10px'}, 'Maker support page: ', el('a', {href: d.support_url, target: '_blank', rel: 'noopener noreferrer'}, d.support_url)) : '');
+  if (upd) $('fwUpd').replaceChildren(el('h3', {style: 'font-size:15px;margin:16px 0 6px'}, `Update check · ${upd.checked}`),
+    ...(upd.updates.length ? upd.updates.map(u => el('div', {class: 'rowx'}, el('div', {}, el('div', {style: 'font-weight:600'}, u.device), el('div', {class: 'sub'}, `${u.current} → ${u.new}${u.summary ? ' · ' + u.summary : ''}`)),
+      el('span', {class: 'chip ' + (u.security ? 'c-red' : 'c-amb')}, u.security ? 'Security fix' : 'Update'))) : []),
+    upd.note ? el('p', {class: 'note'}, upd.note) : '',
+    upd.updates.length ? el('p', {class: 'sub'}, 'To install, use your system\'s firmware tool (on Linux: sudo fwupdmgr update) and keep the computer plugged in. DeezAI will not install it for you.') : '');
+}
+get('/api/firmware').then(d => fwRender(d)).catch(() => {});
+$('fwBtn').onclick = () => { $('fwBtn').disabled = true; $('fwBtn').textContent = 'Checking…';
+  post('/api/firmware-check').then(r => fwRender(r.info, r)).finally(() => { $('fwBtn').disabled = false; $('fwBtn').textContent = 'Check for updates'; }); };
+
+// ---- buffer-overflow defences ----
+const GRADE = {good: ['c-ok', 'Strong'], fair: ['c-amb', 'Mostly'], weak: ['c-red', 'Weak']};
+function hdRender(r) {
+  const sys = r.system.map(s => el('div', {class: 'rowx'}, el('div', {}, el('div', {style: 'font-weight:600;font-size:14px'}, s.name), el('div', {class: 'sub'}, s.why)),
+    el('span', {class: 'chip ' + (s.ok == null ? 'c-q' : s.ok ? 'c-ok' : 'c-amb')}, s.value)));
+  const progs = r.programs.map(p => { const [cls, word] = GRADE[p.grade] || ['c-q', 'Unknown'];
+    return el('details', {class: 'prog'}, el('summary', {}, el('span', {style: 'flex:1;font-weight:600'}, p.program, el('span', {class: 'sub', style: 'font-weight:400'}, ' · ' + p.path.split(/[\\/]/).pop())),
+        p.error ? el('span', {class: 'chip c-q'}, p.error) : el('span', {class: 'chip ' + cls}, `${word} · ${p.score}/${p.of}`)),
+      el('div', {class: 'sub', style: 'margin:6px 0 0 18px'}, el('code', {}, p.path)),
+      p.note ? el('p', {class: 'note', style: 'margin-left:18px'}, p.note) : '',
+      p.checks ? el('div', {class: 'checks'}, ...p.checks.map(c => el('div', {class: 'ck'}, el('b', {}, (c.ok === true ? '✓ ' : c.ok === false ? '✗ ' : '· ') + c.name), c.value))) : ''); });
+  $('hd').replaceChildren(el('h3', {style: 'font-size:15px;margin:0 0 4px'}, 'This computer'), ...sys,
+    el('h3', {style: 'font-size:15px;margin:16px 0 4px'}, `AI programs running now (${r.programs.length})`),
+    ...(progs.length ? progs : [el('div', {class: 'sub'}, 'No AI programs are running right now. Start one and analyse again.')]),
+    el('h3', {style: 'font-size:15px;margin:16px 0 4px'}, 'Recent crashes that look like memory bugs (7 days)'),
+    ...(r.crashes.length ? r.crashes.map(c => el('div', {class: 'rowx'}, el('code', {}, c), el('span', {}))) : [el('div', {class: 'sub'}, 'None found (or this computer does not let programs read its crash log).')]),
+    el('p', {class: 'sub', style: 'margin-top:12px;line-height:1.5'}, 'Weak results are the software maker\'s choice when building the program. You cannot fix them yourself: keep the program updated, and prefer versions from the official site.'));
+}
+$('hdBtn').onclick = () => { $('hdBtn').disabled = true; $('hdBtn').textContent = 'Analysing…';
+  post('/api/hardening').then(hdRender).finally(() => { $('hdBtn').disabled = false; $('hdBtn').textContent = 'Analyse again'; }); };
+</script>
+</body>
+</html>

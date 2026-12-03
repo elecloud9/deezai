@@ -435,3 +435,26 @@ def test_ai_content_test_bed(tmp_path):
     spec.loader.exec_module(tb)
     tb.build(str(tmp_path))
     assert tb.run(str(tmp_path), show=False) == []
+
+
+def test_stats_firmware_hardening_crypto(tmp_path):
+    import struct, sys as _sys
+    from deezai import stats, firmware, hardening, cryptocheck
+    r = stats.report()
+    assert {"now", "temps", "disks", "top", "history"} <= set(r) and 0 <= r["now"]["cpu"] <= 100 and r["now"]["ram_total_gb"] > 0
+    f = firmware.info()
+    assert "advice" in f or "error" in f
+    # A Windows PE header with ASLR + DEP + CFG but no high-entropy ASLR
+    pe = bytearray(512); pe[:2] = b"MZ"; struct.pack_into("<I", pe, 0x3C, 0x80); pe[0x80:0x84] = b"PE\0\0"
+    struct.pack_into("<H", pe, 0x80 + 24, 0x20B); struct.pack_into("<H", pe, 0x80 + 24 + 70, 0x40 | 0x100 | 0x4000)
+    p = tmp_path / "x.exe"; p.write_bytes(bytes(pe))
+    res = hardening.check_file(str(p))
+    got = {c["name"]: c["ok"] for c in res["checks"]}
+    assert got["ASLR (DYNAMIC_BASE)"] and got["DEP (NX_COMPAT)"] and got["Control Flow Guard"] and got["High-entropy ASLR"] is False
+    assert res["grade"] == "fair"
+    if open(_sys.executable, "rb").read(4) == b"\x7fELF":
+        assert len(hardening.check_file(_sys.executable)["checks"]) == 5
+    assert hardening.check_file(str(tmp_path / "missing"))["error"]
+    c = cryptocheck.report()
+    assert c["timeline"][0]["year"] < c["timeline"][-1]["year"] and all(l["url"].startswith("https://") for l in c["learn"])
+    assert any(x["quantum"] == "vulnerable" for x in c["deezai"])

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Cryptography and quantum</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
+--red:#B3261E;--red-t:#FBE9E7;--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA;--moon:#4A4F8C;--moon-t:#ECEDF7}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;
+--red:#F0857A;--red-t:#3A1F1C;--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;--moon:#A9AEF0;--moon-t:#23264A;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button{font:inherit;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 22px 80px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}.sub{font-size:13px;color:var(--quiet)}
+.lead{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 14px;max-width:62em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.tabs a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);text-decoration:none;font-size:14px;font-weight:600}
+.tabs a.on{background:var(--teal);border-color:var(--teal);color:#fff}[data-theme=dark] .tabs a.on{color:#06242A}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.safe{background:var(--ok-t);color:var(--ok)}.vul{background:var(--amb-t);color:var(--amb)}.bad{background:var(--red-t);color:var(--red)}.unk{background:var(--line2);color:var(--quiet)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:12px 0;border-top:1px solid var(--line2);align-items:start}
+.item b{font-size:15px}.item .m{font-size:13.5px;color:var(--ink2);line-height:1.5;margin-top:3px}.item code{font-size:12.5px;background:var(--line2);padding:1px 6px;border-radius:6px}
+.explain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:6px}
+.ex{border:1px solid var(--line);border-radius:12px;padding:14px}.ex h3{margin:0 0 6px;font-size:15px}.ex p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px}td{padding:9px 6px;border-top:1px solid var(--line2);vertical-align:top}
+.tl{position:relative;margin:8px 0 0 8px;padding-left:22px;border-left:2px solid var(--line)}
+.tl .ev{position:relative;padding:0 0 18px}.tl .ev::before{content:'';position:absolute;left:-29px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--teal)}
+.tl .ev.first::before,.tl .ev.last::before{background:var(--teal)}
+.tl .yr{font-weight:800;color:var(--teal);font-size:14px}.tl .tt{font-weight:700;font-size:15px;margin-left:8px}.tl p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.tl .ev.last .tt::after{content:'Latest';margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--teal);color:#fff;font-size:11px;vertical-align:2px}
+[data-theme=dark] .tl .ev.last .tt::after{color:#06242A}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.learn a{display:block;border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink)}
+.learn a:hover{border-color:var(--teal)}.learn b{display:block;color:var(--teal);margin-bottom:4px}.learn span{font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.learn .host{display:block;margin-top:8px;font-size:12px;color:var(--quiet)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="sub" id="upd">Cryptography</div><h1>Cryptography and quantum computing</h1></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/">← Dashboard</a><a class="btn" href="/stats">Statistics</a></div>
+</header>
+<nav class="tabs" aria-label="On this page"><a href="#ready" class="on">Your computer</a><a href="#deezai">How DeezAI protects you</a><a href="#why">Why quantum matters</a><a href="#standards">New standards</a><a href="#history">First to latest</a><a href="#learn">Learn for free</a></nav>
+
+<section class="card" id="ready" aria-labelledby="h-ready">
+  <h2 id="h-ready">Is this computer ready for quantum computers?</h2>
+  <p class="lead">DeezAI looks at the encryption tools on this computer. It reads version numbers only and changes nothing.</p>
+  <div id="sys"><div class="sub">Checking…</div></div>
+</section>
+
+<section class="card" id="deezai" aria-labelledby="h-deezai">
+  <h2 id="h-deezai">How DeezAI protects your data</h2>
+  <p class="lead">Every piece of encryption DeezAI uses, and what a large quantum computer could do to it.</p>
+  <div id="own"></div>
+</section>
+
+<section class="card" id="why" aria-labelledby="h-why">
+  <h2 id="h-why">Why quantum computers matter for encryption</h2>
+  <div class="explain">
+    <div class="ex"><h3>Two kinds of encryption</h3><p><b>Symmetric</b> (like AES) uses one shared key to lock and unlock. <b>Public-key</b> (like RSA and elliptic curves) lets two strangers agree a key, and proves who signed something.</p></div>
+    <div class="ex"><h3>Shor's algorithm</h3><p>A big enough quantum computer could solve the maths behind RSA and elliptic curves quickly. Public-key encryption and signatures would break.</p></div>
+    <div class="ex"><h3>Grover's algorithm</h3><p>Only halves the strength of symmetric keys and hashes. AES-256 drops to about 128-bit strength, which is still safe.</p></div>
+    <div class="ex"><h3>Harvest now, decrypt later</h3><p>Someone can record encrypted traffic today and decrypt it once quantum computers are ready. That is why key exchange is being upgraded first.</p></div>
+    <div class="ex"><h3>Not today</h3><p>No quantum computer can break real-world encryption yet. Experts expect it to need thousands of error-corrected (logical) qubits.</p></div>
+    <div class="ex"><h3>What you can do</h3><p>Keep your system, browser and SSH updated, turn on drive encryption, and use long passphrases. Most of the switch happens in software updates.</p></div>
+  </div>
+</section>
+
+<section class="card" id="standards" aria-labelledby="h-std">
+  <h2 id="h-std">The new post-quantum standards</h2>
+  <p class="lead">NIST, the US standards body, has picked replacement algorithms that quantum computers cannot break. The rest of the world is adopting them too.</p>
+  <div style="overflow-x:auto"><table><thead><tr><th>Standard</th><th>Algorithm</th><th>Used for</th><th>Status</th></tr></thead><tbody id="std"></tbody></table></div>
+</section>
+
+<section class="card" id="history" aria-labelledby="h-hist">
+  <h2 id="h-hist">Quantum computing: the first to the latest</h2>
+  <div class="tl" id="tl"></div>
+</section>
+
+<section class="card" id="learn" aria-labelledby="h-learn">
+  <h2 id="h-learn">Learn for free</h2>
+  <p class="lead">Free courses and guides. They open in a new tab; DeezAI does not track what you open.</p>
+  <div class="learn" id="lrn"></div>
+</section>
+</div>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let t = null; try { t = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const safeUrl = u => /^https:\/\//.test(u) ? u : '#';
+const Q = {safe: ['safe', 'Quantum-safe'], vulnerable: ['vul', 'Needs upgrading for quantum']};
+
+fetch('/api/crypto', {headers: H}).then(r => r.json()).then(d => {
+  $('upd').textContent = `Cryptography · quantum news last updated ${d.updated}`;
+  $('sys').replaceChildren(...d.system.map(s => el('div', {class: 'item'},
+    el('div', {}, el('b', {}, s.name), ' ', el('code', {}, s.value), el('div', {class: 'm'}, s.why)),
+    el('span', {class: 'chip ' + (s.ok == null ? 'unk' : s.ok ? 'safe' : 'vul')}, s.ok == null ? 'Unknown' : s.ok ? 'Ready' : 'Not yet'))));
+  $('own').replaceChildren(...d.deezai.map(x => { const [c, w] = Q[x.quantum] || ['unk', x.quantum];
+    return el('div', {class: 'item'}, el('div', {}, el('b', {}, x.what), el('div', {class: 'm'}, el('code', {}, x.alg), ' · ', x.kind), el('div', {class: 'm'}, x.why)), el('span', {class: 'chip ' + c}, w)); }));
+  $('std').replaceChildren(...d.standards.map(s => el('tr', {}, el('td', {}, el('a', {href: safeUrl(s.url), target: '_blank', rel: 'noopener noreferrer'}, s.id)),
+    el('td', {}, s.name), el('td', {}, s.use), el('td', {}, el('span', {class: 'chip ' + (/^Final/.test(s.status) ? 'safe' : 'unk')}, s.status)))));
+  $('tl').replaceChildren(...d.timeline.map((e, i) => el('div', {class: 'ev' + (i === 0 ? ' first' : '') + (i === d.timeline.length - 1 ? ' last' : '')},
+    el('span', {class: 'yr'}, e.year), el('span', {class: 'tt'}, e.title), el('p', {}, e.text))));
+  $('lrn').replaceChildren(...d.learn.map(l => el('a', {href: safeUrl(l.url), target: '_blank', rel: 'noopener noreferrer'},
+    el('b', {}, l.name), el('span', {}, l.what), el('span', {class: 'host'}, new URL(l.url).hostname + ' ↗'))));
+}).catch(() => { $('sys').replaceChildren(el('div', {class: 'sub'}, 'Lost connection to DeezAI.')); });
+
+// tabs follow the section in view
+const tabs = [...document.querySelectorAll('.tabs a')];
+addEventListener('scroll', () => { let cur = tabs[0];
+  for (const a of tabs) { const s = $(a.getAttribute('href').slice(1)); if (s && s.getBoundingClientRect().top < 140) cur = a; }
+  tabs.forEach(a => a.classList.toggle('on', a === cur)); }, {passive: true});
+</script>
+</body>
+</html>

@@ -179,7 +179,9 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
     <a href="#tracker">AI tracker</a><a href="#household">Household</a><a href="#aicontent">AI-made content</a><a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a>
     </div>
     <div class="navpager" id="navpager" hidden role="group" aria-label="Menu pages"></div>
-    <a href="/security" id="seclink" style="margin-top:12px;border:1px solid var(--line)">🔒 Security lab</a>
+    <a href="/stats" class="pagelink" style="margin-top:12px">Computer statistics ↗</a>
+    <a href="/crypto" class="pagelink">Cryptography &amp; quantum ↗</a>
+    <a href="/security" id="seclink" style="margin-top:4px;border:1px solid var(--line)">🔒 Security lab</a>
     <div class="foot" id="foot">Everything stays on this computer</div>
   </nav>
   <main id="top">
@@ -1000,7 +1002,7 @@ const FN = {
   theme: {t: 'Dark / light', run: () => runQA('theme')}, online: {t: 'Online lookups on/off', run: () => { $('online').click(); toast('Online lookups ' + ($('online').checked ? 'on' : 'off') + '.'); }},
   scannet: {t: 'Scan my network', run: () => $('scanNet').click()}, bt: {t: 'Listen for Bluetooth', run: () => $('scanBt').click()},
   serial: {t: 'USB / serial', panel: 'nearby', then: () => $('scanSer').click()}, whoiswho: {t: "Update who's who", run: () => $('wwbtn').click()},
-  security: {t: 'Security lab', go: '/security'}, vault: {t: 'Vault', go: '/security'}, cve: {t: 'CVE watch', go: '/security'},
+  security: {t: 'Security lab', go: '/security'}, stats: {t: 'Statistics', go: '/stats'}, crypto: {t: 'Cryptography', go: '/crypto'}, vault: {t: 'Vault', go: '/security'}, cve: {t: 'CVE watch', go: '/security'},
   mini: {t: 'Mini window', go: '/mini', win: true}, classic: {t: 'Classic view', run: () => setView('classic')}, empty: {t: '(empty)'}};
 const DEFAULT_CUBE = {
   outer: {names: ['Today', 'Agents', 'Network', 'Reports', 'Learn', 'Settings'], tiles: [
@@ -1012,7 +1014,7 @@ const DEFAULT_CUBE = {
     ['theme', 'online', 'notice', 'mini', 'classic', 'data', 'security', 'vault', 'household']]},
   core: {names: ['Security', 'Holding', 'Exposure', 'Records', 'Help', 'Controls'], tiles: [
     ['security', 'vault', 'cve', 'holding'], ['holding', 'board', 'notice', 'holdall'], ['containers', 'ports', 'touched', 'normal'],
-    ['data', 'sheet', 'vault', 'security'], ['helper', 'learn', 'spot', 'check'], ['theme', 'classic', 'mini', 'empty']]}};
+    ['data', 'sheet', 'vault', 'security'], ['helper', 'learn', 'spot', 'check'], ['stats', 'crypto', 'mini', 'classic']]}};
 let CUBE = JSON.parse(JSON.stringify(DEFAULT_CUBE));
 try { const s = JSON.parse(localStorage.getItem('aiw-cube-v1') || 'null'); if (s && s.outer && s.core) CUBE = s; } catch (e) {}
 const saveCube = () => { try { localStorage.setItem('aiw-cube-v1', JSON.stringify(CUBE)); } catch (e) {} };

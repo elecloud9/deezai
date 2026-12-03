@@ -180,10 +180,12 @@ def serve(aw, host="127.0.0.1", port=8765):
     STATE["tripwires"] = aw.start_tripwires()
     threading.Thread(target=_background, args=(aw,), daemon=True).start()
     threading.Thread(target=_usage_loop, args=(aw,), daemon=True).start()
+    from . import stats as _stats
+    threading.Thread(target=_stats.loop, daemon=True).start()
     if core.FAMILY:
         threading.Thread(target=_family_loop, args=(aw,), daemon=True).start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
-             for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"))}
+             for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"))}
 
     class H(BaseHTTPRequestHandler):
         timeout = 15                    # slow or stalled clients are dropped
@@ -323,6 +325,15 @@ def serve(aw, host="127.0.0.1", port=8765):
                                      "holding": list(aw.load_holding().values()), "cve": aw.last_cve_watch(),
                                      "owasp": aw.OWASP_LLM, "links": aw.AGENCY_LINKS, "online": core.ONLINE,
                                      "installed": STATE["installed"]}))
+            elif path == "/api/stats":
+                from . import stats
+                self._ok(json.dumps(stats.report()))
+            elif path == "/api/crypto":
+                from . import cryptocheck
+                self._ok(json.dumps(cryptocheck.report()))
+            elif path == "/api/firmware":
+                from . import firmware
+                self._ok(json.dumps(firmware.info()))
             elif path == "/api/progress":
                 self._ok(json.dumps(STATE["progress"] or {}))
             elif path == "/api/hub":
@@ -428,6 +439,12 @@ def serve(aw, host="127.0.0.1", port=8765):
                     self._ok('{"ok":true}')
                 else:
                     self._ok('{"ok":false}')
+            elif path == "/api/firmware-check":
+                from . import firmware
+                self._ok(json.dumps(firmware.check_updates()))
+            elif path == "/api/hardening":
+                from . import hardening
+                self._ok(json.dumps(hardening.report([a for a in STATE["agents"]])))
             elif path == "/api/spot":
                 before = {k for k, v in aw.load_holding().items() if v["status"] != "released"}
                 t0 = aw.now()
