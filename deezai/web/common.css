@@ -73,3 +73,8 @@ body.dz-win .dz-winbtn{display:none!important}
 .dz-fold:hover,.dz-fold:focus-visible{outline:2px solid #A05C86;outline-offset:1px}
 [data-theme=dark] .dz-fold,body.dz-dark .dz-fold{background:#2E1D33;color:#F3E2EE;border-color:#8A4471}
 @media print{.dz-folded{max-height:none!important}.dz-fold{display:none}}
+.dz-run{position:relative}.dz-run:not(.running){padding-right:40px}
+.dz-run:not(.running)::before{content:'';position:absolute;left:-4px;top:12px;width:8px;height:8px;border-radius:50%;background:#F472B6;box-shadow:0 0 0 2px #140C24}
+.dz-gotit{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:8px;border:1px solid #ffffff2a;background:#2A1A47;color:#86EFAC;font:700 14px Inter,system-ui;cursor:pointer}
+.dz-gotit:hover,.dz-gotit:focus-visible{background:#3B2366;outline:2px solid #86EFAC}
+.dz-allread{height:30px;border-radius:9px;border:1px solid #ffffff22;background:transparent;color:#C4B5FD;font:600 12.5px Inter,system-ui;cursor:pointer}

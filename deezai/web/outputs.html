@@ -69,6 +69,7 @@ a.homebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
       <a class="homebtn dz-nok" id="home" href="/">⌂ Dashboard</a>
     </div>
   </header>
+  <p class="sub" style="margin:0">Everything stays saved here until you delete it. In the ⚡ Activity list, finished results clear once you have read them (opened them, ticked ✓, or closed the list after seeing them).</p>
   <p class="sub" style="margin:0">Results from the Security lab are kept only in the tab where you unlocked it, like its passcode. Screenshots are saved to your Downloads folder; a small preview is kept here. Up to 150 runs are kept.</p>
   <div id="list"></div>
 </div>
@@ -131,7 +132,7 @@ function start() {
         mk('span', {class: 'm'}, `${r.cat} · ${DZ.PAGES[r.page] || r.page} · ${fmtT(r.t0)} · ${DZ.fmtS(el || 0)}`), mk('span', {}),
         r.status === 'running' ? mk('div', {class: 'bar'}, mk('i', {style: `width:${r.est ? Math.min(96, el / r.est * 100) : 30}%`})) : null,
         r.summary ? mk('span', {class: 's'}, r.summary) : null));
-    d.addEventListener('toggle', () => { if (d.open) { OPEN.add(r.id); if (!d.querySelector('.body')) d.append(detail(r)); } else OPEN.delete(r.id); });
+    d.addEventListener('toggle', () => { if (d.open) { OPEN.add(r.id); if (r.status !== 'running' && !r.seen) DZ.seen([r.id]); if (!d.querySelector('.body')) d.append(detail(r)); } else OPEN.delete(r.id); });
     if (OPEN.has(r.id)) d.append(detail(r));
     return d;
   }
@@ -149,6 +150,7 @@ function start() {
   addEventListener('hashchange', () => { SEL = location.hash.slice(1); OPEN.add(SEL); CAT = 'All'; render(); });
   setInterval(() => { if (DZ.runs().some(r => r.status === 'running')) render(); }, 1000);
   render();
+  if (SEL) DZ.seen([SEL]);
   if (SEL) setTimeout(() => { const x = document.getElementById('r-' + SEL); x && x.scrollIntoView({block: 'start'}); }, 50);
 }
 addEventListener('DOMContentLoaded', start);

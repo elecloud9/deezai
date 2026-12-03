@@ -47,6 +47,10 @@
   DZ.upsert = upsert;
   DZ.remove = id => { save(DZ.runs().filter(r => r.id !== id)); };
   DZ.clear = () => { save(DZ.runs().filter(r => r.status === 'running')); };
+  // the Activity list: finished items stay until read, then clear from the list (they stay saved in Outputs)
+  DZ.patchMany = (ids, ch) => { const set = new Set(ids); const runs = DZ.runs(); let n = 0; runs.forEach(r => { if (set.has(r.id)) { Object.assign(r, ch); n++; } }); if (n) save(runs); };
+  DZ.seen = ids => DZ.patchMany(ids.filter(Boolean), {seen: Date.now()});
+  DZ.unseen = () => DZ.runs().filter(r => !r.seen && r.status !== 'running');
   function estimate(path) { const d = ls.get(DURS, {})[path]; if (!d || !d.length) return null; const s = [...d].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; }
   function learn(path, ms) { const all = ls.get(DURS, {}); all[path] = [...(all[path] || []), ms].slice(-7); ls.set(DURS, all); }
   DZ.estimate = estimate;
@@ -137,7 +141,7 @@
   }, 250);
 
   /* ---------------- the activity menu (live) ---------------- */
-  let dock, liveBox, openList = false;
+  let dock, liveBox, openList = false, shown = [];
   function bar(r) {
     const el = Date.now() - r.t0;
     if (r.status !== 'running') return mk('div', {class: 'dz-bar ' + r.status}, mk('i', {style: 'width:100%'}));
@@ -148,7 +152,10 @@
     const el = r.status === 'running' ? Date.now() - r.t0 : r.ms;
     const st = {running: 'Checking…', ok: '✓ Done', error: '✕ Did not work', blocked: '✈ Switched off'}[r.status] || r.status;
     const left = r.status === 'running' && r.est ? Math.max(0, r.est - el) : null;
-    return mk('button', {class: 'dz-run ' + r.status, type: 'button', title: 'Open in Outputs', onclick: () => DZ.openOutputs(r.id)},
+    const done = r.status !== 'running';
+    return mk('div', {class: 'dz-run ' + r.status, role: 'button', tabindex: '0', title: 'Open in Outputs', onclick: e => { if (e.target.closest('.dz-gotit')) return; if (done) DZ.seen([r.id]); DZ.openOutputs(r.id); live(); },
+      onkeydown: e => { if (e.key === 'Enter') e.currentTarget.click(); }},
+      done ? mk('button', {type: 'button', class: 'dz-gotit', title: 'Read: clear it from this list (it stays in Outputs)', 'aria-label': 'Mark ' + r.label + ' as read', onclick: () => { DZ.seen([r.id]); live(); }}, '✓') : null,
       mk('span', {class: 'dz-top'}, mk('b', {}, r.label), mk('span', {class: 'dz-st'}, st)),
       mk('span', {class: 'dz-meta'}, `${r.cat} · ${PAGES[r.page] || r.page} · ${fmtS(el || 0)}` + (left != null ? (left > 500 ? ` · about ${fmtS(left)} left` : ' · nearly done') : r.status === 'running' ? ' · first time, no estimate yet' : '')),
       bar(r), r.status !== 'running' && r.summary ? mk('span', {class: 'dz-sum'}, r.summary) : null);
@@ -156,14 +163,18 @@
   function live() {
     if (MINI || !dock) return;
     const runs = DZ.runs(), running = runs.filter(r => r.status === 'running' && Date.now() - r.t0 < 600000);
-    $c('dzCount').textContent = running.length ? running.length + ' running' : runs.length ? String(runs.length) : '';
+    const fresh = DZ.unseen();
+    $c('dzCount').textContent = running.length ? running.length + ' running' : fresh.length ? fresh.length + ' new' : '';
     $c('dzCount').className = running.length ? 'dz-count busy' : 'dz-count';
-    const show = openList ? runs.slice(-14).reverse() : running.slice(-4).reverse();
+    // running, then finished but not read yet; read ones clear from here and stay in Outputs
+    const show = [...running.slice(-4).reverse(), ...fresh.slice(openList ? -12 : -3).reverse()];
+    shown = show.filter(r => r.status !== 'running').map(r => r.id);
     liveBox.hidden = !show.length && !openList;
     liveBox.replaceChildren(...[
-      openList ? mk('div', {class: 'dz-head'}, mk('b', {}, 'Activity'), mk('span', {}, 'Everything you started, newest first. Kept in Outputs.')) : null,
+      openList ? mk('div', {class: 'dz-head'}, mk('b', {}, 'Activity'), mk('span', {}, 'What is running, and finished results you have not read yet. Once read they clear from here; everything stays saved in Outputs.')) : null,
       ...show.map(line),
-      openList && !runs.length ? mk('p', {class: 'dz-empty'}, 'Nothing run yet. Press a check, a scan or Run, and it appears here with a live timer.') : null,
+      openList && !show.length ? mk('p', {class: 'dz-empty'}, runs.length ? 'All read. Earlier results are saved in Outputs.' : 'Nothing run yet. Press a check, a scan or Run, and it appears here with a live timer.') : null,
+      fresh.length > 1 ? mk('button', {type: 'button', class: 'dz-allread', onclick: () => { DZ.seen(fresh.map(r => r.id)); live(); }}, `✓ Mark all ${fresh.length} as read`) : null,
       openList ? mk('div', {class: 'dz-foot'}, mk('button', {type: 'button', onclick: () => DZ.openOutputs()}, 'Open Outputs ↗'), mk('button', {type: 'button', onclick: () => DZ.snap()}, '📷 Screenshot')) : null].filter(Boolean));
   }
   const $c = id => document.getElementById(id);
@@ -172,7 +183,7 @@
     if (MINI || PAGE === '/outputs') return;
     dock = mk('div', {id: 'dzDock', role: 'region', 'aria-label': 'Activity and screenshots'},
       mk('button', {type: 'button', id: 'dzAct', 'aria-expanded': 'false', title: 'Activity: everything you started, with live progress (Alt+Shift+O opens Outputs)',
-        onclick: () => { openList = !openList; $c('dzAct').setAttribute('aria-expanded', String(openList)); live(); }}, '⚡ Activity ', mk('span', {id: 'dzCount', class: 'dz-count'})),
+        onclick: () => { if (openList) DZ.seen(shown); openList = !openList; $c('dzAct').setAttribute('aria-expanded', String(openList)); live(); }}, '⚡ Activity ', mk('span', {id: 'dzCount', class: 'dz-count'})),
       mk('button', {type: 'button', title: 'Outputs window: every result you ran, with a side menu', onclick: () => DZ.openOutputs()}, 'Outputs ↗'),
       mk('button', {type: 'button', title: 'Screenshot of this page or another window (Alt+Shift+P)', 'aria-label': 'Take a screenshot', onclick: () => DZ.snap()}, '📷'));
     liveBox = mk('div', {id: 'dzLive', 'aria-live': 'polite', hidden: ''});
