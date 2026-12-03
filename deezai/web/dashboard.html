@@ -36,6 +36,7 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
 .item{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}.item .t{font-size:15px;font-weight:600}.item .m{font-size:13px;color:var(--quiet);margin-top:2px;word-break:break-word}
+.codechip{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);font:600 11.5px Inter,system-ui;color:var(--ink2);vertical-align:2px}
 .count{width:120px;padding:14px 16px;border-radius:12px;border:1.5px solid transparent;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
 .count:not(:disabled):hover{border-color:currentColor;transform:translateY(-1px)}.count:not(:disabled)::after{content:'See all \203A';display:block;margin-top:4px;font-size:12px;font-weight:600;opacity:.8}
 .count:disabled{cursor:default;opacity:.7}
@@ -116,14 +117,14 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 [data-theme=dark] #prog{background:#162124;border-color:var(--line)}
 /* ---- rotary dial of AI on this device ---- */
 .dock{display:none!important}
-#dial{position:fixed;z-index:44;width:212px;touch-action:none;user-select:none;-webkit-user-select:none}
+#dial{position:fixed;z-index:44;width:272px;touch-action:none;user-select:none;-webkit-user-select:none}
 #dial .dhead{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
 #dial .dgrip,#dial .dmin{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:0;border-radius:999px;background:rgba(15,74,83,.78);color:#fff;font:600 12px Inter,system-ui;cursor:grab}
 #dial .dmin{cursor:pointer;padding:0 9px}
-#dial .face2{position:relative;width:212px;height:212px;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.16),rgba(10,40,46,.55) 72%);border:2px solid rgba(63,180,194,.5);box-shadow:inset 0 2px 12px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:grab}
+#dial .face2{position:relative;width:272px;height:272px;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(38,84,92,.94),rgba(8,30,35,.96) 74%);border:2px solid rgba(63,180,194,.6);box-shadow:inset 0 2px 12px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:grab}
 #dial.drag .face2,#dial.drag .dgrip{cursor:grabbing}
 #dial .rotor{position:absolute;inset:0;animation:dial 10s cubic-bezier(.45,0,.3,1) infinite}
-#dial .hole{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px Inter,system-ui;color:rgba(255,255,255,.95);background:rgba(15,74,83,.5);border:2px solid;cursor:pointer;padding:0;backdrop-filter:blur(3px)}
+#dial .hole{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 9.5px/1.08 Inter,system-ui;overflow:hidden;color:rgba(255,255,255,.95);background:rgba(15,74,83,.85);border:2px solid;cursor:pointer;padding:0}
 #dial .hole.active{animation:holeglow 2.4s ease-in-out infinite}
 #dial .hole:focus-visible{outline:3px solid #FECC02;outline-offset:2px}
 #dial .hub2{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:#0b1f24;box-shadow:0 0 0 3px rgba(63,180,194,.35),0 2px 8px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -138,7 +139,8 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 @keyframes dial{0%,34%{transform:rotate(0)}50%,54%{transform:rotate(42deg)}78%,100%{transform:rotate(0)}}
 @keyframes holeglow{0%,100%{box-shadow:0 0 0 0 rgba(63,180,194,0)}50%{box-shadow:0 0 16px 4px rgba(63,180,194,.85)}}
 @media (prefers-reduced-motion:reduce){#dial .rotor,#dial .hole.active{animation:none}}
-@media(max-width:700px){#dial{width:180px}#dial .face2{width:180px;height:180px}}
+#dial .hole span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding:0 5px;overflow-wrap:anywhere}
+@media(max-width:700px){#dial{width:228px}#dial .face2{width:228px;height:228px}}
 /* ---- function cube ---- */
 :root{--tile-base:#fff}
 [data-theme=dark]{--tile-base:#162124}
@@ -181,6 +183,8 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
     <div class="navpager" id="navpager" hidden role="group" aria-label="Menu pages"></div>
     <a href="/stats" class="pagelink" style="margin-top:12px">Computer statistics ↗</a>
     <a href="/crypto" class="pagelink">Cryptography &amp; quantum ↗</a>
+    <a href="/code" class="pagelink">Code editors &amp; agent managers ↗</a>
+    <a href="/notes" class="pagelink">Notepad &amp; safe paste ↗</a>
     <a href="/security" id="seclink" style="margin-top:4px;border:1px solid var(--line)">🔒 Security lab</a>
     <div class="foot" id="foot">Everything stays on this computer</div>
   </nav>
@@ -428,8 +432,11 @@ function el(tag, attrs, ...kids) {               // builds DOM safely: all text 
 const lv = w => (w || 'For info').split(' ')[0];
 const post = (u, b) => fetch(u, {method: 'POST', headers: H, body: JSON.stringify(b || {})}).then(r => r.json());
 
+const CODE_SHORT = [[/^Python/, 'Python'], [/^TypeScript/, 'TypeScript'], [/^JavaScript/, 'JavaScript'], [/^Node/, 'Node.js'], [/^Bun/, 'Bun · JS/TS'], [/^Deno/, 'Deno · JS/TS'],
+  [/^Electron/, 'Electron · JS'], [/^Go$/, 'Go'], [/^Rust/, 'Rust'], [/^\.NET/, '.NET'], [/^Java/, 'Java'], [/^C\+\+/, 'C++'], [/^Native/, 'Native'], [/^Shell/, 'Shell']];
+function codeShort(c) { const m = CODE_SHORT.find(([r]) => r.test(c)); return m ? m[1] : c.split(' (')[0]; }
 function agentRow(a) {
-  const row = el('div', {class: 'ag'}, el('div', {style: 'font-weight:600'}, a.name),
+  const row = el('div', {class: 'ag'}, el('div', {style: 'font-weight:600'}, a.name, a.code && a.code !== 'Unknown' ? el('span', {class: 'codechip', title: a.code_detail ? `${a.code} · ${a.code_detail}` : a.code}, codeShort(a.code)) : null),
     el('div', {class: 'm'}, `${a.level} · since ${a.since}${a.state === 'active' ? ' · ' + a.cpu + '% CPU' : ''}`));
   if (a.choice === 'allow') row.append(el('span', {class: 'tag lv-For'}, 'Allowed'), ' ', el('button', {class: 'btn s', onclick: () => choose(a.name, null)}, 'Undo'));
   else if (a.choice === 'hold') row.append(el('span', {class: 'tag lv-Worth'}, 'Held back · alert when it wakes'), ' ', el('button', {class: 'btn s', onclick: () => choose(a.name, null)}, 'Undo'));
@@ -770,6 +777,7 @@ let lastState = null, dockHidden = false;
 function initials(n) { const w = n.replace(/\(.*?\)/g, '').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).replace(/^./, c => c.toUpperCase()); }
 const DIAL_RING = {active: '#3FB4C2', sleeping: '#8F94E0', stasis: '#6FA8D6', installed: '#9AA6A5'};
 const ORDER = {active: 0, sleeping: 1, stasis: 2, installed: 3};
+function dialName(n) { return n.split(' (')[0].replace(/\s+(local LLM|local AI.*|AI editor|editor|browser automation|automation|workflow automation|workflow builder|personal AI agent|AI agent|agent manager|coding agent|agent|image AI|desktop|server|web UI|AI app platform)$/i, ''); }
 function renderDock(s) {
   lastState = s;
   const byName = {};
@@ -778,15 +786,16 @@ function renderDock(s) {
   const list = Object.values(byName).sort((x, y) => (ORDER[x.state] ?? 9) - (ORDER[y.state] ?? 9) || x.name.localeCompare(y.name));
   const sig = JSON.stringify(list.map(a => [a.name, a.state, a.choice]));
   if (sig === renderDock.sig) return; renderDock.sig = sig;
-  const R = 74, C = 106, n = list.length, shown = list.slice(0, 10);
-  const span = Math.min(300, Math.max(0, shown.length - 1) * 34), step = shown.length > 1 ? span / (shown.length - 1) : 0;
+  const R = 90, C = 136, n = list.length, shown = list.slice(0, 10);
+  const step = shown.length > 1 ? Math.min(40, 300 / (shown.length - 1)) : 0;
   $('dialN').textContent = n ? `${n} AI` : '';
   $('dialRotor').replaceChildren(...(n ? shown.map((a, i) => {
     const t = (95 - i * step) * Math.PI / 180, ring = DIAL_RING[a.state] || DIAL_RING.installed, word = (STATE_STYLE[a.state] || STATE_STYLE.installed)[2];
-    const scale = $('dial').offsetWidth / 212 || 1;
+    const scale = ($('dialFace').offsetWidth || 272) / 272;
     return el('button', {class: 'hole' + (a.state === 'active' ? ' active' : ''), 'aria-label': `${a.name}: ${word}`, title: `${a.name}: ${word}`,
       style: `left:${(C + R * Math.sin(t)) * scale}px;top:${(C - R * Math.cos(t)) * scale}px;border-color:${ring}`,
-      onclick: e => { e.stopPropagation(); openPop(a); }}, initials(a.name)); })
+      onclick: e => { e.stopPropagation(); openPop(a); }}, (() => { const nm = dialName(a.name), lw = Math.max(...nm.split(/\s+/).map(w => w.length));
+      return el('span', {style: `font-size:${Math.max(7, Math.min(9.5, 46 / (lw * 0.66))).toFixed(1)}px`}, nm); })()); })
     : [el('div', {class: 'none'}, 'No AI apps found on this device yet')]));
   if (n > 10) $('dialN').textContent = `${n} AI · 10 shown`;
 }
@@ -801,6 +810,7 @@ function openPop(a) {
     el('button', {class: 'btn s', onclick: () => { p.hidden = true; }}, 'Close'));
   p.replaceChildren(el('b', {style: 'font-size:16px'}, a.name),
     el('div', {style: `margin-top:4px;font-size:13px;font-weight:600;color:${ring}`}, word + (a.choice ? ` · ${a.choice === 'allow' ? 'Allowed' : 'Held back'}` : '')),
+    a.code && a.code !== 'Unknown' ? el('div', {style: 'margin-top:6px;font-size:13px'}, el('b', {}, 'Code: '), a.code + (a.code_detail ? ` · ${a.code_detail}` : '')) : null,
     el('div', {class: 'sub', style: 'margin-top:6px;line-height:1.5'}, a.explain || 'An AI app installed on this device.'),
     a.where ? el('div', {class: 'sub', style: 'margin-top:4px;word-break:break-all'}, a.where) : null,
     a.since ? el('div', {class: 'sub'}, `Running since ${a.since}`) : null, acts);
@@ -872,10 +882,10 @@ try { if (localStorage.getItem('aiw-helper') === 'open') openHelper(); } catch (
 (function () {
   const d = $('dial'), orb = document.querySelector('.brand img'); if (orb) $('dialOrb').src = orb.src;
   const stopA = 128 * Math.PI / 180, st = d.querySelector('.stop');
-  const place = () => { const S = d.querySelector('.face2').offsetWidth || 212, c = S / 2, r = S / 2 - 8;
+  const place = () => { const S = d.querySelector('.face2').offsetWidth || 272, c = S / 2, r = S / 2 - 8;
     Object.assign(st.style, {left: (c + r * Math.sin(stopA)) + 'px', top: (c - r * Math.cos(stopA) - 3) + 'px', transform: `rotate(${128 + 90}deg)`}); };
   let pos = null; try { pos = JSON.parse(localStorage.getItem('aiw-dial') || 'null'); } catch (e) {}
-  const home = () => ({x: Math.max(8, innerWidth - 212 - 130), y: Math.max(8, innerHeight - 290)});
+  const home = () => ({x: Math.max(8, innerWidth - 272 - 130), y: Math.max(8, innerHeight - 290)});
   const clamp = p => ({x: Math.min(Math.max(0, p.x), Math.max(0, innerWidth - d.offsetWidth)), y: Math.min(Math.max(0, p.y), Math.max(0, innerHeight - d.offsetHeight))});
   const apply = (save) => { pos = clamp(pos || home()); d.style.left = pos.x + 'px'; d.style.top = pos.y + 'px'; if (save) try { localStorage.setItem('aiw-dial', JSON.stringify(pos)); } catch (e) {} };
   apply(false); place(); addEventListener('resize', () => { apply(false); place(); renderDock.sig = null; if (lastState) renderDock(lastState); });
@@ -1002,7 +1012,7 @@ const FN = {
   theme: {t: 'Dark / light', run: () => runQA('theme')}, online: {t: 'Online lookups on/off', run: () => { $('online').click(); toast('Online lookups ' + ($('online').checked ? 'on' : 'off') + '.'); }},
   scannet: {t: 'Scan my network', run: () => $('scanNet').click()}, bt: {t: 'Listen for Bluetooth', run: () => $('scanBt').click()},
   serial: {t: 'USB / serial', panel: 'nearby', then: () => $('scanSer').click()}, whoiswho: {t: "Update who's who", run: () => $('wwbtn').click()},
-  security: {t: 'Security lab', go: '/security'}, stats: {t: 'Statistics', go: '/stats'}, crypto: {t: 'Cryptography', go: '/crypto'}, vault: {t: 'Vault', go: '/security'}, cve: {t: 'CVE watch', go: '/security'},
+  security: {t: 'Security lab', go: '/security'}, stats: {t: 'Statistics', go: '/stats'}, crypto: {t: 'Cryptography', go: '/crypto'}, code: {t: 'Code editors', go: '/code'}, notes: {t: 'Notepad', go: '/notes'}, paste: {t: 'Safe paste', go: '/notes#paste'}, vault: {t: 'Vault', go: '/security'}, cve: {t: 'CVE watch', go: '/security'},
   mini: {t: 'Mini window', go: '/mini', win: true}, classic: {t: 'Classic view', run: () => setView('classic')}, empty: {t: '(empty)'}};
 const DEFAULT_CUBE = {
   outer: {names: ['Today', 'Agents', 'Network', 'Reports', 'Learn', 'Settings'], tiles: [
@@ -1014,7 +1024,7 @@ const DEFAULT_CUBE = {
     ['theme', 'online', 'notice', 'mini', 'classic', 'data', 'security', 'vault', 'household']]},
   core: {names: ['Security', 'Holding', 'Exposure', 'Records', 'Help', 'Controls'], tiles: [
     ['security', 'vault', 'cve', 'holding'], ['holding', 'board', 'notice', 'holdall'], ['containers', 'ports', 'touched', 'normal'],
-    ['data', 'sheet', 'vault', 'security'], ['helper', 'learn', 'spot', 'check'], ['stats', 'crypto', 'mini', 'classic']]}};
+    ['data', 'sheet', 'vault', 'security'], ['helper', 'learn', 'spot', 'check'], ['stats', 'crypto', 'notes', 'code']]}};
 let CUBE = JSON.parse(JSON.stringify(DEFAULT_CUBE));
 try { const s = JSON.parse(localStorage.getItem('aiw-cube-v1') || 'null'); if (s && s.outer && s.core) CUBE = s; } catch (e) {}
 const saveCube = () => { try { localStorage.setItem('aiw-cube-v1', JSON.stringify(CUBE)); } catch (e) {} };

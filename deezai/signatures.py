@@ -48,6 +48,28 @@ PROCESS_SIGNATURES = {
     "cline": ("Cline coding agent", "coding-agent"),
     "mcp-server": ("MCP tool server (gives AI tools)", "agent-tooling"),
     "modelcontextprotocol": ("MCP tool server (gives AI tools)", "agent-tooling"),
+    # Agent managers / orchestrators (run or coordinate many agents)
+    "paperclipai": ("Paperclip agent manager", "autonomous-agent"),
+    "@paperclipai": ("Paperclip agent manager", "autonomous-agent"),
+    "openclaw": ("OpenClaw personal AI agent", "autonomous-agent"),
+    "clawdbot": ("OpenClaw personal AI agent", "autonomous-agent"),
+    "moltbot": ("OpenClaw personal AI agent", "autonomous-agent"),
+    "hermes-agent": ("Hermes Agent", "autonomous-agent"),
+    "n8n": ("n8n workflow automation (AI agent nodes)", "automation"),
+    "flowise": ("Flowise AI workflow builder", "automation"),
+    "langflow": ("Langflow AI workflow builder", "automation"),
+    "dify": ("Dify AI app platform", "automation"),
+    "activepieces": ("Activepieces automation", "automation"),
+    "lifeos": ("LifeOS AI life harness", "agent-tooling"),
+    "claude-squad": ("Claude Squad (parallel agents in tmux)", "agent-tooling"),
+    "dmux": ("dmux (parallel agents in tmux panes)", "agent-tooling"),
+    "ccmux": ("ccmux (agent sessions in tmux)", "agent-tooling"),
+    "tmux-ide": ("tmux-ide (agent team in tmux panes)", "agent-tooling"),
+    "workmux": ("workmux (agents in worktrees and tmux)", "agent-tooling"),
+    "git-paw": ("git-paw (parallel AI worktrees)", "agent-tooling"),
+    "tumuxi": ("tumuxi (parallel coding agents)", "agent-tooling"),
+    "tenex": ("Tenex (agent multiplexer)", "agent-tooling"),
+    "opencode": ("OpenCode coding agent", "coding-agent"),
     # Local model runtimes
     "ollama": ("Ollama local LLM", "local-llm"),
     "lm studio": ("LM Studio local LLM", "local-llm"),
@@ -79,7 +101,7 @@ PROCESS_SIGNATURES = {
 
 
 # Short names that need whole-word matching to avoid false positives
-WHOLE_WORD = {"jan", "codex", "recall", "interpreter", "hydra", "claude", "aider", "goose", "msty", "cline"}
+WHOLE_WORD = {"n8n", "dify", "dmux", "tenex", "lifeos", "jan", "codex", "recall", "interpreter", "hydra", "claude", "aider", "goose", "msty", "cline"}
 
 
 # AI service endpoints - used to label outbound connections

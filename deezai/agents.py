@@ -103,7 +103,14 @@ def agent_states(sample=0.6):
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             pass
     ch = load_choices()
+    from .codetype import for_pid
     for a in agents.values():
+        kinds = [for_pid(pid) for pid in a["pids"][:6]]
+        known = [k for k in kinds if k[0] != "Unknown"]
+        main = [k for k in known if k[0] != "Shell script"] or known
+        best = max(main, key=main.count) if main else ("Unknown", "")
+        a["code"] = best[0]
+        a["code_detail"] = best[1]
         a["choice"] = ch.get(a["name"], {}).get("choice")
         a["explain"] = EXPLAIN.get(a["kind"], "")
     return sorted(agents.values(), key=lambda a: ({"active": 0, "sleeping": 1, "stasis": 2}[a["state"]], a["name"]))

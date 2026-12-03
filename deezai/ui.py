@@ -185,7 +185,8 @@ def serve(aw, host="127.0.0.1", port=8765):
     if core.FAMILY:
         threading.Thread(target=_family_loop, args=(aw,), daemon=True).start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
-             for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"))}
+             for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
+                                ("/code", "code.html"), ("/notes", "notes.html"))}
 
     class H(BaseHTTPRequestHandler):
         timeout = 15                    # slow or stalled clients are dropped
@@ -261,7 +262,7 @@ def serve(aw, host="127.0.0.1", port=8765):
             nonce = secrets.token_urlsafe(16)
             html = pages[path].replace("<script>", f'<script nonce="{nonce}">').replace("__AIW_TOKEN__", token)
             csp = (f"default-src 'self'; script-src 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; "
-                   "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
+                   "img-src 'self' data:" + (" blob:" if path == "/notes" else "") + "; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
                    "form-action 'self'; object-src 'none'")
             self._ok(html, "text/html; charset=utf-8", csp=csp)
 
@@ -328,6 +329,12 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/stats":
                 from . import stats
                 self._ok(json.dumps(stats.report()))
+            elif path == "/api/notes":
+                from . import notes
+                self._ok(json.dumps(notes.listing()))
+            elif path == "/api/editors":
+                from . import editors
+                self._ok(json.dumps(editors.report()))
             elif path == "/api/crypto":
                 from . import cryptocheck
                 self._ok(json.dumps(cryptocheck.report()))
@@ -393,6 +400,17 @@ def serve(aw, host="127.0.0.1", port=8765):
                 name = os.path.basename(unquote(self.headers.get("X-File-Name", "file")))[:200] or "file"
                 self._ok(json.dumps(aicontent.check_bytes(self.rfile.read(n), name)))
                 return
+            if urlparse(self.path).path == "/api/notes-save":          # notes (up to ~1 MB JSON)
+                from . import notes
+                try:
+                    n = max(0, min(int(self.headers.get("Content-Length") or 0), 1_000_000))
+                    b = json.loads(self.rfile.read(n) or b"{}")
+                except ValueError:
+                    b = {}
+                if not isinstance(b, dict):
+                    b = {}
+                self._ok(json.dumps(notes.save(str(b.get("id") or "")[:32], b.get("title"), b.get("text"))))
+                return
             if urlparse(self.path).path == "/api/aicontent-text":      # pasted text (up to 2 MB)
                 from . import aicontent
                 try:
@@ -445,6 +463,15 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/hardening":
                 from . import hardening
                 self._ok(json.dumps(hardening.report([a for a in STATE["agents"]])))
+            elif path == "/api/notes-delete":
+                from . import notes
+                self._ok(json.dumps(notes.delete(str(b.get("id") or "")[:32])))
+            elif path == "/api/notes-open":
+                from . import notes
+                if self.client_address[0] not in ("127.0.0.1", "::1"):      # only from this computer, never from a phone on the network
+                    self._ok(json.dumps({"ok": False, "error": "Open the notepad on this computer to use its text editor."}))
+                else:
+                    self._ok(json.dumps(notes.open_in_system_editor(str(b.get("id") or "")[:32])))
             elif path == "/api/spot":
                 before = {k for k, v in aw.load_holding().items() if v["status"] != "released"}
                 t0 = aw.now()

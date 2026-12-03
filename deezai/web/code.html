@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Code editors and agent managers</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
+--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA;--moon:#4A4F8C;--moon-t:#ECEDF7}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;
+--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;--moon:#A9AEF0;--moon-t:#23264A;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button,select{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 22px 80px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}.sub{font-size:13px;color:var(--quiet)}
+.lead{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 14px;max-width:62em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}[data-theme=dark] .btn.p{color:#06242A}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.filters button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font-size:13px}
+.filters button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}[data-theme=dark] .filters button[aria-pressed=true]{color:#06242A}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.ed{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.ed.on{border-color:var(--teal)}
+.ed .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.ed b{font-size:15px}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.k-ai{background:var(--moon-t);color:var(--moon)}.k{background:var(--line2);color:var(--ink2)}.inst{background:var(--ok-t);color:var(--ok)}.run{background:var(--teal);color:#fff}[data-theme=dark] .run{color:#06242A}
+.watch{background:var(--amb-t);color:var(--amb)}
+.ed .m{font-size:13px;color:var(--ink2);line-height:1.5}.ed .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px;font-size:13.5px}
+.mg{border-top:1px solid var(--line2);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}
+.mg .m{font-size:13.5px;line-height:1.55;color:var(--ink2)}.mg .w{font-size:13px;line-height:1.5;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--amb-t)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="sub">Tools</div><h1>Code editors and agent managers</h1></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/">← Dashboard</a><a class="btn" href="/notes">Notepad</a><a class="btn" href="/stats">Statistics</a></div>
+</header>
+
+<section class="card" aria-labelledby="h-ed">
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center"><h2 id="h-ed" style="margin:0">Code editors</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn p" href="vscode://" id="openVs">Open VS Code</a><a class="btn" href="https://vscode.dev" target="_blank" rel="noopener noreferrer">VS Code in the browser ↗</a></div></div>
+  <p class="lead" style="margin-top:8px">Editors found on this computer come first. AI-first editors have an agent that can change files and run commands, so they are worth knowing about. "Open" buttons ask your browser for permission first.</p>
+  <div class="filters" role="group" aria-label="Show editor types" id="filters"></div>
+  <div class="grid" id="eds"><div class="sub">Looking…</div></div>
+</section>
+
+<section class="card" aria-labelledby="h-web">
+  <h2 id="h-web">Editors in the browser</h2>
+  <div class="grid" id="web"></div>
+</section>
+
+<section class="card" aria-labelledby="h-mg">
+  <h2 id="h-mg">AI agent managers</h2>
+  <p class="lead">Tools that run, schedule or coordinate many AI agents at once, on this computer or on a server you rent (a VPS). DeezAI shows whether each is installed or running here. It does not connect to them.</p>
+  <div id="mgs"><div class="sub">Looking…</div></div>
+</section>
+</div>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let t = null; try { t = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const safeUrl = u => /^(https:\/\/|vscode:\/\/|cursor:\/\/|windsurf:\/\/)/.test(u) ? u : '#';
+const host = u => { try { return new URL(u).hostname; } catch (e) { return u; } };
+let D = null, SHOW = 'all';
+try { SHOW = localStorage.getItem('aiw-code-filter') || 'all'; } catch (e) {}
+
+function eds() {
+  const list = D.editors.filter(e => SHOW === 'all' || (SHOW === 'here' ? e.installed : e.kind === SHOW))
+    .sort((a, b) => (b.running - a.running) || (b.installed - a.installed) || a.name.localeCompare(b.name));
+  $('eds').replaceChildren(...(list.length ? list.map(e => el('div', {class: 'ed' + (e.installed ? ' on' : '')},
+    el('div', {class: 'top'}, el('b', {}, e.name), el('span', {class: 'chip ' + (e.kind === 'ai-editor' ? 'k-ai' : 'k')}, e.kind_label)),
+    el('div', {}, e.running ? el('span', {class: 'chip run'}, 'Running now') : e.installed ? el('span', {class: 'chip inst'}, 'Installed') : el('span', {class: 'sub'}, 'Not found on this computer')),
+    el('div', {class: 'm'}, 'AI: ' + e.ai), e.ai_extensions.length ? el('div', {class: 'm'}, 'AI extensions here: ' + e.ai_extensions.join(', ')) : null,
+    el('div', {class: 'links'}, e.installed && e.open ? el('a', {href: safeUrl(e.open)}, 'Open') : null,
+      el('a', {href: safeUrl(e.url), target: '_blank', rel: 'noopener noreferrer'}, host(e.url) + ' ↗'))))
+    : [el('div', {class: 'sub'}, 'None of this type found.')]));
+}
+fetch('/api/editors', {headers: H}).then(r => r.json()).then(d => {
+  D = d;
+  const here = d.editors.filter(e => e.installed).length;
+  const opts = [['all', 'All'], ['here', `On this computer (${here})`], ...Object.entries(d.kinds).filter(([k]) => d.editors.some(e => e.kind === k))];
+  $('filters').replaceChildren(...opts.map(([k, lab]) => el('button', {'aria-pressed': String(k === SHOW), onclick: ev => { SHOW = k;
+    try { localStorage.setItem('aiw-code-filter', k); } catch (e) {} document.querySelectorAll('#filters button').forEach(b => b.setAttribute('aria-pressed', String(b === ev.currentTarget))); eds(); }}, lab)));
+  if (!d.editors.find(e => e.id === 'vscode' && e.installed)) { $('openVs').textContent = 'Get VS Code'; $('openVs').href = 'https://code.visualstudio.com'; $('openVs').target = '_blank'; $('openVs').rel = 'noopener noreferrer'; }
+  eds();
+  $('web').replaceChildren(...d.web.map(w => el('div', {class: 'ed'}, el('b', {}, w.name), el('div', {class: 'm'}, w.what),
+    el('div', {class: 'links'}, el('a', {href: safeUrl(w.url), target: '_blank', rel: 'noopener noreferrer'}, 'Open ' + host(w.url) + ' ↗')))));
+  $('mgs').replaceChildren(...d.managers.map(m => el('div', {class: 'mg'},
+    el('div', {}, el('b', {style: 'font-size:15px'}, m.name), ' ', el('span', {class: 'chip k'}, m.kind),
+      el('div', {class: 'm', style: 'margin-top:4px'}, m.what), el('div', {class: 'w'}, el('b', {}, 'Watch out: '), m.watch),
+      el('div', {class: 'm', style: 'margin-top:6px'}, el('a', {href: safeUrl(m.url), target: '_blank', rel: 'noopener noreferrer'}, host(m.url) + ' ↗'),
+        m.found.length ? `  ·  found here: ${m.found.join(', ')}` : '')),
+    el('div', {style: 'display:flex;flex-direction:column;gap:6px;align-items:flex-end'},
+      m.running ? el('span', {class: 'chip run'}, 'Running now') : m.installed ? el('span', {class: 'chip inst'}, 'Installed') : el('span', {class: 'sub'}, 'Not found here'),
+      m.port && m.port_open ? el('span', {class: 'chip watch'}, `Port ${m.port} open`) : null))));
+}).catch(() => { $('eds').replaceChildren(el('div', {class: 'sub'}, 'Lost connection to DeezAI.')); });
+</script>
+</body>
+</html>

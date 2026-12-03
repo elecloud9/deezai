@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Notepad and safe paste</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
+--red:#B3261E;--red-t:#FBE9E7;--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA;--hl:#FFE08A}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;
+--red:#F0857A;--red-t:#3A1F1C;--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;--hl:#6B5310;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button,input,textarea{font:inherit}button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 22px 80px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}.sub{font-size:13px;color:var(--quiet)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}[data-theme=dark] .btn.p{color:#06242A}.btn.s{height:32px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:default}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font-weight:600}
+.tabs button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}[data-theme=dark] .tabs button[aria-selected=true]{color:#06242A}
+.np{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;min-height:560px}
+@media(max-width:760px){.np{grid-template-columns:1fr}}
+.list{display:flex;flex-direction:column;gap:4px;max-height:640px;overflow:auto}
+.list button{text-align:left;border:1px solid transparent;background:transparent;border-radius:10px;padding:9px 10px;color:var(--ink)}
+.list button[aria-current=true]{background:var(--teal-t);border-color:var(--teal)}.list .t{font-weight:600;font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .d{font-size:12px;color:var(--quiet)}
+.ed{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ed input{height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 12px;font-size:16px;font-weight:600}
+textarea{width:100%;min-height:440px;resize:vertical;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:12px;font:14px/1.6 ui-monospace,Consolas,"DejaVu Sans Mono",monospace}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{padding:10px 12px;border-radius:10px;background:var(--teal-t);font-size:13.5px;line-height:1.5}
+.warn{background:var(--amb-t)}
+.paste{border:2px dashed var(--line);border-radius:14px;padding:16px;min-height:140px;outline:none}
+.paste:focus{border-color:var(--teal)}
+.out{white-space:pre-wrap;word-break:break-word;font:13.5px/1.6 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:360px;overflow:auto}
+mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 2px}
+.found{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--red-t);color:var(--red)}
+.chip.ok{background:var(--ok-t);color:var(--ok)}
+.imgwrap{position:relative;display:inline-block;max-width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:crosshair;touch-action:none}
+canvas{display:block;max-width:100%;height:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin-top:8px}.kv b{color:var(--quiet);font-weight:500}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="sub" id="enc">Private to this computer</div><h1>Notepad and safe paste</h1></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/">← Dashboard</a><a class="btn" href="/code">Code editors</a></div>
+</header>
+<div class="tabs" role="tablist" aria-label="Tools">
+  <button role="tab" id="tNotes" aria-controls="pNotes" aria-selected="true">Notepad</button>
+  <button role="tab" id="tPaste" aria-controls="pPaste" aria-selected="false">Safe paste (before you share with AI)</button>
+</div>
+
+<section class="card" id="pNotes" role="tabpanel" aria-labelledby="tNotes">
+  <div class="np">
+    <div><div class="bar" style="margin-bottom:8px"><button class="btn p s" id="new">+ New note</button><input id="find" type="search" placeholder="Search notes" aria-label="Search notes" style="flex:1;min-width:0;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 8px"></div>
+      <div class="list" id="list" aria-label="Your notes"></div></div>
+    <div class="ed">
+      <label for="title" class="sub">Title</label><input id="title" maxlength="120" placeholder="Untitled">
+      <label for="text" class="sub">Note</label><textarea id="text" spellcheck="true" placeholder="Write anything. It is saved on this computer as you type."></textarea>
+      <div class="bar"><span class="sub" id="saved" aria-live="polite"></span><span style="flex:1"></span>
+        <button class="btn s" id="check">Check for personal data</button><button class="btn s" id="sys">Open in this computer's text editor</button>
+        <button class="btn s" id="dl">Download .txt</button><button class="btn s" id="del">Delete</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="pPaste" role="tabpanel" aria-labelledby="tPaste" hidden>
+  <h2>Check before you paste into an AI</h2>
+  <p class="sub" style="line-height:1.55;max-width:62em;margin:0 0 12px">Paste text or a screenshot here (Ctrl+V), or drop a picture. DeezAI finds personal data such as emails, phone numbers, card and bank numbers, addresses and passwords, and hidden photo data like GPS location. Everything happens in this page: nothing is saved or sent anywhere.</p>
+  <div class="paste" id="drop" tabindex="0" role="textbox" aria-multiline="true" aria-label="Paste text or a screenshot here" contenteditable="true"></div>
+  <div class="bar" style="margin-top:8px"><button class="btn s" id="clear">Clear</button><span class="sub">Tip: press Ctrl+V while this box is selected.</span></div>
+
+  <div id="txtRes" hidden style="margin-top:14px">
+    <h3 style="margin:0 0 4px;font-size:16px">Text</h3>
+    <div class="found" id="txtFound"></div>
+    <div class="out" id="txtOut" aria-label="Your text with personal data highlighted"></div>
+    <div class="bar" style="margin-top:8px"><button class="btn p s" id="copyRed">Copy with personal data removed</button><button class="btn s" id="copyAll">Copy as it is</button><button class="btn s" id="toNote">Save to a note</button></div>
+  </div>
+
+  <div id="imgRes" hidden style="margin-top:14px">
+    <h3 style="margin:0 0 4px;font-size:16px">Picture</h3>
+    <div class="found" id="imgFound"></div><div class="kv" id="imgMeta"></div>
+    <p class="note warn" style="margin:10px 0">DeezAI cannot read words inside a picture. Look at it yourself and drag boxes over anything private: names, addresses, faces, account numbers, open tabs.</p>
+    <div class="imgwrap" id="imgWrap"><canvas id="cv" aria-label="Your picture. Drag to cover parts of it."></canvas></div>
+    <div class="bar" style="margin-top:8px"><button class="btn s" id="undo">Undo last box</button><button class="btn p s" id="copyImg">Copy clean picture</button><button class="btn s" id="dlImg">Download clean picture</button>
+      <span class="sub">The clean copy has your boxes and no hidden data (location, camera, date).</span></div>
+  </div>
+</section>
+</div>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let th = null; try { th = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = th || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const post = (p, b) => fetch(p, {method: 'POST', headers: H, body: JSON.stringify(b || {})}).then(r => r.json());
+
+// ---------- tabs ----------
+function tab(which) {
+  const n = which === 'notes';
+  $('tNotes').setAttribute('aria-selected', String(n)); $('tPaste').setAttribute('aria-selected', String(!n));
+  $('pNotes').hidden = !n; $('pPaste').hidden = n; if (!n) $('drop').focus();
+  history.replaceState(null, '', n ? '#notes' : '#paste');
+}
+$('tNotes').onclick = () => tab('notes'); $('tPaste').onclick = () => tab('paste');
+document.querySelector('.tabs').addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const p = $('tNotes').getAttribute('aria-selected') === 'true'; tab(p ? 'paste' : 'notes'); (p ? $('tPaste') : $('tNotes')).focus(); } });
+if (location.hash === '#paste') tab('paste');
+
+// ---------- notepad ----------
+let NOTES = [], CUR = null, timer = null, dirty = false;
+function ago(t) { const s = Date.now() / 1000 - t; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : new Date(t * 1000).toLocaleDateString(); }
+function list() {
+  const q = $('find').value.toLowerCase();
+  const shown = NOTES.filter(n => !q || n.title.toLowerCase().includes(q) || n.text.toLowerCase().includes(q));
+  $('list').replaceChildren(...(shown.length ? shown.map(n => el('button', {'aria-current': String(CUR && n.id === CUR.id), onclick: () => openNote(n)},
+    el('span', {class: 't'}, n.title), el('span', {class: 'd'}, ago(n.updated)))) : [el('div', {class: 'sub', style: 'padding:8px'}, q ? 'No matching notes.' : 'No notes yet.')]));
+}
+function openNote(n) { flush(); CUR = n; $('title').value = n ? n.title : ''; $('text').value = n ? n.text : ''; $('saved').textContent = n ? 'Saved ' + ago(n.updated) : ''; list(); }
+function load() { return fetch('/api/notes', {headers: H}).then(r => r.json()).then(d => {
+  NOTES = d.notes; $('enc').textContent = d.encrypted ? 'Private to this computer · encrypted (AES-256-GCM)' : 'Private to this computer · switch on data encryption (--encrypt-data) to encrypt notes';
+  if (!CUR && NOTES.length) openNote(NOTES[0]); else list(); }); }
+function flush() { if (dirty) { clearTimeout(timer); save(); } }
+function save() {
+  dirty = false; const body = {id: CUR ? CUR.id : '', title: $('title').value, text: $('text').value};
+  if (!CUR && !body.text.trim() && !body.title.trim()) return Promise.resolve();
+  $('saved').textContent = 'Saving…';
+  return post('/api/notes-save', body).then(r => { if (!r.ok) { $('saved').textContent = r.error; return; }
+    const i = NOTES.findIndex(n => n.id === r.note.id); if (i >= 0) NOTES.splice(i, 1); NOTES.unshift(r.note); CUR = r.note;
+    $('saved').textContent = 'Saved'; list(); }).catch(() => { $('saved').textContent = 'Not saved: lost connection to DeezAI'; dirty = true; });
+}
+const changed = () => { dirty = true; $('saved').textContent = 'Typing…'; clearTimeout(timer); timer = setTimeout(save, 800); };
+$('title').addEventListener('input', changed); $('text').addEventListener('input', changed);
+addEventListener('beforeunload', flush);
+$('find').addEventListener('input', list);
+$('new').onclick = () => { flush(); CUR = null; $('title').value = ''; $('text').value = ''; $('saved').textContent = ''; list(); $('title').focus(); };
+$('del').onclick = () => { if (!CUR || !confirm(`Delete "${CUR.title}"? This cannot be undone.`)) return;
+  post('/api/notes-delete', {id: CUR.id}).then(() => { NOTES = NOTES.filter(n => n.id !== CUR.id); CUR = null; openNote(NOTES[0] || null); }); };
+$('dl').onclick = () => { const b = new Blob([$('text').value], {type: 'text/plain'}), a = el('a', {href: URL.createObjectURL(b), download: ($('title').value || 'note').replace(/[^\w -]/g, '').slice(0, 60) + '.txt'}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+$('sys').onclick = () => { flush(); const go = () => post('/api/notes-open', {id: CUR.id}).then(r => { $('saved').textContent = r.ok ? 'Opened in your text editor. ' + r.note : r.error; });
+  if (!CUR) { save().then(() => CUR && go()); } else go(); };
+$('check').onclick = () => { tab('paste'); setPasteText($('text').value); };
+$('toNote').onclick = () => { flush(); CUR = null; $('title').value = 'Pasted ' + new Date().toLocaleString(); $('text').value = redacted(LASTTEXT); tab('notes'); save(); };
+load();
+
+// ---------- safe paste: personal data finder (runs only in this page) ----------
+function luhn(d) { let s = 0, alt = false; for (let i = d.length - 1; i >= 0; i--) { let n = +d[i]; if (alt) { n *= 2; if (n > 9) n -= 9; } s += n; alt = !alt; } return s % 10 === 0; }
+function ibanOk(x) { const s = x.replace(/\s+/g, '').toUpperCase(); if (s.length < 15 || s.length > 34) return false;
+  const r = (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, c => (c.charCodeAt(0) - 55).toString()); let m = 0; for (const ch of r) m = (m * 10 + +ch) % 97; return m === 1; }
+const RULES = [
+  ['Private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g],
+  ['API key or token', /\b(?:sk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[abprs]-[A-Za-z0-9-]{10,}|glpat-[A-Za-z0-9_-]{20}|hf_[A-Za-z0-9]{30,})\b/g],
+  ['Login token (JWT)', /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g],
+  ['Password', /\b(?:password|passwd|pwd|passcode|pin)\s*[:=]\s*\S+/gi],
+  ['Secret in a web link', /[?&](?:token|key|apikey|api_key|access_token|sig|signature|code|password)=[^\s&#]{6,}/gi],
+  ['Email address', /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g],
+  ['Card number', /\b(?:\d[ -]?){13,19}\b/g, m => luhn(m.replace(/\D/g, '')) && /^[3-6]/.test(m.replace(/\D/g, ''))],
+  ['Bank account (IBAN)', /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b/g, m => ibanOk(m)],
+  ['UK sort code and account', /\b\d{2}-\d{2}-\d{2}\b(?:[\s,/]+\d{8}\b)?/g],
+  ['UK National Insurance number', /\b(?!BG|GB|NK|KN|TN|NT|ZZ)[A-CEGHJ-PR-TW-Z]{2}\s?\d{2}\s?\d{2}\s?\d{2}\s?[A-D]\b/gi],
+  ['US Social Security number', /\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b/g],
+  ['Phone number', /(?:\+\d{1,3}[\s.-]?)?(?:\(?0?\d{2,5}\)?[\s.-]?)\d{3,4}[\s.-]?\d{3,4}\b/g, m => m.replace(/\D/g, '').length >= 10 && m.replace(/\D/g, '').length <= 15],
+  ['UK postcode', /\b(?:GIR ?0AA|[A-PR-UWYZ][A-HK-Y]?\d[A-Z\d]? ?\d[ABD-HJLNP-UW-Z]{2})\b/gi],
+  ['Street address', /\b\d{1,4}[A-Za-z]?\s+(?:[A-Z][a-z]+\s){1,3}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Close|Drive|Dr|Way|Court|Ct|Crescent|Place|Gardens|Terrace|Grove|Hill|Park)\b\.?/g],
+  ['Date of birth', /\b(?:DOB|date of birth|born)\b[:\s]*\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/gi],
+  ['IP address', /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g, m => !/^(?:0\.|127\.|255\.)/.test(m)],
+  ['Device MAC address', /\b(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}\b/gi],
+];
+function findPII(text) {
+  const hits = [];
+  for (const [label, rx, ok] of RULES) { rx.lastIndex = 0; let m;
+    while ((m = rx.exec(text))) { if (m[0].length < 3) continue; if (!ok || ok(m[0])) hits.push({s: m.index, e: m.index + m[0].length, label}); if (hits.length > 2000) break; } }
+  hits.sort((a, b) => a.s - b.s || b.e - a.e);
+  const out = []; for (const h of hits) if (!out.length || h.s >= out[out.length - 1].e) out.push(h);   // drop overlaps, first wins
+  return out;
+}
+let LASTTEXT = '';
+function redacted(t) { let r = '', i = 0; for (const h of findPII(t)) { r += t.slice(i, h.s) + `[${h.label.toUpperCase()} REMOVED]`; i = h.e; } return r + t.slice(i); }
+function setPasteText(t) {
+  LASTTEXT = t; $('txtRes').hidden = !t; if (!t) return;
+  const hits = findPII(t), counts = {};
+  hits.forEach(h => { counts[h.label] = (counts[h.label] || 0) + 1; });
+  $('txtFound').replaceChildren(...(hits.length ? Object.entries(counts).map(([k, n]) => el('span', {class: 'chip'}, `${k} × ${n}`)) : [el('span', {class: 'chip ok'}, 'No personal data patterns found')]));
+  const frag = []; let i = 0; for (const h of hits.slice(0, 1500)) { frag.push(t.slice(i, h.s), el('mark', {title: h.label}, t.slice(h.s, h.e))); i = h.e; } frag.push(t.slice(i, 200000));
+  $('txtOut').replaceChildren(...frag);
+}
+const copyText = t => navigator.clipboard.writeText(t).then(() => true, () => false);
+$('copyRed').onclick = () => copyText(redacted(LASTTEXT)).then(ok => { $('copyRed').textContent = ok ? 'Copied ✓' : 'Copy blocked by the browser'; setTimeout(() => { $('copyRed').textContent = 'Copy with personal data removed'; }, 2000); });
+$('copyAll').onclick = () => copyText(LASTTEXT);
+$('clear').onclick = () => { $('drop').textContent = ''; setPasteText(''); $('imgRes').hidden = true; IMG = null; BOXES = []; };
+
+// paste / drop
+$('drop').addEventListener('paste', e => {
+  e.preventDefault();
+  const items = [...(e.clipboardData ? e.clipboardData.items : [])], img = items.find(i => i.type.startsWith('image/'));
+  if (img) { readImage(img.getAsFile()); return; }
+  const t = e.clipboardData.getData('text/plain'); $('drop').textContent = t.slice(0, 500000); setPasteText(t.slice(0, 500000));
+});
+$('drop').addEventListener('input', () => setPasteText($('drop').innerText.slice(0, 500000)));
+$('drop').addEventListener('dragover', e => e.preventDefault());
+$('drop').addEventListener('drop', e => { e.preventDefault(); const f = [...e.dataTransfer.files].find(x => x.type.startsWith('image/')); if (f) readImage(f);
+  else { const t = e.dataTransfer.getData('text/plain'); if (t) { $('drop').textContent = t; setPasteText(t); } } });
+
+// ---------- pictures: hidden data + cover-up boxes ----------
+let IMG = null, BOXES = [], drag = null, NAME = 'picture';
+function exif(buf) {   // minimal JPEG EXIF reader: camera, date, software, GPS present/where
+  const v = new DataView(buf), out = {}; if (v.getUint16(0) !== 0xFFD8) return out;
+  let o = 2; while (o + 4 < v.byteLength) { const m = v.getUint16(o), len = v.getUint16(o + 2);
+    if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) { parseTiff(v, o + 10, out); break; } if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) break; o += 2 + len; }
+  return out;
+}
+function parseTiff(v, t, out) {
+  const le = v.getUint16(t) === 0x4949, u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
+  const str = (p, n) => { let s = ''; for (let i = 0; i < n - 1 && p + i < v.byteLength; i++) { const c = v.getUint8(p + i); if (!c) break; s += String.fromCharCode(c); } return s.trim(); };
+  const rat = p => u32(p + 4) ? u32(p) / u32(p + 4) : 0;
+  const ifd = (p, tags) => { const n = u16(p); for (let i = 0; i < n && i < 200; i++) { const e = p + 2 + i * 12, tag = u16(e), type = u16(e + 2), cnt = u32(e + 4), val = cnt * ([0,1,1,2,4,8,1,1,2,4,8][type] || 1) > 4 ? t + u32(e + 8) : e + 8; tags(tag, type, cnt, val); } };
+  try {
+    let exifP = null, gpsP = null;
+    ifd(t + u32(t + 4), (tag, type, cnt, val) => { if (tag === 0x010F) out.Make = str(val, cnt); else if (tag === 0x0110) out.Model = str(val, cnt);
+      else if (tag === 0x0131) out.Software = str(val, cnt); else if (tag === 0x0132) out.Date = str(val, cnt); else if (tag === 0x013B) out.Artist = str(val, cnt);
+      else if (tag === 0x8769) exifP = t + u32(val); else if (tag === 0x8825) gpsP = t + u32(val); });
+    if (exifP) ifd(exifP, (tag, type, cnt, val) => { if (tag === 0x9003) out.Taken = str(val, cnt); else if (tag === 0xA431) out.Serial = str(val, cnt); else if (tag === 0xA434) out.Lens = str(val, cnt); });
+    if (gpsP) { const g = {}; ifd(gpsP, (tag, type, cnt, val) => { if (tag === 1) g.ns = String.fromCharCode(v.getUint8(val)); else if (tag === 3) g.ew = String.fromCharCode(v.getUint8(val));
+      else if (tag === 2 || tag === 4) g[tag] = rat(val) + rat(val + 8) / 60 + rat(val + 16) / 3600; });
+      if (g[2] || g[4]) out.GPS = `${(g.ns === 'S' ? -1 : 1) * g[2].toFixed(5)}, ${(g.ew === 'W' ? -1 : 1) * g[4].toFixed(5)}`; }
+  } catch (e) { /* damaged EXIF: show what was read */ }
+}
+function readImage(file) {
+  if (!file || file.size > 40 * 1024 * 1024) { alert('Pictures up to 40 MB.'); return; }
+  NAME = (file.name || 'screenshot').replace(/\.[^.]+$/, '');
+  file.arrayBuffer().then(buf => {
+    const meta = exif(buf), found = [];
+    if (meta.GPS) found.push('Location (GPS)'); if (meta.Make || meta.Model) found.push('Camera / phone model'); if (meta.Serial) found.push('Device serial number');
+    if (meta.Taken || meta.Date) found.push('Date and time taken'); if (meta.Artist) found.push('Owner name');
+    $('imgFound').replaceChildren(...(found.length ? found.map(f => el('span', {class: 'chip'}, f)) : [el('span', {class: 'chip ok'}, 'No hidden photo data found')]));
+    $('imgMeta').replaceChildren(...Object.entries(meta).flatMap(([k, v]) => [el('b', {}, k), el('span', {}, v)]));
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { IMG = im; BOXES = []; draw(); $('imgRes').hidden = false; URL.revokeObjectURL(url); $('drop').textContent = `Picture: ${file.name || 'pasted screenshot'} (${im.width} × ${im.height})`; };
+    im.onerror = () => alert('This picture type cannot be shown here.'); im.src = url;
+  });
+}
+function draw() { const c = $('cv'), x = c.getContext('2d'); c.width = IMG.width; c.height = IMG.height; x.drawImage(IMG, 0, 0); x.fillStyle = '#000'; BOXES.forEach(b => x.fillRect(b.x, b.y, b.w, b.h)); if (drag) { x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(drag.x, drag.y, drag.w, drag.h); } }
+function pt(e) { const r = $('cv').getBoundingClientRect(); return {x: (e.clientX - r.left) * IMG.width / r.width, y: (e.clientY - r.top) * IMG.height / r.height}; }
+$('cv').addEventListener('pointerdown', e => { if (!IMG) return; const p = pt(e); drag = {sx: p.x, sy: p.y, x: p.x, y: p.y, w: 0, h: 0}; $('cv').setPointerCapture(e.pointerId); });
+$('cv').addEventListener('pointermove', e => { if (!drag) return; const p = pt(e); Object.assign(drag, {x: Math.min(p.x, drag.sx), y: Math.min(p.y, drag.sy), w: Math.abs(p.x - drag.sx), h: Math.abs(p.y - drag.sy)}); draw(); });
+$('cv').addEventListener('pointerup', () => { if (drag && drag.w > 3 && drag.h > 3) BOXES.push({x: drag.x, y: drag.y, w: drag.w, h: drag.h}); drag = null; draw(); });
+$('undo').onclick = () => { BOXES.pop(); if (IMG) draw(); };
+const cleanBlob = () => new Promise(res => $('cv').toBlob(res, 'image/png'));   // re-drawn pixels only: no EXIF/GPS/C2PA
+$('copyImg').onclick = () => cleanBlob().then(b => navigator.clipboard.write([new ClipboardItem({'image/png': b})])).then(
+  () => { $('copyImg').textContent = 'Copied ✓'; setTimeout(() => { $('copyImg').textContent = 'Copy clean picture'; }, 2000); },
+  () => { $('copyImg').textContent = 'Copy blocked: use Download'; });
+$('dlImg').onclick = () => cleanBlob().then(b => { const a = el('a', {href: URL.createObjectURL(b), download: NAME + '-clean.png'}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+</script>
+</body>
+</html>
