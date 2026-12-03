@@ -349,6 +349,9 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/firmware":
                 from . import firmware
                 self._ok(json.dumps(firmware.info()))
+            elif path == "/api/router":
+                from . import router
+                self._ok(json.dumps(router.check()))
             elif path == "/api/unifi":
                 from . import unifi
                 self._ok(json.dumps(unifi.status()))
@@ -521,6 +524,13 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/cloud-refresh":
                 from . import servers
                 self._ok(json.dumps(servers.cloud(force=True)))
+            elif path == "/api/router-grant":
+                from . import router
+                self._ok(json.dumps(router.grant(str(b.get("address") or "")[:60], bool(b.get("isp")))
+                                    if b.get("permission") is True else {"ok": False, "error": "Tick the box to give permission."}))
+            elif path == "/api/router-revoke":
+                from . import router
+                self._ok(json.dumps(router.revoke()))
             elif path in ("/api/unifi-fingerprint", "/api/unifi-save", "/api/unifi-forget", "/api/unifi-refresh"):
                 from . import unifi
                 if path == "/api/unifi-fingerprint":

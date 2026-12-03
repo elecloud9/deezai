@@ -54,11 +54,18 @@ def _private_host(host):
         return host if name.endswith((".lan", ".local", ".home", ".internal", ".home.arpa")) else None
 
 
+def _permitted(h):
+    from .router import allowed
+    return allowed(h.rsplit(":", 1)[0] if h.count(":") == 1 else h)
+
+
 def fingerprint(host):
     """Connect once, without sending anything secret, and return the certificate's SHA-256 fingerprint."""
     h = _private_host(host)
     if not h:
         return {"ok": False, "error": "Use the router's private address, for example 192.168.1.1."}
+    if not _permitted(h):
+        return {"ok": False, "error": f"First allow DeezAI to use the router address {h.split(':')[0]} (at the top of this page)."}
     name, port = (h.rsplit(":", 1) + ["443"])[:2] if ":" in h else (h, "443")
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
@@ -77,6 +84,8 @@ def save(host, key, fp):
     key = str(key or "").strip()
     if not h:
         return {"ok": False, "error": "Use the router's private address, for example 192.168.1.1."}
+    if not _permitted(h):
+        return {"ok": False, "error": "Allow DeezAI to use this router address first."}
     if not (20 <= len(key) <= 200) or any(c.isspace() for c in key):
         return {"ok": False, "error": "That doesn't look like a UniFi API key."}
     got = fingerprint(h)
@@ -136,6 +145,9 @@ def status(force=False):
     cfg = load()
     if not cfg.get("key"):
         return {"configured": False, "gateway": _gateway_guess()}
+    if not _permitted(cfg["host"]):
+        return {"configured": True, "ok": False, "host": cfg["host"], "fingerprint": cfg.get("fingerprint", ""),
+                "error": "Permission to use this router address has been withdrawn, so DeezAI is not contacting it."}
     if not force and _cache["data"] and time.time() - _cache["t"] < 15:
         return _cache["data"]
     res = {"configured": True, "host": cfg["host"], "fingerprint": cfg["fingerprint"], "checked": time.strftime("%H:%M:%S")}

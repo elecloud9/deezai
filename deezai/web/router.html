@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DeezAI · Router</title>
+<title>DeezAI · Router and internet provider</title>
 <style>
 :root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
 --red:#B3261E;--red-t:#FBE9E7;--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA;--blue:#006AA7}
@@ -37,16 +37,40 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;co
 <body>
 <div class="wrap">
 <header>
-  <div><div class="sub" id="sub">Router</div><h1>Your router, live</h1></div>
+  <div><div class="sub" id="sub">Router</div><h1>Router and internet provider</h1></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/">← Dashboard</a><a class="btn" id="openUi" target="_blank" rel="noopener noreferrer" href="#" hidden>Open UniFi dashboard ↗</a></div>
 </header>
 
+<section class="card" id="perm" hidden aria-labelledby="h-perm">
+  <h2 id="h-perm">Use your router's address in DeezAI?</h2>
+  <p class="sub" style="max-width:62em;line-height:1.55;margin:0 0 12px">DeezAI found your router at <b id="gwAddr">192.168.1.1</b>. It will not contact that address until you say so. With permission it only reads: it never logs in or changes anything.</p>
+  <ul style="margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.7;color:var(--ink2)">
+    <li>Measure how quickly the router answers</li><li>Load its front page once, without a password, to recognise the make (UniFi, BT, Sky, Virgin Media, TP-Link …)</li>
+    <li>Check which management doors are open (Telnet, SSH, web admin, ISP remote management …)</li><li>Let you connect a UniFi console for a live view (optional)</li></ul>
+  <div style="display:flex;gap:8px;max-width:420px;margin-bottom:8px"><label for="gwIn" class="sub" style="align-self:center;white-space:nowrap">Router address</label><input id="gwIn" class="inp" maxlength="60"></div>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0"><input type="checkbox" id="pIsp" style="width:18px;height:18px;accent-color:var(--teal)"> Also find my public address and which internet provider (ISP) it belongs to. Needs online lookups on.</label>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0 12px"><input type="checkbox" id="pOk" style="width:18px;height:18px;accent-color:var(--teal)"> <b>This is my router, or I have permission to check it.</b></label>
+  <button class="btn p" id="pGrant" disabled>Allow</button> <span class="sub" id="pErr" role="alert"></span>
+</section>
+
+<section class="card" id="rt" hidden aria-labelledby="h-rt">
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center"><h2 id="h-rt" style="margin:0">Your router</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" id="adminLink" target="_blank" rel="noopener noreferrer" href="#" hidden>Open router admin page ↗</a><button class="btn" id="rtCheck">Check again</button></div></div>
+  <div class="tiles" id="rtTiles" style="margin-top:12px"></div>
+  <div id="rtWarn" style="margin-top:10px"></div>
+  <h3 style="font-size:15px;margin:16px 0 6px">Management doors</h3><div id="rtDoors" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+  <div id="rtAdvice" style="margin-top:10px;display:grid;gap:8px"></div>
+  <h3 style="font-size:15px;margin:16px 0 6px">Internet provider</h3><div id="rtIsp" class="sub"></div>
+  <p class="sub" style="margin:14px 0 0" id="rtPerm"></p>
+</section>
+
+<h2 id="uniHead" hidden style="margin:6px 0 -6px;font-size:18px">UniFi live view <span class="sub" style="font-weight:400">(optional)</span></h2>
 <section class="card" id="setup" hidden aria-labelledby="h-setup">
-  <h2 id="h-setup">Connect your UniFi router</h2>
+  <h2 id="h-setup">Connect a UniFi console for a live view</h2>
   <p class="sub" style="max-width:62em;line-height:1.55;margin:0 0 14px">DeezAI reads your UniFi console through UniFi's own API: devices, who is connected, and how busy the network is. It only reads; it never changes a setting. UniFi does not allow its own page to be shown inside other apps, so "Open UniFi dashboard" opens it in a new tab.</p>
   <div class="steps">
     <div class="step"><span class="n">1</span><div><b>Make a read-only key in UniFi</b><p>In the UniFi console, open <b>Network › Settings › Control Plane › Integrations</b>, give the key a name such as "DeezAI" and create it. A key has the same rights as the account that makes it, so if you can, sign in as a <b>View Only</b> admin first.</p></div></div>
-    <div class="step"><span class="n">2</span><div><b>Router address</b><p>Usually 192.168.1.1. Only private addresses are allowed.</p>
+    <div class="step"><span class="n">2</span><div><b>Router address</b><p>The address you gave permission for. Add :port if your console uses another one.</p>
       <div style="display:flex;gap:8px;max-width:420px"><label for="host" class="sub" style="position:absolute;left:-9999px">Router address</label><input id="host" class="inp" value="192.168.1.1" maxlength="120"><button class="btn" id="fpBtn">Check</button></div>
       <div id="fpOut" style="margin-top:8px"></div></div></div>
     <div class="step"><span class="n">3</span><div><b>Paste the key</b><p>Kept on this computer only, never shown again, and encrypted when data encryption is on.</p>
@@ -113,9 +137,9 @@ function clients() {
 }
 function render(s) {
   S = s;
-  if (!s.configured) { $('setup').hidden = false; $('live').hidden = true; $('openUi').hidden = true; if (s.gateway && !FP) $('host').value = s.gateway; $('sub').textContent = 'Router · not connected'; return; }
+  if (!s.configured) { $('setup').hidden = false; $('live').hidden = true; $('openUi').hidden = true; return; }
   $('setup').hidden = true; $('live').hidden = false; $('openUi').hidden = false; $('openUi').href = 'https://' + s.host + '/';
-  $('sub').textContent = `UniFi ${s.site || ''} at ${s.host}${s.app ? ' · Network ' + s.app : ''} · updated ${s.checked}`;
+  $('sub').textContent = `Router ${s.host} · UniFi ${s.site || ''}${s.app ? ' · Network ' + s.app : ''} · updated ${s.checked}`;
   $('pin').textContent = 'Pinned certificate: ' + s.fingerprint.slice(0, 23) + '…';
   $('err').replaceChildren(...(s.ok === false ? [el('div', {class: 'note bad'}, s.error)] : []));
   if (!s.ok) return;
@@ -131,8 +155,39 @@ function render(s) {
       el('td', {}, spark(HIST[d.name] || [])), el('td', {}, st.uptime_h != null ? (st.uptime_h >= 48 ? Math.round(st.uptime_h / 24) + ' days' : st.uptime_h + ' h') : '–')); }));
   clients();
 }
+
+// ---- router and ISP (permission first) ----
+let R = null;
+const DOOR_BAD = {23: 1, 7547: 1, 8291: 1};
+function rtRender(r) {
+  R = r; const p = r.permission;
+  $('perm').hidden = !!p; $('rt').hidden = !p; $('uniHead').hidden = !p;
+  if (!p) { $('gwAddr').textContent = r.gateway || 'not found'; if (!$('gwIn').value) $('gwIn').value = r.gateway || '192.168.1.1';
+    $('setup').hidden = true; $('live').hidden = true; $('openUi').hidden = true; $('sub').textContent = 'Router · permission not given'; return false; }
+  const tile = (v, l) => el('div', {class: 'tile'}, el('b', {style: 'font-size:22px'}, v), el('span', {}, l));
+  $('rtTiles').replaceChildren(tile(r.address, 'router address'), tile(r.make || 'Not recognised', 'make'), tile(r.latency_ms != null ? r.latency_ms + ' ms' : 'No answer', 'answers in'),
+    tile(r.doors.filter(d => d.open).length, 'doors open'));
+  $('rtWarn').replaceChildren(...(r.gateway_changed ? [el('div', {class: 'note warn'}, `Your gateway is now ${r.gateway}, not ${r.address}. If you changed router, withdraw permission and give it again for the new address.`)] : []),
+    ...(r.page_title ? [el('div', {class: 'sub'}, `Front page title: “${r.page_title}”${r.cert && r.cert.subject ? ' · certificate: ' + r.cert.subject : ''}`)] : []));
+  $('rtDoors').replaceChildren(...r.doors.map(d => el('span', {class: 'chip ' + (d.open ? (DOOR_BAD[d.port] ? 'off' : 'upd') : 'on'), title: d.open ? 'Open' : 'Closed'},
+    `${d.port} ${d.name}: ${d.open ? 'open' : 'closed'}`)));
+  $('rtAdvice').replaceChildren(...r.advice.map(a => el('div', {class: 'note warn'}, a)));
+  const i = r.isp || {};
+  $('rtIsp').replaceChildren(i.skipped ? 'Not checked: you did not give permission for the ISP lookup. Withdraw and allow again to add it.' :
+    i.error ? i.error : el('span', {}, el('b', {style: 'color:var(--ink)'}, i.provider || 'Unknown provider'), ` · public address ${i.public_ip}${i.country ? ' · ' + i.country : ''}${i.network ? ' · network ' + i.network : ''}`));
+  if (r.admin_url) { $('adminLink').hidden = false; $('adminLink').href = r.admin_url; }
+  $('rtPerm').replaceChildren(`Permission given ${p.granted} for ${p.address}. `, el('button', {class: 'btn', style: 'height:30px;font-size:13px', onclick: () => {
+    if (confirm(`Withdraw permission for ${p.address}? DeezAI will stop contacting it and delete any saved UniFi key.`)) post('/api/router-revoke').then(boot); }}, 'Withdraw permission'));
+  $('sub').textContent = `Router ${r.address}${r.make ? ' · ' + r.make : ''} · checked ${r.checked}`;
+  if (!FP) $('host').value = r.address;
+  return true;
+}
+$('pOk').onchange = () => { $('pGrant').disabled = !$('pOk').checked; };
+$('pGrant').onclick = () => post('/api/router-grant', {address: $('gwIn').value, isp: $('pIsp').checked, permission: true}).then(r => { if (!r.ok) { $('pErr').textContent = r.error; return; } boot(); });
+$('rtCheck').onclick = () => { $('rtCheck').disabled = true; fetch('/api/router', {headers: H}).then(r => r.json()).then(rtRender).finally(() => { $('rtCheck').disabled = false; }); };
+function boot() { return fetch('/api/router', {headers: H}).then(r => r.json()).then(r => { if (rtRender(r)) load(); }); }
 function load() { return fetch('/api/unifi', {headers: H}).then(r => r.json()).then(render).catch(() => { $('sub').textContent = 'Lost connection to DeezAI'; }); }
-load(); setInterval(() => { if (!document.hidden && S && S.configured) load(); }, 20000);
+boot(); setInterval(() => { if (!document.hidden && S && S.configured && R && R.permission) load(); }, 20000);
 </script>
 </body>
 </html>

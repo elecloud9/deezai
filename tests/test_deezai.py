@@ -534,3 +534,16 @@ def test_unifi_address_and_key_rules(tmp_path):
     assert not unifi.save("8.8.8.8", "k" * 32, "AA")["ok"]
     assert not unifi.save("192.168.1.1", "short", "AA")["ok"]
     assert unifi._short("aa:bb:cc:dd:ee:ff") == "aa:bb:••:••:••:ff"
+
+
+def test_router_permission(tmp_path):
+    from deezai import router, unifi
+    core.CIPHER = None
+    core.LOG_DIR = str(tmp_path / "r")
+    assert router.check()["permission"] is None                      # nothing contacted without permission
+    for bad in ("8.8.8.8", "127.0.0.1", "169.254.1.1", "router", ""):
+        assert not router.grant(bad)["ok"]
+    assert not unifi.fingerprint("192.168.1.1")["ok"]                 # UniFi needs the router permission first
+    assert router.grant("192.168.1.1")["ok"] and router.allowed("192.168.1.1") and not router.allowed("192.168.1.2")
+    router.revoke()
+    assert router.permission() is None and not router.allowed("192.168.1.1")

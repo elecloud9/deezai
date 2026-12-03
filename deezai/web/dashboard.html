@@ -213,7 +213,7 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
     <a href="/crypto" class="pagelink">Cryptography &amp; quantum ↗</a>
     <a href="/code" class="pagelink">Code editors &amp; agent managers ↗</a>
     <a href="/notes" class="pagelink">Notepad &amp; safe paste ↗</a>
-    <a href="/router" class="pagelink">Router (UniFi) ↗</a>
+    <a href="/router" class="pagelink">Router &amp; internet provider ↗</a>
     <a href="/security" id="seclink" style="margin-top:4px;border:1px solid var(--line)">🔒 Security lab</a>
     <div class="foot" id="foot">Everything stays on this computer</div>
   </nav>
@@ -1182,7 +1182,7 @@ const FN = {
   theme: {t: 'Dark / light', run: () => runQA('theme')}, online: {t: 'Online lookups on/off', run: () => { $('online').click(); toast('Online lookups ' + ($('online').checked ? 'on' : 'off') + '.'); }},
   scannet: {t: 'Scan my network', run: () => $('scanNet').click()}, bt: {t: 'Listen for Bluetooth', run: () => $('scanBt').click()},
   serial: {t: 'USB / serial', panel: 'nearby', then: () => $('scanSer').click()}, whoiswho: {t: "Update who's who", run: () => $('wwbtn').click()},
-  security: {t: 'Security lab', go: '/security'}, stats: {t: 'Statistics', go: '/stats'}, crypto: {t: 'Cryptography', go: '/crypto'}, code: {t: 'Code editors', go: '/code'}, notes: {t: 'Notepad', go: '/notes'}, paste: {t: 'Safe paste', go: '/notes#paste'}, router: {t: 'Router', go: '/router'}, vault: {t: 'Vault', go: '/security'}, cve: {t: 'CVE watch', go: '/security'},
+  security: {t: 'Security lab', go: '/security'}, stats: {t: 'Statistics', go: '/stats'}, crypto: {t: 'Cryptography', go: '/crypto'}, code: {t: 'Code editors', go: '/code'}, notes: {t: 'Notepad', go: '/notes'}, paste: {t: 'Safe paste', go: '/notes#paste'}, router: {t: 'Router & ISP', go: '/router'}, vault: {t: 'Vault', go: '/security'}, cve: {t: 'CVE watch', go: '/security'},
   mini: {t: 'Mini window', go: '/mini', win: true}, classic: {t: 'Classic view', run: () => setView('classic')}, empty: {t: '(empty)'}};
 const DEFAULT_CUBE = {
   outer: {names: ['Today', 'Agents', 'Network', 'Reports', 'Learn', 'Settings'], tiles: [
