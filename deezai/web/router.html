@@ -41,6 +41,12 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;co
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/">← Dashboard</a><a class="btn" id="openUi" target="_blank" rel="noopener noreferrer" href="#" hidden>Open UniFi dashboard ↗</a></div>
 </header>
 
+<section class="card" id="vpnCard" aria-labelledby="h-vpn" style="margin-bottom:18px">
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center"><h2 id="h-vpn" style="margin:0">VPN and DNS</h2><button class="btn" id="vpnGo">Check now</button></div>
+  <p class="sub" style="margin:6px 0 10px;max-width:62em">Is a VPN on, does internet traffic go through it, and do name lookups (DNS) leak around it? Read from this computer's own settings. With online lookups on, it also shows the address and provider the internet sees.</p>
+  <div id="vpnOut"><p class="sub">Checking…</p></div>
+</section>
+
 <section class="card" id="perm" hidden aria-labelledby="h-perm">
   <h2 id="h-perm">Use your router's address in DeezAI?</h2>
   <p class="sub" style="max-width:62em;line-height:1.55;margin:0 0 12px">DeezAI found your router at <b id="gwAddr">192.168.1.1</b>. It will not contact that address until you say so. With permission it only reads: it never logs in or changes anything.</p>
@@ -185,6 +191,22 @@ function rtRender(r) {
 $('pOk').onchange = () => { $('pGrant').disabled = !$('pOk').checked; };
 $('pGrant').onclick = () => post('/api/router-grant', {address: $('gwIn').value, isp: $('pIsp').checked, permission: true}).then(r => { if (!r.ok) { $('pErr').textContent = r.error; return; } boot(); });
 $('rtCheck').onclick = () => { $('rtCheck').disabled = true; fetch('/api/router', {headers: H}).then(r => r.json()).then(rtRender).finally(() => { $('rtCheck').disabled = false; }); };
+
+async function vpnCheck() { $('vpnOut').replaceChildren(el('p', {class: 'sub'}, 'Checking…'));
+  const r = await fetch('/api/vpn', {headers: H}).then(x => x.json());
+  const tag = (t, ok) => el('span', {style: `display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:${ok === true ? 'var(--ok-t,#E3F3EA)' : ok === false ? 'var(--amb-t,#FDF1DE)' : 'var(--line2,#EEF1F1)'};color:${ok === true ? 'var(--ok,#22703F)' : ok === false ? 'var(--amb,#8A5300)' : 'inherit'}`}, t);
+  const rows = [['VPN', r.vpn_on ? tag(r.status, true) : tag(r.status, r.programs.length ? false : null)],
+    ['VPN adapter', r.vpn_adapters.length ? r.vpn_adapters.map(a => `${a.name} (${a.vpn}) ${a.ipv4.join(', ')}`).join('; ') : 'none up'],
+    ['VPN apps running', r.programs.length ? r.programs.map(p => p.name).join(', ') : 'none'],
+    ['Internet traffic leaves through', `${r.route.adapter || 'unknown'} (${r.route.how})`],
+    ['DNS servers', r.dns.length ? r.dns.map(d => `${d.server} — ${d.kind}${d.adapter ? ' [' + d.adapter + ']' : ''}`).join('; ') : 'could not read']];
+  if (r.public) rows.push(['The internet sees you as', r.public.error ? r.public.error : `${r.public.public_ip} · ${r.public.provider || '?'} · ${r.public.country || ''}`]);
+  if (r.latency) rows.push(['Connection time', Object.entries(r.latency).map(([k, v]) => `${k}: ${v == null ? 'no answer' : v + ' ms'}`).join(' · ')]);
+  if (!r.online) rows.push(['Public address', 'Switch on online lookups (dashboard) to see the address and provider the internet sees.']);
+  $('vpnOut').replaceChildren(el('table', {}, el('tbody', {}, ...rows.map(([k, v]) => el('tr', {}, el('td', {style: 'width:230px;color:var(--quiet)'}, k), el('td', {}, v))))),
+    el('ul', {style: 'margin:10px 0 0;padding-left:20px;line-height:1.6'}, ...r.advice.map(a => el('li', {}, a))),
+    el('p', {class: 'sub', style: 'margin:8px 0 0'}, 'Checked ' + r.checked)); }
+$('vpnGo').onclick = vpnCheck; vpnCheck();
 function boot() { return fetch('/api/router', {headers: H}).then(r => r.json()).then(r => { if (rtRender(r)) load(); }); }
 function load() { return fetch('/api/unifi', {headers: H}).then(r => r.json()).then(render).catch(() => { $('sub').textContent = 'Lost connection to DeezAI'; }); }
 boot(); setInterval(() => { if (!document.hidden && S && S.configured && R && R.permission) load(); }, 20000);

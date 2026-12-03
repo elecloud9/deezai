@@ -161,6 +161,14 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-138 | Security lab side menu | Sticky side menu: sections, CTF corner tabs, data pages, a self-lock countdown, status (online lookups, tools running, CVE check) and a 'think you've been hacked?' checklist. | Should | Desktop | Done |
 | FR-139 | Family audit switch | Turn the family AI audit on or off from its card, with the person's name and a confirmation they know; recorded in the permissions log; banner on the device while on. | Should | Desktop | Done |
 | FR-140 | Practice mode | Practise Freeze on a harmless 10-minute program, and practise replying on the agent message board, without anything real being involved. | Could | Desktop | Done |
+| FR-141 | Security analytics page | Behind the Security lab passcode: the 20 data-mining uses in cyber security mapped to what DeezAI does (built, partly, idea), with legal and ethical notes and cyber security of AI (poisoning, adversarial attacks, data leakage). | Should | Desktop | Done |
+| FR-142 | Botnet DGA detection | Lexical features of domain names, a decision tree trained on real and generated names, precision/recall/F1 and confusion matrix, balanced vs imbalanced training, and a check of pasted names or the sites in browser cookies. | Should | Desktop | Done |
+| FR-143 | Link and email features | URL classification (look-alike, IP host, punycode, shortener, brand in the wrong place) and the spam/phishing feature row for a pasted email. | Should | All | Done |
+| FR-144 | Behaviour analytics and exfiltration hints | Per-AI-program baselines (median and robust spread), spikes, unusual hours, and sensitive files open while talking to the internet. | Should | Desktop | Done |
+| FR-145 | Alert, log and vulnerability prioritisation | Findings ranked by level, novelty and recency; bursts per area per hour; CVEs ordered by known exploitation, severity and age. | Should | Desktop | Done |
+| FR-146 | Data lab: evaluation beyond accuracy and imbalanced data | Precision, recall and F1 per class; undersampling, random oversampling and synthetic oversampling of learning rows only; kNN; anomaly detection; feature creation from text columns. | Should | Desktop | Done |
+| FR-147 | Ideas board | Applications that could be built from the analytics functions, and more functions worth adding, with a per-browser 'want this' mark. | Could | Desktop | Done |
+| FR-148 | VPN and DNS check | Whether a VPN is on, which adapter carries internet traffic, which DNS servers are used and whether they leak around the VPN, IPv6 outside the tunnel; with online lookups, the public address, provider and connection times. | Should | All | Done |
 
 ### A.2 Non-functional requirements
 
@@ -327,4 +335,4 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | Cryptography and quantum | FR-106 to FR-109 | cryptocheck.py, web/crypto.html | Covered; FR-109 planned |
 | Editors, agent managers, servers | FR-110 to FR-114 | editors.py, servers.py, signatures.py, web/code.html, web/stats.html | Covered; cloud feeds untested from the build sandbox; FR-114 planned |
 | Notes and personal data | FR-115 to FR-117 | notes.py, web/notes.html | Covered |
-| Cube, CTF corner and awareness | FR-118 to FR-140 | tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/ | Covered |
+| Cube, CTF corner and awareness | FR-118 to FR-148 | tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, secmine.py, vpn.py, web/secmine.html, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/ | Covered |

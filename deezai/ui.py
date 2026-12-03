@@ -200,7 +200,7 @@ def serve(aw, host="127.0.0.1", port=8765):
         _FAMILY_THREAD[0].start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
-                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"))}
+                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"))}
 
     class H(BaseHTTPRequestHandler):
         timeout = 15                    # slow or stalled clients are dropped
@@ -413,6 +413,33 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/datalab/sets":
                 from . import analysis
                 self._ok(json.dumps([{"id": k, "about": v} for k, v in analysis.SETS.items()]))
+            elif path.startswith("/api/secmine/"):
+                if not aw.sec_ok(self.headers.get("X-Sec")):
+                    self.send_error(401, "Locked")
+                    return
+                from . import secmine
+                q = parse_qs(urlparse(self.path).query)
+                what = path.rsplit("/", 1)[-1]
+                if what == "dga":
+                    r = secmine.train_dga(balance=(q.get("balance") or ["none"])[0], depth=max(2, min(int((q.get("depth") or ["5"])[0]), 8)))
+                elif what == "behaviour":
+                    r = secmine.behaviour()
+                elif what == "alerts":
+                    r = secmine.prioritise_alerts()
+                elif what == "logs":
+                    r = secmine.log_bursts()
+                elif what == "vulns":
+                    r = secmine.prioritise_vulns()
+                elif what == "uses":
+                    r = secmine.uses()
+                else:
+                    self.send_error(404)
+                    return
+                self._ok(json.dumps(r, default=str))
+            elif path == "/api/vpn":
+                from . import vpn, tally
+                tally.bump("system")
+                self._ok(json.dumps(vpn.check()))
             elif path == "/api/abacus":
                 from . import tally
                 r = tally.today()
@@ -715,6 +742,29 @@ def serve(aw, host="127.0.0.1", port=8765):
                     lim = 0
                 aw.set_budget(str(b.get("agent", ""))[:120], max(0, min(lim, 1_000_000)))
                 self._ok('{"ok":true}')
+            elif path in ("/api/secmine/domains", "/api/secmine/url", "/api/secmine/email"):
+                if not aw.sec_ok(self.headers.get("X-Sec")):
+                    self.send_error(401, "Locked")
+                    return
+                from . import secmine, tally
+                tally.bump("system")
+                if path.endswith("/url"):
+                    r = secmine.url_features(str(b.get("url") or "")[:2000])
+                elif path.endswith("/email"):
+                    r = secmine.email_features(str(b.get("text") or ""))
+                else:
+                    hosts = [str(h) for h in (b.get("hosts") or [])][:500]
+                    if b.get("source") == "cookies":
+                        if self.client_address[0] not in ("127.0.0.1", "::1"):
+                            self._ok('{"error":"Cookie sites can only be read on this computer."}')
+                            return
+                        from . import cookies, perms
+                        perms.log("cookies", True, "", "site names only, for the domain check in Security analytics")
+                        for br_ in cookies.report().get("browsers", []):
+                            for fold in (br_.get("folders") or {}).values():
+                                hosts += [x["site"] for x in fold.get("sites", [])]
+                    r = {"domains": secmine.classify_domains(hosts)}
+                self._ok(json.dumps(r))
             elif path in ("/api/ctf/event", "/api/ctf/save", "/api/ctf/delete", "/api/ctf/used"):
                 if not aw.sec_ok(self.headers.get("X-Sec")):
                     self.send_error(401, "Locked")

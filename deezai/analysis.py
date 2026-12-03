@@ -12,6 +12,7 @@ import csv
 import io
 import math
 import random
+import re
 import time
 
 MAX_ROWS, MAX_FIT, MAX_COLS, MAX_LEVELS = 20000, 4000, 60, 20
@@ -400,6 +401,116 @@ def run_linear(X, y, names, test=0.25, seed=7, info=None):
             "weights": coefs, "pairs": [[round(a, 4), round(b, 4)] for a, b in zip(yt, pte)][:1500]}
 
 
+# ---------------------------------------------------------------- evaluation beyond accuracy, imbalanced data
+def class_metrics(yt, pred, positive=None):
+    """Accuracy plus precision, recall and F1 for each class (or one chosen positive class)."""
+    labels = sorted(set(yt) | set(pred))
+    out = {"accuracy": round(sum(a == b for a, b in zip(yt, pred)) / max(1, len(yt)), 4), "per_class": []}
+    for lab in ([positive] if positive in labels else labels):
+        tp = sum(a == lab and b == lab for a, b in zip(yt, pred))
+        fp = sum(a != lab and b == lab for a, b in zip(yt, pred))
+        fn = sum(a == lab and b != lab for a, b in zip(yt, pred))
+        tn = len(yt) - tp - fp - fn
+        prec = tp / (tp + fp) if tp + fp else 0.0
+        rec = tp / (tp + fn) if tp + fn else 0.0
+        out["per_class"].append({"class": lab, "tp": tp, "fp": fp, "fn": fn, "tn": tn, "precision": round(prec, 4), "recall": round(rec, 4),
+                                 "f1": round(2 * prec * rec / (prec + rec), 4) if prec + rec else 0.0, "support": tp + fn})
+    return out
+
+
+def balance(X, y, how, seed=7):
+    """Balance classes in the LEARNING rows only: undersample, random oversample, or make synthetic rows (SMOTE-style)."""
+    if how in (None, "", "none") or not y or not isinstance(y[0], str):
+        return X, y, None
+    rnd = random.Random(seed)
+    groups = {}
+    for x, v in zip(X, y):
+        groups.setdefault(v, []).append(x)
+    sizes = {k: len(v) for k, v in groups.items()}
+    lo, hi = min(sizes.values()), max(sizes.values())
+    nx, ny = [], []
+    for lab, rows in groups.items():
+        if how == "under":
+            pick = rnd.sample(rows, lo)
+        elif how == "over":
+            pick = rows + [rnd.choice(rows) for _ in range(hi - len(rows))]
+        else:                                                   # synthetic: a random point between a row and one of its near neighbours
+            pick = list(rows)
+            for _ in range(hi - len(rows)):
+                a = rnd.choice(rows)
+                near = sorted(rows, key=lambda b: _d2(a, b))[1:6] or [a]
+                b = rnd.choice(near)
+                t = rnd.random()
+                pick.append([p + t * (q - p) for p, q in zip(a, b)])
+        nx += pick
+        ny += [lab] * len(pick)
+    after = {}
+    for v in ny:
+        after[v] = after.get(v, 0) + 1
+    return nx, ny, {"before": sizes, "after": after, "how": how}
+
+
+# ---------------------------------------------------------------- k nearest neighbours
+def knn_predict(Xtr, ytr, x, k, classify):
+    near = sorted(range(len(Xtr)), key=lambda i: _d2(Xtr[i], x))[:k]
+    if classify:
+        c = {}
+        for i in near:
+            c[ytr[i]] = c.get(ytr[i], 0) + 1
+        return max(c, key=c.get)
+    return sum(ytr[i] for i in near) / len(near)
+
+
+def run_knn(X, y, names, k=5, test=0.25, seed=7, how=None):
+    classify = any(isinstance(v, str) for v in y)
+    tr, te = split(len(X), test, seed)
+    Xtr, ytr, bal = balance([X[i] for i in tr], [y[i] for i in tr], how, seed)
+    if len(Xtr) > 2500:
+        keep = random.Random(seed).sample(range(len(Xtr)), 2500)
+        Xtr, ytr = [Xtr[i] for i in keep], [ytr[i] for i in keep]
+    pred = [knn_predict(Xtr, ytr, X[i], k, classify) for i in te[:800]]
+    yt = [y[i] for i in te[:800]]
+    out = {"model": "knn", "k": k, "task": "classify" if classify else "regress", "train_rows": len(Xtr), "test_rows": len(yt), "balance": bal}
+    if classify:
+        out.update(class_metrics(yt, pred))
+        labels = sorted(set(y))[:15]
+        out["labels"] = labels
+        out["confusion"] = [[sum(1 for a, b in zip(yt, pred) if a == r and b == c) for c in labels] for r in labels]
+        cnt = {}
+        for v in y:
+            cnt[v] = cnt.get(v, 0) + 1
+        out["baseline"] = round(max(cnt.values()) / len(y), 4)
+    else:
+        out["test"] = reg_metrics(yt, pred)
+        out["pairs"] = [[round(a, 4), round(b, 4)] for a, b in zip(yt, pred)]
+    return out
+
+
+# ---------------------------------------------------------------- outlier (anomaly) detection
+def run_outliers(X, names, ds_rows, k=3, seed=7, top=25):
+    """Score every row by how far it is from the nearest group centre (k-means), in spreads. High = unusual."""
+    k = max(1, min(int(k), 8, len(X)))
+    lab, cents, _ = kmeans(X, k, seed, n_init=2, iters=40)
+    d = [math.sqrt(_d2(x, cents[l])) for x, l in zip(X, lab)]
+    med = sorted(d)[len(d) // 2]
+    mad = sorted(abs(v - med) for v in d)[len(d) // 2] * 1.4826 or 1.0
+    scores = [(v - med) / mad for v in d]
+    order = sorted(range(len(X)), key=lambda i: -scores[i])[:top]
+    rows = []
+    for i in order:
+        why = sorted(((abs(X[i][j] - cents[lab[i]][j]), names[j]) for j in range(len(names))), key=lambda t: -t[0])[:3]
+        rows.append({"row": i, "score": round(scores[i], 2), "unusual_in": [n for _, n in why], "values": ds_rows[i] if ds_rows else None})
+    flagged = sum(1 for v in scores if v > 3.5)
+    return {"model": "outliers", "k": k, "flagged": flagged, "rows_checked": len(X), "top": rows,
+            "hist": [sum(1 for v in scores if lo <= v < lo + 1) for lo in range(-2, 10)]}
+
+
+# ---------------------------------------------------------------- feature creation from text
+def text_features(value):
+    from .secmine import lexical
+    return lexical(re.sub(r"\s+", "", str(value or ""))[:200])
+
+
 # ---------------------------------------------------------------- decision tree (CART)
 def _gini(ys):
     n = len(ys)
@@ -492,16 +603,17 @@ def tree_rules(node, names, info=None, indent=""):
     return out
 
 
-def run_tree(X, y, names, max_depth=4, min_leaf=5, test=0.25, seed=7, info=None):
+def run_tree(X, y, names, max_depth=4, min_leaf=5, test=0.25, seed=7, info=None, how=None):
     classify = any(isinstance(v, str) for v in y)
     if classify and len(set(y)) > 30:
         raise ValueError("Too many different answers to sort into (30 at most)")
     tr, te = split(len(X), test, seed)
     imp = [0.0] * len(names)
-    tree = build_tree([X[i] for i in tr], [y[i] for i in tr], classify, 0, max_depth, min_leaf, imp)
+    Xtr, ytr, bal = balance([X[i] for i in tr], [y[i] for i in tr], how, seed)
+    tree = build_tree(Xtr, ytr, classify, 0, max_depth, min_leaf, imp)
     pred = [tree_predict(tree, X[i]) for i in te]
     yt = [y[i] for i in te]
-    out = {"model": "tree", "task": "classify" if classify else "regress", "train_rows": len(tr), "test_rows": len(te),
+    out = {"model": "tree", "task": "classify" if classify else "regress", "train_rows": len(Xtr), "test_rows": len(te), "balance": bal,
            "rules": tree_rules(tree, names, info)[:200]}
     tot = sum(imp) or 1.0
     out["importance"] = sorted(({"column": n, "share": round(v / tot, 3)} for n, v in zip(names, imp) if v > 0), key=lambda d: -d["share"])
@@ -509,7 +621,8 @@ def run_tree(X, y, names, max_depth=4, min_leaf=5, test=0.25, seed=7, info=None)
     for f in folds(len(X), 5, seed):
         fs = set(f)
         tri = [i for i in range(len(X)) if i not in fs]
-        tf = build_tree([X[i] for i in tri], [y[i] for i in tri], classify, 0, max_depth, min_leaf, [0.0] * len(names))
+        bx, by_, _ = balance([X[i] for i in tri], [y[i] for i in tri], how, seed)
+        tf = build_tree(bx, by_, classify, 0, max_depth, min_leaf, [0.0] * len(names))
         pf = [tree_predict(tf, X[i]) for i in f]
         yf = [y[i] for i in f]
         cv.append(sum(a == b for a, b in zip(yf, pf)) / len(f) if classify else reg_metrics(yf, pf)["r2"])
@@ -517,7 +630,7 @@ def run_tree(X, y, names, max_depth=4, min_leaf=5, test=0.25, seed=7, info=None)
     out["cv_mean"] = round(sum(cv) / len(cv), 3)
     if classify:
         labels = sorted(set(y))[:15]
-        out["accuracy"] = round(sum(a == b for a, b in zip(yt, pred)) / len(yt), 4)
+        out.update(class_metrics(yt, pred))
         out["labels"] = labels
         out["confusion"] = [[sum(1 for a, b in zip(yt, pred) if a == r and b == c) for c in labels] for r in labels]
         cnt = {}
@@ -531,17 +644,37 @@ def run_tree(X, y, names, max_depth=4, min_leaf=5, test=0.25, seed=7, info=None)
 
 
 # ---------------------------------------------------------------- entry point
+def add_text_features(ds, cols):
+    """Feature creation: turn text columns (domain names, usernames, file names...) into number columns."""
+    idx = {c: i for i, c in enumerate(ds["columns"])}
+    made = []
+    for c in cols:
+        if c not in idx or ds["types"].get(c) != "category":
+            continue
+        feats = [text_features(r[idx[c]]) for r in ds["rows"]]
+        for k in feats[0] if feats else []:
+            name = f"{c}: {k.replace('_', ' ')}"
+            ds["columns"].append(name)
+            ds["types"][name] = "number"
+            made.append(name)
+            for r, f in zip(ds["rows"], feats):
+                r.append(f[k])
+    return made
+
+
 def run(cfg, csv_text=None):
     t0 = time.time()
     ds = dataset(cfg.get("set", ""), csv_text)
+    made = add_text_features(ds, cfg.get("text_features") or [])
+    features = list(cfg.get("features") or []) + made
     model = cfg.get("model", "kmeans")
-    target = cfg.get("target") if model in ("linear", "tree") else None
-    if model in ("linear", "tree") and not target:
+    target = cfg.get("target") if model in ("linear", "tree", "knn") else None
+    if model in ("linear", "tree", "knn") and not target:
         raise ValueError("Pick the column to predict")
     if model == "linear" and ds["types"].get(target) != "number":
         raise ValueError("Linear regression predicts a number: pick a number column, or use a decision tree")
     seed = int(cfg.get("seed") or 7)
-    X, y, names, notes, info = prepare(ds, cfg.get("features") or [], target, cfg.get("missing", "drop"),
+    X, y, names, notes, info = prepare(ds, features, target, cfg.get("missing", "drop"),
                                        cfg.get("scale", "standard"), bool(cfg.get("outliers")), seed)
     test = min(0.5, max(0.1, float(cfg.get("test") or 0.25)))
     if model == "kmeans":
@@ -549,9 +682,24 @@ def run(cfg, csv_text=None):
     elif model == "linear":
         r = run_linear(X, y, names, test, seed, info)
     elif model == "tree":
-        r = run_tree(X, y, names, int(cfg.get("depth") or 4), int(cfg.get("min_leaf") or 5), test, seed, info)
+        r = run_tree(X, y, names, int(cfg.get("depth") or 4), int(cfg.get("min_leaf") or 5), test, seed, info, cfg.get("balance"))
+    elif model == "knn":
+        r = run_knn(X, y, names, max(1, min(int(cfg.get("knn_k") or 5), 25)), test, seed, cfg.get("balance"))
+    elif model == "outliers":
+        r = run_outliers(X, names, None, int(cfg.get("k") or 3), seed)
+        for t in r["top"]:
+            raw = []
+            for j, v in enumerate(X[t["row"]]):
+                if info["scale"] == "standard" and info["mean"]:
+                    v = v * info["sd"][j] + info["mean"][j]
+                elif info["scale"] == "minmax" and info["min"]:
+                    v = info["min"][j] + v * (info["max"][j] - info["min"][j])
+                raw.append(round(v, 3))
+            t["values"] = dict(list(zip(names, raw))[:10])
     else:
         raise ValueError("Unknown model")
+    if made:
+        notes.insert(0, f"Created {len(made)} number columns from text (length, digits, vowels, consonant runs, randomness...).")
     r.update({"rows_used": len(X), "columns_used": names, "notes": notes, "seconds": round(time.time() - t0, 2)})
     return r
 

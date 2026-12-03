@@ -77,14 +77,14 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div class="box" aria-live="polite"><div class="row2"><span>Locks itself in</span><b id="sideLeft">…</b></div><div class="meter" aria-hidden="true"><i id="sideMeter" style="width:100%"></i></div>
     <button class="btn s" id="sideLock" style="width:100%;margin-top:8px">Lock now</button></div>
   <div><h3>In this lab</h3><nav id="sideNav">
-    <a href="#s-agents">Security tools running</a><a href="#cyberai">Cybersecurity AI</a><a href="#vault">Key and password vault</a><a href="#snippets">Code snippets</a>
+    <a href="#s-agents">Security tools running</a><a href="#secmine">Security analytics</a><a href="#cyberai">Cybersecurity AI</a><a href="#vault">Key and password vault</a><a href="#snippets">Code snippets</a>
     <a href="#s-cve">CVE watch</a><a href="#s-probes">Probes and agent traffic</a><a href="#s-owasp">OWASP LLM Top 10</a><a href="#s-links">Agencies and standards</a></nav></div>
   <div><h3>Learn and practise</h3><nav>
     <a class="kk" href="/ctf#start">CTF corner</a><a class="kk" href="/ctf#people">People &amp; scams</a><a class="kk" href="/ctf#tools">Decoders and hashes</a>
     <a class="kk" href="/ctf#file">File inspector</a><a class="kk" href="/ctf#sbx">Sandbox</a><a class="kk" href="/ctf#kali">Kali Linux &amp; VMs</a></nav></div>
   <div><h3>Your data</h3><nav>
     <a class="kk" href="/lab">What AI programs take</a><a class="kk" href="/#permlog">Permissions log</a><a class="kk" href="/#cookies">Cookies &amp; site permissions</a>
-    <a class="kk" href="/router">Router &amp; internet provider</a><a class="kk" href="/notes">Safe paste</a></nav></div>
+    <a class="kk" href="/router">Router, provider &amp; VPN</a><a class="kk" href="/secmine">Security analytics</a><a class="kk" href="/notes">Safe paste</a></nav></div>
   <div class="box"><div class="row2"><span>Online lookups</span><b id="sideOnline">…</b></div><div class="row2"><span>Security tools running</span><b id="sideTools">…</b></div><div class="row2"><span>CVE list checked</span><b id="sideCve">…</b></div></div>
   <button class="hack" id="hackBtn">Think you've been hacked?</button>
   <a class="btn kk" href="/" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">← Dashboard</a>
@@ -94,6 +94,13 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <div><div class="sub">DeezAI</div><h1>Security lab</h1></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="toCtf" href="/ctf" style="display:inline-flex;align-items:center;text-decoration:none">CTF corner &amp; Kali</a><a class="btn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">Dashboard</a><button class="btn" id="lockBtn">Lock</button></div>
   </header>
+
+  <section class="card" id="secmine"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Security analytics: data mining for cyber security</h2><a class="btn p kk2" href="/secmine" style="text-decoration:none;display:inline-flex;align-items:center">Open Security analytics →</a></div>
+    <p style="line-height:1.6;color:#C8D8D8;margin:10px 0">Security data is too big, too subtle and changes too fast for fixed rules. Security analytics runs data-mining methods on your own data, on this computer: botnet domain (DGA) detection, link and email features for phishing and spam, behaviour baselines and exfiltration hints for AI programs, alert prioritisation, log bursts and vulnerability ordering, with precision and recall as well as accuracy.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <a class="tag kk2" href="/secmine#domains">Domains &amp; botnets</a><a class="tag kk2" href="/secmine#web">Links &amp; email</a><a class="tag kk2" href="/secmine#behaviour">Behaviour &amp; exfiltration</a>
+      <a class="tag kk2" href="/secmine#alerts">Alerts &amp; logs</a><a class="tag kk2" href="/secmine#vulns">Vulnerabilities</a><a class="tag kk2" href="/secmine#ideas">Ideas to build</a></div>
+  </section>
 
   <section class="card" id="cyberai"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Cybersecurity AI: what is out there and what you can use<span class="aichip">AI</span></h2><span class="sub" id="caiChecked"></span></div>
     <p id="caiIntro" style="line-height:1.6;color:#C8D8D8"></p>
@@ -243,6 +250,7 @@ function renderCai() { if (!CAI) return;
     el('a', {href: local(t.url), target: t.url.startsWith('/') ? '_self' : '_blank', rel: 'noopener noreferrer', style: 'font-size:13.5px'}, t.url.startsWith('/') ? 'Open in DeezAI' : 'Maker\'s page ↗')))); }
 
 /* ---- side menu ---- */
+document.querySelectorAll('a.kk2').forEach(a => { const [p, h] = a.getAttribute('href').split('#'); a.href = p + (K ? '?k=' + encodeURIComponent(K) : '') + (h ? '#' + h : ''); a.style.textDecoration = 'none'; });
 if (K) document.querySelectorAll('.side a.kk').forEach(a => { const [p, h] = a.getAttribute('href').split('#'); a.href = p + '?k=' + encodeURIComponent(K) + (h ? '#' + h : ''); });
 $('sideLock').onclick = () => $('lockBtn').click();
 $('hackBtn').onclick = () => $('hackDlg').showModal();

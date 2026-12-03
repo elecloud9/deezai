@@ -1,0 +1,247 @@
+<!doctype html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Security analytics</title>
+<style>
+:root{--bg:#0F1719;--panel:#162124;--line:#26363A;--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--teal:#3FB4C2;--red:#F0857A;--amb:#F2B45C;--ok:#7FD1A8;--blue:#7FA6F5}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+a{color:var(--teal)}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:26px 22px 70px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:26px}h2{margin:0 0 8px;font-size:18px}h3{margin:14px 0 6px;font-size:15px}.sub{font-size:13px;color:var(--quiet)}
+.lead{color:var(--ink2);max-width:64em;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#1D2B2F;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#06242A;font-weight:700}.btn.s{height:30px;padding:0 10px;font-size:12.5px}
+input[type=text],select,textarea{border-radius:10px;border:1px solid var(--line);background:#0B1214;padding:0 10px;height:38px}
+textarea{width:100%;min-height:120px;padding:10px;height:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tabs button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#06242A}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px;white-space:nowrap}
+td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:12px}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.t-ok{background:#183126;color:var(--ok)}.t-amb{background:#3A2E18;color:var(--amb)}.t-red{background:#3A1F1C;color:var(--red)}.t-q{background:#1D2B2F;color:var(--quiet)}.t-blue{background:#1B2540;color:var(--blue)}
+.uses{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.use{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.use b{font-size:14px}.use .sub{line-height:1.45}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.metric{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.metric b{display:block;font-size:22px}.metric span{font-size:12.5px;color:var(--ink2)}
+pre{background:#0B1214;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto;font-size:12.5px;max-height:340px;margin:6px 0}
+.note{border-left:4px solid var(--teal);background:#132428;padding:8px 12px;border-radius:6px;font-size:13.5px;margin:8px 0}
+.warn{border-left:4px solid var(--amb);background:#2A2416;padding:8px 12px;border-radius:6px;font-size:13.5px;margin:8px 0}
+.lock{max-width:420px;margin:12vh auto;text-align:center}.lock input{width:100%;height:48px;margin:14px 0}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;max-width:420px;font-size:13px}.cm div{padding:8px;border-radius:8px;text-align:center}
+.cm .h{color:var(--quiet)}.cm .g{background:#183126}.cm .r{background:#3A1F1C}
+.heat{display:grid;gap:2px;font-size:11px}.heat i{display:block;height:16px;border-radius:3px}
+.idea{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.idea .chips{display:flex;flex-wrap:wrap;gap:4px}.idea .chips span{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#1D2B2F;color:var(--ink2)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <h1>Security analytics</h1>
+  <p class="sub" id="lockMsg">Part of the Security lab. Enter the Security lab passcode.</p>
+  <form id="lockForm"><label for="code" style="position:absolute;left:-9999px">Passcode</label><input id="code" type="password" autocomplete="current-password" placeholder="Passcode">
+    <button class="btn p" style="width:100%;justify-content:center">Unlock</button></form>
+  <p class="sub" id="lockErr" role="alert"></p>
+  <p class="sub"><a class="kk" href="/security">Security lab</a> · <a class="kk" href="/">Dashboard</a></p>
+</div>
+
+<div class="wrap" id="app" hidden>
+<header>
+  <div><div class="sub">DeezAI · Security lab</div><h1>Security analytics: data mining for cyber security</h1></div>
+  <div class="row"><a class="btn kk" href="/security">Security lab</a><a class="btn kk" href="/lab">Data lab</a><a class="btn kk" href="/">Dashboard</a></div>
+</header>
+<div class="tabs" role="tablist" aria-label="Security analytics">
+  <button role="tab" data-p="map" aria-selected="true">Overview</button>
+  <button role="tab" data-p="domains" aria-selected="false">Domains &amp; botnets</button>
+  <button role="tab" data-p="web" aria-selected="false">Links &amp; email</button>
+  <button role="tab" data-p="behaviour" aria-selected="false">Behaviour &amp; exfiltration</button>
+  <button role="tab" data-p="alerts" aria-selected="false">Alerts &amp; logs</button>
+  <button role="tab" data-p="vulns" aria-selected="false">Vulnerabilities</button>
+  <button role="tab" data-p="ideas" aria-selected="false">Ideas</button>
+</div>
+
+<section role="tabpanel" id="p-map">
+  <div class="grid" id="why"></div>
+  <div class="card" style="margin-top:14px"><h2>Data-mining uses in cyber security, and where they are in DeezAI</h2>
+    <p class="sub"><span class="tag t-ok">Built</span> works here · <span class="tag t-amb">Partly</span> some of it · <span class="tag t-q">Idea</span> not built yet. Everything runs on this computer, on your own data.</p>
+    <div class="uses" id="uses"></div></div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h2>Legal and ethical</h2><div id="ethics"></div></div>
+    <div class="card"><h2>Cyber security <i>of</i> AI</h2><div id="airisks"></div></div>
+    <div class="card"><h2>Not all errors are equal</h2>
+      <div class="cm" aria-label="Confusion matrix"><div></div><div class="h">Predicted bad</div><div class="h">Predicted fine</div>
+        <div class="h">Really bad</div><div class="g">Caught<br>(true positive)</div><div class="r">Missed<br>(false negative)</div>
+        <div class="h">Really fine</div><div class="r">False alarm<br>(false positive)</div><div class="g">Left alone<br>(true negative)</div></div>
+      <p style="font-size:13.5px;line-height:1.55"><b>Precision</b>: when it says "bad", how often is it right (few false alarms). <b>Recall</b>: of the bad things, how many it caught (few misses). <b>F1</b> balances the two. With imbalanced data (almost everything is fine) accuracy looks great even for a model that catches nothing, so DeezAI shows all of these.</p></div>
+  </div>
+</section>
+
+<section role="tabpanel" id="p-domains" hidden>
+  <div class="card"><h2>Botnet DGA detection: does this name look generated?</h2>
+    <p class="lead">Botnets use Domain Generation Algorithms to make thousands of throwaway names. Blocking one name doesn't help, so instead we learn what generated names look like. DeezAI trains a decision tree on known real names and DGA-style names it makes here, from <b>lexical features</b> of the name: length, digits, hyphens, vowel/consonant ratio, longest consonant run, randomness (entropy) and how word-like the letter pairs are.</p>
+    <div class="row"><label for="dgaBal">Training data</label><select id="dgaBal"><option value="none">Balanced (as many generated as real)</option><option value="imbalanced">Imbalanced (10 real for every generated)</option></select>
+      <label for="dgaDepth">Tree depth</label><select id="dgaDepth"><option>3</option><option>4</option><option selected>5</option><option>6</option></select><button class="btn p" id="dgaTrain">Train and test</button></div>
+    <div id="dgaOut"></div></div>
+  <div class="card"><h2>Check names</h2>
+    <p class="sub">One per line, or check the sites in your browsers' cookies (names only, on this computer; recorded in the Permissions log).</p>
+    <textarea id="domIn" placeholder="google.co.uk&#10;xkqjzwpvhd.com&#10;a8f3c9e1b7d2.net"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn p" id="domGo">Check these</button><button class="btn" id="domCookies">Check my cookie sites</button></div>
+    <div id="domOut"></div></div>
+</section>
+
+<section role="tabpanel" id="p-web" hidden>
+  <div class="grid">
+    <div class="card"><h2>URL classification</h2><p class="sub">Paste a link. It is not opened.</p>
+      <div class="row"><input type="text" id="urlIn" style="flex:1;min-width:220px" placeholder="http://paypal.secure-login-verify.example/account"><button class="btn p" id="urlGo">Check</button></div>
+      <div id="urlOut"></div></div>
+    <div class="card"><h2>Spam and phishing email features</h2><p class="sub">Paste an email, headers too if you have them (From:, To:, Subject:). Checked here; not saved.</p>
+      <textarea id="mailIn"></textarea><div class="row" style="margin-top:8px"><button class="btn p" id="mailGo">Build the feature row</button></div>
+      <div id="mailOut"></div></div>
+  </div>
+  <div class="note">To train your own spam filter, put labelled emails in a CSV (one column of text, one of spam/ham) into the <a class="kk" href="/lab">Data lab</a>, tick "make features from text", and compare precision and recall.</div>
+</section>
+
+<section role="tabpanel" id="p-behaviour" hidden>
+  <div class="card"><h2>Behaviour analytics (UEBA) and exfiltration hints</h2>
+    <p class="lead">From the 30-second looks at each AI program (What AI programs take), DeezAI learns each program's normal using the median and a robust spread, and flags what is far from it: spikes in disk use, connections or internet addresses, activity at hours it's never used, and sensitive files (keys, browser logins, passwords, messages) open while it talks to the internet.</p>
+    <button class="btn p" id="behGo">Analyse</button><div id="behOut"></div></div>
+</section>
+
+<section role="tabpanel" id="p-alerts" hidden>
+  <div class="card"><h2>Security alert prioritisation</h2>
+    <p class="lead">Every finding gets a score: level × novelty (first time seen counts double; repeats count less, against alert fatigue) × recency. The top of the list is where your attention is best spent.</p>
+    <button class="btn p" id="alGo">Rank my findings</button><div id="alOut"></div></div>
+  <div class="card"><h2>Log analysis: findings per hour</h2><p class="sub">The last 48 hours by area; bursts are hours far busier than usual for that area.</p>
+    <div id="logOut"></div></div>
+</section>
+
+<section role="tabpanel" id="p-vulns" hidden>
+  <div class="card"><h2>Vulnerability prioritisation</h2>
+    <p class="lead">CVEs for the AI software you have, ordered: known to be exploited (CISA KEV) first, then severity and how recent. Run the CVE watch in the Security lab to refresh (online lookups must be on).</p>
+    <button class="btn p" id="vuGo">Order them</button><div id="vuOut"></div></div>
+</section>
+
+<section role="tabpanel" id="p-ideas" hidden>
+  <div class="card"><h2>Applications you could build from these functions</h2><p class="sub">Mark the ones you want; your marks stay in this browser.</p><div class="grid" id="ideas"></div></div>
+  <div class="card"><h2>More functions worth adding</h2><div class="scroll" style="max-height:none"><table id="more"></table></div></div>
+</section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) { const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); return e; }
+const K = new URLSearchParams(location.search).get('k');
+const TOKEN = '__AIW_TOKEN__';
+let TOK = null; try { TOK = sessionStorage.getItem('deezai-sec'); } catch (e) {}
+const hdr = () => Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {}, TOK ? {'X-Sec': TOK} : {});
+const get = u => fetch(u, {headers: hdr()}).then(r => r.json());
+const post = (u, b) => fetch(u, {method: 'POST', headers: hdr(), body: JSON.stringify(b)}).then(r => r.json());
+const keep = h => { const [p, a] = h.split('#'); return p + (K ? '?k=' + encodeURIComponent(K) : '') + (a ? '#' + a : ''); };
+document.querySelectorAll('a.kk').forEach(a => a.href = keep(a.getAttribute('href')));
+const fmt = v => typeof v === 'number' ? +v.toFixed(3) : v;
+
+/* lock */
+$('lockForm').onsubmit = async e => { e.preventDefault(); const code = $('code').value; $('code').value = '';
+  const r = await post('/api/sec/unlock', {code}); if (!r.token) { $('lockErr').textContent = r.message || 'Wrong passcode'; return; }
+  TOK = r.token; try { sessionStorage.setItem('deezai-sec', TOK); } catch (e) {} open_(); };
+get('/api/sec/status').then(s => { if (s.unlocked && TOK) open_(); else if (!s.set) $('lockMsg').textContent = 'Set a Security lab passcode in the Security lab first.'; });
+
+/* tabs */
+function tab(p) { document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === p)));
+  document.querySelectorAll('[role=tabpanel]').forEach(s => s.hidden = s.id !== 'p-' + p); history.replaceState(null, '', '#' + p);
+  if (p === 'alerts' && !$('logOut').childElementCount) logs(); }
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.p));
+
+async function open_() { $('lock').hidden = true; $('app').hidden = false;
+  const u = await get('/api/secmine/uses');
+  $('why').replaceChildren(...u.why.map(([t, d]) => el('div', {class: 'card'}, el('b', {}, t), el('p', {class: 'sub', style: 'margin:4px 0 0'}, d))));
+  const ST = {built: ['t-ok', 'Built'], partly: ['t-amb', 'Partly'], idea: ['t-q', 'Idea']};
+  $('uses').replaceChildren(...u.uses.map(x => el('div', {class: 'use'}, el('div', {class: 'row', style: 'justify-content:space-between'}, el('b', {}, x.use), el('span', {class: 'tag ' + ST[x.status][0]}, ST[x.status][1])),
+    el('div', {class: 'sub'}, x.how), el('a', {href: x.where.startsWith('#') ? x.where : keep(x.where), onclick: x.where.startsWith('#') ? (e => { e.preventDefault(); tab(x.where.slice(1)); }) : null, style: 'font-size:13px'}, x.where.startsWith('#') ? 'Open' : 'Go there ↗'))));
+  $('ethics').replaceChildren(...u.ethics.map(([t, d]) => el('p', {style: 'margin:6px 0;font-size:13.5px'}, el('b', {}, t + ': '), d)));
+  $('airisks').replaceChildren(...u.ai_risks.map(([t, d]) => el('p', {style: 'margin:6px 0;font-size:13.5px'}, el('b', {}, t + ': '), d)));
+  let marks = {}; try { marks = JSON.parse(localStorage.getItem('deezai-ideas') || '{}'); } catch (e) {}
+  $('ideas').replaceChildren(...u.ideas.map(i => { const b = el('button', {class: 'btn s', 'aria-pressed': String(!!marks[i.name])}, marks[i.name] ? '★ Want this' : '☆ Want this');
+    b.onclick = () => { marks[i.name] = !marks[i.name]; try { localStorage.setItem('deezai-ideas', JSON.stringify(marks)); } catch (e) {} b.textContent = marks[i.name] ? '★ Want this' : '☆ Want this'; b.setAttribute('aria-pressed', String(!!marks[i.name])); };
+    return el('div', {class: 'idea'}, el('div', {class: 'row', style: 'justify-content:space-between'}, el('b', {}, i.name), el('span', {class: 'tag t-blue'}, i.effort + ' build')), el('div', {style: 'font-size:13.5px'}, i.what),
+      el('div', {class: 'chips'}, ...i.uses.map(x => el('span', {}, x))), b); }));
+  $('more').replaceChildren(el('tr', {}, el('th', {}, 'Function'), el('th', {}, 'What it does'), el('th', {}, 'Helps with')), ...u.more.map(m => el('tr', {}, el('td', {}, el('b', {}, m.name)), el('td', {}, m.what), el('td', {class: 'sub'}, m.helps))));
+  const h = location.hash.slice(1); tab($('p-' + h) ? h : 'map');
+}
+
+/* domains */
+function metricsBox(m, pos) { const c = m.per_class.find(x => x.class === pos) || m.per_class[0];
+  return el('div', {}, el('div', {class: 'metrics'}, el('div', {class: 'metric'}, el('b', {}, (m.accuracy * 100).toFixed(1) + '%'), el('span', {}, 'accuracy')),
+    el('div', {class: 'metric'}, el('b', {}, c.precision.toFixed(2)), el('span', {}, 'precision (few false alarms)')), el('div', {class: 'metric'}, el('b', {}, c.recall.toFixed(2)), el('span', {}, 'recall (few misses)')),
+    el('div', {class: 'metric'}, el('b', {}, c.f1.toFixed(2)), el('span', {}, 'F1'))),
+    el('div', {class: 'cm', style: 'margin:6px 0'}, el('div'), el('div', {class: 'h'}, 'Predicted generated'), el('div', {class: 'h'}, 'Predicted real'),
+      el('div', {class: 'h'}, 'Really generated'), el('div', {class: 'g'}, c.tp), el('div', {class: 'r'}, c.fn), el('div', {class: 'h'}, 'Really real'), el('div', {class: 'r'}, c.fp), el('div', {class: 'g'}, c.tn))); }
+$('dgaTrain').onclick = async () => { const bal = $('dgaBal').value; const r = await get(`/api/secmine/dga?balance=${bal}&depth=${$('dgaDepth').value}`);
+  const FEAT = ['length', 'digits', 'special', 'vowel_ratio', 'longest_consonant_run', 'entropy', 'word_like_pairs'];
+  $('dgaOut').replaceChildren(el('p', {class: 'sub'}, `${r.rows} names: ${r.real} real, ${r.dga} generated. A quarter held back for testing.`), metricsBox(r.metrics, 'dga'),
+    bal === 'imbalanced' ? el('div', {class: 'warn'}, 'Imbalanced data: accuracy stays high because most names are real, but recall for generated names drops: it misses more. Balance the data (or judge by recall) to fix it.') : '',
+    el('h3', {}, 'The feature table (lexical features)'), el('div', {class: 'scroll'}, el('table', {}, el('tr', {}, el('th', {}, 'name'), ...FEAT.map(f => el('th', {}, f.replace(/_/g, ' '))), el('th', {}, 'label')),
+      ...r.examples.map(x => el('tr', {}, el('td', {}, x.name), ...FEAT.map(f => el('td', {class: 'n'}, fmt(x[f]))), el('td', {}, x.label))))),
+    el('h3', {}, 'The questions the tree learned'), el('pre', {}, r.rules.join('\n'))); };
+function domTable(list) { if (list.error) return el('div', {class: 'warn'}, list.error);
+  return el('div', {class: 'scroll', style: 'margin-top:8px'}, el('table', {}, el('tr', {}, ...['Name', 'Verdict', 'Why', 'Length', 'Digits', 'Consonant run', 'Entropy'].map(h => el('th', {}, h))),
+    ...list.map(d => el('tr', {}, el('td', {}, d.name + (d.suffix ? '.' + d.suffix : '')), el('td', {}, el('span', {class: 'tag ' + (d.verdict === 'looks generated' ? 't-amb' : 't-ok')}, d.verdict)),
+      el('td', {class: 'sub'}, d.why.join(', ')), el('td', {class: 'n'}, d.length), el('td', {class: 'n'}, d.digits), el('td', {class: 'n'}, d.longest_consonant_run), el('td', {class: 'n'}, d.entropy))))); }
+$('domGo').onclick = async () => { const r = await post('/api/secmine/domains', {hosts: $('domIn').value.split(/\s+/).filter(Boolean)}); $('domOut').replaceChildren(domTable(r.domains || r)); };
+$('domCookies').onclick = async () => { if (!confirm('Read the site names from your browsers\' cookies on this computer? Only names are read; nothing is changed.')) return;
+  const r = await post('/api/secmine/domains', {source: 'cookies'}); const d = r.domains || r;
+  $('domOut').replaceChildren(el('p', {class: 'sub'}, Array.isArray(d) ? `${d.length} sites checked; ${d.filter(x => x.verdict === 'looks generated').length} look generated. Treat a flag as a question: short brand names and abbreviations can look random.` : ''), domTable(d)); };
+
+/* links and email */
+$('urlGo').onclick = async () => { const r = await post('/api/secmine/url', {url: $('urlIn').value});
+  $('urlOut').replaceChildren(el('p', {}, el('span', {class: 'tag ' + (r.score >= 4 ? 't-red' : r.score >= 2 ? 't-amb' : 't-ok')}, r.verdict), ' ', el('span', {class: 'sub'}, `score ${r.score} · host ${r.host} · name ${r.dga}`)),
+    r.why.length ? el('ul', {}, ...r.why.map(w => el('li', {}, w))) : el('p', {class: 'sub'}, 'No common warning signs. That is not a guarantee.')); };
+$('mailGo').onclick = async () => { const r = await post('/api/secmine/email', {text: $('mailIn').value});
+  $('mailOut').replaceChildren(el('p', {}, el('span', {class: 'tag ' + (r.score >= 6 ? 't-red' : r.score >= 3 ? 't-amb' : 't-ok')}, r.verdict), ' ', el('span', {class: 'sub'}, 'score ' + r.score)),
+    el('div', {class: 'scroll'}, el('table', {}, el('tr', {}, el('th', {}, 'Feature'), el('th', {}, 'Value')), ...Object.entries(r.features).map(([k, v]) => el('tr', {}, el('td', {}, k.replace(/_/g, ' ')), el('td', {}, v === true ? el('span', {class: 'tag t-amb'}, 'yes') : v === false ? 'no' : v))))),
+    ...(r.links.length ? [el('h3', {}, 'Links in it'), el('ul', {}, ...r.links.map(l => el('li', {}, l.host + ' — ' + l.verdict + (l.why.length ? ' (' + l.why.join(', ') + ')' : ''))))] : [])); };
+
+/* behaviour */
+$('behGo').onclick = async () => { const r = await get('/api/secmine/behaviour');
+  const KIND = {spike: 't-amb', hour: 't-blue', exfil: 't-red'};
+  $('behOut').replaceChildren(el('p', {class: 'sub'}, r.note + ` (${r.rows} looks so far.)`),
+    el('h3', {}, `Flags (${r.flags.length})`), r.flags.length ? el('div', {class: 'scroll'}, el('table', {}, el('tr', {}, ...['When', 'AI program', 'What', 'Value', 'Its normal', 'How unusual'].map(h => el('th', {}, h))),
+      ...r.flags.map(f => el('tr', {}, el('td', {}, f.time.slice(5, 16)), el('td', {}, f.program), el('td', {}, el('span', {class: 'tag ' + KIND[f.kind]}, f.what.replace(/_/g, ' '))), el('td', {}, f.value), el('td', {class: 'sub'}, f.normal), el('td', {class: 'n'}, f.how_unusual == null ? '' : f.how_unusual + ' spreads')))))
+      : el('p', {class: 'sub'}, 'Nothing unusual.'),
+    el('h3', {}, 'What normal looks like'), el('div', {class: 'scroll'}, el('table', {}, el('tr', {}, ...['AI program', 'Looks', 'CPU %', 'Memory MB', 'Read KB', 'Write KB', 'Connections', 'Internet addresses', 'Usual hours'].map(h => el('th', {}, h))),
+      ...r.programs.map(p => el('tr', {}, el('td', {}, el('b', {}, p.program)), el('td', {class: 'n'}, p.samples), ...(p.baseline ? ['cpu', 'mem_mb', 'read_kb', 'write_kb', 'connections', 'internet_addresses'].map(k => el('td', {class: 'n'}, `${p.baseline[k].normal} ± ${p.baseline[k].spread}`)) : [el('td', {colspan: 6, class: 'sub'}, p.note)]),
+        el('td', {class: 'sub'}, p.hours.map(h => h + ':00').join(' '))))))); };
+
+/* alerts and logs */
+$('alGo').onclick = async () => { const r = await get('/api/secmine/alerts'); const L = {HIGH: 't-red', MEDIUM: 't-amb', LOW: 't-blue', INFO: 't-q'};
+  $('alOut').replaceChildren(el('p', {class: 'sub'}, `${r.total_findings} findings, ${r.distinct} different kinds. Top ${r.alerts.length}:`), el('div', {class: 'scroll'}, el('table', {},
+    el('tr', {}, ...['Score', 'Level', 'Area', 'Finding', 'Seen', 'Last'].map(h => el('th', {}, h))),
+    ...r.alerts.map(a => el('tr', {}, el('td', {class: 'n'}, a.score), el('td', {}, el('span', {class: 'tag ' + (L[a.level] || 't-q')}, a.level)), el('td', {}, a.area), el('td', {}, el('b', {}, a.title), el('div', {class: 'sub'}, a.detail)),
+      el('td', {class: 'n'}, a.times_seen === 1 ? 'new' : a.times_seen + '×'), el('td', {class: 'sub'}, a.time.slice(5, 16))))))); };
+async function logs() { const r = await get('/api/secmine/logs'); const mx = Math.max(1, ...r.series.flatMap(s => s.counts));
+  $('logOut').replaceChildren(r.series.length ? el('div', {class: 'heat', style: `grid-template-columns:160px repeat(${r.hours.length},1fr)`},
+    ...r.series.flatMap(s => [el('div', {style: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis'}, `${s.area} (${s.total})`),
+      ...s.counts.map((v, i) => el('i', {title: `${r.hours[i]}:00 · ${v}`, style: `background:${v ? `rgba(63,180,194,${0.2 + 0.8 * v / mx})` : '#1A2427'}`}))])) : el('p', {class: 'sub'}, 'No findings in the last 48 hours.'),
+    r.bursts.length ? el('div', {class: 'warn'}, 'Bursts: ' + r.bursts.map(b => `${b.area} at ${b.hour.slice(5)} (${b.count} vs usual ${b.usual})`).join('; ')) : el('p', {class: 'sub'}, 'No bursts.')); }
+
+/* vulns */
+$('vuGo').onclick = async () => { const r = await get('/api/secmine/vulns');
+  if (!r.items.length) { $('vuOut').replaceChildren(el('div', {class: 'note'}, r.note || 'No CVEs listed for your AI software.')); return; }
+  $('vuOut').replaceChildren(el('p', {class: 'sub'}, 'CVE list from ' + r.checked), el('div', {class: 'scroll'}, el('table', {}, el('tr', {}, ...['Priority', 'CVE', 'Product', 'Why', 'Summary'].map(h => el('th', {}, h))),
+    ...r.items.map(i => el('tr', {}, el('td', {class: 'n'}, i.priority), el('td', {}, el('a', {href: i.url, target: '_blank', rel: 'noopener noreferrer'}, i.id)), el('td', {}, i.product), el('td', {class: 'sub'}, i.why.join(', ')), el('td', {class: 'sub'}, i.summary)))))); };
+</script>
+</body>
+</html>

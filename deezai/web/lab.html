@@ -95,10 +95,13 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
       <button class="set" data-m="kmeans" aria-pressed="true" style="flex:1 1 220px"><b>Find groups (k-means clusters)</b><span>Sorts rows into groups that are alike. No answer column needed.</span></button>
       <button class="set" data-m="linear" aria-pressed="false" style="flex:1 1 220px"><b>Predict a number (linear regression)</b><span>Draws the best straight-line rule from your columns to one number.</span></button>
       <button class="set" data-m="tree" aria-pressed="false" style="flex:1 1 220px"><b>Decision tree</b><span>Learns simple yes/no questions that lead to an answer (a category or a number).</span></button>
+      <button class="set" data-m="knn" aria-pressed="false" style="flex:1 1 220px"><b>Nearest neighbours (kNN)</b><span>Answers like the k most similar rows it has seen.</span></button>
+      <button class="set" data-m="outliers" aria-pressed="false" style="flex:1 1 220px"><b>Find unusual rows (anomaly detection)</b><span>Learns what normal looks like and lists the rows least like it.</span></button>
     </div>
     <div class="row" style="margin-top:12px" id="targetRow" hidden><label for="target"><b>Column to predict</b></label><select id="target"></select><span class="sub" id="targetHint"></span></div>
     <p class="sub" style="margin:12px 0 6px"><b>Columns to learn from</b> · <a href="#" id="allCols">all</a> · <a href="#" id="noCols">none</a></p>
     <div class="cols" id="cols"></div>
+    <div id="txtRow" hidden><p class="sub" style="margin:12px 0 6px"><b>Make number columns from text</b> (feature creation: length, digits, vowels, longest consonant run, randomness, word-likeness), e.g. for domain names or usernames.</p><div class="cols" id="txtCols"></div></div>
   </div>
 
   <div class="step" id="s4" hidden><h3><span class="num">4</span>Prepare the data</h3>
@@ -106,6 +109,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
       <label for="missing">Missing values</label><select id="missing"><option value="drop">Drop those rows</option><option value="mean">Fill with the average</option><option value="median">Fill with the middle value</option></select>
       <label for="scale">Scaling</label><select id="scale"><option value="standard">Standardise (mean 0, spread 1)</option><option value="minmax">Min-max (0 to 1)</option><option value="none">None</option></select>
       <label><input type="checkbox" id="outliers"> Remove outliers (over 3 spreads from average)</label>
+      <span id="balRow" hidden><label for="balance">Imbalanced classes</label> <select id="balance"><option value="none">Leave as they are</option><option value="under">Undersample (drop some of the big class)</option><option value="over">Oversample (copy the small class)</option><option value="synthetic">Synthetic (make new small-class rows between neighbours)</option></select></span>
     </div>
     <p class="sub">Words (categories) are turned into yes/no columns automatically (one-hot encoding). Scaling matters for clusters, because otherwise a big-number column like memory in MB would drown out small ones like hour of day.</p>
   </div>
@@ -113,6 +117,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
   <div class="step" id="s5" hidden><h3><span class="num">5</span>Settings and testing</h3>
     <div class="row">
       <span id="kRow"><label for="k">Groups (k)</label> <input type="number" id="k" min="1" max="10" value="3" style="width:80px"></span>
+      <span id="knnRow" hidden><label for="knnK">Neighbours (k)</label> <input type="number" id="knnK" min="1" max="25" value="5" style="width:80px"></span>
       <span id="depthRow" hidden><label for="depth">Tree depth</label> <input type="number" id="depth" min="1" max="8" value="3" style="width:80px"> <label for="minLeaf">Smallest leaf</label> <input type="number" id="minLeaf" min="1" max="200" value="5" style="width:80px"></span>
       <span id="testRow" hidden><label for="test">Hold back for testing</label> <select id="test"><option value="0.2">20%</option><option value="0.25" selected>25%</option><option value="0.3">30%</option></select></span>
       <label for="seed">Random seed</label> <input type="number" id="seed" value="7" style="width:80px">
@@ -180,12 +185,17 @@ async function load() {
   setModel(MODEL);
 }
 function usable(c) { return DS.types[c] === 'number' || DS.types[c] === 'category'; }
-function cols() { const tgt = MODEL === 'kmeans' ? null : $('target').value;
+function cols() { const tgt = (MODEL === 'kmeans' || MODEL === 'outliers') ? null : $('target').value;
+  const txt = DS.columns.filter(c => DS.types[c] === 'category' && c !== tgt);
+  $('txtRow').hidden = !txt.length; $('txtCols').replaceChildren(...txt.map(c => el('label', {}, el('input', {type: 'checkbox', value: c, class: 'txtc'}), c)));
   const skip = c => c === tgt || /^(time|date)$/i.test(c);
-  $('cols').replaceChildren(...DS.columns.filter(c => usable(c) && c !== tgt).map(c => el('label', {}, el('input', {type: 'checkbox', value: c, ...(skip(c) || (DS.types[c] === 'category' && MODEL === 'kmeans') ? {} : {checked: ''})}), c, el('span', {class: 't'}, DS.types[c] === 'number' ? '123' : 'abc')))); }
+  $('cols').replaceChildren(...DS.columns.filter(c => usable(c) && c !== tgt).map(c => el('label', {}, el('input', {type: 'checkbox', value: c, ...(skip(c) || (DS.types[c] === 'category' && (MODEL === 'kmeans' || MODEL === 'outliers')) ? {} : {checked: ''})}), c, el('span', {class: 't'}, DS.types[c] === 'number' ? '123' : 'abc')))); }
 function setModel(m) { MODEL = m; document.querySelectorAll('#models .set').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
-  $('targetRow').hidden = m === 'kmeans'; $('kRow').hidden = m !== 'kmeans'; $('depthRow').hidden = m !== 'tree'; $('testRow').hidden = m === 'kmeans';
-  if (m !== 'kmeans') { const opts = DS.columns.filter(c => (m === 'linear' ? DS.types[c] === 'number' : usable(c)));
+  const unsup = m === 'kmeans' || m === 'outliers';
+  $('targetRow').hidden = unsup; $('kRow').hidden = !unsup; $('depthRow').hidden = m !== 'tree'; $('knnRow').hidden = m !== 'knn'; $('testRow').hidden = unsup;
+  if (m === 'outliers' && +$('k').value === 3) $('k').value = 1; if (m === 'kmeans' && +$('k').value === 1) $('k').value = 3;
+  $('balRow').hidden = !(m === 'tree' || m === 'knn');
+  if (!unsup) { const opts = DS.columns.filter(c => (m === 'linear' ? DS.types[c] === 'number' : usable(c)));
     const prev = $('target').value; $('target').replaceChildren(...opts.map(c => el('option', {value: c}, c))); if (opts.includes(prev)) $('target').value = prev;
     $('targetHint').textContent = m === 'linear' ? 'A number column.' : 'A words column sorts rows into classes; a number column predicts a value.'; }
   cols(); }
@@ -196,7 +206,7 @@ $('noCols').onclick = e => { e.preventDefault(); document.querySelectorAll('#col
 
 $('run').onclick = async () => {
   const features = [...document.querySelectorAll('#cols input:checked')].map(i => i.value);
-  const cfg = {set: SET, csv: SET === 'csv' ? $('csvText').value : undefined, model: MODEL, features, target: MODEL === 'kmeans' ? null : $('target').value,
+  const cfg = {set: SET, csv: SET === 'csv' ? $('csvText').value : undefined, model: MODEL, features, target: (MODEL === 'kmeans' || MODEL === 'outliers') ? null : $('target').value, text_features: [...document.querySelectorAll('.txtc:checked')].map(i => i.value), balance: $('balance').value, knn_k: +$('knnK').value,
     missing: $('missing').value, scale: $('scale').value, outliers: $('outliers').checked, k: +$('k').value, depth: +$('depth').value, min_leaf: +$('minLeaf').value, test: +$('test').value, seed: +$('seed').value};
   $('run').disabled = true; $('runMsg').textContent = 'Working…';
   try { const r = await post('/api/datalab/run', cfg); $('runMsg').textContent = r.error ? '' : `Done in ${r.seconds} s`; show(r, cfg); }
@@ -257,20 +267,31 @@ function show(r, cfg) {
       el('div', {class: 'chart'}, el('b', {}, 'Predicted against real, on test rows'), el('div', {class: 'sub'}, 'Dots on the dashed line are perfect guesses.'), scatter(r.pairs, {xl: 'real ' + cfg.target, yl: 'predicted', line: true})),
       el('div', {class: 'chart'}, el('b', {}, 'Which columns matter'), el('div', {class: 'sub'}, 'Weight per one spread of each column; amber pulls the answer down. "Per unit" is the change for +1 in the original column.'),
         bars(r.weights, 'weight'), el('details', {}, el('summary', {class: 'sub'}, 'Per original unit'), el('table', {}, ...r.weights.map(w => el('tr', {}, el('td', {}, w.column), el('td', {class: 'n'}, fmt(w.per_unit)))))))));
+  } else if (r.model === 'outliers') {
+    o.push(el('div', {class: 'metrics'}, metric(r.flagged, 'rows far from normal (over 3.5 spreads)'), metric(r.rows_checked.toLocaleString(), 'rows checked'), metric(r.k, 'normal groups')));
+    o.push(el('p', {class: 'sub'}, 'Each row is scored by how far it sits from the nearest "normal" group centre, in robust spreads. High scores are worth a look; they are not proof of anything.'));
+    o.push(el('div', {class: 'scroll', style: 'max-height:none'}, el('table', {}, el('tr', {}, el('th', {}, 'Score'), el('th', {}, 'Most unusual in'), ...Object.keys(r.top[0] ? r.top[0].values : {}).map(n => el('th', {}, n))),
+      ...r.top.map(t => el('tr', {}, el('td', {class: 'n'}, el('b', {}, t.score)), el('td', {}, t.unusual_in.join(', ')), ...Object.values(t.values).map(v => el('td', {class: 'n'}, fmt(v))))))));
   } else {
+    if (r.balance) o.push(el('div', {class: 'note'}, el('b', {}, 'Balancing (learning rows only): '), `${r.balance.how}: before ${Object.entries(r.balance.before).map(([k, v]) => k + ' ' + v).join(', ')}; after ${Object.entries(r.balance.after).map(([k, v]) => k + ' ' + v).join(', ')}. Test rows are never balanced, so the scores stay honest.`));
     if (r.task === 'classify') {
-      o.push(el('div', {class: 'metrics'}, metric((r.accuracy * 100).toFixed(1) + '%', 'right on test rows'), metric((r.cv_mean * 100).toFixed(1) + '%', 'right across 5 folds'),
+      o.push(el('div', {class: 'metrics'}, metric((r.accuracy * 100).toFixed(1) + '%', 'right on test rows'), r.cv_mean != null ? metric((r.cv_mean * 100).toFixed(1) + '%', 'right across 5 folds') : '',
         metric((r.baseline * 100).toFixed(1) + '%', 'always guessing the most common', 'Compare with this: a model is only useful if it beats it clearly.'), metric(`${r.train_rows} / ${r.test_rows}`, 'learn / test rows')));
+      o.push(el('h3', {}, 'Precision, recall and F1 for each answer'), el('p', {class: 'sub'}, 'Precision: when it says this answer, how often it is right. Recall: of the rows that really are this answer, how many it found. With imbalanced data, look at recall for the rare class: accuracy can look great while it misses them all.'),
+        el('div', {class: 'scroll', style: 'max-height:none'}, el('table', {}, el('tr', {}, ...['Answer', 'Precision', 'Recall', 'F1', 'Rows'].map(h => el('th', {}, h))),
+          ...r.per_class.map(c => el('tr', {}, el('td', {}, el('b', {}, c.class)), el('td', {class: 'n'}, c.precision.toFixed(3)), el('td', {class: 'n', style: c.recall < 0.6 ? 'color:var(--red);font-weight:700' : ''}, c.recall.toFixed(3)), el('td', {class: 'n'}, c.f1.toFixed(3)), el('td', {class: 'n'}, c.support))))));
       o.push(el('h3', {}, 'Confusion matrix (test rows)'), el('p', {class: 'sub'}, 'Rows are the real answer, columns what the tree guessed. The diagonal is right.'),
         el('div', {class: 'scroll', style: 'max-height:none'}, el('table', {}, el('tr', {}, el('th', {}, 'real ↓ / guessed →'), ...r.labels.map(l => el('th', {}, l))),
           ...r.confusion.map((row, i) => el('tr', {}, el('td', {}, el('b', {}, r.labels[i])), ...row.map((v, j) => el('td', {class: 'n', style: i === j && v ? 'background:var(--ok-t);font-weight:700' : v ? 'background:var(--amb-t)' : ''}, v)))))));
     } else {
-      o.push(el('div', {class: 'metrics'}, metric(r.test.r2, 'R² on test rows'), metric(r.cv_mean, 'R² across 5 folds'), metric(fmt(r.test.mae), 'average miss (MAE)'), metric(`${r.train_rows} / ${r.test_rows}`, 'learn / test rows')));
+      o.push(el('div', {class: 'metrics'}, metric(r.test.r2, 'R² on test rows'), r.cv_mean != null ? metric(r.cv_mean, 'R² across 5 folds') : '', metric(fmt(r.test.mae), 'average miss (MAE)'), metric(`${r.train_rows} / ${r.test_rows}`, 'learn / test rows')));
       o.push(el('div', {class: 'chart', style: 'max-width:480px'}, el('b', {}, 'Predicted against real'), scatter(r.pairs, {xl: 'real ' + cfg.target, yl: 'predicted', line: true})));
     }
-    o.push(el('div', {class: 'charts'}, el('div', {}, el('h3', {}, 'The questions the tree asks'), el('pre', {}, r.rules.join('\n'))),
-      el('div', {}, el('h3', {}, 'Which columns it used most'), r.importance.length ? bars(r.importance, 'share') : el('p', {class: 'sub'}, 'It found no useful question to ask.'))));
-    o.push(el('p', {class: 'sub'}, 'A deeper tree fits the learning rows better but can memorise noise. If the test score is much lower than you expect, try a smaller depth.'));
+    if (r.model === 'tree') {
+      o.push(el('div', {class: 'charts'}, el('div', {}, el('h3', {}, 'The questions the tree asks'), el('pre', {}, r.rules.join('\n'))),
+        el('div', {}, el('h3', {}, 'Which columns it used most'), r.importance.length ? bars(r.importance, 'share') : el('p', {class: 'sub'}, 'It found no useful question to ask.'))));
+      o.push(el('p', {class: 'sub'}, 'A deeper tree fits the learning rows better but can memorise noise. If the test score is much lower than you expect, try a smaller depth.'));
+    } else o.push(el('p', {class: 'sub'}, `kNN answers each test row like its ${r.k} nearest learning rows. Small k follows noise; large k blurs the edges. Scaling matters a lot here.`));
   }
   o.push(el('p', {class: 'sub'}, `Used ${r.rows_used.toLocaleString()} rows and ${r.columns_used.length} prepared columns in ${r.seconds} s.`));
   $('out').replaceChildren(...o);
