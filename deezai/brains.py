@@ -122,8 +122,11 @@ def _err_detail(e):
         return ""
 
 
-def _gemini_pick(hdr):
-    """First text model the key can use, preferring Flash."""
+RETRY_WAIT = 2
+
+
+def _gemini_pick(hdr, avoid=None, lite=False):
+    """A text model the key can use: Flash by default, Flash-Lite first when the main one is busy."""
     try:
         req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", headers=hdr)
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
@@ -132,8 +135,11 @@ def _gemini_pick(hdr):
         return None
     ok = [m["name"].removeprefix("models/") for m in ms if "generateContent" in m.get("supportedGenerationMethods", [])
           and not re.search(r"tts|image|embed|live|audio|vision|robot|computer", m["name"])]
-    flash = [n for n in ok if "flash" in n and "lite" not in n] or ok
-    return flash[0] if flash else None
+    ok = [n for n in ok if n != avoid and n != f"{avoid}"]
+    flash = [n for n in ok if "flash" in n and "lite" not in n]
+    lites = [n for n in ok if "flash" in n and "lite" in n]
+    order = (lites + flash if lite else flash + lites) or ok
+    return order[0] if order else None
 
 def ask(prompt, system="You are DeezAI's helper. Explain calmly and plainly to a non-technical person. Never suggest anything harmful."):
     """Returns (answer or None, who answered, error or None)."""
@@ -177,13 +183,25 @@ def ask(prompt, system="You are DeezAI's helper. Explain calmly and plainly to a
             try:
                 d = _post(f"{g}/{name}:generateContent", body, hdr)
             except urllib.error.HTTPError as e:
-                if e.code != 404:
+                if e.code == 404:
+                    alt = _gemini_pick(hdr)                  # model retired or misspelt: use one the key can reach
+                elif e.code in (500, 503):
+                    time.sleep(RETRY_WAIT)                   # busy: one quiet retry, then a lighter model
+                    try:
+                        d, alt = _post(f"{g}/{name}:generateContent", body, hdr), None
+                    except urllib.error.HTTPError as e2:
+                        if e2.code not in (500, 503):
+                            raise
+                        alt = _gemini_pick(hdr, avoid=name, lite=True)
+                        if not alt:
+                            raise
+                else:
                     raise
-                name = _gemini_pick(hdr)                     # model retired or misspelt: use one the key can reach
-                if not name:
+                if e.code == 404 and not alt:
                     raise
-                d = _post(f"{g}/{name}:generateContent", body, hdr)
-                who = f"{p['name']} · {name}"
+                if alt:
+                    d = _post(f"{g}/{alt}:generateContent", body, hdr)
+                    who = f"{p['name']} · {alt}"
             parts = (d.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
             ans = "".join(pt.get("text", "") for pt in parts)
             if not ans and d.get("promptFeedback", {}).get("blockReason"):
@@ -192,7 +210,8 @@ def ask(prompt, system="You are DeezAI's helper. Explain calmly and plainly to a
             return None, who, "Unknown helper"
     except urllib.error.HTTPError as e:
         msg = {401: "the API key was refused", 403: "access was refused (check the key and that the API is enabled)", 404: "that model name was not found",
-               429: "the provider says too many requests or no credit"}.get(e.code, f"error {e.code}")
+               429: "the provider says too many requests or no credit",
+               503: "the provider is busy right now; try again in a minute"}.get(e.code, f"error {e.code}")
         detail = _err_detail(e)
         if detail and ("API key" in detail or "API_KEY" in detail):
             msg = "the API key was refused"

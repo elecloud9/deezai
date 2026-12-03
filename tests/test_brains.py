@@ -56,3 +56,26 @@ def test_gemini_retired_model_falls_back_and_errors_are_explained():
     finally:
         brains._post, brains._gemini_pick = real_post, real_pick
         core.ONLINE = False
+
+
+def test_gemini_busy_retries_then_uses_lighter_model():
+    import io
+    import urllib.error
+    assert brains.save({"provider": "gemini", "model": "gemini-flash-latest", "key": "AIzaFAKEKEY123456789", "consent": True})["ok"]
+    core.ONLINE = True
+    seen = []
+
+    def busy(url, body, headers, limit=0):
+        seen.append(url)
+        if "flash-latest" in url:
+            raise urllib.error.HTTPError(url, 503, "busy", {}, io.BytesIO(b'{"error":{"message":"high demand"}}'))
+        return {"candidates": [{"content": {"parts": [{"text": "Hi."}]}}]}
+    real = brains._post, brains._gemini_pick, brains.RETRY_WAIT
+    brains._post, brains.RETRY_WAIT = busy, 0
+    brains._gemini_pick = lambda hdr, avoid=None, lite=False: "gemini-x-flash-lite" if lite else None
+    try:
+        ans, who, note = brains.ask("hi")
+        assert ans == "Hi." and "flash-lite" in who and sum("flash-latest" in u for u in seen) == 2
+    finally:
+        brains._post, brains._gemini_pick, brains.RETRY_WAIT = real
+        core.ONLINE = False
