@@ -80,10 +80,16 @@ def _refresh(aw, full=False):
             _step("full", 5, 5, "Stopped")
 
 
+_FAMILY_THREAD = []
+
+
 def _family_loop(aw):
     ips = aw.resolve_family_ips()
     last_total = time.time()
     while True:
+        if not core.FAMILY:                        # switched off from the dashboard: idle until switched on
+            time.sleep(2)
+            continue
         try:
             aw.family_sample(ips, aw.get_connections())
             if time.time() - last_total > 600:       # write running totals every 10 minutes
@@ -190,7 +196,8 @@ def serve(aw, host="127.0.0.1", port=8765):
     from . import servers as _servers
     threading.Thread(target=_servers.loop, daemon=True).start()
     if core.FAMILY:
-        threading.Thread(target=_family_loop, args=(aw,), daemon=True).start()
+        _FAMILY_THREAD.append(threading.Thread(target=_family_loop, args=(aw,), daemon=True))
+        _FAMILY_THREAD[0].start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
                                 ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"))}
@@ -323,16 +330,18 @@ def serve(aw, host="127.0.0.1", port=8765):
                     return
                 self._ok(json.dumps({"token": token}))
             elif path == "/api/sec/status":
-                self._ok(json.dumps({"set": aw.passcode_is_set(), "unlocked": aw.sec_ok(self.headers.get("X-Sec"))}))
+                self._ok(json.dumps({"set": aw.passcode_is_set(), "unlocked": aw.sec_ok(self.headers.get("X-Sec")),
+                                     "seconds_left": aw.sec_left(self.headers.get("X-Sec"))}))
             elif path == "/api/sec/data":
                 if not aw.sec_ok(self.headers.get("X-Sec")):
                     self.send_error(401, "Locked")
                     return
+                from . import cyberai as _cyberai
                 probes = [e for e in aw.load_logs(core.LOG_DIR) if e["section"] in ("probing", "board", "holding")][-60:]
                 self._ok(json.dumps({"agents": aw.security_agents(), "probes": probes[::-1],
                                      "holding": list(aw.load_holding().values()), "cve": aw.last_cve_watch(),
                                      "owasp": aw.OWASP_LLM, "links": aw.AGENCY_LINKS, "online": core.ONLINE,
-                                     "installed": STATE["installed"]}))
+                                     "installed": STATE["installed"], "cyberai": _cyberai.catalogue()}))
             elif path == "/api/stats":
                 from . import stats
                 self._ok(json.dumps(stats.report()))
@@ -898,6 +907,37 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/baseline-reset":
                 from . import baseline
                 self._ok(json.dumps({"reset": baseline.reset()}))
+            elif path == "/api/practice":
+                if b.get("what") == "holding":
+                    e = aw.practice()
+                    self._ok(json.dumps({"ok": True, "message": f"{e['name']} is in the holding area. Try Freeze."}))
+                elif b.get("what") == "board":
+                    aw.board_practice()
+                    self._ok('{"ok":true,"message":"A practice message is on the board. Try replying."}')
+                else:
+                    self._ok('{"ok":false}')
+            elif path == "/api/family":
+                from . import perms
+                if b.get("on"):
+                    child = re.sub(r"[^\w .'-]", "", str(b.get("child") or ""))[:40].strip()
+                    if not child or b.get("agree") is not True:
+                        self._ok('{"ok":false,"message":"Give a name and confirm the family member knows."}')
+                        return
+                    core.FAMILY = child
+                    aw.FAMILY_USE.clear()
+                    if not _FAMILY_THREAD:
+                        _FAMILY_THREAD.append(threading.Thread(target=_family_loop, args=(aw,), daemon=True))
+                        _FAMILY_THREAD[0].start()
+                    perms.log("family", True, child, "switched on from the dashboard; the device shows a banner while it is on")
+                    aw.add("family", "INFO", "Family AI audit switched on", f"for {child}")
+                else:
+                    if core.FAMILY:
+                        aw.family_summary()
+                        perms.log("family", False, core.FAMILY, "switched off from the dashboard")
+                        aw.add("family", "INFO", "Family AI audit switched off", core.FAMILY)
+                    core.FAMILY = None
+                    aw.FAMILY_USE.clear()
+                self._ok(json.dumps({"ok": True, "child": core.FAMILY}))
             elif path == "/api/notice":
                 core.AGENT_NOTICE = bool(b.get("on"))
                 self._ok('{"ok":true}')

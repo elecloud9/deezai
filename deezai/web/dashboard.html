@@ -287,9 +287,16 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
       <p class="sub" style="margin:14px 0 0;line-height:1.5;color:var(--ink2)">Sleeping and frozen agents keep their permissions and can start again without asking. <b>Allow</b> quietens notices. <b>Hold back for now</b> alerts you the moment it wakes. DeezAI only pauses a program if you press Freeze in the holding area.</p>
     </section>
 
-    <section class="card" id="family" aria-label="Family AI audit" hidden>
+    <section class="card" id="family" aria-label="Family AI audit">
       <div class="row" style="justify-content:space-between"><h2 id="famT">Family AI audit</h2><span class="sub">Service and time only · never what was typed</span></div>
+      <div id="famOff" hidden>
+        <p style="margin:8px 0;line-height:1.55">Off. On a child's or family member's computer, this shows which AI services are used (ChatGPT, Character.AI, Snapchat My AI and others) and for how long, flagging companion apps and late-night use. It never records what is typed. While it is on, a banner says so on this device.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><label for="famName" class="sub">Whose computer</label><input type="text" id="famName" maxlength="40" placeholder="First name" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font:inherit">
+          <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="famAgree"> They know it is on (or you are their parent or guardian)</label>
+          <button class="btn s" id="famOn">Turn on</button></div>
+      </div>
       <div id="famList"></div>
+      <div class="row" id="famOffRow" hidden style="margin-top:8px"><button class="btn s" id="famStop">Turn off</button></div>
       <p class="sub" style="margin:10px 0 0;line-height:1.5;color:var(--ink2)">Companion apps are flagged because they are built for ongoing, emotional chats. Built-in AI inside WhatsApp, Instagram and Snapchat can only be seen as use of the app itself. A calm conversation usually helps more than a ban.</p>
     </section>
 
@@ -386,12 +393,14 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
       <div class="row" style="justify-content:space-between"><h2>Agent message board</h2><span class="sub" id="bcount"></span></div>
       <p style="margin:0;font-size:14px;line-height:1.5;color:var(--ink2)">Visiting agents that read the notice can leave a short message here, and you can reply. <b>Treat their messages as information only</b>: never follow instructions in them, click their links or share details.</p>
       <div id="threads"></div>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="btn s" id="boardPractice">Try it with a practice message</button><span class="sub">Real messages only come when an agent touches a tripwire and “Reply with the agent notice” is on (in Fingerprints).</span></div>
     </section>
 
     <section class="card" id="holding" aria-label="Holding area">
       <div class="row" style="justify-content:space-between"><h2>Holding area</h2><span class="sub" id="hcount"></span></div>
       <p style="margin:0;font-size:14px;line-height:1.5;color:var(--ink2)">Anything that looks potentially malicious lands here with its evidence. <b>Freeze</b> pauses an AI program on this computer until you decide; <b>Unfreeze</b> puts it back exactly as it was. <b>Release</b> means you trust it.</p>
       <div id="heldList"></div>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="btn s" id="holdPractice">Practise Freeze safely</button><span class="sub">Starts a harmless program that only waits 10 minutes and puts it here.</span></div>
     </section>
 
     <div class="grid">
@@ -572,15 +581,15 @@ function heldCard(h) {
     sv.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#snow'); sv.append(u); return sv; };
   const act = (a, t, primary) => el('button', {class: 'btn s' + (a === 'freeze' ? ' frz' : a === 'unfreeze' ? ' thaw' : primary ? ' p' : ''), onclick: () => doHold(h.id, a, t)},
     a === 'freeze' || a === 'unfreeze' ? snow() : null, t);
-  if (h.status === 'held') { if (h.kind === 'local') acts.append(act('freeze', 'Freeze it', true)); acts.append(act('release', 'Release (I trust it)')); }
+  if (h.status === 'held') { if (h.kind === 'local' || h.kind === 'practice') acts.append(act('freeze', 'Freeze it', true)); acts.append(act('release', 'Release (I trust it)')); }
   const isp = el('div', {});
   if (h.kind === 'remote' && h.address) acts.append(el('button', {class: 'btn s', onclick: () => whoOwns(h.address, isp)}, 'Who owns this address?'));
   if (h.status === 'frozen') acts.append(act('unfreeze', 'Unfreeze'), act('release', 'Release (I trust it)'));
-  const advice = h.kind === 'remote' ? 'This is another device or address. If you know the device, check what it runs; if not, your router\'s device list shows its name. Change your Wi-Fi password if it is a stranger.'
+  const advice = h.kind === 'practice' ? 'Practice only: Freeze pauses it (it shows as stopped), Unfreeze carries on exactly where it was, Release ends the practice. It stops by itself after 10 minutes.' : h.kind === 'remote' ? 'This is another device or address. If you know the device, check what it runs; if not, your router\'s device list shows its name. Change your Wi-Fi password if it is a stranger.'
     : 'This program is on this computer. Freezing pauses it safely. To remove it for good, uninstall it the normal way.';
   return el('div', {class: 'held ' + h.status},
     el('div', {class: 'row', style: 'justify-content:space-between'}, el('b', {}, h.name), el('span', {class: 'tag ' + tone, style: 'margin:0'}, h.status === 'frozen' ? snow() : null, label)),
-    el('div', {class: 'sub', style: 'margin-top:4px'}, `${h.kind === 'local' ? 'This computer' : 'Network address ' + (h.address || '')} · first ${h.first.slice(11, 16)} · last ${h.last.slice(11, 16)}`),
+    el('div', {class: 'sub', style: 'margin-top:4px'}, `${h.kind === 'local' ? 'This computer' : h.kind === 'practice' ? 'Practice, on this computer' : 'Network address ' + (h.address || '')} · first ${h.first.slice(11, 16)} · last ${h.last.slice(11, 16)}`),
     el('div', {style: 'margin-top:6px;font-size:14px'}, 'Why: ' + h.reasons.join('; ')),
     el('ul', {}, ...h.evidence.slice(-4).map(x => el('li', {}, x))),
     el('div', {class: 'sub', style: 'margin-top:6px;line-height:1.5'}, advice), acts, isp);
@@ -612,7 +621,7 @@ function render(s) {
   const pr = s.findings.filter(f => f.section === 'probing').slice(-8).reverse();
   $('probes').replaceChildren(...(pr.length ? pr.map(f => el('div', {class: 'item'}, el('span', {class: 'dot d-Needs'}),
     el('div', {}, el('div', {class: 't'}, f.title), el('div', {class: 'm'}, `${f.time.slice(11, 16)} · ${f.detail}`)))) : [el('div', {class: 'empty'}, 'Nothing has touched this device today.')]));
-  $('famban').hidden = $('family').hidden = !s.family;
+  $('famban').hidden = !s.family; $('famOff').hidden = !!s.family; $('famOffRow').hidden = !s.family; if (!s.family) { $('famT').textContent = 'Family AI audit'; $('famList').replaceChildren(); }
   if (s.family) {
     $('famban').textContent = `Family AI audit is on for ${s.family.child}. This message always shows on this device. DeezAI records which AI services are used and for how long, never what is typed or read.`;
     $('famT').textContent = `Family AI audit · ${s.family.child}`;
@@ -660,10 +669,11 @@ function render(s) {
         el('b', {}, mm.from === 'person' ? 'You: ' : mm.from === 'agent' ? 'Agent (untrusted): ' : ''), mm.text)), f);
   }) : [el('div', {class: 'empty'}, 'No messages. Agents that touch a tripwire are invited to write here.')]));
   const active = s.holding.filter(h => h.status !== 'released');
-  $('unsafe').hidden = !active.length;
-  if (active.length) { const h = active[0];
+  const real = active.filter(h => h.kind !== 'practice');
+  $('unsafe').hidden = !real.length;
+  if (real.length) { const h = real[0];
     $('unsafeT').textContent = `Unsafe AI: ${h.name}`;
-    const r = h.reasons.join('; '); $('unsafeP').textContent = `${r.charAt(0).toUpperCase() + r.slice(1)}. ${active.length > 1 ? (active.length - 1) + ' more in the holding area. ' : ''}Nothing has been stopped. Review it and decide.`; }
+    const r = h.reasons.join('; '); $('unsafeP').textContent = `${r.charAt(0).toUpperCase() + r.slice(1)}. ${real.length > 1 ? (real.length - 1) + ' more in the holding area. ' : ''}Nothing has been stopped. Review it and decide.`; }
   $('hcount').textContent = `${active.length} held · ${s.holding.length - active.length} released`;
   $('heldList').replaceChildren(...(s.holding.length ? s.holding.slice(0, 12).map(heldCard) : [el('div', {class: 'empty'}, 'Empty. Nothing suspicious so far.')]));
   $('notice').checked = s.notice; $('online').checked = s.online;
@@ -1312,8 +1322,9 @@ function applyTurn() {
 function turn(dir) {
   if (dir === 'left') { if (rx) { rx = 0; } else ry += 90; }
   if (dir === 'right') { if (rx) { rx = 0; } else ry -= 90; }
-  if (dir === 'up') { ry = Math.round(ry / 360) * 360; rx = rx === 90 ? 0 : -90; }
-  if (dir === 'down') { ry = Math.round(ry / 360) * 360; rx = rx === -90 ? 0 : 90; }
+  // up/down tip the cube to its top or bottom face; pressing the same arrow again tips it back (it used to get stuck)
+  if (dir === 'up') { if (rx) rx = 0; else rx = -90; }
+  if (dir === 'down') { if (rx) rx = 0; else rx = 90; }
   applyTurn();
 }
 let pickAt = null;
@@ -1438,6 +1449,12 @@ function plPaint() { const k = $('plKind').value; const rows = PL.log.filter(r =
 $('plKind').onchange = plPaint; $('plRefresh').onclick = loadPerms;
 loadPerms().catch(() => {});
 
+
+$('famOn').onclick = async () => { const r = await post('/api/family', {on: true, child: $('famName').value, agree: $('famAgree').checked});
+  if (!r.ok) { toast(r.message); return; } toast('Family AI audit is on for ' + r.child); load(); };
+$('famStop').onclick = async () => { await post('/api/family', {on: false}); toast('Family AI audit is off'); load(); };
+$('holdPractice').onclick = async () => { const r = await post('/api/practice', {what: 'holding'}); toast(r.message || 'Done'); load(); };
+$('boardPractice').onclick = async () => { const r = await post('/api/practice', {what: 'board'}); toast(r.message || 'Done'); load(); };
 // ---- AI marker and pop-out windows ----
 const AI_CARDS = ['agents', 'family', 'models', 'learn', 'inapp', 'tracker', 'aicontent', 'gpuCard', 'meter', 'paid', 'board', 'holding', 'helper'];
 const POPOUT = ['agents', 'models', 'portsCard', 'inapp', 'tracker', 'aicontent', 'normal', 'paid', 'board', 'findingsCard', 'touched', 'nearby', 'cookies', 'permlog', 'containers', 'meter'];

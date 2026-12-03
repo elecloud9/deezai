@@ -171,6 +171,10 @@ FR = [
         ("FR-134", "Pop-out windows", "Information-heavy dashboard cards open in their own window with one button, showing just that card.", "Should", "Desktop", "Done"),
         ("FR-135", "What AI programs take", "Every 30 s, for each AI program: CPU, memory, disk read and write, connections, internet addresses, and the kinds of folder its open files are in (sensitive kinds highlighted). Folder kinds only, never file names or contents; kept 7 days.", "Must", "Desktop", "Done"),
         ("FR-136", "Data lab", "Run k-means clusters (with elbow and silhouette), linear regression (R², MAE, RMSE, weights) and decision trees (rules, importance, accuracy, confusion matrix) on DeezAI's own records or a pasted CSV, with missing-value handling, one-hot encoding, scaling, outlier removal, a test split and 5-fold cross-validation. Runs on this computer; a pasted CSV is not kept.", "Could", "Desktop", "Done"),
+        ("FR-137", "Cybersecurity AI guide", "In the Security lab: what cybersecurity AI exists (scam checkers, code security, AI red-teaming, guardrails, AI pentesting, security-team platforms), how to get each, and the lawful-use rule for each, with a UK legal summary. DeezAI recognises the AI security testing tools when they run.", "Should", "Desktop", "Done"),
+        ("FR-138", "Security lab side menu", "Sticky side menu: sections, CTF corner tabs, data pages, a self-lock countdown, status (online lookups, tools running, CVE check) and a 'think you've been hacked?' checklist.", "Should", "Desktop", "Done"),
+        ("FR-139", "Family audit switch", "Turn the family AI audit on or off from its card, with the person's name and a confirmation they know; recorded in the permissions log; banner on the device while on.", "Should", "Desktop", "Done"),
+        ("FR-140", "Practice mode", "Practise Freeze on a harmless 10-minute program, and practise replying on the agent message board, without anything real being involved.", "Could", "Desktop", "Done"),
     ]),
 ]
 
@@ -337,7 +341,7 @@ TRACE = [
     ("Cryptography and quantum", "FR-106 to FR-109", "cryptocheck.py, web/crypto.html", "Covered; FR-109 planned"),
     ("Editors, agent managers, servers", "FR-110 to FR-114", "editors.py, servers.py, signatures.py, web/code.html, web/stats.html", "Covered; cloud feeds untested from the build sandbox; FR-114 planned"),
     ("Notes and personal data", "FR-115 to FR-117", "notes.py, web/notes.html", "Covered"),
-    ("Cube, CTF corner and awareness", "FR-118 to FR-136", "tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
+    ("Cube, CTF corner and awareness", "FR-118 to FR-140", "tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
 ]
 
 

@@ -56,7 +56,9 @@ def hold(kind, name, reason, evidence, pids=None, address=None):
             for k in sorted(h, key=lambda k: (h[k]["status"] != "released", h[k]["last"]))[:len(h) - MAX_HELD]:
                 h.pop(k)
         _save_holding(h)
-    if new:
+    if new and kind == "practice":
+        add("holding", "INFO", f"Practice item added to the holding area: {name}", evidence)
+    elif new:
         msg = f"UNSAFE AI: {name} - {reason}. Moved to the holding area."
         bar = "!" * min(len(msg) + 4, 100)
         print("\n" + col(bar, "HIGH") + "\n" + col(f"  {msg}", "HIGH") + "\n" + col(bar, "HIGH"))
@@ -64,7 +66,25 @@ def hold(kind, name, reason, evidence, pids=None, address=None):
     return e
 
 
+PRACTICE_PIDS = set()     # harmless sleep programs DeezAI started for the person to practise on
+
+
+def practice():
+    """Start a harmless program that sleeps for 10 minutes and put it in the holding area, so Freeze can be tried safely."""
+    import subprocess
+    import sys
+    cmd = [sys.executable, "-c", "import time; time.sleep(600)"]
+    if getattr(sys, "frozen", False):          # the one-file program: use a plain sleeping shell instead
+        cmd = ["cmd", "/c", "timeout", "/t", "600", "/nobreak"] if os.name == "nt" else ["sleep", "600"]
+    proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    PRACTICE_PIDS.add(proc.pid)
+    return hold("practice", "Practice program (harmless, made by you)", "practice: nothing is wrong",
+                "DeezAI started a program that only waits 10 minutes, so you can try Freeze and Unfreeze", pids=[proc.pid])
+
+
 def _safe_to_freeze(pid):
+    if pid in PRACTICE_PIDS:
+        return True
     if pid in (os.getpid(), os.getppid()) or pid <= 4:
         return False
     try:
@@ -83,7 +103,7 @@ def holding_action(key, action):
         if not e:
             return False, "Not in the holding area."
         done, failed = [], []
-        if action in ("freeze", "unfreeze", "release") and e["kind"] == "local":
+        if action in ("freeze", "unfreeze", "release") and e["kind"] in ("local", "practice"):
             for pid in e["pids"]:
                 try:
                     p = psutil.Process(pid)

@@ -35,6 +35,28 @@ details.sum summary .more{color:var(--teal);font-weight:600;margin-left:6px}deta
 .nw{white-space:nowrap}details.sum[open] summary .pre{display:none}
 details.sum p{margin:6px 0 2px 14px;line-height:1.55;color:#C8D8D8}
 details.sum summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;border-right:1px solid var(--line);background:#121B1D;padding:22px 16px;display:flex;flex-direction:column;gap:16px}
+.side .brand{font-weight:800;font-size:17px;display:flex;gap:8px;align-items:center}
+.side h3{margin:0 0 6px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);font-weight:700}
+.side nav a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+.side nav a:hover,.side nav a:focus-visible{background:#1D2B2F}.side nav a.on{background:#123238;color:#8FDCE5;font-weight:600}
+.side .box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+.side .row2{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:3px 0}
+.side .hack{width:100%;height:40px;border-radius:10px;border:1px solid #5A2A24;background:#3A1F1C;color:var(--red);font-weight:700;cursor:pointer}
+.side .meter{height:6px;border-radius:3px;background:#1D2B2F;overflow:hidden;margin-top:6px}.side .meter i{display:block;height:100%;background:var(--teal)}
+.shell .wrap{margin:0;max-width:1180px}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);gap:12px}.side nav{display:flex;flex-wrap:wrap;gap:6px}.side nav a{border:1px solid var(--line);border-radius:999px;font-size:13px;padding:4px 10px}}
+.cai-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.cai{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.cai .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.cai b{font-size:15px}
+.cai .law{font-size:13px;padding:6px 8px;border-radius:8px;background:#132428;color:#C8D8D8}
+.chipf{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chipf button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#1D2B2F;color:var(--ink);font-size:13px;cursor:pointer}
+.chipf button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#06242A;font-weight:700}
+.lawgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.lawgrid div{border-left:3px solid var(--amb);padding:6px 10px;background:#1A2224;border-radius:6px;font-size:13.5px;line-height:1.5}
+.aichip{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;border-radius:999px;vertical-align:middle;font:800 10.5px/1 Inter,system-ui;letter-spacing:.08em;color:#FECC02;background:#0B0C0E;box-shadow:0 0 0 1px #3A3F47}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:560px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
 </style>
 </head>
 <body>
@@ -49,13 +71,38 @@ details.sum summary:focus-visible{outline:2px solid var(--teal);outline-offset:2
   <p class="sub"><a href="/">Back to the dashboard</a></p>
 </div>
 
-<div class="wrap" id="lab" hidden>
+<div class="shell" id="lab" hidden>
+<aside class="side" aria-label="Security lab menu">
+  <div class="brand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3FB4C2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Security lab</div>
+  <div class="box" aria-live="polite"><div class="row2"><span>Locks itself in</span><b id="sideLeft">…</b></div><div class="meter" aria-hidden="true"><i id="sideMeter" style="width:100%"></i></div>
+    <button class="btn s" id="sideLock" style="width:100%;margin-top:8px">Lock now</button></div>
+  <div><h3>In this lab</h3><nav id="sideNav">
+    <a href="#s-agents">Security tools running</a><a href="#cyberai">Cybersecurity AI</a><a href="#vault">Key and password vault</a><a href="#snippets">Code snippets</a>
+    <a href="#s-cve">CVE watch</a><a href="#s-probes">Probes and agent traffic</a><a href="#s-owasp">OWASP LLM Top 10</a><a href="#s-links">Agencies and standards</a></nav></div>
+  <div><h3>Learn and practise</h3><nav>
+    <a class="kk" href="/ctf#start">CTF corner</a><a class="kk" href="/ctf#people">People &amp; scams</a><a class="kk" href="/ctf#tools">Decoders and hashes</a>
+    <a class="kk" href="/ctf#file">File inspector</a><a class="kk" href="/ctf#sbx">Sandbox</a><a class="kk" href="/ctf#kali">Kali Linux &amp; VMs</a></nav></div>
+  <div><h3>Your data</h3><nav>
+    <a class="kk" href="/lab">What AI programs take</a><a class="kk" href="/#permlog">Permissions log</a><a class="kk" href="/#cookies">Cookies &amp; site permissions</a>
+    <a class="kk" href="/router">Router &amp; internet provider</a><a class="kk" href="/notes">Safe paste</a></nav></div>
+  <div class="box"><div class="row2"><span>Online lookups</span><b id="sideOnline">…</b></div><div class="row2"><span>Security tools running</span><b id="sideTools">…</b></div><div class="row2"><span>CVE list checked</span><b id="sideCve">…</b></div></div>
+  <button class="hack" id="hackBtn">Think you've been hacked?</button>
+  <a class="btn kk" href="/" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">← Dashboard</a>
+</aside>
+<div class="wrap">
   <header>
     <div><div class="sub">DeezAI</div><h1>Security lab</h1></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="toCtf" href="/ctf" style="display:inline-flex;align-items:center;text-decoration:none">CTF corner &amp; Kali</a><a class="btn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">Dashboard</a><button class="btn" id="lockBtn">Lock</button></div>
   </header>
 
-  <section class="card"><h2>Security agents on this device</h2><div id="agents"></div>
+  <section class="card" id="cyberai"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Cybersecurity AI: what is out there and what you can use<span class="aichip">AI</span></h2><span class="sub" id="caiChecked"></span></div>
+    <p id="caiIntro" style="line-height:1.6;color:#C8D8D8"></p>
+    <details class="sum" open><summary><b>Using these lawfully</b></summary><div class="lawgrid" id="caiLaw" style="margin-top:10px"></div><p class="sub" id="caiLawLinks"></p></details>
+    <div class="chipf" id="caiCats" role="group" aria-label="Show a kind of tool"></div>
+    <div class="cai-tools" id="caiTools"></div>
+  </section>
+
+  <section class="card" id="s-agents"><h2>Security agents on this device</h2><div id="agents"></div>
     <p class="sub">Network scanners and hacking tools (including AI-driven ones such as PentestGPT). Fine if you are using them; worth a look if not.</p></section>
 
   <section class="card" id="vault">
@@ -91,7 +138,7 @@ details.sum summary:focus-visible{outline:2px solid var(--teal);outline-offset:2
     <div id="snList"></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="s-cve">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">CVE watch</h2>
       <button class="btn p" id="cveBtn">Check installed AI software now</button></div>
     <p class="sub" id="cveSub">Searches NIST's NVD and CISA's Known Exploited Vulnerabilities for the AI software on this computer. Needs online lookups (switch on the dashboard).</p>
@@ -99,14 +146,29 @@ details.sum summary:focus-visible{outline:2px solid var(--teal);outline-offset:2
     <div style="overflow-x:auto"><table><thead><tr><th>CVE</th><th>CVSS</th><th>Published</th><th>Summary</th></tr></thead><tbody id="cves"></tbody></table></div>
   </section>
 
-  <section class="card"><h2>Prober handshakes and agent traffic</h2>
+  <section class="card" id="s-probes"><h2>Prober handshakes and agent traffic</h2>
     <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Event</th><th>Handshake details</th></tr></thead><tbody id="probes"></tbody></table></div></section>
 
   <div class="grid">
-    <section class="card"><h2>OWASP Top 10 for LLM Applications</h2><table><tbody id="owasp"></tbody></table></section>
-    <section class="card"><h2>Agency and standards resources</h2><div id="links"></div></section>
+    <section class="card" id="s-owasp"><h2>OWASP Top 10 for LLM Applications</h2><table><tbody id="owasp"></tbody></table></section>
+    <section class="card" id="s-links"><h2>Agency and standards resources</h2><div id="links"></div></section>
   </div>
 </div>
+</div>
+<dialog id="hackDlg" aria-labelledby="hackT">
+  <h2 id="hackT" style="margin-top:0">Think you've been hacked? Do this now</h2>
+  <ol style="padding-left:20px;line-height:1.6;margin:0 0 10px">
+    <li><b>Money involved?</b> Call your bank on the number on your card straight away.</li>
+    <li><b>Change the password</b> of the affected account from a device you trust, then your email password (it resets everything else).</li>
+    <li><b>Turn on two-step login</b> (an app or passkey, not SMS if you can).</li>
+    <li><b>Sign out other sessions</b> in the account's security settings, and remove devices or apps you don't recognise.</li>
+    <li><b>Check email rules and forwarding</b>: attackers add rules that hide or forward your mail.</li>
+    <li><b>Disconnect</b> a computer that is acting strangely from the internet; don't wipe it yet if you want to report it.</li>
+    <li><b>Run DeezAI's full check</b> and look at Fingerprints and the Permissions log for anything new.</li>
+  </ol>
+  <p class="sub" style="margin:0 0 6px"><b>Report it (UK):</b> Report Fraud at reportfraud.police.uk or 0300 123 2040 (England, Wales, Northern Ireland); Police Scotland on 101; scam emails to report@phishing.gov.uk; scam texts to 7726.</p>
+  <form method="dialog" style="text-align:right"><button class="btn p">Close</button></form>
+</dialog>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -166,11 +228,43 @@ function renderCve(c) {
     tdn(i.score == null ? '-' : el('span', {class: 'tag ' + (i.score >= 9 ? 't-red' : i.score >= 7 ? 't-amb' : 't-ok')}, i.score)), tdn(i.published), summaryCell(i.summary))));
 }
 $('cveProd').onchange = () => { CVE_PICK = $('cveProd').value; try { localStorage.setItem('deezai-cve-prod', CVE_PICK); } catch (e) {} renderCve(); };
+
+/* ---- cybersecurity AI catalogue ---- */
+let CAI = null, CAI_CAT = '';
+function renderCai() { if (!CAI) return;
+  $('caiChecked').textContent = 'List checked ' + CAI.checked; $('caiIntro').textContent = CAI.intro;
+  $('caiLaw').replaceChildren(...CAI.law.map(l => el('div', {}, el('b', {}, l.title), el('br'), l.text)));
+  $('caiLawLinks').replaceChildren(CAI.note + ' ', ...CAI.law_links.flatMap((l, i) => [i ? ' · ' : '', el('a', {href: safeUrl(l.url), target: '_blank', rel: 'noopener noreferrer'}, l.name)]));
+  $('caiCats').replaceChildren(...['', ...CAI.cats].map(c => el('button', {'aria-pressed': String(c === CAI_CAT), onclick: () => { CAI_CAT = c; renderCai(); }}, c || 'All')));
+  const local = u => u.startsWith('/') ? u + (K ? '?k=' + encodeURIComponent(K) : '') : safeUrl(u);
+  $('caiTools').replaceChildren(...CAI.tools.filter(t => !CAI_CAT || t.cat === CAI_CAT).map(t => el('div', {class: 'cai'},
+    el('div', {class: 'top'}, el('div', {}, el('b', {}, t.name), el('div', {class: 'sub'}, t.maker)), el('span', {class: 'tag ' + (/^Free/.test(t.access) || /Built in/.test(t.access) ? 't-ok' : /Research/.test(t.access) ? 't-amb' : '')}, t.access.split(/[;(,:]/)[0].trim())),
+    el('div', {class: 'sub'}, t.cat + ' · ' + t.access), el('div', {style: 'font-size:14px;line-height:1.5'}, t.what), el('div', {class: 'law'}, el('b', {}, 'Lawful use: '), t.lawful),
+    el('a', {href: local(t.url), target: t.url.startsWith('/') ? '_self' : '_blank', rel: 'noopener noreferrer', style: 'font-size:13.5px'}, t.url.startsWith('/') ? 'Open in DeezAI' : 'Maker\'s page ↗')))); }
+
+/* ---- side menu ---- */
+if (K) document.querySelectorAll('.side a.kk').forEach(a => { const [p, h] = a.getAttribute('href').split('#'); a.href = p + '?k=' + encodeURIComponent(K) + (h ? '#' + h : ''); });
+$('sideLock').onclick = () => $('lockBtn').click();
+$('hackBtn').onclick = () => $('hackDlg').showModal();
+let LEFT = 0, LEFT_AT = 0;
+async function sideTick() { if ($('lab').hidden) return;
+  if (!LEFT_AT || Date.now() - LEFT_AT > 60000) { try { const st = await (await api('/api/sec/status')).json(); LEFT = st.seconds_left || 0; LEFT_AT = Date.now(); } catch (e) {} }
+  const left = Math.max(0, LEFT - (Date.now() - LEFT_AT) / 1000);
+  $('sideLeft').textContent = left > 60 ? Math.ceil(left / 60) + ' min' : Math.ceil(left) + ' s';
+  $('sideMeter').style.width = Math.min(100, left / 1800 * 100) + '%';
+  if (left <= 0 && LEFT_AT) $('lockBtn').click(); }
+setInterval(sideTick, 1000);
+const SECS = [...document.querySelectorAll('#sideNav a')].map(a => [a, document.querySelector(a.getAttribute('href'))]);
+function spySide() { let cur = SECS[0]; for (const s of SECS) if (s[1] && s[1].getBoundingClientRect().top < innerHeight * 0.3) cur = s; SECS.forEach(s => s[0].classList.toggle('on', s === cur)); }
+addEventListener('scroll', spySide, {passive: true});
 async function load() {
   const r = await api('/api/sec/data'); if (r.status === 401) { $('lockBtn').click(); return; }
   const d = await r.json();
   $('agents').replaceChildren(...(d.agents.length ? d.agents.map(a => el('div', {style: 'padding:8px 0;border-top:1px solid var(--line)'}, el('b', {}, a.name), el('div', {class: 'sub'}, `PID ${a.pid} · ${a.user || ''}`), el('code', {}, a.cmd))) : [el('div', {class: 'empty'}, 'No security tools running now.')]));
   renderCve(d.cve);
+  CAI = d.cyberai; renderCai();
+  $('sideOnline').textContent = d.online ? 'On' : 'Off'; $('sideTools').textContent = d.agents.length;
+  $('sideCve').textContent = d.cve && d.cve.checked ? String(d.cve.checked).slice(5, 16) : 'not yet'; LEFT_AT = 0; sideTick(); spySide();
   $('probes').replaceChildren(...(d.probes.length ? d.probes.map(p => el('tr', {}, td(p.time.slice(5, 16)), td(p.title), td(el('code', {}, p.detail)))) : [el('tr', {}, el('td', {colspan: 3, class: 'empty'}, 'No probes recorded.'))]));
   $('owasp').replaceChildren(...d.owasp.map(([id, t, how]) => el('tr', {}, td(el('b', {}, id)), td(el('div', {style: 'font-weight:600'}, t), el('div', {class: 'sub'}, 'DeezAI: ' + how)))));
   $('links').replaceChildren(...d.links.map(([t, u]) => el('div', {style: 'padding:9px 0;border-top:1px solid var(--line)'}, el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, t))));

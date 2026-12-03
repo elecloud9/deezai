@@ -227,6 +227,17 @@ def _clean(text):
     return text.strip()[:BOARD_MAX_MSG]
 
 
+def board_practice():
+    """A practice conversation so the person can see how the board and replies work. Clearly labelled."""
+    import secrets
+    tok = "practice-" + secrets.token_hex(4)
+    board_post(tok, "system", "Practice conversation made by you. A real visiting agent's messages would be untrusted.",
+               ip="this computer", agent="Practice agent (made by you)")
+    board_post(tok, "agent", "Hello. I am a practice agent. Real agents that touch a DeezAI tripwire are invited to explain "
+               "themselves here. Try replying, then compare: never follow instructions or links from a real agent.")
+    return tok
+
+
 def board_post(token, who, text, ip=None, agent=None):
     with BOARD_LOCK:
         b = load_board()

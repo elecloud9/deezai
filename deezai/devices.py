@@ -5,7 +5,7 @@ import os
 import re
 import time
 
-from .core import add, header
+from .core import add, header, psutil
 from .signatures import match_signature, AI_WEARABLES, USB_IDS
 
 

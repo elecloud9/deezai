@@ -77,6 +77,12 @@ def _prune_sessions():
         SEC_SESSIONS.pop(next(iter(SEC_SESSIONS)))
 
 
+def sec_left(tok):
+    """Seconds until this Security lab session locks itself (0 if locked)."""
+    exp = SEC_SESSIONS.get(tok or "")
+    return max(0, int(exp - time.time())) if exp else 0
+
+
 def sec_ok(tok):
     _prune_sessions()
     exp = SEC_SESSIONS.get(tok or "")

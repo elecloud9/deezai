@@ -97,11 +97,19 @@ PROCESS_SIGNATURES = {
     "nuclei": ("Nuclei vulnerability scanner", "recon"),
     "sqlmap": ("sqlmap injection tool", "recon"),
     "hydra": ("Hydra password guesser", "recon"),
+    # AI security testing tools (lawful on your own systems or with permission; shown in the Security lab)
+    "garak": ("garak LLM vulnerability scanner (NVIDIA)", "recon"),
+    "pyrit": ("PyRIT AI red-teaming kit (Microsoft)", "recon"),
+    "promptfoo": ("Promptfoo LLM red-team tests", "recon"),
+    "kali-server-mcp": ("Kali MCP server (AI runs Kali tools)", "recon"),
+    "mcp-kali-server": ("Kali MCP server (AI runs Kali tools)", "recon"),
+    "pentagi": ("PentAGI autonomous pentest agent", "recon"),
+    "strix": ("Strix AI pentest agent", "recon"),
 }
 
 
 # Short names that need whole-word matching to avoid false positives
-WHOLE_WORD = {"n8n", "dify", "dmux", "tenex", "lifeos", "jan", "codex", "recall", "interpreter", "hydra", "claude", "aider", "goose", "msty", "cline"}
+WHOLE_WORD = {"strix", "garak", "pyrit", "n8n", "dify", "dmux", "tenex", "lifeos", "jan", "codex", "recall", "interpreter", "hydra", "claude", "aider", "goose", "msty", "cline"}
 
 
 # AI service endpoints - used to label outbound connections

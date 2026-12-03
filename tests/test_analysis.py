@@ -50,3 +50,11 @@ def test_folder_kinds_never_keep_names():
     assert datawatch.folder_kind(r"C:\Users\a\AppData\Local\Google\Chrome\User Data\Default\Cookies").startswith("Browser")
     assert datawatch.folder_kind("/home/a/.ssh/id_ed25519") == "SSH and cloud keys"
     assert datawatch.folder_kind("/home/a/Documents/cv.docx") == "Documents"
+
+
+def test_cyberai_catalogue_is_complete():
+    from deezai import cyberai
+    c = cyberai.catalogue()
+    assert c["tools"] and c["law"]
+    for t in c["tools"]:
+        assert t["cat"] in c["cats"] and t["lawful"] and (t["url"].startswith("https://") or t["url"].startswith("/"))
