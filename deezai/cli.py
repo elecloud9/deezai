@@ -162,6 +162,7 @@ def main():
     ap.add_argument("--xlsx", metavar="FILE", help="spreadsheet path (default <reportdir>/DeezAI_Report_<date>.xlsx)")
     ap.add_argument("--place", choices=["auto", "home", "away", "campus"],
                     help="auto: recognise your home router; away/campus: keep to this computer (no scans, silent tripwires)")
+    ap.add_argument("--reset-signin", action="store_true", help="forget the dashboard username and PIN (the next visit sets new ones)")
     ap.add_argument("--remember-home", action="store_true", help="treat the network you are on now as home, then stop")
     ap.add_argument("--forget-homes", action="store_true", help="stop treating any network as home, then stop")
     ap.add_argument("--no-agent-notice", action="store_true",
@@ -187,6 +188,14 @@ def main():
         once_mode(a)
         return
     core.private_dir(core.LOG_DIR)
+    if a.reset_signin:
+        from . import signin as _signin
+        if not a.yes and input("Forget the dashboard sign-in? Next time you open DeezAI on this computer you set a new one. [y/N] ").strip().lower() != "y":
+            print("Nothing changed.")
+            return
+        _signin.reset()
+        print("Sign-in forgotten. Open the dashboard on this computer to create a new one.")
+        return
     from . import place as _place
     if a.remember_home or a.forget_homes:
         if a.forget_homes:

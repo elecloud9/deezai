@@ -309,15 +309,25 @@ def test_dashboard_api_protection(tmp_path):  # NFR-39
                 break
             except OSError:
                 time.sleep(0.25)
-        assert st == 200
+        assert st == 200 and "Create your sign-in" in page and "const TOKEN" not in page      # sign-in wall first (FR-165)
+        assert call("/api/state")[0] == 401                                            # not signed in
+        req = urllib.request.Request(base + "/signin/api", data=b'{"action":"setup","user":"tester","pin":"482915"}', method="POST",
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            assert json.loads(r.read())["ok"]
+            cookie = r.headers.get("Set-Cookie").split(";")[0]
+        assert "HttpOnly" in r.headers.get("Set-Cookie")
+        st, page = call("/", {"Cookie": cookie})
         token = re.search(r"const TOKEN = '([^']+)'", page).group(1)
-        assert call("/api/state")[0] == 403                                            # no token
-        assert call("/api/state", {"X-AIW-Token": token})[0] == 200                   # right token
-        assert call("/api/state", {"X-AIW-Token": token, "Host": "evil.example"})[0] == 403          # DNS rebinding
+        c = {"Cookie": cookie}
+        assert call("/api/state", c)[0] == 403                                         # no token
+        assert call("/api/state", {"X-AIW-Token": token})[0] == 401                     # token but not signed in
+        assert call("/api/state", {"X-AIW-Token": token, **c})[0] == 200               # right token
+        assert call("/api/state", {"X-AIW-Token": token, "Host": "evil.example", **c})[0] == 403          # DNS rebinding
         assert call("/api/check", {"X-AIW-Token": token, "Origin": "https://evil.example",
-                                   "Content-Type": "application/json"}, "POST", b"{}")[0] == 403   # cross-site
+                                   "Content-Type": "application/json", **c}, "POST", b"{}")[0] == 403   # cross-site
         assert call("/api/state", method="OPTIONS")[0] == 403                          # preflight
-        csp = urllib.request.urlopen(base + "/", timeout=5).headers.get("Content-Security-Policy", "")
+        csp = urllib.request.urlopen(urllib.request.Request(base + "/", headers=c), timeout=5).headers.get("Content-Security-Policy", "")
         assert "script-src 'nonce-" in csp and "frame-ancestors 'none'" in csp
     finally:
         proc.terminate()

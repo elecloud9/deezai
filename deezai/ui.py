@@ -18,7 +18,7 @@ import secrets
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote, urlparse, parse_qs
+from urllib.parse import unquote, urlencode, urlparse, parse_qs
 
 from . import core
 from . import vault as vault_mod
@@ -240,6 +240,8 @@ def serve(aw, host="127.0.0.1", port=8765):
     _common = ("<style>" + pkgutil.get_data("deezai", "web/common.css").decode("utf-8") + "</style>\n<script>"
                + pkgutil.get_data("deezai", "web/common.js").decode("utf-8") + "</script>\n</body>")
     pages = {p: h.replace("</body>", _common, 1) for p, h in pages.items()}
+    pages["/signin"] = pkgutil.get_data("deezai", "web/signin.html").decode("utf-8")
+    PUBLIC = {"/signin", "/signin/api", "/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"}
 
     class H(BaseHTTPRequestHandler):
         timeout = 15                    # slow or stalled clients are dropped
@@ -314,6 +316,10 @@ def serve(aw, host="127.0.0.1", port=8765):
         def _page(self, path):
             nonce = secrets.token_urlsafe(16)
             html = pages[path].replace("<script>", f'<script nonce="{nonce}">').replace("__AIW_TOKEN__", token)
+            if path == "/signin":
+                from . import signin
+                mode = "login" if signin.is_set() else ("setup" if self.client_address[0] in ("127.0.0.1", "::1") else "remote-setup")
+                html = html.replace("__SIGNIN_MODE__", mode).replace("__AIW_TOKEN__", "")
             csp = (f"default-src 'self'; script-src 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; "
                    "img-src 'self' data:" + (" blob:" if path == "/notes" else "") + "; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
                    "form-action 'self'; object-src 'none'")
@@ -337,6 +343,19 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._deny(403, "Key needed")
                 return False
             path = urlparse(self.path).path
+            if path not in PUBLIC:                       # the dashboard sign-in: every page and call needs it
+                from . import signin
+                if not signin.ok(signin.cookie_from(self.headers.get("Cookie"))):
+                    if path.startswith("/api/"):
+                        self._json(401, {"error": "Sign in to DeezAI first.", "signin": True})
+                    else:
+                        nxt = urlparse(self.path).path + ("?" + urlparse(self.path).query if urlparse(self.path).query else "")
+                        self.send_response(303)
+                        self.send_header("Location", "/signin?" + urlencode({"next": nxt, **({"k": q["k"][0]} if q.get("k") else {})}))
+                        self._sec_headers()
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                    return False
             from . import place as _plc
             if self.client_address[0] not in ("127.0.0.1", "::1") and _plc.off("sharing"):
                 self._deny(403, "Airplane mode: DeezAI is only open on its own computer right now.")
@@ -358,6 +377,35 @@ def serve(aw, host="127.0.0.1", port=8765):
                 return json.loads(self.rfile.read(n) or b"{}")
             except ValueError:
                 return {}
+
+        def _signin(self):
+            from . import signin
+            b = self._body()
+            act, user, pin = str(b.get("action", "")), str(b.get("user", ""))[:60], str(b.get("pin", ""))[:128]
+            local = self.client_address[0] in ("127.0.0.1", "::1")
+            extra = None
+            if act == "setup":
+                if not local:
+                    r = (False, "Create the sign-in on the DeezAI computer itself.")
+                else:
+                    r = signin.setup(user, pin)
+                    if r[0]:
+                        extra = {"Set-Cookie": signin.set_cookie(signin.new_session())}
+            elif act == "login":
+                tok, msg = signin.login(user, pin)
+                r = (bool(tok), msg)
+                if tok:
+                    extra = {"Set-Cookie": signin.set_cookie(tok)}
+            elif act == "change":
+                r = signin.change(user, pin, str(b.get("new_user", ""))[:60], str(b.get("new_pin", ""))[:128])
+                if r[0]:
+                    extra = {"Set-Cookie": signin.clear_cookie()}
+            elif act == "logout":
+                signin.logout(signin.cookie_from(self.headers.get("Cookie")))
+                r, extra = (True, "Signed out."), {"Set-Cookie": signin.clear_cookie()}
+            else:
+                r = (False, "Unknown request.")
+            self._ok(json.dumps({"ok": r[0], "message": r[1]}), extra=extra)
 
         def _away(self, path):
             from . import place
@@ -584,6 +632,9 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._hub(urlparse(self.path).path)
                 return
             if not self._guard():
+                return
+            if urlparse(self.path).path == "/signin/api":
+                self._signin()
                 return
             if urlparse(self.path).path == "/api/aicontent-file":      # file bytes (up to 25 MB), checked in memory only
                 from . import aicontent

@@ -198,6 +198,7 @@ FR = [
         ("FR-161", "Any section in its own window", "Every section can open in its own window (with copy text and screenshot), and can be shown only there, folding to a slim stub on the main page; remembered per page.", "Should", "Desktop", "Done"),
         ("FR-162", "Long sections fold", "Sections longer than about 15 lines fold to the title and about 3 lines with Show all; opening is remembered; always full in their own window.", "Should", "Desktop", "Done"),
         ("FR-163", "Data lab examples, exploration and comparison", "Five made-up example sets with a suggested recipe and what to look for; histograms, a correlation map and a two-column explorer before modelling; Compare models ranks the predicting models; every result has a plain-English 'what this means'.", "Should", "Desktop", "Done"),
+        ("FR-165", "Dashboard sign-in", "Every page and call needs a username and PIN (or password), set the first time on the DeezAI computer itself. Kept only as a salted scrypt hash; sessions in an HttpOnly, SameSite=Strict cookie, signed out after 2 idle hours or 12 hours, and on restart. Five wrong tries pause sign-in for 5 minutes and each is a finding. Change from the sign-in page; forgotten: --reset-signin on the computer. The Security lab passcode stays as a second lock.", "Must", "Desktop", "Done"),
         ("FR-164", "Depth and colour cues", "Page backgrounds darken the further down you go; the Security lab and Outputs margins use three colours that fade down each list; top buttons step from plum to mauve.", "Could", "Desktop", "Done"),
     ]),
 ]
@@ -352,6 +353,8 @@ EDGE = [
     ("EC-36", "Browser closes a connection early", "Ignored quietly; no traceback.", "NFR"),
     ("EC-37", "DeezAI closed while airplane mode had online lookups off", "The saved online choice is untouched; on the next start the rules apply again from it.", "FR-157"),
     ("EC-38", "Screenshot from a tablet over the network", "Browsers only allow screen capture on the computer itself (localhost); DeezAI says to use the tablet's own screenshot buttons.", "FR-160"),
+    ("EC-40", "Sign-in not set up yet and opened from a tablet", "Refused: the first sign-in can only be made on the DeezAI computer; the tablet is told so.", "FR-165"),
+    ("EC-41", "Signed out while a page is open (idle, or DeezAI restarted)", "The next call returns to the sign-in page and then back to the same page.", "FR-165"),
     ("EC-39", "Browser storage full", "The oldest big results are dropped first, then the oldest runs; the run itself is still listed.", "FR-158"),
     ("EC-29", "An AI program runs in an interpreter", "The memory check names the runtime (e.g. Python) and explains that the language itself prevents most buffer overflows.", "FR-104, FR-105"),
 ]
@@ -372,7 +375,7 @@ TRACE = [
     ("Cryptography and quantum", "FR-106 to FR-109", "cryptocheck.py, web/crypto.html", "Covered; FR-109 planned"),
     ("Editors, agent managers, servers", "FR-110 to FR-114", "editors.py, servers.py, signatures.py, web/code.html, web/stats.html", "Covered; cloud feeds untested from the build sandbox; FR-114 planned"),
     ("Notes and personal data", "FR-115 to FR-117", "notes.py, web/notes.html", "Covered"),
-    ("Cube, CTF corner and awareness", "FR-118 to FR-164", "web/common.js, web/common.css, web/outputs.html, tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, secmine.py, vpn.py, brains.py, chats.py, place.py, web/secmine.html, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
+    ("Cube, CTF corner and awareness", "FR-118 to FR-165", "signin.py, web/signin.html, web/common.js, web/common.css, web/outputs.html, tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, secmine.py, vpn.py, brains.py, chats.py, place.py, web/secmine.html, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
 ]
 
 

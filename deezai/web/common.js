@@ -91,18 +91,26 @@
     return Object.keys(d).slice(0, 5).join(', ');
   }
   const ofetch = window.fetch.bind(window);
+  // signed out (timed out after 2 idle hours, or DeezAI restarted): back to the sign-in page, then here again
+  let leaving = false;
+  function signedOut(res) { if (res.status === 401 && !leaving && PAGE !== '/signin') { leaving = true;
+      location.href = '/signin?next=' + encodeURIComponent(location.pathname + location.search) + (KEY ? '&k=' + encodeURIComponent(KEY) : ''); }
+    return res; }
+  DZ.signOut = async () => { await ofetch('/signin/api' + (KEY ? '?k=' + encodeURIComponent(KEY) : ''), {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, KEY ? {'X-Key': KEY} : {}), body: '{"action":"logout"}'});
+    location.href = '/signin' + (KEY ? '?k=' + encodeURIComponent(KEY) : ''); };
   let seq = 0;
   window.fetch = function (input, init) {
     let path = '';
     try { path = new URL(typeof input === 'string' ? input : input.url, location.href).pathname; } catch (e) {}
     const user = performance.now() - act.t < 2500;
-    if (!path.startsWith('/api/') || SKIP.test(path) || !user) return ofetch(input, init);
+    if (!path.startsWith('/api/')) return ofetch(input, init);
+    if (SKIP.test(path) || !user) return ofetch(input, init).then(signedOut);
     const method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     const run = {id: Date.now().toString(36) + '-' + (++seq), cat: cat(path), label: act.label || path, section: act.section, page: PAGE, path, method,
       t0: Date.now(), status: 'running', est: estimate(path), sec: SECURE.test(path)};
     upsert(run); live();
     const t = performance.now();
-    return ofetch(input, init).then(res => {
+    return ofetch(input, init).then(signedOut).then(res => {
       const ms = Math.round(performance.now() - t); const ct = res.headers.get('content-type') || '';
       const done = data => { Object.assign(run, {ms, status: !res.ok ? 'error' : data && (data.away || (data.ok === false && data.error)) ? 'blocked' : data && data.error ? 'error' : 'ok'});
         run.summary = !res.ok ? `${res.status} ${res.statusText}` : summarise(path, data);
@@ -185,7 +193,8 @@
       mk('button', {type: 'button', id: 'dzAct', 'aria-expanded': 'false', title: 'Activity: everything you started, with live progress (Alt+Shift+O opens Outputs)',
         onclick: () => { if (openList) DZ.seen(shown); openList = !openList; $c('dzAct').setAttribute('aria-expanded', String(openList)); live(); }}, '⚡ Activity ', mk('span', {id: 'dzCount', class: 'dz-count'})),
       mk('button', {type: 'button', title: 'Outputs window: every result you ran, with a side menu', onclick: () => DZ.openOutputs()}, 'Outputs ↗'),
-      mk('button', {type: 'button', title: 'Screenshot of this page or another window (Alt+Shift+P)', 'aria-label': 'Take a screenshot', onclick: () => DZ.snap()}, '📷'));
+      mk('button', {type: 'button', title: 'Screenshot of this page or another window (Alt+Shift+P)', 'aria-label': 'Take a screenshot', onclick: () => DZ.snap()}, '📷'),
+      mk('button', {type: 'button', title: 'Sign out of DeezAI in this browser', 'aria-label': 'Sign out', onclick: () => DZ.signOut()}, '⏻'));
     liveBox = mk('div', {id: 'dzLive', 'aria-live': 'polite', hidden: ''});
     document.body.append(liveBox, dock);
     live(); setInterval(() => { if (!liveBox.hidden) live(); else if (DZ.runs().some(r => r.status === 'running')) live(); }, 250);

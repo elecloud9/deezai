@@ -6,8 +6,8 @@ async function poll() {
   try {
     const {key} = await chrome.storage.local.get('key');
     const kh = key ? {'X-Key': key} : {};
-    const {token} = await (await fetch(BASE + '/api/token', {headers: kh})).json();
-    const s = await (await fetch(BASE + '/api/state', {headers: Object.assign({'X-AIW-Token': token}, kh)})).json();
+    const {token} = await (await fetch(BASE + '/api/token', {headers: kh, credentials: 'include'})).json();
+    const s = await (await fetch(BASE + '/api/state', {headers: Object.assign({'X-AIW-Token': token}, kh), credentials: 'include'})).json();
     const n = s.counts['Needs a look'];
     const unsafe = (s.holding || []).some(h => h.status !== 'released');
     chrome.action.setBadgeText({text: unsafe ? '!' : n ? String(n) : ''});

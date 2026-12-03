@@ -4,13 +4,13 @@ const $ = id => document.getElementById(id);
 const say = t => { $('msg').textContent = t; };
 let key = '', token = '';
 const hdr = () => Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': token}, key ? {'X-Key': key} : {});
-async function getToken() { token = (await (await fetch(BASE + '/api/token', {headers: key ? {'X-Key': key} : {}})).json()).token; }
+async function getToken() { token = (await (await fetch(BASE + '/api/token', {headers: key ? {'X-Key': key} : {}, credentials: 'include'})).json()).token; }
 chrome.storage.local.get('key').then(v => { key = v.key || ''; return getToken(); }).then(load, load);
-const post = (p, b) => fetch(BASE + p, {method: 'POST', headers: hdr(), body: JSON.stringify(b || {})}).then(r => r.json());
+const post = (p, b) => fetch(BASE + p, {method: 'POST', headers: hdr(), body: JSON.stringify(b || {}), credentials: 'include'}).then(r => r.json());
 let state = null;
 async function load() {
   try {
-    state = await (await fetch(BASE + '/api/state', {headers: hdr()})).json();
+    state = await (await fetch(BASE + '/api/state', {headers: hdr(), credentials: 'include'})).json();
   } catch (e) {
     $('verdict').textContent = 'DeezAI is not running. Start it with:  python deezai.py --ui';
     document.querySelectorAll('.grid button').forEach(b => { b.disabled = true; }); return;
