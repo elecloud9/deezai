@@ -58,3 +58,19 @@ def test_cyberai_catalogue_is_complete():
     assert c["tools"] and c["law"]
     for t in c["tools"]:
         assert t["cat"] in c["cats"] and t["lawful"] and (t["url"].startswith("https://") or t["url"].startswith("/"))
+
+
+def test_examples_have_recipes_and_compare_ranks_models():
+    from deezai import analysis
+    for name, ex in analysis.EXAMPLES.items():
+        d = analysis.describe(name)
+        assert d["count"] >= 300 and d["recipe"] == ex["recipe"] and d["sample"] and (d["corr"]["columns"] or name == "ex_domains")
+        assert any("hist" in s for s in d["stats"]) or name == "ex_domains"
+    assert analysis.describe("ex_logins")["count"] == analysis.describe("ex_logins")["count"]          # same every time
+    d = analysis.describe("ex_logins")
+    feats = [c for c in d["columns"] if c != "outcome"]
+    r = analysis.run({"set": "ex_logins", "model": "compare", "target": "outcome", "features": feats})
+    assert r["model"] == "compare" and len(r["board"]) == 4 and r["best"] == r["board"][0]["model"]
+    assert all(0 <= b["score"] <= 1 and b["rare_class"] == "suspicious" for b in r["board"])
+    r = analysis.run({"set": "ex_battery", "model": "compare", "target": "battery_per_hour", "features": ["brightness", "cpu_percent", "gpu_percent", "wifi_mb", "local_ai_model"]})
+    assert r["board"][0]["model"] == "Linear regression" and r["board"][0]["score"] > 0.7

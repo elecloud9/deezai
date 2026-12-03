@@ -55,6 +55,11 @@ def should_notify(finding, now=None, hour=None):
     """Decide (and record) whether this finding gets a notification. Pure apart from the rate-limit state."""
     if finding.get("risk") != "HIGH":
         return False
+    from . import place
+    if place.off("notices"):                    # airplane mode: quiet in class, the finding is still listed
+        with _lock:
+            _last["held"] += 1
+        return False
     with _lock:
         now = time.time() if now is None else now
         if _quiet_now(hour) or now - _last["t"] < MIN_GAP:

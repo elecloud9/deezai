@@ -27,10 +27,87 @@ SETS = {
 LEVEL_NUM = {"INFO": 0, "LOW": 1, "MEDIUM": 2, "HIGH": 3}
 
 
+# ---------------------------------------------------------------- built-in examples
+# Made-up data, generated the same way every time, so anyone can try each method before using their own.
+# Each comes with a recipe (the model and columns that show the idea well) and what to look for.
+EXAMPLES = {
+    "ex_logins": {"name": "Example: sign-ins", "about": "Example (made up): 600 sign-ins with the hour, failed tries before, a new device, distance from usual place and whether it was suspicious. About 1 in 9 is suspicious.",
+                  "recipe": {"model": "tree", "target": "outcome", "depth": 3, "balance": "over"},
+                  "look": "A decision tree learns the questions a security analyst would ask. Look at the recall for 'suspicious': with imbalanced data, accuracy can look great while the rare class is missed. Try balancing on and off."},
+    "ex_urls": {"name": "Example: links", "about": "Example (made up): 600 web links described by length, dots, digits, hyphens, an @, an IP address instead of a name, and whether it was phishing.",
+                "recipe": {"model": "knn", "target": "label", "knn_k": 5},
+                "look": "Nearest neighbours answers like the most similar links it has seen. Compare precision and recall for 'phishing', then switch scaling to None and see how much worse it gets."},
+    "ex_sessions": {"name": "Example: AI program behaviour", "about": "Example (made up): 450 sessions of AI programs: minutes, MB read and written, connections, internet addresses and sensitive files open. Three kinds of behaviour, plus a few odd ones.",
+                    "recipe": {"model": "kmeans", "k": 3},
+                    "look": "k-means should find the three behaviours (chat, coding agent, sync). Check the elbow chart for k, then try 'Find unusual rows' to pull out the few sessions that read many sensitive files and talk to many addresses."},
+    "ex_domains": {"name": "Example: domain names", "about": "Example (made up): 500 domain names, real-looking or made by a botnet's domain generation algorithm (DGA).",
+                   "recipe": {"model": "tree", "target": "label", "text_features": ["domain"], "depth": 4},
+                   "look": "The names are words, so DeezAI first makes number columns from the text (length, vowels, consonant runs, randomness). The tree then shows which of those give a generated name away."},
+    "ex_battery": {"name": "Example: battery drain", "about": "Example (made up): 400 hours of laptop use: brightness, CPU, GPU, Wi-Fi traffic, whether a local AI model was running, and battery used per hour.",
+                   "recipe": {"model": "linear", "target": "battery_per_hour"},
+                   "look": "Linear regression draws the best straight-line rule. 'Which columns matter' shows how much each one pushes battery use up; a local AI model should stand out."},
+}
+
+
+def example(name):
+    rnd = random.Random(sum(map(ord, name)))
+    rows = []
+    if name == "ex_logins":
+        for _ in range(600):
+            bad = rnd.random() < 0.11
+            odd = rnd.random() < 0.15                  # normal people do odd things too: travel, a new phone, a late night
+            hour = rnd.randint(0, 23) if bad and rnd.random() < .6 else rnd.choice([1, 2, 3, 23]) if odd and rnd.random() < .4 else int(min(23, max(6, rnd.gauss(13, 3.5))))
+            rows.append({"hour": hour, "failed_before": min(9, int(abs(rnd.gauss(1.8 if bad else 0.4, 2 if bad else 0.9)))),
+                         "new_device": "yes" if rnd.random() < (0.5 if bad else 0.3 if odd else 0.06) else "no",
+                         "distance_km": round(abs(rnd.gauss(500 if bad else 300 if odd else 6, 600 if bad else 400 if odd else 10)), 1),
+                         "minutes_since_last": round(abs(rnd.gauss(120 if bad else 600, 200 if bad else 450)), 0),
+                         "vpn": "yes" if rnd.random() < (0.4 if bad else 0.18) else "no", "outcome": "suspicious" if bad else "normal"})
+    elif name == "ex_urls":
+        for _ in range(600):
+            bad = rnd.random() < 0.2
+            rows.append({"length": int(abs(rnd.gauss(78 if bad else 38, 22 if bad else 10))) + 12, "dots": max(1, int(rnd.gauss(4.2 if bad else 2.1, 1.2))),
+                         "digits": max(0, int(rnd.gauss(9 if bad else 1.5, 5 if bad else 1.5))), "hyphens": max(0, int(rnd.gauss(2.2 if bad else 0.3, 1.4 if bad else 0.6))),
+                         "has_at": 1 if rnd.random() < (0.18 if bad else 0.01) else 0, "ip_address": 1 if rnd.random() < (0.22 if bad else 0.005) else 0,
+                         "https": 1 if rnd.random() < (0.55 if bad else 0.93) else 0, "label": "phishing" if bad else "legitimate"})
+    elif name == "ex_sessions":
+        kinds = [("chat app", ["ChatGPT desktop", "Claude desktop", "Copilot"], (25, 15), (3, 2), (1, 1), (4, 2), (2, 1), (0.1, .3)),
+                 ("coding agent", ["Cursor agent", "Claude Code", "Aider"], (60, 25), (220, 80), (40, 20), (9, 3), (3, 1.5), (0.6, .7)),
+                 ("sync / indexer", ["Ollama", "Recall indexer", "Copilot+ search"], (180, 60), (900, 250), (300, 90), (2, 1), (1, 1), (0.3, .5))]
+        for i in range(450):
+            k = kinds[i % 3]
+            g = lambda m: max(0, round(rnd.gauss(*m), 1))
+            rows.append({"program": rnd.choice(k[1]), "kind": k[0], "minutes": g(k[2]), "mb_read": g(k[3]), "mb_written": g(k[4]),
+                         "connections": int(g(k[5])), "internet_addresses": int(g(k[6])), "sensitive_files": int(g(k[7]))})
+        for _ in range(9):
+            rows.append({"program": rnd.choice(["UnknownAgent", "ResearchAgent", "helper.exe"]), "kind": "odd", "minutes": round(rnd.uniform(5, 40), 1),
+                         "mb_read": round(rnd.uniform(300, 900), 1), "mb_written": round(rnd.uniform(0, 5), 1), "connections": rnd.randint(30, 80),
+                         "internet_addresses": rnd.randint(25, 60), "sensitive_files": rnd.randint(6, 20)})
+        rnd.shuffle(rows)
+    elif name == "ex_domains":
+        words = ["cloud", "mail", "shop", "news", "bank", "home", "photo", "music", "school", "city", "green", "river", "data", "smart", "travel", "food",
+                 "learn", "play", "sport", "health", "office", "garden", "star", "blue", "tech", "car", "book", "film", "line", "net", "hub", "web"]
+        tlds = [".com", ".co.uk", ".org", ".net", ".io", ".uk"]
+        for _ in range(500):
+            if rnd.random() < 0.35:
+                n = "".join(rnd.choice("abcdefghijklmnopqrstuvwxyz0123456789" if rnd.random() < .5 else "bcdfghjklmnpqrstvwxz") for _ in range(rnd.randint(9, 18)))
+                rows.append({"domain": n + rnd.choice([".com", ".net", ".info", ".ru", ".biz"]), "label": "generated (DGA)"})
+            else:
+                rows.append({"domain": rnd.choice(words) + rnd.choice(["", "-", ""]) + rnd.choice(words) + rnd.choice(tlds), "label": "real"})
+    elif name == "ex_battery":
+        for _ in range(400):
+            b, c, g, w = rnd.randint(10, 100), round(rnd.uniform(3, 95), 1), round(rnd.uniform(0, 90), 1), round(abs(rnd.gauss(300, 250)), 0)
+            ai = rnd.random() < 0.3
+            drain = 4 + 0.06 * b + 0.12 * c + 0.09 * g + 0.004 * w + (9 if ai else 0) + rnd.gauss(0, 2.5)
+            rows.append({"brightness": b, "cpu_percent": c, "gpu_percent": g, "wifi_mb": w, "local_ai_model": "yes" if ai else "no", "battery_per_hour": round(max(2, drain), 1)})
+    return rows
+
+
 # ---------------------------------------------------------------- data sets
 def dataset(name, csv_text=None):
-    rows, about = [], SETS.get(name, "")
-    if name == "ai_activity":
+    rows, about = [], SETS.get(name, "") or EXAMPLES.get(name, {}).get("about", "")
+    if name in EXAMPLES:
+        rows = example(name)
+    elif name == "ai_activity":
         from . import datawatch
         for r in datawatch.load():
             x = {k: r[k] for k in ("time", "hour", "program", "kind", "processes", "cpu", "mem_mb", "read_kb", "write_kb",
@@ -668,6 +745,8 @@ def run(cfg, csv_text=None):
     made = add_text_features(ds, cfg.get("text_features") or [])
     features = list(cfg.get("features") or []) + made
     model = cfg.get("model", "kmeans")
+    if model == "compare":
+        return compare(cfg, ds, features, t0)
     target = cfg.get("target") if model in ("linear", "tree", "knn") else None
     if model in ("linear", "tree", "knn") and not target:
         raise ValueError("Pick the column to predict")
@@ -704,6 +783,38 @@ def run(cfg, csv_text=None):
     return r
 
 
+def compare(cfg, ds, features, t0):
+    """Run every model that can predict the chosen column on the same split, and rank them."""
+    target = cfg.get("target")
+    if not target:
+        raise ValueError("Pick the column to predict")
+    seed = int(cfg.get("seed") or 7)
+    test = min(0.5, max(0.1, float(cfg.get("test") or 0.25)))
+    X, y, names, notes, info = prepare(ds, features, target, cfg.get("missing", "drop"), cfg.get("scale", "standard"), bool(cfg.get("outliers")), seed)
+    classify = ds["types"].get(target) != "number"
+    board = []
+    plan = [("Decision tree (depth 3)", lambda: run_tree(X, y, names, 3, 5, test, seed, info, cfg.get("balance"))),
+            ("Decision tree (depth 5)", lambda: run_tree(X, y, names, 5, 5, test, seed, info, cfg.get("balance"))),
+            ("Nearest neighbours (k 5)", lambda: run_knn(X, y, names, 5, test, seed, cfg.get("balance"))),
+            ("Nearest neighbours (k 15)", lambda: run_knn(X, y, names, 15, test, seed, cfg.get("balance")))]
+    if not classify:
+        plan.insert(0, ("Linear regression", lambda: run_linear(X, y, names, test, seed, info)))
+    for label, fn in plan:
+        t = time.time()
+        r = fn()
+        if classify:
+            rare = min(r["per_class"], key=lambda c: c["support"]) if r.get("per_class") else None
+            board.append({"model": label, "score": r["accuracy"], "cv": r.get("cv_mean"), "rare_class": rare and rare["class"],
+                          "rare_recall": rare and rare["recall"], "rare_f1": rare and rare["f1"], "seconds": round(time.time() - t, 2), "baseline": r.get("baseline")})
+        else:
+            board.append({"model": label, "score": r["test"]["r2"], "cv": r.get("cv_mean"), "mae": r["test"]["mae"], "seconds": round(time.time() - t, 2)})
+    key = (lambda b: (b["rare_f1"] or 0, b["score"])) if classify else (lambda b: b["score"])
+    board.sort(key=key, reverse=True)
+    return {"model": "compare", "task": "classify" if classify else "regress", "board": board, "best": board[0]["model"] if board else None,
+            "baseline": board[0].get("baseline") if classify and board else None, "rows_used": len(X), "columns_used": names, "notes": notes,
+            "seconds": round(time.time() - t0, 2)}
+
+
 def describe(name, csv_text=None):
     """Columns, types, first rows and simple statistics, for the preview step."""
     ds = dataset(name, csv_text)
@@ -725,5 +836,37 @@ def describe(name, csv_text=None):
                     lv[str(v)] = lv.get(str(v), 0) + 1
             s.update({"levels": len(lv), "top": sorted(lv.items(), key=lambda kv: -kv[1])[:3]})
         stats.append(s)
-    return {"name": name, "about": ds["about"], "columns": ds["columns"], "types": ds["types"], "count": len(ds["rows"]),
-            "head": ds["rows"][:15], "stats": stats}
+    # histograms, correlations and a sample for the explorer: enough to look before modelling
+    num = [i for i, c in enumerate(ds["columns"]) if ds["types"][c] == "number"][:14]
+    for s in stats:
+        i = ds["columns"].index(s["column"])
+        if i in num and s.get("max") is not None:
+            lo, hi = s["min"], s["max"]
+            w = (hi - lo) / 14 or 1
+            h = [0] * 14
+            for r in ds["rows"]:
+                v = _num(r[i])
+                if v is not None:
+                    h[min(13, int((v - lo) / w))] += 1
+            s["hist"] = h
+    corr = []
+    cols = [[_num(r[i]) for r in ds["rows"]] for i in num]
+    for a in range(len(num)):
+        row = []
+        for b in range(len(num)):
+            pairs = [(x, y) for x, y in zip(cols[a], cols[b]) if x is not None and y is not None]
+            if len(pairs) < 3:
+                row.append(None)
+                continue
+            mx, my = sum(p[0] for p in pairs) / len(pairs), sum(p[1] for p in pairs) / len(pairs)
+            sx = math.sqrt(sum((p[0] - mx) ** 2 for p in pairs))
+            sy = math.sqrt(sum((p[1] - my) ** 2 for p in pairs))
+            row.append(round(sum((p[0] - mx) * (p[1] - my) for p in pairs) / (sx * sy), 3) if sx and sy else None)
+        corr.append(row)
+    step = max(1, len(ds["rows"]) // 600)
+    sample = [[r[i] for i in range(len(ds["columns"]))] for r in ds["rows"][::step][:600]]
+    out = {"name": name, "about": ds["about"], "columns": ds["columns"], "types": ds["types"], "count": len(ds["rows"]),
+           "head": ds["rows"][:15], "stats": stats, "corr": {"columns": [ds["columns"][i] for i in num], "matrix": corr}, "sample": sample}
+    if name in EXAMPLES:
+        out.update({"recipe": EXAMPLES[name]["recipe"], "look": EXAMPLES[name]["look"]})
+    return out

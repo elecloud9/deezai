@@ -47,6 +47,14 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .np .pb{display:grid;grid-template-columns:130px 1fr 30px;gap:6px;align-items:center;font-size:12.5px;margin-top:4px}.np .pb i{display:block;height:8px;border-radius:4px;background:var(--teal)}
 .xdlg{max-width:none;width:min(640px,94vw);max-height:88vh;padding:0;overflow:auto;border:1px solid var(--line);border-radius:16px}.xdlg.wide{width:min(980px,96vw)}
 .xdlg .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:inherit;border-bottom:1px solid var(--line);z-index:2}.xdlg .db{padding:8px 18px 18px}
+.approf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:10px 0}
+.approf button{text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px;background:transparent;color:var(--ink);cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:3px}
+.approf button[aria-checked=true]{border:2px solid #5E7FA8;padding:9px;background:color-mix(in srgb,#5E7FA8 14%,transparent)}.approf b{font-size:14px}.approf span{font-size:12px;color:var(--ink2);line-height:1.35}
+.apsw{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}.apsw label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;cursor:pointer}
+.apsw label:has(input:checked){border-color:#5E7FA8;background:color-mix(in srgb,#5E7FA8 10%,transparent)}.apsw small{display:block;color:var(--quiet);font-size:12px}
+.apbig{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#1E2A3A,#2B3A50);color:#E8EDF2;margin-top:10px}
+.apbig .btn{background:#E8EDF2;color:#1E2A3A;border-color:#E8EDF2;font-weight:700}.apbig.on{background:linear-gradient(135deg,#0E3B66,#1B5E9E)}
+.placebox .pb.air{color:#fff;background:linear-gradient(135deg,#0E3B66,#1B5E9E);border:1px solid #6FA3DA}
 .xdlg fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin:10px 0 0;min-width:0}.xdlg legend{font-weight:700;font-size:14px;padding:0 4px}
 .rpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 14px}
 .ck{display:flex;align-items:flex-start;gap:8px;padding:6px 0;font-size:14px;cursor:pointer}.ck input{width:18px;height:18px;margin-top:1px;accent-color:var(--teal);flex:none}
@@ -89,6 +97,7 @@ main{padding-bottom:140px!important}
 .unsafe b{font-size:17px}.unsafe p{margin:4px 0 0;font-size:14px;line-height:1.5;color:#FBE3E0}
 .unsafe a{color:#fff;font-weight:600}
 .held{border:1px solid #F0C9C4;background:#FFF8F7;border-radius:14px;padding:14px 16px;margin-top:10px}
+.held.bt{background:#fff;border-color:var(--line)}[data-theme=dark] .held.bt{background:#1A272A;border-color:var(--line)}[data-theme=dark] .held.bt .breply{background:#0F1719;color:var(--ink);border-color:var(--line)}
 .held.frozen{border-color:#B9D3E8;background:#F3F8FC}.held.released{opacity:.6;background:#fff;border-color:var(--line)}
 .btn.frz{background:#E6F2FB;border-color:#7DB4DE;color:#0B4F80;font-weight:700;display:inline-flex;align-items:center;gap:6px}
 .btn.frz:hover{background:#D3E8F8;border-color:#3D8FCB}.btn.frz svg{width:16px;height:16px;transition:transform .5s ease}.btn.frz:hover svg{transform:rotate(60deg)}
@@ -229,6 +238,7 @@ nav .pagelink{--c:#006AA7;position:relative;display:block;margin:3px 0;padding:8
   -webkit-mask:linear-gradient(#000 0 0) left/calc(100% - 9px) 100% no-repeat,radial-gradient(circle 7px at 0 50%,#000 97%,transparent) right/9px 13px repeat-y;
           mask:linear-gradient(#000 0 0) left/calc(100% - 9px) 100% no-repeat,radial-gradient(circle 7px at 0 50%,#000 97%,transparent) right/9px 13px repeat-y;
   transition:background .2s,transform .2s}
+nav .pagelink.datalink{--c:#8A4471;font-weight:700}nav .pagelink.datalink small{display:block;font-weight:500;font-size:11.5px;color:var(--quiet)}
 nav .pagelink:hover,nav .pagelink:focus-visible{background:color-mix(in srgb,var(--c) 30%,transparent);transform:translateX(3px)}
 nav .pagelink::after{content:'';position:absolute;inset:0;background:var(--blue-speckle);pointer-events:none;opacity:.7}
 [data-theme=dark] nav .pagelink{color:var(--ink);background:color-mix(in srgb,var(--c) 24%,transparent)}
@@ -333,7 +343,7 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
     <a href="#tracker">AI tracker</a><a href="#household">Household</a><a href="#aicontent">AI-made content</a><a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a><a href="#brain">Helper's brain</a><a href="#cookies">Cookies</a><a href="#permlog">Permissions log</a>
     </div>
     <div class="navpager" id="navpager" hidden role="group" aria-label="Menu pages"></div>
-    <a href="/lab" class="pagelink ai-link" style="margin-top:12px">Data lab: what AI takes ↗</a>
+    <a href="/lab" class="pagelink ai-link datalink" style="margin-top:12px">Data lab ↗<small>Analyse data · what AI programs take</small></a>
     <a href="/stats" class="pagelink">Computer statistics ↗</a>
     <a href="/crypto" class="pagelink">Cryptography &amp; quantum ↗</a>
     <a href="/code" class="pagelink">Code editors &amp; agent managers ↗</a>
@@ -618,6 +628,7 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
 </div>
 <div class="row" style="justify-content:space-between;gap:8px;margin-top:12px"><span class="sub" id="rpCount" aria-live="polite"></span><div class="row" style="gap:8px"><button class="btn s" id="rpReset">Reset</button><button class="btn p" id="rpGo">Download</button></div></div>
 </div></dialog>
+<dialog id="apDlg" class="xdlg wide" aria-labelledby="apT"><div class="dh"><div><b id="apT" style="font-size:17px">✈ Airplane mode</b><div class="sub">For school, university, work or exam networks. Pick a profile or set your own switches; ticked features are switched off while it is on.</div></div><button class="btn s" id="apClose">Close</button></div><div class="db" id="apBody"></div></dialog>
 <dialog id="lvDlg" aria-labelledby="lvTitle"><div class="dh"><div><b id="lvTitle" style="font-size:17px"></b><div class="sub" id="lvSub" style="margin-top:2px"></div></div><button class="btn s" id="lvClose">Close</button></div><div class="db" id="lvBody"></div></dialog>
 <dialog id="pickDlg"><h2>Customise tile</h2>
   <label for="pickFn" style="font-size:14px">Function on this tile</label><br><select id="pickFn" style="margin:8px 0 12px;height:40px;min-width:260px"></select><br>
@@ -766,7 +777,7 @@ function render(s) {
     const inp = el('input', {type: 'text', class: 'breply', placeholder: 'Reply to this agent', 'aria-label': 'Reply to this agent', maxlength: '1000'});
     f.append(inp, el('button', {class: 'btn s p'}, 'Send'));
     f.addEventListener('submit', e => { e.preventDefault(); if (!inp.value.trim()) return; post('/api/board-reply', {token: t.token, text: inp.value}).then(() => { inp.value = ''; inp.blur(); load(); }); });
-    return el('div', {class: 'held', style: 'background:#fff;border-color:var(--line)'},
+    return el('div', {class: 'held bt'},
       el('div', {class: 'row', style: 'justify-content:space-between'}, el('b', {}, t.agent ? `"${t.agent}"` : 'Unnamed agent'), el('span', {class: 'sub'}, `${t.ip || ''} · since ${t.started.slice(11, 16)}`)),
       ...t.messages.slice(-8).map(mm => el('div', {style: 'margin-top:8px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word' + (mm.from === 'person' ? ';color:var(--teal-d)' : mm.from === 'system' ? ';color:var(--quiet);font-size:12.5px' : '')},
         el('b', {}, mm.from === 'person' ? 'You: ' : mm.from === 'agent' ? 'Agent (untrusted): ' : ''), mm.text)), f);
@@ -1227,6 +1238,7 @@ const QA = {
   holdall:{label: 'Hold back all new agents', key: 'H', run: () => post('/api/hold-all').then(r => `Held back ${r.count} agent${r.count === 1 ? '' : 's'}. You will be alerted when any of them wakes.`)},
   notice: {label: 'Agent notice on/off', key: 'N', run: () => { const on = !$('notice').checked; return post('/api/notice', {on}).then(() => `Agent notice is now ${on ? 'on' : 'off'}.`); }},
   theme:  {label: 'Dark / light mode', key: 'L', run: () => { document.getElementById('theme').click(); return Promise.resolve(''); }},
+  airplane:{label: 'Airplane mode on/off', key: 'A', run: () => post('/api/airplane', {on: !(AP && AP.on)}).then(r => r.ok === false ? r.message : `Airplane mode is now ${r.airplane.on ? 'on (' + r.airplane.profiles[r.airplane.profile].name + ')' : 'off'}.`)},
   holding:{label: 'Go to holding area', key: 'G', run: () => { location.hash = '#holding'; return Promise.resolve(''); }},
 };
 let mainAction = 'spot';
@@ -1417,7 +1429,8 @@ const FN = {
   theme: {t: 'Dark / light', run: () => runQA('theme')}, online: {t: 'Online lookups on/off', run: () => { $('online').click(); toast('Online lookups ' + ($('online').checked ? 'on' : 'off') + '.'); }},
   scannet: {t: 'Scan my network', run: () => $('scanNet').click()}, bt: {t: 'Listen for Bluetooth', run: () => $('scanBt').click()},
   serial: {t: 'USB / serial', panel: 'nearby', then: () => $('scanSer').click()}, whoiswho: {t: "Update who's who", run: () => $('wwbtn').click()},
-  security: {t: 'Security lab', go: '/security'}, stats: {t: 'Statistics', go: '/stats'}, crypto: {t: 'Cryptography', go: '/crypto'}, code: {t: 'Code editors', go: '/code'}, notes: {t: 'Notepad', go: '/notes'}, paste: {t: 'Safe paste', go: '/notes#paste'}, router: {t: 'Router & ISP', go: '/router'}, vault: {t: 'Vault', go: '/security'}, cve: {t: 'CVE watch', go: '/security'},
+  datalab: {t: 'Data lab', go: '/lab'}, outputs: {t: 'Outputs', run: () => window.DZ && DZ.openOutputs()}, snap: {t: 'Screenshot', run: () => window.DZ && DZ.snap()}, airplane: {t: 'Airplane mode', run: () => openAirplane()},
+  security: {t: 'Security lab', go: '/security'}, stats: {t: 'Computer statistics', go: '/stats'}, crypto: {t: 'Cryptography', go: '/crypto'}, code: {t: 'Code editors', go: '/code'}, notes: {t: 'Notepad', go: '/notes'}, paste: {t: 'Safe paste', go: '/notes#paste'}, router: {t: 'Router & ISP', go: '/router'}, vault: {t: 'Vault', go: '/security'}, cve: {t: 'CVE watch', go: '/security'},
   mini: {t: 'Mini window', go: '/mini', win: true}, classic: {t: 'Classic view', run: () => setView('classic')}, empty: {t: '(empty)'}};
 const DEFAULT_CUBE = {
   outer: {names: ['Today', 'Agents', 'Network', 'Reports', 'Learn', 'Settings'], tiles: [
@@ -1621,7 +1634,8 @@ const PAGES_IDX = [
   ['Alert prioritisation and logs', '/secmine#alerts', 'Rank findings, bursts per hour'], ['Vulnerability prioritisation', '/secmine#vulns', 'CVEs in order'],
   ['Ideas to build', '/secmine#ideas', 'Applications and more functions'], ['CTF corner', '/ctf#start', 'Capture the flag basics'], ['People and scams', '/ctf#people', 'Social engineering and human error'],
   ['Decoders and hashes', '/ctf#tools', 'CTF toolbox'], ['File inspector', '/ctf#file', 'What is inside a file'], ['Sandbox', '/ctf#sbx', 'Run challenge files locked down'],
-  ['Kali Linux and VMs', '/ctf#kali', 'Install Kali, Vagrant explained'], ['Data lab', '/lab', 'Clusters, regression, trees, kNN, anomalies'], ['What AI programs take', '/lab', 'Disk, connections and folder kinds per AI program'],
+  ['Airplane mode', '/#airplane', 'School, university, work and exam rules: choose what is switched off'], ['Outputs', '/outputs', 'Everything you ran: spot checks, analyses, checks, screenshots'],
+  ['Kali Linux and VMs', '/ctf#kali', 'Install Kali, Vagrant explained'], ['Data lab', '/lab', 'Analyse data: examples, clusters, regression, trees, kNN, unusual rows, compare models'], ['Data lab: what AI programs take', '/lab#whattake', 'Disk, connections and folder kinds per AI program'],
   ['Computer statistics', '/stats', 'CPU, GPU, memory, temperatures, BIOS, buffer overflow'], ['Server watch and cloud status', '/stats', 'Your servers, AWS, Azure'],
   ['Cryptography and quantum', '/crypto', 'Post-quantum readiness, timeline'], ['Code editors', '/code', 'VS Code, learning with the agent'], ['Notepad and safe paste', '/notes', 'Notes, cover personal data'],
   ['Router, internet provider and VPN', '/router', 'Router check, UniFi, VPN and DNS'], ['VPN and DNS check', '/router', 'Is a VPN on, DNS leaks']];
@@ -1685,14 +1699,52 @@ document.querySelectorAll('#navlinks a').forEach((a, i) => a.style.setProperty('
 // ---- helper's brain ----
 let BR = null, BR_PICK = null;
 async function loadBrain() { BR = await (await fetch('/api/brain' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json(); BR_PICK = BR_PICK || BR.provider; brainRender(); backupRender(); }
-function placeRender(pl) { const b = $('placeBox'); if (!pl || !pl.place) { b.hidden = true; return; } b.hidden = false;
+function placeRender(pl) { const b = $('placeBox'); if (!pl) { b.hidden = true; return; } b.hidden = false;
+  if (!pl.place) { AP = pl.airplane || AP; const ap = pl.airplane, kids = [];
+    if (ap && ap.active) kids.push(el('span', {class: 'pb air'}, '✈ Airplane mode · ' + ap.profiles[ap.active_profile].name));
+    kids.push(el('button', {class: 'btn s', id: 'apOpen', onclick: openAirplane}, ap && ap.on ? '✈ Airplane mode settings' : '✈ Airplane mode…')); b.replaceChildren(...kids); return; }
   const home = pl.place === 'home';
   const kids = [el('span', {class: 'pb ' + (home ? 'home' : 'away'), title: home ? 'Your home network: all features available, each still asks first.' : 'Away mode: ' + pl.blocked.join(', ') + ' are off. Tripwires answer only on this computer and stay silent.'},
     home ? '⌂ At home' : '✈ Away mode'), el('span', {class: 'sub'}, home ? 'Network features available.' : 'Scans, router, Bluetooth and household features are off on this network.')];
   if (!home) kids.push(el('button', {class: 'btn s', onclick: async e => { const t = e.target;
     if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Yes, this is my home network'; return; }
     const r = await post('/api/place-home', {}); toast(r.ok ? `Remembered “${r.label}” as home. Restart DeezAI so the tripwires watch your network again.` : r.message); load(); }}, 'This is my home network…'));
+  const ap = pl.airplane; AP = ap || AP;
+  if (ap && ap.active && ap.active !== 'away') kids.unshift(el('span', {class: 'pb air', title: 'Off now: ' + ap.off.map(g => ap.groups[g].name).join(', ')}, '✈ Airplane mode · ' + ap.profiles[ap.active_profile].name));
+  kids.push(el('button', {class: 'btn s', id: 'apOpen', onclick: openAirplane}, ap && ap.on ? '✈ Airplane mode settings' : '✈ Airplane mode…'));
   b.replaceChildren(...kids); }
+// ---- airplane mode: customisable rules for school, work, exam and public networks ----
+let AP = null, AP_PICK = null, AP_CUSTOM = null;
+function openAirplane() { if (!AP) return; AP_PICK = AP.profile; AP_CUSTOM = new Set(AP.profile === 'custom' ? AP.custom : AP.profiles[AP.profile].off); apRender(); $('apDlg').showModal(); }
+$('apClose').onclick = () => $('apDlg').close();
+function apHash() { if (location.hash === '#airplane') { const t = setInterval(() => { if (AP) { clearInterval(t); openAirplane(); history.replaceState(null, '', location.pathname + location.search); } }, 200); } }
+addEventListener('hashchange', apHash); apHash();
+async function apSave(extra) {
+  const body = Object.assign({profile: AP_PICK}, AP_PICK === 'custom' ? {custom: [...AP_CUSTOM]} : {}, extra || {});
+  const r = await post('/api/airplane', body); if (r.ok === false) { toast(r.message); return; }
+  AP = r.airplane; AP_PICK = AP.profile; AP_CUSTOM = new Set(AP.off.length && AP.active === 'airplane' ? AP.off : (AP.profile === 'custom' ? AP.custom : AP.profiles[AP.profile].off)); apRender(); load(); }
+function apRender() { const P = AP.profiles, G = AP.groups, on = AP.on;
+  const shown = AP_PICK === 'custom' ? AP_CUSTOM : new Set(P[AP_PICK].off);
+  $('apBody').replaceChildren(
+    el('div', {class: 'apbig' + (on ? ' on' : '')}, el('div', {style: 'flex:1 1 280px'}, el('b', {style: 'font-size:16px'}, on ? '✈ Airplane mode is ON' : 'Airplane mode is off'),
+        el('div', {style: 'font-size:13px;opacity:.85'}, on ? `${P[AP.profile].name}: ${AP.off.length} feature group${AP.off.length === 1 ? '' : 's'} switched off.` : AP.active === 'network' ? `This network is linked to ${P[AP.active_profile].name}, so those rules apply now.` : AP.active === 'away' ? 'Away from home: the usual away rules apply.' : 'Everything works as normal; each feature still asks first.')),
+      el('button', {class: 'btn', onclick: () => apSave({on: !on})}, on ? 'Turn airplane mode off' : 'Turn airplane mode on')),
+    el('h3', {style: 'margin:16px 0 0;font-size:15px'}, 'Profile'),
+    el('div', {class: 'approf', role: 'radiogroup', 'aria-label': 'Airplane mode profile'}, ...Object.entries(P).map(([id, p]) => el('button', {role: 'radio', 'aria-checked': String(id === AP_PICK),
+      onclick: () => { AP_PICK = id; if (id !== 'custom') AP_CUSTOM = new Set(p.off); apRender(); }}, el('b', {}, p.name), el('span', {}, p.about)))),
+    el('h3', {style: 'margin:12px 0 6px;font-size:15px'}, 'Switched off in this profile'),
+    el('p', {class: 'sub', style: 'margin:0 0 8px'}, AP_PICK === 'custom' ? 'Tick each feature you want off.' : 'Changing a tick turns this into “My own switches”.'),
+    el('div', {class: 'apsw'}, ...Object.entries(G).map(([g, x]) => el('label', {}, el('input', {type: 'checkbox', ...(shown.has(g) ? {checked: ''} : {}),
+      onchange: e => { if (AP_PICK !== 'custom') { AP_CUSTOM = new Set(shown); AP_PICK = 'custom'; } e.target.checked ? AP_CUSTOM.add(g) : AP_CUSTOM.delete(g); apRender(); }}),
+      el('span', {}, el('b', {}, x.name), el('small', {}, x.about))))),
+    el('div', {class: 'row', style: 'margin-top:14px;gap:8px;flex-wrap:wrap'}, el('button', {class: 'btn p', onclick: () => apSave({on: true}).then(() => toast('Airplane mode on: ' + AP.profiles[AP.profile].name + '.'))}, 'Save and turn on'),
+      el('button', {class: 'btn', onclick: () => apSave().then(() => toast('Airplane mode settings saved.'))}, 'Save only')),
+    el('h3', {style: 'margin:18px 0 4px;font-size:15px'}, 'Switch on by itself on a network'),
+    el('p', {class: 'sub', style: 'margin:0 0 8px'}, 'Link the network you are on now (for example eduroam) to a profile. Away from home on that network, its rules apply without you pressing anything. Only the Wi-Fi name and router hardware address are kept, on this computer.'),
+    el('div', {class: 'row', style: 'gap:8px;flex-wrap:wrap'}, ...Object.entries(P).filter(([id]) => id !== 'custom').map(([id, p]) => el('button', {class: 'btn s', onclick: () => apSave({link_network: id}).then(() => toast('This network now uses ' + p.name + ' when you are away from home.'))}, 'This network → ' + p.name)),
+      el('button', {class: 'btn s', onclick: () => apSave({link_network: ''})}, 'Unlink this network')),
+    AP.networks.length ? el('ul', {class: 'sub', style: 'margin:8px 0 0'}, ...AP.networks.map(n => el('li', {}, `${n.label} → ${P[n.profile] ? P[n.profile].name : n.profile}`))) : el('p', {class: 'sub', style: 'margin:8px 0 0'}, 'No networks linked yet.'));
+}
 function brainRender() { const P = BR.providers;
   $('brNow').textContent = 'Now: ' + P[BR.provider].name + (BR.model && BR.provider !== 'builtin' ? ' · ' + BR.model : '');
   $('brList').replaceChildren(...Object.entries(P).map(([id, p]) => el('button', {class: 'brcard', role: 'radio', 'aria-checked': String(id === BR_PICK), onclick: () => { BR_PICK = id; brainRender(); }},

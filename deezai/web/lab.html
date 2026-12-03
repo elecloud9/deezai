@@ -53,6 +53,13 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .note{border-left:4px solid var(--teal);background:var(--teal-t);padding:8px 12px;border-radius:6px;font-size:13.5px;margin:6px 0}
 .err{border-left:4px solid var(--red);background:var(--red-t);padding:8px 12px;border-radius:6px}
 .bar{height:10px;border-radius:5px;background:var(--teal)}
+.recipe{border:1px solid color-mix(in srgb,#A05C86 55%,transparent);background:color-mix(in srgb,#A05C86 9%,transparent);border-radius:12px;padding:10px 14px;margin:8px 0 12px;font-size:14px}
+.recipe b{color:#8A4471}[data-theme=dark] .recipe b{color:#D4B0C8}
+.spark{display:flex;align-items:flex-end;gap:1px;height:26px;min-width:84px}.spark i{flex:1;background:var(--teal);opacity:.75;border-radius:1px 1px 0 0;min-height:1px}
+.corr td{width:34px;height:30px;text-align:center;font-size:11px;padding:0;border:1px solid var(--panel)}.corr th{font-size:11px;padding:2px 4px;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.corr th.v{writing-mode:vertical-rl;transform:rotate(180deg);height:100px;vertical-align:bottom}
+.means{border-left:4px solid #8A4471;background:color-mix(in srgb,#A05C86 9%,transparent);padding:10px 14px;border-radius:6px;font-size:14.5px;line-height:1.55;margin:10px 0}
+.means b{display:block;margin-bottom:4px}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink2);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 /* the one Dashboard button, the same on every page */
@@ -68,23 +75,19 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 <body>
 <div class="wrap">
 <header>
-  <div><div class="sub">Tools</div><h1>Data lab</h1></div>
-  <div class="row"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn keepk" href="/stats">Statistics</a></div>
+  <div><div class="sub">DeezAI · Data lab</div><h1>Data lab</h1></div>
+  <div class="row"><a class="btn keepk" href="/security">Security lab</a><a class="btn keepk" href="/secmine">Security analytics</a><a class="btn" href="#whattake">What AI programs take</a><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a></div>
 </header>
 
-<section class="card ai" aria-labelledby="h-take">
-  <div class="row" style="justify-content:space-between"><h2 id="h-take" style="margin:0">What AI programs take<span class="aichip">AI</span></h2>
-    <div class="row"><label class="sub" for="tkDays">Over</label><select id="tkDays"><option value="1">the last 24 hours</option><option value="7">the last 7 days</option></select><button class="btn" id="tkRefresh">Refresh</button></div></div>
-  <p class="lead" style="margin-top:8px">DeezAI looks at each AI program every 30 seconds: how much it reads and writes, how many addresses it talks to, and which <b>kinds</b> of folder its open files are in. File names and contents are never recorded. Kinds marked amber are sensitive (keys, browser logins, passwords, messages).</p>
-  <div id="take"><p class="sub">Looking…</p></div>
-</section>
-
-<section class="card" aria-labelledby="h-lab">
-  <h2 id="h-lab">Analyse your own data</h2>
-  <p class="lead">Put DeezAI's records, or a CSV of your own, through simple models: clusters, linear regression and decision trees, with the preparation and testing steps shown. It all runs on this computer. Nothing is collected from anyone else, nothing is sent anywhere, and a pasted CSV is used for one run and not kept.</p>
+<section class="card" id="analyse" aria-labelledby="h-lab" data-dz-nofold>
+  <h2 id="h-lab">Analyse data</h2>
+  <p class="lead">Start with an example to see how each method works, then put DeezAI's own records or a CSV of yours through the same steps: look first, choose a model, prepare, test, and read what it means. Clusters, regression, decision trees, nearest neighbours, unusual rows, and a comparison of models. It all runs on this computer. Nothing is collected from anyone else, nothing is sent anywhere, and a pasted CSV is used for one run and not kept.</p>
 
   <div class="step"><h3><span class="num">1</span>Choose the data</h3>
-    <div class="steps" id="sets" role="group" aria-label="Data set"></div>
+    <p class="sub" style="margin:0 0 6px"><b>Try an example</b> · made-up data with a ready recipe, safe to play with</p>
+    <div class="steps" id="exsets" role="group" aria-label="Example data sets"></div>
+    <p class="sub" style="margin:14px 0 6px"><b>Your own data</b> · DeezAI's records on this computer, or a CSV you paste</p>
+    <div class="steps" id="sets" role="group" aria-label="Your data sets"></div>
     <div id="csvBox" hidden style="margin-top:10px">
       <div class="row"><label class="btn" for="csvFile" style="cursor:pointer">Choose a CSV file</label><input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" hidden><span class="sub">or paste it below (first row = column names, 5 MB at most). The file is read in this page.</span></div>
       <label for="csvText" class="sub" style="display:block;margin-top:8px">CSV</label><textarea id="csvText" placeholder="hours,coffee,mood&#10;7,2,good&#10;5,4,tired"></textarea>
@@ -94,7 +97,14 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 
   <div class="step" id="s2" hidden><h3><span class="num">2</span>Look at it first</h3>
     <p class="sub" id="dsAbout"></p>
+    <div class="recipe" id="recipe" hidden></div>
     <div class="scroll"><table id="dsStats"></table></div>
+    <div class="charts" style="margin-top:12px" id="explore">
+      <div class="chart"><b>Explore two columns</b><div class="sub">Each dot is a row. Pick any two number columns, and a words column to colour by.</div>
+        <div class="row" style="margin:8px 0;gap:6px"><label class="sub" for="exX">Across</label><select id="exX"></select><label class="sub" for="exY">Up</label><select id="exY"></select><label class="sub" for="exC">Colour</label><select id="exC"></select></div>
+        <div id="exPlot"></div><div class="legend" id="exLeg"></div></div>
+      <div class="chart"><b>How columns move together (correlation)</b><div class="sub">Teal: rise together. Amber: one rises as the other falls. Pale: no straight-line link. Correlation is not cause.</div><div id="corr" style="overflow:auto"></div></div>
+    </div>
     <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">First 15 rows</summary><div class="scroll" style="margin-top:6px"><table id="dsHead"></table></div></details>
   </div>
 
@@ -105,6 +115,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
       <button class="set" data-m="tree" aria-pressed="false" style="flex:1 1 220px"><b>Decision tree</b><span>Learns simple yes/no questions that lead to an answer (a category or a number).</span></button>
       <button class="set" data-m="knn" aria-pressed="false" style="flex:1 1 220px"><b>Nearest neighbours (kNN)</b><span>Answers like the k most similar rows it has seen.</span></button>
       <button class="set" data-m="outliers" aria-pressed="false" style="flex:1 1 220px"><b>Find unusual rows (anomaly detection)</b><span>Learns what normal looks like and lists the rows least like it.</span></button>
+      <button class="set" data-m="compare" aria-pressed="false" style="flex:1 1 220px"><b>Compare models</b><span>Runs the predicting models on the same split and ranks them, so you can pick the right one.</span></button>
     </div>
     <div class="row" style="margin-top:12px" id="targetRow" hidden><label for="target"><b>Column to predict</b></label><select id="target"></select><span class="sub" id="targetHint"></span></div>
     <p class="sub" style="margin:12px 0 6px"><b>Columns to learn from</b> · <a href="#" id="allCols">all</a> · <a href="#" id="noCols">none</a></p>
@@ -136,6 +147,14 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 
   <div id="out" aria-live="polite"></div>
 </section>
+
+<section class="card ai" id="whattake" aria-labelledby="h-take">
+  <div class="row" style="justify-content:space-between"><h2 id="h-take" style="margin:0">What AI programs take<span class="aichip">AI</span></h2>
+    <div class="row"><label class="sub" for="tkDays">Over</label><select id="tkDays"><option value="1">the last 24 hours</option><option value="7">the last 7 days</option></select><button class="btn" id="tkRefresh">Refresh</button></div></div>
+  <p class="lead" style="margin-top:8px">DeezAI looks at each AI program every 30 seconds: how much it reads and writes, how many addresses it talks to, and which <b>kinds</b> of folder its open files are in. File names and contents are never recorded. Kinds marked amber are sensitive (keys, browser logins, passwords, messages).</p>
+  <div id="take"><p class="sub">Looking…</p></div>
+</section>
+
 </div>
 
 <script>
@@ -166,33 +185,71 @@ async function take() {
       el('td', {class: 'n'}, p.read_mb + ' MB'), el('td', {class: 'n'}, p.write_mb + ' MB'), el('td', {class: 'n'}, p.max_connections), el('td', {class: 'n'}, p.max_internet_addresses),
       el('td', {}, ...(Object.keys(p.folders).length ? Object.entries(p.folders).sort((a, b) => (b[0] in p.sensitive) - (a[0] in p.sensitive) || b[1] - a[1])
         .map(([k, v]) => el('span', {class: 'chip' + (k in p.sensitive ? ' s' : ''), title: `${v} file(s) open at once, at most`}, `${k} · ${v}`)) : [el('span', {class: 'sub'}, 'none seen')])))))),
-    el('p', {class: 'sub'}, r.note + ' To look closer, choose "What AI programs took" in the Data lab below.'));
+    el('p', {class: 'sub'}, r.note + ' To look closer, choose "What AI programs took" under Analyse data above.'));
 }
 $('tkDays').onchange = take; $('tkRefresh').onclick = take;
 
 /* ---------- lab ---------- */
 let SET = null, DS = null, MODEL = 'kmeans';
 const SET_NAMES = {ai_activity: 'What AI programs took', computer: 'Computer statistics', findings: 'Findings', usage: 'AI usage meter', csv: 'Your own CSV'};
-get('/api/datalab/sets').then(sets => $('sets').replaceChildren(...sets.map(s => el('button', {class: 'set', 'data-s': s.id, 'aria-pressed': 'false', onclick: () => pickSet(s.id)},
-  el('b', {}, SET_NAMES[s.id] || s.id), el('span', {}, s.about.replace(/^[^:]+:\s*/, ''))))));
-function pickSet(id) { SET = id; document.querySelectorAll('#sets .set').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id)));
+let LAST_SET = 'ex_logins'; try { LAST_SET = localStorage.getItem('deezai-lab-set') || 'ex_logins'; } catch (e) {}
+get('/api/datalab/sets').then(sets => {
+  const btn = s => el('button', {class: 'set' + (s.example ? ' ex' : ''), 'data-s': s.id, 'aria-pressed': 'false', onclick: () => pickSet(s.id)},
+    el('b', {}, s.name || SET_NAMES[s.id] || s.id), el('span', {}, s.about.replace(/^[^:]+:\s*/, '')));
+  $('exsets').replaceChildren(...sets.filter(s => s.example).map(btn)); $('sets').replaceChildren(...sets.filter(s => !s.example).map(btn));
+  pickSet(sets.some(s => s.id === LAST_SET) && LAST_SET !== 'csv' ? LAST_SET : 'ex_logins');
+});
+function pickSet(id) { SET = id; try { localStorage.setItem('deezai-lab-set', id); } catch (e) {}
+  document.querySelectorAll('#sets .set, #exsets .set').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id)));
   $('csvBox').hidden = id !== 'csv'; if (id !== 'csv') load(); else ['s2', 's3', 's4', 's5'].forEach(s => $(s).hidden = true); }
 $('csvFile').onchange = async () => { const f = $('csvFile').files[0]; if (!f) return; if (f.size > 5 * 1024 * 1024) { alert('That file is over 5 MB.'); return; } $('csvText').value = await f.text(); };
 $('csvLoad').onclick = load;
+function spark(h) { const mx = Math.max(...h) || 1; return el('div', {class: 'spark', title: 'How the values spread, lowest on the left'}, ...h.map(v => el('i', {style: `height:${Math.max(4, v / mx * 100)}%`}))); }
 async function load() {
   $('out').replaceChildren();
   const r = await post('/api/datalab/describe', {set: SET, csv: SET === 'csv' ? $('csvText').value : undefined});
   if (r.error) { $('out').replaceChildren(el('div', {class: 'err'}, r.error)); return; }
   DS = r; $('dsAbout').textContent = `${r.count.toLocaleString()} rows · ${r.columns.length} columns. ${r.about}`;
-  if (!r.count) { ['s3', 's4', 's5'].forEach(s => $(s).hidden = true); $('s2').hidden = false; $('dsStats').replaceChildren(el('tr', {}, el('td', {}, 'No rows yet. ' + (SET === 'ai_activity' ? 'The watcher adds a row per AI program every 30 seconds; come back later.' : '')))); $('dsHead').replaceChildren(); return; }
-  $('dsStats').replaceChildren(el('tr', {}, ...['Column', 'Type', 'Missing', 'Min', 'Middle', 'Average', 'Max', 'Spread (sd)', 'Most common'].map(h => el('th', {}, h))),
+  $('recipe').hidden = !r.recipe;
+  if (r.recipe) $('recipe').replaceChildren(el('b', {}, 'What to look for: '), r.look, ' ',
+    el('div', {class: 'row', style: 'margin-top:8px'}, el('button', {class: 'btn p', onclick: () => { applyRecipe(r.recipe); $('run').click(); }}, 'Use the suggested settings and run'),
+      el('button', {class: 'btn', onclick: () => { applyRecipe(r.recipe); $('s3').scrollIntoView({behavior: 'smooth'}); }}, 'Set them, I will run it')));
+  if (!r.count) { ['s3', 's4', 's5'].forEach(s => $(s).hidden = true); $('explore').hidden = true; $('s2').hidden = false; $('dsStats').replaceChildren(el('tr', {}, el('td', {}, 'No rows yet. ' + (SET === 'ai_activity' ? 'The watcher adds a row per AI program every 30 seconds; come back later, or try an example meanwhile.' : 'Try one of the examples meanwhile.')))); $('dsHead').replaceChildren(); return; }
+  $('explore').hidden = false;
+  $('dsStats').replaceChildren(el('tr', {}, ...['Column', 'Type', 'Shape', 'Missing', 'Min', 'Middle', 'Average', 'Max', 'Spread (sd)', 'Most common'].map(h => el('th', {}, h))),
     ...r.stats.map(s => el('tr', {}, el('td', {}, el('b', {}, s.column)), el('td', {}, s.type === 'number' ? 'number' : s.type === 'category' ? `words (${s.levels})` : s.type),
+      el('td', {}, s.hist ? spark(s.hist) : s.top && s.top.length ? spark(s.top.map(t => t[1])) : ''),
       el('td', {class: 'n'}, s.missing), ...['min', 'median', 'mean', 'max', 'sd'].map(k => el('td', {class: 'n'}, fmt(s[k]))),
       el('td', {}, (s.top || []).map(([v, n]) => `${v} (${n})`).join(', ')))));
   $('dsHead').replaceChildren(el('tr', {}, ...r.columns.map(c => el('th', {}, c))), ...r.head.map(row => el('tr', {}, ...row.map(v => el('td', {}, fmt(v))))));
+  const nums = r.columns.filter(c => r.types[c] === 'number'), cats = r.columns.filter(c => r.types[c] === 'category' && (r.stats.find(s => s.column === c) || {}).levels <= 10);
+  $('exX').replaceChildren(...nums.map(c => el('option', {}, c))); $('exY').replaceChildren(...nums.map(c => el('option', {}, c)));
+  $('exC').replaceChildren(el('option', {value: ''}, 'none'), ...cats.map(c => el('option', {}, c)));
+  if (nums.length > 1) $('exY').value = nums[1]; if (r.recipe && r.recipe.target && cats.includes(r.recipe.target)) $('exC').value = r.recipe.target; else if (cats.length) $('exC').value = cats[cats.length - 1];
+  explore(); corrMap();
   ['s2', 's3', 's4', 's5'].forEach(s => $(s).hidden = false);
-  setModel(MODEL);
+  setModel(r.recipe ? r.recipe.model : MODEL); if (r.recipe) applyRecipe(r.recipe, true);
 }
+function explore() { const r = DS, xi = r.columns.indexOf($('exX').value), yi = r.columns.indexOf($('exY').value), ci = r.columns.indexOf($('exC').value);
+  if (xi < 0 || yi < 0) { $('exPlot').replaceChildren(el('p', {class: 'sub'}, 'Needs two number columns.')); $('exLeg').replaceChildren(); return; }
+  const lv = ci < 0 ? [] : [...new Set(r.sample.map(row => row[ci]).filter(v => v != null))].slice(0, 10);
+  const pts = r.sample.filter(row => typeof row[xi] === 'number' && typeof row[yi] === 'number').map(row => [row[xi], row[yi], ci < 0 ? 0 : Math.max(0, lv.indexOf(row[ci]))]);
+  $('exPlot').replaceChildren(pts.length ? scatter(pts, {xl: $('exX').value, yl: $('exY').value, color: p => COL(p[2])}) : el('p', {class: 'sub'}, 'No rows with both values.'));
+  $('exLeg').replaceChildren(...lv.map((v, i) => el('span', {}, el('i', {style: `background:${COL(i)}`}), String(v)))); }
+['exX', 'exY', 'exC'].forEach(id => $(id).onchange = explore);
+function corrMap() { const c = DS.corr; if (!c || c.columns.length < 2) { $('corr').replaceChildren(el('p', {class: 'sub'}, 'Needs two or more number columns.')); return; }
+  const col = v => v == null ? 'transparent' : v >= 0 ? `color-mix(in srgb,var(--teal) ${Math.round(Math.abs(v) * 85)}%,transparent)` : `color-mix(in srgb,#D08A1E ${Math.round(Math.abs(v) * 85)}%,transparent)`;
+  $('corr').replaceChildren(el('table', {class: 'corr'}, el('tr', {}, el('th', {}), ...c.columns.map(n => el('th', {class: 'v', title: n}, n))),
+    ...c.matrix.map((row, i) => el('tr', {}, el('th', {title: c.columns[i], style: 'text-align:right'}, c.columns[i]), ...row.map((v, j) => el('td', {style: `background:${col(v)};${Math.abs(v || 0) > .55 ? 'color:#fff;font-weight:700' : ''}`, title: `${c.columns[i]} and ${c.columns[j]}: ${v ?? 'n/a'}`}, i === j ? '' : v == null ? '' : v.toFixed(2)))))));
+  const pairs = []; c.matrix.forEach((row, i) => row.forEach((v, j) => { if (j > i && v != null) pairs.push([Math.abs(v), v, c.columns[i], c.columns[j]]); }));
+  pairs.sort((a, b) => b[0] - a[0]);
+  if (pairs.length && pairs[0][0] > 0.3) $('corr').append(el('p', {class: 'sub'}, `Strongest link: ${pairs[0][2]} and ${pairs[0][3]} (${pairs[0][1].toFixed(2)}). ` + (pairs[0][0] > 0.9 ? 'They move almost as one; a model may only need one of them.' : '')));
+}
+function applyRecipe(rc, quiet) { setModel(rc.model);
+  if (rc.target) { $('target').value = rc.target; cols(); }
+  if (rc.k) $('k').value = rc.k; if (rc.depth) $('depth').value = rc.depth; if (rc.knn_k) $('knnK').value = rc.knn_k; $('balance').value = rc.balance || 'none';
+  document.querySelectorAll('.txtc').forEach(i => { i.checked = (rc.text_features || []).includes(i.value); });
+  if (!quiet) $('runMsg').textContent = 'Suggested settings chosen.'; }
 function usable(c) { return DS.types[c] === 'number' || DS.types[c] === 'category'; }
 function cols() { const tgt = (MODEL === 'kmeans' || MODEL === 'outliers') ? null : $('target').value;
   const txt = DS.columns.filter(c => DS.types[c] === 'category' && c !== tgt);
@@ -203,7 +260,9 @@ function setModel(m) { MODEL = m; document.querySelectorAll('#models .set').forE
   const unsup = m === 'kmeans' || m === 'outliers';
   $('targetRow').hidden = unsup; $('kRow').hidden = !unsup; $('depthRow').hidden = m !== 'tree'; $('knnRow').hidden = m !== 'knn'; $('testRow').hidden = unsup;
   if (m === 'outliers' && +$('k').value === 3) $('k').value = 1; if (m === 'kmeans' && +$('k').value === 1) $('k').value = 3;
-  $('balRow').hidden = !(m === 'tree' || m === 'knn');
+  $('balRow').hidden = !(m === 'tree' || m === 'knn' || m === 'compare');
+  const NAMES = {kmeans: 'Find groups', linear: 'Linear regression', tree: 'Decision tree', knn: 'Nearest neighbours', outliers: 'Find unusual rows', compare: 'Compare models'};
+  $('run').textContent = m === 'compare' ? 'Compare' : 'Run'; $('run').setAttribute('aria-label', `${NAMES[m]} on ${(document.querySelector('.set[aria-pressed=true][data-s] b') || {}).textContent || 'this data'}`);
   if (!unsup) { const opts = DS.columns.filter(c => (m === 'linear' ? DS.types[c] === 'number' : usable(c)));
     const prev = $('target').value; $('target').replaceChildren(...opts.map(c => el('option', {value: c}, c))); if (opts.includes(prev)) $('target').value = prev;
     $('targetHint').textContent = m === 'linear' ? 'A number column.' : 'A words column sorts rows into classes; a number column predicts a value.'; }
@@ -217,11 +276,27 @@ $('run').onclick = async () => {
   const features = [...document.querySelectorAll('#cols input:checked')].map(i => i.value);
   const cfg = {set: SET, csv: SET === 'csv' ? $('csvText').value : undefined, model: MODEL, features, target: (MODEL === 'kmeans' || MODEL === 'outliers') ? null : $('target').value, text_features: [...document.querySelectorAll('.txtc:checked')].map(i => i.value), balance: $('balance').value, knn_k: +$('knnK').value,
     missing: $('missing').value, scale: $('scale').value, outliers: $('outliers').checked, k: +$('k').value, depth: +$('depth').value, min_leaf: +$('minLeaf').value, test: +$('test').value, seed: +$('seed').value};
-  $('run').disabled = true; $('runMsg').textContent = 'Working…';
+  $('run').disabled = true; $('runMsg').textContent = 'Working…'; $('out').replaceChildren();
   try { const r = await post('/api/datalab/run', cfg); $('runMsg').textContent = r.error ? '' : `Done in ${r.seconds} s`; show(r, cfg); }
   finally { $('run').disabled = false; } };
 
 /* ---------- results ---------- */
+const pc = v => (v * 100).toFixed(1) + '%';
+function meaning(r, cfg) {
+  if (r.model === 'kmeans') return `The rows fall into ${r.k} groups. ` + (r.silhouette == null ? '' : r.silhouette > 0.5 ? 'They are clearly apart, so the groups are probably real kinds of behaviour. ' : r.silhouette > 0.25 ? 'They are fairly apart; read the "stands out for" column to name each group. ' : 'They overlap a lot, so there may be no natural groups; try another k or fewer columns. ')
+    + (r.clusters && r.clusters.length ? `The biggest group has ${Math.max(...r.clusters.map(c => c.size))} rows. A tiny group is worth a look: it is unlike the rest.` : '');
+  if (r.model === 'outliers') return r.flagged ? `${r.flagged} of ${r.rows_checked.toLocaleString()} rows sit far from anything normal. They are listed below with the columns that make them odd: a lead to check, not proof of anything.` : 'No row is far from normal. That is a good sign, or the columns chosen do not show the difference.';
+  if (r.model === 'compare') { const b = r.board[0], s = r.board[1]; if (!b) return '';
+    return r.task === 'classify' ? `${b.model} does best here: ${pc(b.score)} right, and it finds ${pc(b.rare_recall || 0)} of the "${b.rare_class}" rows.` + (s ? ` ${s.model} is next.` : '') + ((b.rare_recall || 0) < .7 ? ' Even the best misses many of the rare answers: try balancing, or add columns that tell them apart.' : '')
+      : `${b.model} explains ${pc(Math.max(0, b.score))} of the ups and downs in ${cfg.target}.` + (s ? ` ${s.model} is next with R² ${fmt(s.score)}.` : ''); }
+  if (r.task === 'classify') { const rare = [...r.per_class].sort((a, b) => a.support - b.support)[0], gain = r.accuracy - r.baseline;
+    return `It gets ${pc(r.accuracy)} of test rows right; always guessing the most common answer would get ${pc(r.baseline)}. ` + (gain < 0.02 ? 'So it has not learned much yet. ' : `That is ${(gain * 100).toFixed(1)} points better. `)
+      + (rare ? `For the rarest answer, "${rare.class}", it finds ${pc(rare.recall)} of them (recall), and is right ${pc(rare.precision)} of the times it says so (precision).` : '')
+      + (r.cv_mean != null && Math.abs(r.cv_mean - r.accuracy) > .05 ? ' The 5-fold score differs from the test score, so the result depends on which rows were held back: treat it with care.' : ''); }
+  const r2 = (r.test || {}).r2; if (r2 == null) return '';
+  const top = (r.weights || r.importance || [])[0];
+  return `The model explains ${pc(Math.max(0, r2))} of the ups and downs in ${cfg.target}` + (r2 < 0.3 ? ', which is weak: other things you have not measured matter more.' : r2 > 0.8 ? ', which is strong.' : '.') + ` On average it misses by ${fmt(r.test.mae)}.` + (top ? ` The column that matters most is ${top.column}.` : '');
+}
 function metric(v, label, help) { return el('div', {class: 'metric', title: help || ''}, el('b', {}, v), el('span', {}, label)); }
 function scatter(points, {xl, yl, color = () => 'var(--c0)', line = false}) {
   const W = 420, Hh = 300, P = 40; const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
@@ -252,7 +327,19 @@ function show(r, cfg) {
   if (r.error) { $('out').replaceChildren(el('div', {class: 'err', style: 'margin-top:14px'}, r.error)); return; }
   const o = [el('h3', {class: 'step'}, 'Results')];
   if (r.notes.length) o.push(el('div', {class: 'note'}, el('b', {}, 'Preparation: '), r.notes.join(' ')));
-  if (r.model === 'kmeans') {
+  const mean = meaning(r, cfg); if (mean) o.push(el('div', {class: 'means'}, el('b', {}, 'What this means'), mean));
+  if (r.model === 'compare') {
+    const cl = r.task === 'classify';
+    o.push(el('p', {class: 'sub'}, cl ? `Ranked by F1 on the rarest answer, then by share right. Always guessing the most common answer gets ${(r.baseline * 100).toFixed(1)}% right, so beat that clearly.` : 'Ranked by R² on test rows (1 is perfect, 0 is no better than guessing the average).'));
+    const mx = Math.max(...r.board.map(b => b.score), 0.0001);
+    o.push(el('div', {class: 'scroll', style: 'max-height:none'}, el('table', {}, el('tr', {}, ...(cl ? ['', 'Model', 'Right on test rows', '', 'Rare answer', 'Its recall', 'Its F1', 'Time'] : ['', 'Model', 'R² on test rows', '', 'Average miss', 'Time']).map(h => el('th', {}, h))),
+      ...r.board.map((b, i) => el('tr', {style: i === 0 ? 'background:var(--ok-t)' : ''}, el('td', {}, i === 0 ? '🏆' : i + 1), el('td', {}, el('b', {}, b.model)),
+        el('td', {class: 'n'}, cl ? (b.score * 100).toFixed(1) + '%' : fmt(b.score)), el('td', {style: 'width:28%'}, el('div', {class: 'bar', style: `width:${Math.max(2, b.score / mx * 100)}%`})),
+        ...(cl ? [el('td', {}, b.rare_class), el('td', {class: 'n', style: b.rare_recall < .6 ? 'color:var(--red);font-weight:700' : ''}, b.rare_recall?.toFixed(3)), el('td', {class: 'n'}, b.rare_f1?.toFixed(3))] : [el('td', {class: 'n'}, fmt(b.mae))]),
+        el('td', {class: 'n'}, b.seconds + ' s'))))));
+    o.push(el('div', {class: 'row', style: 'margin-top:8px'}, el('button', {class: 'btn', onclick: () => { const m = /tree/i.test(r.best) ? 'tree' : /neigh/i.test(r.best) ? 'knn' : 'linear'; setModel(m);
+      const d = r.best.match(/depth (\d)/), k = r.best.match(/k (\d+)/); if (d) $('depth').value = d[1]; if (k) $('knnK').value = k[1]; $('run').click(); }}, `Open the winner in detail (${r.best})`)));
+  } else if (r.model === 'kmeans') {
     o.push(el('div', {class: 'metrics'}, metric(r.k, 'groups'), metric(r.rows_used.toLocaleString(), 'rows used'),
       metric(r.silhouette ?? '–', 'silhouette (−1 to 1)', 'How well separated the groups are. Above 0.5 is clear, 0.25–0.5 is fair, below 0.25 the groups overlap.'),
       metric(fmt(r.spread), 'spread inside groups', 'Total squared distance from each row to its group centre. Smaller is tighter.')));
@@ -306,6 +393,7 @@ function show(r, cfg) {
   $('out').replaceChildren(...o);
 }
 take(); setInterval(take, 60000);
+if (location.hash === '#whattake') setTimeout(() => $('whattake').scrollIntoView(), 300);
 </script>
 </body>
 </html>

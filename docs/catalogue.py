@@ -190,7 +190,15 @@ FR = [
         ("FR-153", "Saved helper chats", "Save, reopen, update, delete and download (.txt) helper conversations; kept with DeezAI's data, encrypted when encryption is on; Clear says whether the chat was saved.", "Could", "All", "Done"),
         ("FR-154", "AI on this device dial", "Rotary dial of AI programs, model servers that answer locally, the helper's cloud AI, cloud AIs with saved keys, cloud AI services programs were seen using, and apps whose built-in AI is in use. Cloud ones are dashed; past 10 a smaller inner ring; past 18 the centre opens the full list.", "Should", "Desktop", "Done"),
         ("FR-155", "Home and away", "Remember the home router on the person's say-so (gateway, its hardware address, Wi-Fi name; read locally). Away from home: tripwires answer only on this computer and stay silent, the dashboard is never shared, and scans, router, Bluetooth, household and serial-listen features are off. Badge on the dashboard; start scripts for Windows and Linux/macOS.", "Should", "Desktop", "Done"),
-        ("FR-156", "Consistent home and lab styling", "One matching Dashboard button on every page that keeps the network key; Home sits at the top right of the side menu; the Security lab link and lock screen look serious.", "Could", "Desktop", "Done")
+        ("FR-156", "Consistent home and lab styling", "One matching Dashboard button on every page that keeps the network key; Home sits at the top right of the side menu; the Security lab link and lock screen look serious.", "Could", "Desktop", "Done"),
+        ("FR-157", "Customisable airplane mode", "Profiles for cafe/public Wi-Fi, school or university, work, exam, or the person's own switches over eleven feature groups (scans, Bluetooth, router/ISP, servers, household, USB, online lookups and cloud AI, practice tools, other screens, tripwire replies, pop-up notices). Switched on by hand (even at home) or by itself on a network the person linked to a profile. Online lookups come back to the person's own choice afterwards.", "Should", "Desktop", "Done"),
+        ("FR-158", "Outputs and the run log", "Every check, scan, analysis or spot check the person starts is kept (label, page, time, duration, summary, result) and shown in an Outputs window with a side menu by kind, search, copy, download and delete. Security lab results stay in that tab only; passcodes, vault, keys, notes and chats are never kept.", "Must", "Desktop", "Done"),
+        ("FR-159", "Live progress with time", "Anything that says checking, looking, working or scanning is shown in its own colour with a pulse and a running timer, plus 'about N s left' learnt from earlier runs. An Activity menu lists what is running and what finished.", "Must", "Desktop", "Done"),
+        ("FR-160", "Screenshots", "One press (or Alt+Shift+P) saves this page, a section, another window or the screen as a PNG to Downloads and copies it for pasting; a small preview goes into Outputs. Uses the browser's own screen-share picker, so the person chooses what is captured.", "Should", "Desktop", "Done"),
+        ("FR-161", "Any section in its own window", "Every section can open in its own window (with copy text and screenshot), and can be shown only there, folding to a slim stub on the main page; remembered per page.", "Should", "Desktop", "Done"),
+        ("FR-162", "Long sections fold", "Sections longer than about 15 lines fold to the title and about 3 lines with Show all; opening is remembered; always full in their own window.", "Should", "Desktop", "Done"),
+        ("FR-163", "Data lab examples, exploration and comparison", "Five made-up example sets with a suggested recipe and what to look for; histograms, a correlation map and a two-column explorer before modelling; Compare models ranks the predicting models; every result has a plain-English 'what this means'.", "Should", "Desktop", "Done"),
+        ("FR-164", "Depth and colour cues", "Page backgrounds darken the further down you go; the Security lab and Outputs margins use three colours that fade down each list; top buttons step from plum to mauve.", "Could", "Desktop", "Done"),
     ]),
 ]
 
@@ -342,6 +350,9 @@ EDGE = [
     ("EC-34", "Not enough drive space for a model", "The download is refused with the free space and what is needed; the guide explains how to make room.", "FR-152"),
     ("EC-35", "No home network remembered", "Away rules apply until the person says the current network is home.", "FR-155"),
     ("EC-36", "Browser closes a connection early", "Ignored quietly; no traceback.", "NFR"),
+    ("EC-37", "DeezAI closed while airplane mode had online lookups off", "The saved online choice is untouched; on the next start the rules apply again from it.", "FR-157"),
+    ("EC-38", "Screenshot from a tablet over the network", "Browsers only allow screen capture on the computer itself (localhost); DeezAI says to use the tablet's own screenshot buttons.", "FR-160"),
+    ("EC-39", "Browser storage full", "The oldest big results are dropped first, then the oldest runs; the run itself is still listed.", "FR-158"),
     ("EC-29", "An AI program runs in an interpreter", "The memory check names the runtime (e.g. Python) and explains that the language itself prevents most buffer overflows.", "FR-104, FR-105"),
 ]
 
@@ -361,7 +372,7 @@ TRACE = [
     ("Cryptography and quantum", "FR-106 to FR-109", "cryptocheck.py, web/crypto.html", "Covered; FR-109 planned"),
     ("Editors, agent managers, servers", "FR-110 to FR-114", "editors.py, servers.py, signatures.py, web/code.html, web/stats.html", "Covered; cloud feeds untested from the build sandbox; FR-114 planned"),
     ("Notes and personal data", "FR-115 to FR-117", "notes.py, web/notes.html", "Covered"),
-    ("Cube, CTF corner and awareness", "FR-118 to FR-156", "tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, secmine.py, vpn.py, brains.py, chats.py, place.py, web/secmine.html, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
+    ("Cube, CTF corner and awareness", "FR-118 to FR-164", "web/common.js, web/common.css, web/outputs.html, tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, secmine.py, vpn.py, brains.py, chats.py, place.py, web/secmine.html, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
 ]
 
 

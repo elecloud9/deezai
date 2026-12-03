@@ -1,0 +1,75 @@
+/* Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. Shared on every DeezAI page. */
+/* deep dive: the page background gets darker the further down you go */
+body.dz-deep{background:linear-gradient(180deg,var(--dz-deep0) 0,var(--dz-deep0) 420px,var(--dz-deep1) 100%)!important;min-height:100vh}
+html{background:var(--dz-deep1,transparent)}
+/* "checking…": its own colour, a pulse and a live timer, so it is never missed */
+.dz-checking{color:#6D28D9!important;font-weight:700}
+.dz-checking::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:#8B5CF6;box-shadow:0 0 0 0 #8B5CF6aa;animation:dzPulse 1.2s infinite}
+.dz-checking[data-dz-el]::after{content:' · ' attr(data-dz-el);font-weight:600;font-variant-numeric:tabular-nums;opacity:.9}
+[data-theme=dark] .dz-checking,body.dz-dark .dz-checking{color:#C4B5FD!important}
+@keyframes dzPulse{70%{box-shadow:0 0 0 7px #8B5CF600}100%{box-shadow:0 0 0 0 #8B5CF600}}
+@media (prefers-reduced-motion:reduce){.dz-checking::before,.dz-bar.ind i{animation:none}}
+/* the activity menu and its live list */
+#dzDock{position:fixed;left:14px;bottom:14px;z-index:60;display:flex;gap:6px;align-items:center;padding:5px;border-radius:14px;background:#1B1030ee;border:1px solid #6D28D9;box-shadow:0 6px 22px #0005}
+#dzDock button{height:34px;padding:0 11px;border-radius:10px;border:1px solid #ffffff22;background:#2A1A47;color:#F3EEFF;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+#dzDock button:hover,#dzDock button:focus-visible{background:#3B2366;outline:2px solid #A78BFA;outline-offset:1px}
+.dz-count{font:700 11.5px Inter,system-ui;padding:1px 7px;border-radius:999px;background:#ffffff1c}.dz-count:empty{display:none}
+.dz-count.busy{background:#8B5CF6;color:#fff;animation:dzPulse 1.2s infinite}
+#dzLive{position:fixed;left:14px;bottom:62px;z-index:60;width:min(390px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;
+  background:#140C24f2;border:1px solid #6D28D9;color:#EDE7FB;box-shadow:0 10px 30px #0006;font:13px/1.4 Inter,system-ui,sans-serif}
+.dz-head{display:flex;flex-direction:column;padding:2px 4px 6px}.dz-head span{font-size:12px;color:#B9A9DA}
+.dz-run{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;border:1px solid #ffffff18;border-radius:10px;padding:8px 10px;background:#ffffff0a;color:inherit;font:inherit;cursor:pointer}
+.dz-run:hover,.dz-run:focus-visible{background:#ffffff16;outline:2px solid #A78BFA}
+.dz-top{display:flex;justify-content:space-between;gap:8px}.dz-top b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dz-st{font-weight:700;white-space:nowrap}.dz-run.running .dz-st{color:#C4B5FD}.dz-run.ok .dz-st{color:#86EFAC}.dz-run.error .dz-st{color:#FCA5A5}.dz-run.blocked .dz-st{color:#93C5FD}
+.dz-meta{font-size:11.5px;color:#B9A9DA;font-variant-numeric:tabular-nums}.dz-sum{font-size:12px;color:#DDD3F3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dz-bar{height:5px;border-radius:3px;background:#ffffff1a;overflow:hidden}.dz-bar i{display:block;height:100%;background:linear-gradient(90deg,#7C3AED,#C084FC);transition:width .25s linear}
+.dz-bar.ok i{background:#22C55E}.dz-bar.error i{background:#EF4444}.dz-bar.blocked i{background:#3B82F6}
+.dz-bar.ind i{width:35%;animation:dzInd 1.1s ease-in-out infinite}@keyframes dzInd{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.dz-empty{margin:4px;color:#B9A9DA}.dz-foot{display:flex;gap:6px;padding-top:4px}
+.dz-foot button{flex:1;height:32px;border-radius:9px;border:1px solid #ffffff22;background:#2A1A47;color:#F3EEFF;font:600 12.5px Inter,system-ui;cursor:pointer}
+#dzToast{position:fixed;left:50%;transform:translateX(-50%);top:16px;z-index:70;max-width:min(620px,92vw);padding:10px 16px;border-radius:12px;background:#1B1030;color:#F3EEFF;border:1px solid #8B5CF6;box-shadow:0 8px 26px #0006;font:14px/1.45 Inter,system-ui,sans-serif}
+/* pop-out and screenshot buttons on every section */
+.dz-pophost{position:relative}
+.dz-pop{position:absolute;top:10px;right:10px;display:flex;gap:4px;z-index:3;opacity:.55;transition:opacity .2s}
+.dz-pophost:hover>.dz-pop,.dz-pop:focus-within{opacity:1}
+.dz-pop button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line,#ccd);background:var(--panel,transparent);color:var(--quiet,#667);cursor:pointer;font-size:13px;line-height:1;padding:0}
+.dz-pop button:hover,.dz-pop button:focus-visible{color:var(--ink,#111);border-color:#8B5CF6;outline:none}
+.dz-pophost>h2:first-of-type,.dz-pophost>div:nth-child(2){padding-right:104px}
+/* one section in its own window */
+[data-dz-hide]{display:none!important}
+body.dz-win .dz-pop{display:none}
+body.dz-win .wrap,body.dz-win main,body.dz-win .shell .wrap{max-width:none!important;margin:0!important}
+body.dz-win .shell{display:block!important}
+#dzWinBar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:linear-gradient(90deg,#5E1F4F,#A05C86);color:#fff;font:14px Inter,system-ui,sans-serif}
+#dzWinBar span{flex:1;display:flex;flex-direction:column}#dzWinBar small{opacity:.8;font-size:11.5px}
+#dzWinBar button,#dzWinBar a{height:32px;padding:0 12px;border-radius:9px;border:1px solid #ffffff55;background:#ffffff1f;color:#fff;font:600 13px Inter,system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+/* plum to mauve: the top buttons, one step along the spectrum each */
+.dz-plum{background:var(--dz-c)!important;border-color:color-mix(in srgb,var(--dz-c) 70%,#000)!important;color:var(--dz-ink)!important;font-weight:600;text-decoration:none!important;
+  box-shadow:0 2px 8px color-mix(in srgb,var(--dz-c) 45%,transparent)}
+.dz-plum:hover,.dz-plum:focus-visible{filter:brightness(1.08);transform:translateY(-1px);outline:2px solid color-mix(in srgb,var(--dz-c) 60%,#fff);outline-offset:1px}
+@media print{#dzDock,#dzLive,#dzToast,.dz-pop,#dzWinBar{display:none!important}}
+/* a section moved to its own window: a slim stub stays here */
+.dz-moved{padding-top:12px!important;padding-bottom:12px!important;min-height:0!important}
+.dz-moved>:not(.dz-stub):not(.dz-pop){display:none!important}.dz-moved>.dz-pop{display:none}
+.dz-stub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--ink2,inherit)}
+.dz-stub span{flex:1 1 240px}.dz-stub span::before{content:'⇱ ';color:#A05C86;font-weight:700}
+.dz-stub button{height:32px;padding:0 12px;border-radius:9px;border:1px solid color-mix(in srgb,#A05C86 60%,transparent);background:color-mix(in srgb,#A05C86 14%,transparent);color:inherit;font:600 13px Inter,system-ui;cursor:pointer}
+#dzWinBar label.dz-only{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:0 6px}
+/* keep the activity menu clear of side menus */
+body.dz-p-dash #dzDock,body.dz-p-dash #dzLive{left:276px}
+body.dz-p-security #dzDock,body.dz-p-security #dzLive{left:264px}
+body.dz-win #dzDock,body.dz-win #dzLive{left:14px}
+@media (max-width:900px){body #dzDock,body #dzLive{left:10px!important}}
+body.dz-win .dz-winbtn{display:none!important}
+/* long sections fold to the title and about 3 lines */
+.dz-folded{max-height:168px!important;overflow:hidden!important;padding-bottom:46px!important}
+.dz-folded::after{content:'';position:absolute;left:0;right:0;bottom:0;height:80px;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,transparent,var(--panel,var(--card,#fff)) 70%)}
+[data-theme=dark] .dz-folded::after,body.dz-dark .dz-folded::after{background:linear-gradient(180deg,transparent,var(--panel,#162124) 70%)}
+.dz-fold{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:4;height:30px;padding:0 14px;border-radius:999px;cursor:pointer;
+  border:1px solid color-mix(in srgb,#A05C86 60%,transparent);background:color-mix(in srgb,#A05C86 16%,var(--panel,#fff));color:var(--ink,inherit);font:600 12.5px Inter,system-ui,sans-serif;white-space:nowrap}
+.dz-foldable:not(.dz-folded){padding-bottom:52px!important}
+.dz-fold:hover,.dz-fold:focus-visible{outline:2px solid #A05C86;outline-offset:1px}
+[data-theme=dark] .dz-fold,body.dz-dark .dz-fold{background:#2E1D33;color:#F3E2EE;border-color:#8A4471}
+@media print{.dz-folded{max-height:none!important}.dz-fold{display:none}}

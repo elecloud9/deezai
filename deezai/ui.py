@@ -234,7 +234,12 @@ def serve(aw, host="127.0.0.1", port=8765):
         _FAMILY_THREAD[0].start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
-                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"))}
+                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"),
+                                ("/outputs", "outputs.html"))}
+    # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
+    _common = ("<style>" + pkgutil.get_data("deezai", "web/common.css").decode("utf-8") + "</style>\n<script>"
+               + pkgutil.get_data("deezai", "web/common.js").decode("utf-8") + "</script>\n</body>")
+    pages = {p: h.replace("</body>", _common, 1) for p, h in pages.items()}
 
     class H(BaseHTTPRequestHandler):
         timeout = 15                    # slow or stalled clients are dropped
@@ -332,6 +337,10 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._deny(403, "Key needed")
                 return False
             path = urlparse(self.path).path
+            from . import place as _plc
+            if self.client_address[0] not in ("127.0.0.1", "::1") and _plc.off("sharing"):
+                self._deny(403, "Airplane mode: DeezAI is only open on its own computer right now.")
+                return False
             if path == "/api/token":
                 return True
             if path.startswith("/api/") and not (hmac.compare_digest(self.headers.get("X-AIW-Token") or "", token) or
@@ -455,7 +464,8 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok(json.dumps(datawatch.summary(days)))
             elif path == "/api/datalab/sets":
                 from . import analysis
-                self._ok(json.dumps([{"id": k, "about": v} for k, v in analysis.SETS.items()]))
+                self._ok(json.dumps([{"id": k, "about": v["about"], "name": v["name"], "example": True} for k, v in analysis.EXAMPLES.items()]
+                                    + [{"id": k, "about": v} for k, v in analysis.SETS.items()]))
             elif path.startswith("/api/secmine/"):
                 if not aw.sec_ok(self.headers.get("X-Sec")):
                     self.send_error(401, "Locked")
@@ -1039,6 +1049,14 @@ def serve(aw, host="127.0.0.1", port=8765):
                 if r.get("ok") and core.PLACE is not None:
                     place.apply("auto")
                 self._ok(json.dumps({**r, **place.status()}))
+            elif path == "/api/airplane":
+                from . import place
+                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                    self._ok('{"ok":false,"message":"Only on this computer itself."}')
+                    return
+                r = place.set_airplane(on=b.get("on"), profile=b.get("profile"), custom=b.get("custom"), link_network=b.get("link_network"))
+                aw.add("settings", "INFO", f"Airplane mode {'on' if r['on'] else 'off'}", place.PROFILES[r["profile"]][0])
+                self._ok(json.dumps({"ok": True, **place.status()}))
             elif path == "/api/chat-save":
                 from . import chats
                 self._ok(json.dumps(chats.save(b.get("msgs"), b.get("title", ""), b.get("id"))))

@@ -46,6 +46,14 @@ details.sum summary:focus-visible{outline:2px solid var(--teal);outline-offset:2
 .side .hack{width:100%;height:40px;border-radius:10px;border:1px solid #5A2A24;background:#3A1F1C;color:var(--red);font-weight:700;cursor:pointer}
 .side .meter{height:6px;border-radius:3px;background:#1D2B2F;overflow:hidden;margin-top:6px}.side .meter i{display:block;height:100%;background:var(--teal)}
 .shell .wrap{margin:0;max-width:1180px}
+/* the margin: three colours (crimson, plum, teal), each lighter and lighter down its list */
+.side{background:linear-gradient(180deg,#1B1215 0%,#1A1419 30%,#161A20 55%,#152024 78%,#1A272B 100%)!important}
+.side nav{--g:#B3121E}.side nav.g2{--g:#8A4471}.side nav.g3{--g:#2F8A96}
+.side nav a{background:color-mix(in srgb,var(--g) var(--a,6%),transparent);border-left:3px solid color-mix(in srgb,var(--g) calc(var(--a,6%) * 4),transparent);margin-bottom:2px}
+.side nav a:nth-child(1){--a:22%}.side nav a:nth-child(2){--a:18%}.side nav a:nth-child(3){--a:15%}.side nav a:nth-child(4){--a:12%}.side nav a:nth-child(5){--a:10%}
+.side nav a:nth-child(6){--a:8%}.side nav a:nth-child(7){--a:7%}.side nav a:nth-child(n+8){--a:6%}
+.side nav a:hover,.side nav a:focus-visible{background:color-mix(in srgb,var(--g) 34%,transparent)!important}
+.side nav a.on{background:color-mix(in srgb,var(--g) 48%,#0B0F14)!important;color:#fff!important}
 @media (max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);gap:12px}.side nav{display:flex;flex-wrap:wrap;gap:6px}.side nav a{border:1px solid var(--line);border-radius:999px;font-size:13px;padding:4px 10px}}
 .cai-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .cai{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -96,11 +104,11 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div><h3>In this lab</h3><nav id="sideNav">
     <a href="#s-agents">Security tools running</a><a href="#secmine">Security analytics</a><a href="#cyberai">Cybersecurity AI</a><a href="#vault">Key and password vault</a><a href="#snippets">Code snippets</a>
     <a href="#s-cve">CVE watch</a><a href="#s-probes">Probes and agent traffic</a><a href="#s-owasp">OWASP LLM Top 10</a><a href="#s-links">Agencies and standards</a></nav></div>
-  <div><h3>Learn and practise</h3><nav>
+  <div><h3>Learn and practise</h3><nav class="g2">
     <a class="kk" href="/ctf#start">CTF corner</a><a class="kk" href="/ctf#people">People &amp; scams</a><a class="kk" href="/ctf#tools">Decoders and hashes</a>
     <a class="kk" href="/ctf#file">File inspector</a><a class="kk" href="/ctf#sbx">Sandbox</a><a class="kk" href="/ctf#kali">Kali Linux &amp; VMs</a></nav></div>
-  <div><h3>Your data</h3><nav>
-    <a class="kk" href="/lab">What AI programs take</a><a class="kk" href="/#permlog">Permissions log</a><a class="kk" href="/#cookies">Cookies &amp; site permissions</a>
+  <div><h3>Your data</h3><nav class="g3">
+    <a class="kk" href="/lab">Data lab</a><a class="kk" href="/lab#whattake">Data lab: what AI programs take</a><a class="kk" href="/#permlog">Permissions log</a><a class="kk" href="/#cookies">Cookies &amp; site permissions</a>
     <a class="kk" href="/router">Router, provider &amp; VPN</a><a class="kk" href="/secmine">Security analytics</a><a class="kk" href="/notes">Safe paste</a></nav></div>
   <div class="box"><div class="row2"><span>Online lookups</span><b id="sideOnline">…</b></div><div class="row2"><span>Security tools running</span><b id="sideTools">…</b></div><div class="row2"><span>CVE list checked</span><b id="sideCve">…</b></div></div>
   <button class="hack" id="hackBtn">Think you've been hacked?</button>
@@ -109,7 +117,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 <div class="wrap">
   <header>
     <div><div class="sub">DeezAI</div><h1>Security lab</h1></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="toCtf" href="/ctf" style="display:inline-flex;align-items:center;text-decoration:none">CTF corner &amp; Kali</a><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><button class="btn" id="lockBtn">Lock</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="toCtf" href="/ctf" style="display:inline-flex;align-items:center;text-decoration:none">CTF corner &amp; Kali</a><a class="btn kk" href="/secmine" style="display:inline-flex;align-items:center;text-decoration:none">Security analytics</a><a class="btn kk" href="/lab" style="display:inline-flex;align-items:center;text-decoration:none">Data lab</a><button class="btn" id="hdrLock" type="button">🔒 Lock</button><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><button class="btn" id="lockBtn" hidden>Lock</button></div>
   </header>
 
   <section class="card" id="secmine"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Security analytics: data mining for cyber security</h2><a class="btn p kk2" href="/secmine" style="text-decoration:none;display:inline-flex;align-items:center">Open Security analytics →</a></div>
@@ -119,7 +127,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
       <a class="tag kk2" href="/secmine#alerts">Alerts &amp; logs</a><a class="tag kk2" href="/secmine#vulns">Vulnerabilities</a><a class="tag kk2" href="/secmine#ideas">Ideas to build</a></div>
   </section>
 
-  <section class="card" id="cyberai"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Cybersecurity AI: what is out there and what you can use<span class="aichip">AI</span></h2><span class="sub" id="caiChecked"></span></div>
+  <section class="card" id="cyberai"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Cybersecurity AI: what is out there and what you can use<span class="aichip">AI</span></h2><span style="display:flex;gap:10px;align-items:center"><span class="sub" id="caiChecked"></span><button class="btn s dz-winbtn" id="caiWin" type="button">⧉ Open in its own window</button></span></div>
     <p id="caiIntro" style="line-height:1.6;color:#C8D8D8"></p>
     <details class="sum" open><summary><b>Using these lawfully</b></summary><div class="lawgrid" id="caiLaw" style="margin-top:10px"></div><p class="sub" id="caiLawLinks"></p></details>
     <div class="chipf" id="caiCats" role="group" aria-label="Show a kind of tool"></div>
@@ -270,7 +278,8 @@ function renderCai() { if (!CAI) return;
 /* ---- side menu ---- */
 document.querySelectorAll('a.kk2').forEach(a => { const [p, h] = a.getAttribute('href').split('#'); a.href = p + (K ? '?k=' + encodeURIComponent(K) : '') + (h ? '#' + h : ''); a.style.textDecoration = 'none'; });
 if (K) document.querySelectorAll('.side a.kk').forEach(a => { const [p, h] = a.getAttribute('href').split('#'); a.href = p + '?k=' + encodeURIComponent(K) + (h ? '#' + h : ''); });
-$('sideLock').onclick = () => $('lockBtn').click();
+$('caiWin').onclick = () => window.DZ && DZ.popOut('cyberai');
+$('sideLock').onclick = () => $('lockBtn').click(); $('hdrLock').onclick = () => $('lockBtn').click();
 $('hackBtn').onclick = () => $('hackDlg').showModal();
 let LEFT = 0, LEFT_AT = 0;
 async function sideTick() { if ($('lab').hidden) return;

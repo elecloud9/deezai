@@ -1,0 +1,334 @@
+/* Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+   Shared on every DeezAI page: the run log (everything you start is kept in Outputs), live
+   "checking" progress with time, screenshots, pop-out windows, the deep-dive background and
+   the plum-to-mauve top buttons. Kept in this browser only (localStorage); nothing is sent. */
+(function () {
+  if (window.DZ) return;
+  const DZ = window.DZ = {};
+  const Q = new URLSearchParams(location.search), KEY = Q.get('k');
+  const PAGE = location.pathname;
+  const PAGES = {'/': 'Dashboard', '/security': 'Security lab', '/secmine': 'Security analytics', '/lab': 'Data lab', '/stats': 'Computer statistics',
+    '/crypto': 'Cryptography & quantum', '/code': 'Code editors & agent managers', '/notes': 'Notepad & safe paste', '/router': 'Router, provider & VPN',
+    '/ctf': 'CTF corner & cyber awareness', '/mini': 'Mini window', '/outputs': 'Outputs'};
+  DZ.PAGES = PAGES;
+  const MINI = PAGE === '/mini';
+  const withK = u => KEY ? u + (u.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(KEY) : u;
+  DZ.withK = withK;
+  const mk = (tag, attrs, ...kids) => { const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+    for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c))); return n; };
+  DZ.mk = mk;
+
+  /* ---------------- the run log ---------------- */
+  const STORE = 'deezai-runs', DURS = 'deezai-durations', SECS = 'deezai-runs-sec', MAXRUNS = 150, MAXRES = 60000;
+  // never kept: polling, passcodes, vault, keys, notes and chats
+  const SKIP = /^\/api\/(token|state|progress|net-progress|sec\/(status|set|unlock|lock|data)|vault\/|brain$|brain-save|brain-test|notes|chats|chat-|place-|abacus|usage|meter$|hub$|tracker$|report-count|report-options|data-groups|editors|stats$|servers$|cloud$)/;
+  const SECURE = /^\/api\/(sec\/|secmine\/|ctf\/)/;          // results stay in this tab only, like the Security lab passcode
+  const CATS = [[/^\/api\/spot/, 'Spot checks'], [/^\/api\/check$/, 'Full checks'], [/^\/api\/datalab\//, 'Data lab'], [/^\/api\/secmine\//, 'Security analytics'],
+    [/^\/api\/(scan-network|scan-nearby|ports|router|isp|unifi|vpn|containers)/, 'Network'], [/^\/api\/ctf\//, 'CTF corner'], [/^\/api\/sec\/cve/, 'Security lab'],
+    [/^\/api\/(ask|brain-pull|brain-backup)/, 'Helper'], [/^\/api\/(airplane|online|notice|family|practice|meter-toggle|budget)/, 'Settings']];
+  DZ.CATS = ['Spot checks', 'Full checks', 'Data lab', 'Security analytics', 'Security lab', 'Network', 'CTF corner', 'Checks', 'Helper', 'Settings', 'Screenshots'];
+  const cat = p => (CATS.find(([re]) => re.test(p)) || [0, 'Checks'])[1];
+  const ls = {get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }};
+  const ss = {get(k, d) { try { const v = JSON.parse(sessionStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+  DZ.runs = () => ls.get(STORE, []);
+  DZ.secResult = id => ss.get(SECS, {})[id];
+  function save(runs) {
+    runs = runs.slice(-MAXRUNS);
+    while (!ls.set(STORE, runs) && runs.length) {                 // full: drop the biggest old results first, then old runs
+      const big = runs.findIndex(r => r.result != null || r.thumb);
+      if (big >= 0 && big < runs.length - 1) { delete runs[big].result; delete runs[big].thumb; runs[big].dropped = true; } else runs.shift();
+    }
+    DZ.onchange && DZ.onchange();
+  }
+  function upsert(run) { const runs = DZ.runs(); const i = runs.findIndex(r => r.id === run.id); if (i >= 0) runs[i] = run; else runs.push(run); save(runs); }
+  DZ.upsert = upsert;
+  DZ.remove = id => { save(DZ.runs().filter(r => r.id !== id)); };
+  DZ.clear = () => { save(DZ.runs().filter(r => r.status === 'running')); };
+  function estimate(path) { const d = ls.get(DURS, {})[path]; if (!d || !d.length) return null; const s = [...d].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; }
+  function learn(path, ms) { const all = ls.get(DURS, {}); all[path] = [...(all[path] || []), ms].slice(-7); ls.set(DURS, all); }
+  DZ.estimate = estimate;
+
+  let act = {t: -1e9, label: '', section: ''};
+  const clean = s => (s || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  function labelOf(n) { if (!n) return ''; return clean(n.getAttribute && (n.getAttribute('aria-label') || n.getAttribute('title')) || n.innerText || n.value || n.textContent); }
+  const headText = s => { const h = s && s.querySelector('h2,h1'); if (!h) return ''; const c = h.cloneNode(true); c.querySelectorAll('.aichip,.dz-pop,small').forEach(x => x.remove()); return clean(c.textContent); };
+  DZ.headText = headText;
+  function sectionOf(n) { const s = n && n.closest && n.closest('section,.card,dialog,[aria-label]'); if (!s) return '';
+    const h = s.querySelector('h2,h1,b'); return clean(h ? h.textContent : s.getAttribute('aria-label')); }
+  function noteAct(n, label) { act = {t: performance.now(), label: label || labelOf(n), section: sectionOf(n)}; }
+  addEventListener('click', e => { const n = e.target.closest && e.target.closest('button,a,[role=button],[role=radio],[role=option],summary,label,.set,.tile'); if (n) noteAct(n); }, true);
+  addEventListener('submit', e => { const b = e.submitter || e.target.querySelector('button'); noteAct(b || e.target); }, true);
+  addEventListener('change', e => noteAct(e.target, 'Changed ' + clean((e.target.labels && e.target.labels[0] && e.target.labels[0].textContent) || e.target.id)), true);
+  addEventListener('keydown', e => { if (e.altKey && e.shiftKey) noteAct(document.activeElement, 'Keyboard shortcut Alt+Shift+' + (e.code || '').replace('Key', ''));
+    else if (e.key === 'Enter') noteAct(document.activeElement); }, true);
+
+  function summarise(path, d) {
+    if (d == null) return '';
+    if (typeof d !== 'object') return clean(String(d)).slice(0, 200);
+    for (const k of ['summary', 'error', 'message', 'verdict', 'note', 'answer', 'reply']) if (typeof d[k] === 'string' && d[k]) return d[k].slice(0, 300);
+    if (d.model && path.includes('datalab')) {
+      const m = {kmeans: 'k-means groups', linear: 'linear regression', tree: 'decision tree', knn: 'nearest neighbours', outliers: 'unusual rows', compare: 'model comparison'}[d.model] || d.model;
+      const bits = [m];
+      if (d.silhouette != null) bits.push('silhouette ' + d.silhouette);
+      if (d.accuracy != null) bits.push(Math.round(d.accuracy * 1000) / 10 + '% right on test rows');
+      if (d.test && d.test.r2 != null) bits.push('R² ' + d.test.r2);
+      if (d.flagged != null) bits.push(d.flagged + ' rows far from normal');
+      if (d.best) bits.push('best: ' + d.best);
+      if (d.rows_used) bits.push(d.rows_used + ' rows');
+      return bits.join(' · ');
+    }
+    if (Array.isArray(d)) return d.length + ' item' + (d.length === 1 ? '' : 's');
+    const arr = Object.entries(d).filter(([, v]) => Array.isArray(v));
+    if (arr.length) return arr.slice(0, 3).map(([k, v]) => `${v.length} ${k.replace(/_/g, ' ')}`).join(' · ');
+    if (d.ok === true) return 'Done';
+    return Object.keys(d).slice(0, 5).join(', ');
+  }
+  const ofetch = window.fetch.bind(window);
+  let seq = 0;
+  window.fetch = function (input, init) {
+    let path = '';
+    try { path = new URL(typeof input === 'string' ? input : input.url, location.href).pathname; } catch (e) {}
+    const user = performance.now() - act.t < 2500;
+    if (!path.startsWith('/api/') || SKIP.test(path) || !user) return ofetch(input, init);
+    const method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+    const run = {id: Date.now().toString(36) + '-' + (++seq), cat: cat(path), label: act.label || path, section: act.section, page: PAGE, path, method,
+      t0: Date.now(), status: 'running', est: estimate(path), sec: SECURE.test(path)};
+    upsert(run); live();
+    const t = performance.now();
+    return ofetch(input, init).then(res => {
+      const ms = Math.round(performance.now() - t); const ct = res.headers.get('content-type') || '';
+      const done = data => { Object.assign(run, {ms, status: !res.ok ? 'error' : data && (data.away || (data.ok === false && data.error)) ? 'blocked' : data && data.error ? 'error' : 'ok'});
+        run.summary = !res.ok ? `${res.status} ${res.statusText}` : summarise(path, data);
+        if (data != null && typeof data === 'object') { const txt = JSON.stringify(data);
+          if (run.sec) { const all = ss.get(SECS, {}); all[run.id] = txt.length <= MAXRES * 4 ? data : {note: 'Too large to keep.'}; ss.set(SECS, all); }
+          else if (txt.length <= MAXRES) run.result = data; else run.big = Math.round(txt.length / 1024) + ' KB'; }
+        if (res.ok) learn(path, ms); upsert(run); live(); };
+      if (/json/.test(ct)) res.clone().json().then(done, () => done(null));
+      else { const n = +res.headers.get('content-length') || 0; done(null); run.summary = ct.includes('html') || ct.includes('text') ? run.summary : 'File downloaded' + (n ? ` (${Math.round(n / 1024)} KB)` : ''); upsert(run); }
+      return res;
+    }, err => { Object.assign(run, {ms: Math.round(performance.now() - t), status: 'error', summary: 'DeezAI did not answer. Is it still running?'}); upsert(run); live(); throw err; });
+  };
+  // a run left "running" by a closed page is finished as unknown after 10 minutes
+  (function tidy() { const runs = DZ.runs(); let ch = false; runs.forEach(r => { if (r.status === 'running' && Date.now() - r.t0 > 600000) { r.status = 'error'; r.summary = 'The page closed before it finished.'; ch = true; } }); if (ch) save(runs); })();
+
+  /* ---------------- live "checking…" with time ---------------- */
+  const BUSY = /\b(checking|looking|working|scanning|searching|running|testing|downloading|fetching|loading|starting|training)(…|\.\.\.)/i;
+  const fmtS = ms => ms < 10000 ? (ms / 1000).toFixed(1) + ' s' : ms < 120000 ? Math.round(ms / 1000) + ' s' : Math.floor(ms / 60000) + ' min ' + Math.round(ms / 1000 % 60) + ' s';
+  DZ.fmtS = fmtS;
+  function ownText(n) { let s = ''; n.childNodes.forEach(c => { if (c.nodeType === 3) s += c.textContent; }); return s; }
+  function mark(n) {
+    if (!n || n.nodeType !== 1 || /^(SCRIPT|STYLE|OPTION|SELECT|TEXTAREA|INPUT|svg|text)$/.test(n.tagName) || n.closest('#dzDock,#dzLive')) return;
+    const t = ownText(n);
+    if (t.length < 160 && BUSY.test(t)) { if (!n.classList.contains('dz-checking')) { n.classList.add('dz-checking'); n.dataset.dzT0 = Date.now(); } }
+    else if (n.classList.contains('dz-checking')) { n.classList.remove('dz-checking'); delete n.dataset.dzT0; n.removeAttribute('data-dz-el'); }
+  }
+  function scan(root) { if (root.nodeType !== 1) return; mark(root); root.querySelectorAll('*').forEach(mark); }
+  const mo = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') mark(m.target.parentElement);
+    else { mark(m.target); m.addedNodes.forEach(scan); } }));
+  function newestRunning() { return DZ.runs().filter(r => r.status === 'running' && Date.now() - r.t0 < 600000).sort((a, b) => b.t0 - a.t0)[0]; }
+  setInterval(() => {
+    const r = newestRunning();
+    document.querySelectorAll('.dz-checking').forEach(n => { if (!n.isConnected) return; const el = Date.now() - (+n.dataset.dzT0 || Date.now());
+      const left = r && r.est ? Math.max(0, r.est - (Date.now() - r.t0)) : null;
+      n.setAttribute('data-dz-el', fmtS(el) + (left != null ? (left > 500 ? ' · about ' + fmtS(left) + ' left' : ' · nearly done') : '')); });
+  }, 250);
+
+  /* ---------------- the activity menu (live) ---------------- */
+  let dock, liveBox, openList = false;
+  function bar(r) {
+    const el = Date.now() - r.t0;
+    if (r.status !== 'running') return mk('div', {class: 'dz-bar ' + r.status}, mk('i', {style: 'width:100%'}));
+    if (r.est) return mk('div', {class: 'dz-bar'}, mk('i', {style: `width:${Math.min(96, el / r.est * 100).toFixed(1)}%`}));
+    return mk('div', {class: 'dz-bar ind'}, mk('i'));
+  }
+  function line(r) {
+    const el = r.status === 'running' ? Date.now() - r.t0 : r.ms;
+    const st = {running: 'Checking…', ok: '✓ Done', error: '✕ Did not work', blocked: '✈ Switched off'}[r.status] || r.status;
+    const left = r.status === 'running' && r.est ? Math.max(0, r.est - el) : null;
+    return mk('button', {class: 'dz-run ' + r.status, type: 'button', title: 'Open in Outputs', onclick: () => DZ.openOutputs(r.id)},
+      mk('span', {class: 'dz-top'}, mk('b', {}, r.label), mk('span', {class: 'dz-st'}, st)),
+      mk('span', {class: 'dz-meta'}, `${r.cat} · ${PAGES[r.page] || r.page} · ${fmtS(el || 0)}` + (left != null ? (left > 500 ? ` · about ${fmtS(left)} left` : ' · nearly done') : r.status === 'running' ? ' · first time, no estimate yet' : '')),
+      bar(r), r.status !== 'running' && r.summary ? mk('span', {class: 'dz-sum'}, r.summary) : null);
+  }
+  function live() {
+    if (MINI || !dock) return;
+    const runs = DZ.runs(), running = runs.filter(r => r.status === 'running' && Date.now() - r.t0 < 600000);
+    $c('dzCount').textContent = running.length ? running.length + ' running' : runs.length ? String(runs.length) : '';
+    $c('dzCount').className = running.length ? 'dz-count busy' : 'dz-count';
+    const show = openList ? runs.slice(-14).reverse() : running.slice(-4).reverse();
+    liveBox.hidden = !show.length && !openList;
+    liveBox.replaceChildren(...[
+      openList ? mk('div', {class: 'dz-head'}, mk('b', {}, 'Activity'), mk('span', {}, 'Everything you started, newest first. Kept in Outputs.')) : null,
+      ...show.map(line),
+      openList && !runs.length ? mk('p', {class: 'dz-empty'}, 'Nothing run yet. Press a check, a scan or Run, and it appears here with a live timer.') : null,
+      openList ? mk('div', {class: 'dz-foot'}, mk('button', {type: 'button', onclick: () => DZ.openOutputs()}, 'Open Outputs ↗'), mk('button', {type: 'button', onclick: () => DZ.snap()}, '📷 Screenshot')) : null].filter(Boolean));
+  }
+  const $c = id => document.getElementById(id);
+  DZ.openOutputs = id => { const w = window.open(withK('/outputs') + (id ? '#' + id : ''), 'deezai-outputs', 'popup,width=1180,height=820'); if (w) w.focus(); };
+  function buildDock() {
+    if (MINI || PAGE === '/outputs') return;
+    dock = mk('div', {id: 'dzDock', role: 'region', 'aria-label': 'Activity and screenshots'},
+      mk('button', {type: 'button', id: 'dzAct', 'aria-expanded': 'false', title: 'Activity: everything you started, with live progress (Alt+Shift+O opens Outputs)',
+        onclick: () => { openList = !openList; $c('dzAct').setAttribute('aria-expanded', String(openList)); live(); }}, '⚡ Activity ', mk('span', {id: 'dzCount', class: 'dz-count'})),
+      mk('button', {type: 'button', title: 'Outputs window: every result you ran, with a side menu', onclick: () => DZ.openOutputs()}, 'Outputs ↗'),
+      mk('button', {type: 'button', title: 'Screenshot of this page or another window (Alt+Shift+P)', 'aria-label': 'Take a screenshot', onclick: () => DZ.snap()}, '📷'));
+    liveBox = mk('div', {id: 'dzLive', 'aria-live': 'polite', hidden: ''});
+    document.body.append(liveBox, dock);
+    live(); setInterval(() => { if (!liveBox.hidden) live(); else if (DZ.runs().some(r => r.status === 'running')) live(); }, 250);
+    addEventListener('storage', e => { if (e.key === STORE) live(); });
+  }
+  addEventListener('keydown', e => { if (!e.altKey || !e.shiftKey) return;
+    if (e.code === 'KeyP') { e.preventDefault(); DZ.snap(); } else if (e.code === 'KeyO') { e.preventDefault(); DZ.openOutputs(); } });
+
+  /* ---------------- toasts ---------------- */
+  DZ.toast = (msg, kids) => { let t = $c('dzToast'); if (!t) { t = mk('div', {id: 'dzToast', role: 'status'}); document.body.append(t); }
+    t.replaceChildren(mk('span', {}, msg), ...(kids || [])); t.hidden = false; clearTimeout(DZ.toast.t); DZ.toast.t = setTimeout(() => { t.hidden = true; }, 7000); };
+
+  /* ---------------- screenshots ---------------- */
+  const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`; };
+  DZ.snap = async function (target, title) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      DZ.toast(isSecureContext ? 'This browser cannot take screenshots. Use Windows key + Shift + S (Windows) or Print Screen.' :
+        'Screenshots work when DeezAI is opened on its own computer (localhost). On a tablet, use the tablet\'s own screenshot buttons.'); return; }
+    if (target) target.scrollIntoView({block: 'start'});
+    let stream;
+    try { stream = await navigator.mediaDevices.getDisplayMedia({video: {displaySurface: 'browser', frameRate: 5}, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude'}); }
+    catch (e) { DZ.toast('Screenshot cancelled.'); return; }
+    const hide = [dock, liveBox, $c('dzToast')].filter(Boolean); hide.forEach(n => n.style.visibility = 'hidden');
+    try {
+      const track = stream.getVideoTracks()[0], v = mk('video'); v.muted = true; v.srcObject = stream; await v.play();
+      await new Promise(r => setTimeout(r, 450));                     // let the browser's share prompt fade first
+      let sx = 0, sy = 0, sw = v.videoWidth, sh = v.videoHeight, part = false;
+      if (target && (track.getSettings().displaySurface === 'browser')) {
+        const r = target.getBoundingClientRect(), k = v.videoWidth / innerWidth;
+        sx = Math.max(0, r.left * k); sy = Math.max(0, r.top * k); sw = Math.min(v.videoWidth - sx, r.width * k); sh = Math.min(v.videoHeight - sy, r.height * k); part = r.bottom > innerHeight;
+      }
+      const c = mk('canvas'); c.width = Math.round(sw); c.height = Math.round(sh); c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      track.stop(); stream.getTracks().forEach(t => t.stop());
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      const name = `DeezAI ${clean(title || PAGES[PAGE] || 'screen').replace(/[^\w .-]/g, '')} ${stamp()}.png`;
+      const a = mk('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      let copied = false; try { await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]); copied = true; } catch (e) {}
+      const tc = mk('canvas'), tw = Math.min(360, c.width); tc.width = tw; tc.height = Math.round(c.height * tw / c.width); tc.getContext('2d').drawImage(c, 0, 0, tc.width, tc.height);
+      upsert({id: Date.now().toString(36) + '-s' + (++seq), cat: 'Screenshots', label: title ? 'Screenshot: ' + title : 'Screenshot of ' + (track.getSettings().displaySurface === 'browser' ? PAGES[PAGE] || 'this page' : 'a window or screen'),
+        page: PAGE, path: '', t0: Date.now(), ms: 0, status: 'ok', summary: `${name} · ${c.width}×${c.height}` + (copied ? ' · also copied' : ''), thumb: tc.toDataURL('image/jpeg', .72), file: name});
+      DZ.toast(`Saved ${name} to your Downloads` + (copied ? ' and copied it, ready to paste.' : '.') + (part ? ' Only the part on screen was captured.' : ''));
+      live();
+    } finally { hide.forEach(n => n.style.visibility = ''); }
+  };
+
+  /* ---------------- pop-out windows (any section) and the one-section window ---------------- */
+  DZ.popOut = (id, title) => { const u = new URL(location.href); u.searchParams.delete('win'); u.searchParams.delete('only'); u.searchParams.set(PAGE === '/' ? 'only' : 'win', id); u.hash = '';
+    const w = window.open(u.pathname + u.search, 'deezai-' + PAGE.replace(/\W/g, '') + '-' + id, 'popup,width=1040,height=800'); if (w) w.focus(); };
+  // "only in its own window": the section folds to a slim stub here, which tidies the page; remembered per page
+  const MOVED = 'deezai-moved';
+  const moved = () => ls.get(MOVED, {})[PAGE] || [];
+  function setMoved(id, on) { const all = ls.get(MOVED, {}); const l = new Set(all[PAGE] || []); on ? l.add(id) : l.delete(id); all[PAGE] = [...l]; ls.set(MOVED, all); applyMoved(); }
+  DZ.moveOut = (id, title) => { setMoved(id, true); DZ.popOut(id, title); };
+  function applyMoved() {
+    if (MINI || Q.get('win') || Q.get('only') || PAGE === '/outputs') return;
+    const m = new Set(moved());
+    document.querySelectorAll('.dz-moved').forEach(s => { if (!m.has(s.id)) { s.classList.remove('dz-moved'); s.querySelector(':scope > .dz-stub') && s.querySelector(':scope > .dz-stub').remove(); } });
+    m.forEach(id => { const s = document.getElementById(id); if (!s || s.classList.contains('dz-moved')) return;
+      const t = headText(s) || id;
+      s.classList.add('dz-moved');
+      s.prepend(mk('div', {class: 'dz-stub'}, mk('span', {}, mk('b', {}, t), ' is shown only in its own window.'),
+        mk('button', {type: 'button', onclick: () => DZ.popOut(id, t)}, '⧉ Open the window'), mk('button', {type: 'button', onclick: () => setMoved(id, false)}, 'Bring back here')));
+    });
+  }
+  addEventListener('storage', e => { if (e.key === MOVED) applyMoved(); });
+  function popButtons() {
+    if (MINI || PAGE === '/outputs' || Q.get('win')) return;
+    const secs = [...document.querySelectorAll('section[id], .card[id]')].filter(s => !s.parentElement.closest('section[id], .card[id]') && !s.closest('dialog') && s.id !== 'lock');
+    secs.forEach(s => {
+      if (s.querySelector(':scope > .dz-pop')) return;
+      const t = headText(s) || s.id;
+      const box = mk('div', {class: 'dz-pop'});
+      if (!(PAGE === '/' && s.querySelector('.popout'))) box.append(mk('button', {type: 'button', title: 'Open in its own window', 'aria-label': 'Open ' + t + ' in its own window', onclick: () => DZ.popOut(s.id, t)}, '⧉'));
+      box.append(mk('button', {type: 'button', title: 'Show only in its own window (folds away here to tidy the page)', 'aria-label': 'Move ' + t + ' to its own window', onclick: () => DZ.moveOut(s.id, t)}, '⇱'));
+      box.append(mk('button', {type: 'button', title: 'Screenshot of this section', 'aria-label': 'Screenshot of ' + t, onclick: () => DZ.snap(s, t)}, '📷'));
+      s.classList.add('dz-pophost'); s.prepend(box);
+    });
+  }
+  DZ.refreshPops = popButtons;
+  function winMode() {
+    const id = Q.get('win') || (PAGE === '/' && Q.get('only')); if (!id) return;
+    const tgt = document.getElementById(id); if (!tgt) return;
+    document.body.classList.add('dz-win');
+    if (PAGE !== '/') for (let n = tgt; n && n !== document.body; n = n.parentElement) {
+      [...n.parentElement.children].forEach(sib => { if (sib !== n && !/^(SCRIPT|STYLE|DIALOG)$/.test(sib.tagName) && !['lock', 'dzDock', 'dzLive', 'dzToast', 'dzWinBar'].includes(sib.id) && !sib.classList.contains('lock')) sib.setAttribute('data-dz-hide', ''); });
+    }
+    tgt.removeAttribute('hidden');
+    const t = headText(tgt) || id;
+    document.title = t + ' · DeezAI';
+    const barEl = mk('div', {id: 'dzWinBar'}, mk('span', {}, mk('small', {}, PAGES[PAGE] || ''), mk('b', {}, t)),
+      mk('button', {type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(tgt.innerText); DZ.toast('Copied the text of this window.'); } catch (e) { DZ.toast('Select the text and press Ctrl+C.'); } }}, 'Copy text'),
+      mk('button', {type: 'button', onclick: () => DZ.snap(tgt, t)}, '📷 Screenshot'),
+      mk('label', {class: 'dz-only'}, mk('input', {type: 'checkbox', ...(moved().includes(id) ? {checked: ''} : {}), onchange: e => setMoved(id, e.target.checked)}), 'Only in this window (tidy the main page)'),
+      mk('a', {href: withK(PAGE) + '#' + id, target: '_blank', rel: 'opener'}, 'Open the whole page ↗'));
+    document.body.prepend(barEl);
+  }
+
+  /* ---------------- long sections fold to a few lines, with Show all ---------------- */
+  // Anything taller than about 15 lines starts folded (title plus about 3 lines). Opening it is remembered
+  // per page; a section opened in its own window is always shown in full.
+  const OPENED = 'deezai-unfolded', FOLD_AT = 340;
+  const opened = () => ls.get(OPENED, {})[PAGE] || [];
+  function setOpened(id, on) { const all = ls.get(OPENED, {}); const l = new Set(all[PAGE] || []); on ? l.add(id) : l.delete(id); all[PAGE] = [...l]; ls.set(OPENED, all); }
+  function foldCheck(s) {
+    if (s.classList.contains('dz-moved') || s.hidden || s.offsetParent === null) return;
+    const isOpen = opened().includes(s.id), folded = s.classList.contains('dz-folded');
+    // the content's own height, not the box (a short card in a row of tall ones is stretched, not long)
+    let full = 0; for (const c of s.children) { if (c.classList.contains('dz-fold') || c.classList.contains('dz-pop') || c.offsetParent === null) continue; full = Math.max(full, c.offsetTop + c.offsetHeight); }
+    full += 20;
+    let btn = s.querySelector(':scope > .dz-fold');
+    if (full < FOLD_AT) { if (btn) btn.remove(); s.classList.remove('dz-folded', 'dz-foldable'); return; }
+    s.classList.add('dz-foldable');
+    if (!btn) { btn = mk('button', {type: 'button', class: 'dz-fold', 'aria-controls': s.id, onclick: () => { const f = !s.classList.contains('dz-folded'); s.classList.toggle('dz-folded', f); setOpened(s.id, !f); label(); if (f) s.scrollIntoView({block: 'nearest'}); }});
+      s.append(btn); if (!isOpen) s.classList.add('dz-folded'); }
+    const label = () => { const f = s.classList.contains('dz-folded'), lines = Math.round((s.scrollHeight - 150) / 22);
+      btn.textContent = f ? `Show all ▾  (about ${Math.max(5, lines)} more lines)` : 'Fold it away ▴'; btn.setAttribute('aria-expanded', String(!f)); };
+    label();
+  }
+  function folds() {
+    if (MINI || PAGE === '/outputs' || Q.get('win') || Q.get('only')) return;
+    const secs = [...document.querySelectorAll('section[id], .card[id]')].filter(s => !s.parentElement.closest('section[id], .card[id]') && !s.closest('dialog') && s.id !== 'lock' && !s.hasAttribute('data-dz-nofold'));
+    const ro = new ResizeObserver(es => es.forEach(e => foldCheck(e.target)));
+    secs.forEach(s => { ro.observe(s); foldCheck(s);
+      s.addEventListener('focusin', e => { if (s.classList.contains('dz-folded') && !e.target.classList.contains('dz-fold') && !e.target.closest('.dz-pop')) { s.classList.remove('dz-folded'); foldCheck(s); } }); });
+    addEventListener('hashchange', () => { const t = document.getElementById(location.hash.slice(1)); const s = t && t.closest('.dz-folded'); if (s) { s.classList.remove('dz-folded'); foldCheck(s); } });
+    const h = location.hash && document.getElementById(location.hash.slice(1)); const hs = h && h.closest('.dz-folded'); if (hs) hs.classList.remove('dz-folded');
+  }
+
+  /* ---------------- deep-dive background: darker the further down you go ---------------- */
+  function rgb(c) { const m = (c || '').match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; }
+  function deep() {
+    document.documentElement.style.removeProperty('--dz-deep0'); document.body.classList.remove('dz-deep');
+    const bg = rgb(getComputedStyle(document.body).backgroundColor); if (!bg) return;
+    const lum = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255, dark = lum < 0.4;
+    const to = dark ? bg.map((v, i) => Math.round(v * 0.42 + [2, 4, 8][i] * 0.58)) : bg.map((v, i) => Math.round(v * 0.74 + [28, 74, 96][i] * 0.26));
+    document.documentElement.style.setProperty('--dz-deep0', `rgb(${bg.join(',')})`);
+    document.documentElement.style.setProperty('--dz-deep1', `rgb(${to.join(',')})`);
+    document.body.classList.add('dz-deep'); document.body.classList.toggle('dz-dark', dark);
+  }
+
+  /* ---------------- plum to mauve: the top buttons ---------------- */
+  const SPECTRUM = ['#5E1F4F', '#74305F', '#8A4471', '#A05C86', '#B5779C', '#C696B4', '#D4B0C8'];
+  function spectrum() {
+    const btns = [...document.querySelectorAll('header .btn, header a.btn, #dzSpec .btn')].filter(b => !b.classList.contains('p') && !b.classList.contains('homebtn') && !b.closest('.searchbtn') && !b.closest('dialog'));
+    btns.forEach((b, i) => { const c = SPECTRUM[Math.min(i, SPECTRUM.length - 1)]; b.classList.add('dz-plum'); b.style.setProperty('--dz-c', c); b.style.setProperty('--dz-ink', i >= 4 ? '#3A1230' : '#fff'); });
+  }
+
+  function start() {
+    mo.observe(document.body, {subtree: true, childList: true, characterData: true});
+    scan(document.body);
+    deep(); new MutationObserver(deep).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+    document.body.classList.add('dz-p-' + (PAGE.replace(/\W/g, '') || 'dash'));
+    spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); folds();
+    if (KEY) document.querySelectorAll('a[href^="/"]:not([href*="k="])').forEach(a => { if (!a.classList.contains('dz-nok')) a.setAttribute('href', withK(a.getAttribute('href').split('#')[0]) + (a.getAttribute('href').includes('#') ? '#' + a.getAttribute('href').split('#')[1] : '')); });
+  }
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();
+})();

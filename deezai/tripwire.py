@@ -68,7 +68,8 @@ class Tripwire(threading.Thread):
         fp = fingerprint(req, addr[0])
         try:
             reply, logged = route(req, fp, addr, self.port)
-            if reply:
+            from . import place
+            if reply and not (addr[0] not in ("127.0.0.1", "::1") and place.off("tripwires")):   # airplane mode: silent to others
                 conn.sendall(reply)
         except OSError:
             logged = False
