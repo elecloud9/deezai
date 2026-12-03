@@ -13,6 +13,8 @@ a{color:var(--teal)}button{font:inherit;cursor:pointer}
 .app{display:flex;flex-wrap:wrap;min-height:100vh}
 nav{flex:1 1 220px;max-width:260px;min-width:200px;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;align-self:flex-start;height:100vh;overflow:hidden}
 .navlinks{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-height:0}.navlinks a[data-hidden]{display:none}
+.ptshow{height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px Inter,system-ui;padding:0 8px}
+[data-theme=dark] .ptshow{background:#162124}[data-theme=dark] .ptshow option{background:#162124;color:var(--ink)}
 .navpager{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 4px}
 .navpager button{min-width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink2);font:600 14px Inter,system-ui;cursor:pointer}
 .navpager button[aria-current=true]{background:var(--teal);border-color:var(--teal);color:#fff}
@@ -240,9 +242,10 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
         <div id="cvList"><div class="empty">Not checked yet.</div></div>
       </section>
       <section class="card" id="portsCard" aria-label="Port safety">
-        <div class="row" style="justify-content:space-between"><h2>Port safety</h2><button class="btn s" id="ptCheck">Check now</button></div>
+        <div class="row" style="justify-content:space-between"><h2>Port safety</h2><div class="row" style="gap:8px"><label for="ptShow" class="sub">Show</label><select id="ptShow" class="ptshow" aria-describedby="ptCount"><option value="5">5</option><option value="10">10</option><option value="25">25</option></select><button class="btn s" id="ptCheck">Check now</button></div></div>
         <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)">Every door into this computer. Risky ones open to the network are worth closing if you do not use them.</p>
         <div id="ptList"><div class="empty">Not checked yet.</div></div>
+        <div class="sub" id="ptCount" style="margin-top:8px"></div>
       </section>
     </div>
 
@@ -602,15 +605,27 @@ $('cvCheck').onclick = () => { $('cvList').replaceChildren(el('div', {class: 'em
         el('div', {class: 'm'}, c.error || [(c.ai || []).join(', '), ...(c.risks || [])].filter(Boolean).join(' · ') || 'No risky settings'))));
     for (const v of r.vms) rows.push(el('div', {class: 'item'}, el('span', {class: 'dot d-Worth'}), el('div', {}, el('div', {class: 't'}, `Virtual machine: ${v.hypervisor}`), el('div', {class: 'm'}, `${v.memory_gb} GB memory · AI inside is invisible from here`))));
     $('cvList').replaceChildren(...(rows.length ? rows : [el('div', {class: 'empty'}, 'No containers or virtual machines running.')])); load(); }); };
-$('ptCheck').onclick = () => { $('ptList').replaceChildren(el('div', {class: 'empty'}, 'Checking…'));
-  post('/api/ports').then(r => { $('ptList').replaceChildren(...(r.ports.length ? r.ports.slice(0, 30).map(p => el('div', {class: 'item'},
+let PORTS = null, PORT_N = 10;
+try { PORT_N = +localStorage.getItem('aiw-ports-n') || 10; } catch (e) {}
+if (![5, 10, 25].includes(PORT_N)) PORT_N = 10;
+$('ptShow').value = String(PORT_N);
+const portRank = p => ({HIGH: 0, MEDIUM: 1}[p.level] ?? 2) + (p.exposed ? 0 : 0.5);
+function ptRender() {
+  if (!PORTS) return;
+  const all = [...PORTS].sort((a, b) => portRank(a) - portRank(b) || a.port - b.port), shown = all.slice(0, PORT_N);
+  $('ptList').replaceChildren(...(all.length ? shown.map(p => el('div', {class: 'item'},
     el('span', {class: 'dot ' + ({HIGH: 'd-Needs', MEDIUM: 'd-Worth'}[p.level] || 'd-For')}),
     el('div', {}, el('div', {class: 't'}, `${p.port}/${p.proto} · ${p.service !== 'unknown' ? p.service : p.program}${p.exposed ? ' · open to the network' : ''}`),
-      el('div', {class: 'm'}, `${p.program} · bound to ${p.bound}${p.why ? ' · ' + p.why : ''}`)))) : [el('div', {class: 'empty'}, 'Nothing is listening.')])); load(); }); };
+      el('div', {class: 'm'}, `${p.program} · bound to ${p.bound}${p.why ? ' · ' + p.why : ''}`)))) : [el('div', {class: 'empty'}, 'Nothing is listening.')]));
+  $('ptCount').textContent = all.length ? `Showing ${shown.length} of ${all.length} listening port${all.length === 1 ? '' : 's'}${all.length > shown.length ? ', riskiest first' : ''}.` : '';
+}
+$('ptShow').onchange = () => { PORT_N = +$('ptShow').value; try { localStorage.setItem('aiw-ports-n', PORT_N); } catch (e) {} ptRender(); if ($('blBody').childElementCount) $('blLoad').click(); };
+$('ptCheck').onclick = () => { $('ptList').replaceChildren(el('div', {class: 'empty'}, 'Checking…')); $('ptCount').textContent = '';
+  post('/api/ports').then(r => { PORTS = r.ports || []; ptRender(); load(); }); };
 function blRender(s) {
   const forget = (kind, key) => el('button', {class: 'btn s', onclick: () => post('/api/baseline-forget', {kind, key}).then(() => $('blLoad').click())}, 'Forget');
-  const rows = (title, obj, kind, fmt) => { const ks = Object.keys(obj); return el('div', {style: 'margin-top:10px'}, el('b', {style: 'font-size:14px'}, `${title} (${ks.length})`),
-    ...(ks.length ? ks.slice(0, 40).map(k => el('div', {class: 'item', style: 'align-items:center'}, el('div', {style: 'flex:1'}, el('div', {class: 't', style: 'font-size:14px'}, k), el('div', {class: 'm'}, fmt(obj[k]))), forget(kind, k))) : [el('div', {class: 'empty'}, 'Nothing yet.')])); };
+  const rows = (title, obj, kind, fmt) => { const ks = Object.keys(obj); return el('div', {style: 'margin-top:10px'}, el('b', {style: 'font-size:14px'}, kind === 'ports' && ks.length > PORT_N ? `${title} (${PORT_N} of ${ks.length}; change in Port safety)` : `${title} (${ks.length})`),
+    ...(ks.length ? ks.slice(0, kind === 'ports' ? PORT_N : 40).map(k => el('div', {class: 'item', style: 'align-items:center'}, el('div', {style: 'flex:1'}, el('div', {class: 't', style: 'font-size:14px'}, k), el('div', {class: 'm'}, fmt(obj[k]))), forget(kind, k))) : [el('div', {class: 'empty'}, 'Nothing yet.')])); };
   $('blBody').replaceChildren(
     el('div', {class: 'tag ' + (s.learning ? 'lv-Worth' : 'lv-For')}, s.learning ? `Learning: day ${Math.min(s.days, s.learning_days).toFixed(1)} of ${s.learning_days} (nothing is flagged yet)` : `Learned over ${s.days} days`),
     rows('AI programs', s.agents, 'agents', v => `seen ${v.seen} times · active ${v.active}${v.usual_hours.length ? ' · usually active around ' + v.usual_hours.map(h => String(h).padStart(2, '0') + ':00').join(', ') : ''}`),
