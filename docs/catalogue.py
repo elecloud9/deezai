@@ -183,6 +183,9 @@ FR = [
         ("FR-146", "Data lab: evaluation beyond accuracy and imbalanced data", "Precision, recall and F1 per class; undersampling, random oversampling and synthetic oversampling of learning rows only; kNN; anomaly detection; feature creation from text columns.", "Should", "Desktop", "Done"),
         ("FR-147", "Ideas board", "Applications that could be built from the analytics functions, and more functions worth adding, with a per-browser 'want this' mark.", "Could", "Desktop", "Done"),
         ("FR-148", "VPN and DNS check", "Whether a VPN is on, which adapter carries internet traffic, which DNS servers are used and whether they leak around the VPN, IPv6 outside the tunnel; with online lookups, the public address, provider and connection times.", "Should", "All", "Done"),
+        ("FR-149", "Search", "Search box (Ctrl+K or /) in both views: side-menu items, cards, cube actions, other pages and their sections, and words on the page, with highlights and keyboard use.", "Should", "All", "Done"),
+        ("FR-150", "Side-menu wedges", "Side-menu items are gentle-slope tiles shaded in the app's own colours; the current one is filled and stands out. Buttons carry faint blue speckles.", "Could", "Desktop", "Done"),
+        ("FR-151", "Helper's brain", "Choose what answers in Ask the helper: built in; Ollama or LM Studio on this computer; or Claude, GPT, Grok, Gemini or Mistral with your own key, only with online lookups on and a tick accepting what is sent. Keys stored encrypted and never sent back to the page; choice recorded in the permissions log; test button.", "Should", "All", "Done"),
     ]),
 ]
 
@@ -349,7 +352,7 @@ TRACE = [
     ("Cryptography and quantum", "FR-106 to FR-109", "cryptocheck.py, web/crypto.html", "Covered; FR-109 planned"),
     ("Editors, agent managers, servers", "FR-110 to FR-114", "editors.py, servers.py, signatures.py, web/code.html, web/stats.html", "Covered; cloud feeds untested from the build sandbox; FR-114 planned"),
     ("Notes and personal data", "FR-115 to FR-117", "notes.py, web/notes.html", "Covered"),
-    ("Cube, CTF corner and awareness", "FR-118 to FR-148", "tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, secmine.py, vpn.py, web/secmine.html, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
+    ("Cube, CTF corner and awareness", "FR-118 to FR-151", "tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, secmine.py, vpn.py, brains.py, web/secmine.html, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
 ]
 
 
