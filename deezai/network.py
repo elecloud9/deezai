@@ -9,6 +9,7 @@ import subprocess
 import time
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
+from . import core
 from .core import _jdump, _jload, now, psutil
 
 from . import core
@@ -244,6 +245,18 @@ def _new_device_check(devices):
         print(f"  Remembered {len(devices)} devices; new ones will be pointed out next time.")
 
 
+# Live progress of the network scan, for the dashboard's graph and statistics (bounded).
+SCAN = {"running": False}
+
+
+def _sp(**k):
+    SCAN.update(k)
+    if "done" in k or "live" in k:
+        SCAN.setdefault("timeline", []).append([round(time.time() - SCAN.get("t0", time.time()), 2), SCAN.get("done", 0), SCAN.get("live", 0)])
+        if len(SCAN["timeline"]) > 400:
+            del SCAN["timeline"][::2]
+
+
 def survey_lan(assume_yes=False):
     header("5. Local network, router and switch")
     my_ip, net = local_network()
@@ -257,12 +270,16 @@ def survey_lan(assume_yes=False):
         return []
     add("lan", "INFO", f"Network scan of {net} started with permission", f"confirmed by user on {socket.gethostname()}")
     devices = []
+    SCAN.clear()
+    SCAN.update(running=True, t0=time.time(), network=str(net), gateway=gw, phase="Checking the router", done=0, total=net.num_addresses - 2,
+                live=0, ai=0, ports={}, timeline=[], router_ports=[], new=0)
 
     # Router exposure check
     if gw:
         open_admin = [f"{p} {d}" for p, d in ROUTER_ADMIN_PORTS.items()
                       if p != 161 and p != 1900 and port_open(gw, p, 0.8)]
         risky = [x for x in open_admin if x.startswith(("23 ", "7547", "8291"))]
+        _sp(router_ports=open_admin)
         add("router", "HIGH" if risky else "LOW", f"Router {gw} management ports open",
             ", ".join(open_admin) or "none reachable from here"
             + ("" if not risky else "  -> disable Telnet/TR-069/Winbox if you don't use them"))
@@ -279,10 +296,19 @@ def survey_lan(assume_yes=False):
     print(f"  Checking {len(hosts)} addresses for devices and AI services "
           f"(about a minute)...")
     live = {}
+    _sp(phase="Looking for devices and AI services", total=len(hosts))
+    from concurrent.futures import as_completed
     with ThreadPoolExecutor(64) as ex:
-        for ip, opened in ex.map(probe, hosts):
+        futs = [ex.submit(probe, h) for h in hosts]
+        for n, fut in enumerate(as_completed(futs), 1):
+            ip, opened = fut.result()
             if opened or ip in arp:
                 live[ip] = opened
+                for pt in opened:
+                    SCAN["ports"][str(pt)] = SCAN["ports"].get(str(pt), 0) + 1
+            if n % 4 == 0 or n == len(hosts):
+                _sp(done=n, live=len(live), ai=sum(1 for o in live.values() if any(x in AI_PORTS for x in o)))
+    _sp(phase="Naming devices")
     for ip in sorted(live, key=lambda x: ipaddress.ip_address(x)):
         opened = live[ip]
         ai = [f"{p} {AI_PORTS[p]}" for p in opened if p in AI_PORTS]
@@ -300,7 +326,11 @@ def survey_lan(assume_yes=False):
         devices.append({"ip": ip, "mac": arp.get(ip, ""), "name": name, "role": role.strip(" ()"),
                         "open": opened, "ai": ai})
 
+    before = len([f for f in core.findings if f["section"] == "lan" and f["title"].startswith("New device")]) if hasattr(core, "findings") else 0
     _new_device_check(devices)
+    after = len([f for f in core.findings if f["section"] == "lan" and f["title"].startswith("New device")]) if hasattr(core, "findings") else 0
+    _sp(phase="Done", running=False, seconds=round(time.time() - SCAN["t0"], 1), named=sum(1 for d in devices if d["name"]),
+        new=max(0, after - before), finished=time.strftime("%Y-%m-%d %H:%M"))
     print("\n  Router/switch logs: to see attacks that never reach this computer, open your\n"
           "  router's admin page -> System/Security log, and enable 'log dropped packets'\n"
           "  or send logs (syslog) to this computer. Managed switches: check port-security\n"

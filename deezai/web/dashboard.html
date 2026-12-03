@@ -40,6 +40,11 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .count{width:120px;padding:14px 16px;border-radius:12px;border:1.5px solid transparent;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
 .count:not(:disabled):hover{border-color:currentColor;transform:translateY(-1px)}.count:not(:disabled)::after{content:'See all \203A';display:block;margin-top:4px;font-size:12px;font-weight:600;opacity:.8}
 .count:disabled{cursor:default;opacity:.7}
+.np{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.np .ph{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.np .tr{height:8px;border-radius:4px;background:var(--line2);overflow:hidden;margin:8px 0}.np .fi{height:100%;background:var(--teal);transition:width .3s}
+.np svg{width:100%;height:120px;display:block}.np .st{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:10px}
+.np .st div{border-radius:10px;background:var(--line2);padding:8px 10px}.np .st b{display:block;font-size:20px;line-height:1.1}.np .st span{font-size:12px;color:var(--quiet)}
+.np .pb{display:grid;grid-template-columns:130px 1fr 30px;gap:6px;align-items:center;font-size:12.5px;margin-top:4px}.np .pb i{display:block;height:8px;border-radius:4px;background:var(--teal)}
 .xdlg{max-width:none;width:min(640px,94vw);max-height:88vh;padding:0;overflow:auto;border:1px solid var(--line);border-radius:16px}.xdlg.wide{width:min(980px,96vw)}
 .xdlg .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:inherit;border-bottom:1px solid var(--line);z-index:2}.xdlg .db{padding:8px 18px 18px}
 .xdlg fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin:10px 0 0;min-width:0}.xdlg legend{font-weight:700;font-size:14px;padding:0 4px}
@@ -368,6 +373,7 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
         <p style="margin:0 0 12px;font-size:14px;color:var(--ink2);line-height:1.5">Scan your own network, or listen for Bluetooth devices around you, including AI glasses and recording pendants. DeezAI asks first every time.</p>
         <div class="row"><button class="btn" id="scanNet">Scan my network</button><button class="btn" id="scanBt">Listen for Bluetooth</button><button class="btn" id="scanSer">USB / serial devices</button></div>
         <div id="serialList"></div>
+        <div id="netProg" hidden style="margin-top:10px" aria-live="polite"></div>
         <div id="devices" style="margin-top:8px"></div>
       </section>
       <section class="card" id="helper" aria-label="Ask the helper" style="display:flex;flex-direction:column;gap:12px">
@@ -700,6 +706,44 @@ function whoOwns(ip, box) {
     r.error ? r.error : `Owned by ${r.owner}${r.country ? ' (' + r.country + ')' : ''} · network ${r.network}${r.abuse ? ' · report abuse to ' + r.abuse : ''}${r.advice ? ' · ' + r.advice : ''}`)));
 }
 
+
+// ---- Network scan: live progress graph and statistics ----
+const PORT_NAMES = {22: 'SSH', 80: 'Web', 443: 'Secure web', 11434: 'Ollama', 1234: 'LM Studio', 8080: 'Web/API', 3000: 'Web app', 5000: 'App/API', 7860: 'Gradio', 8000: 'API', 8188: 'ComfyUI', 5678: 'n8n', 6333: 'Qdrant', 8888: 'Jupyter'};
+function netGraph(tl, total) {
+  const W = 600, Hh = 120, pad = 22, NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('role', 'img');
+  const tmax = Math.max(5, ...tl.map(p => p[0])), lmax = Math.max(4, ...tl.map(p => p[2]));
+  const x = t => pad + t / tmax * (W - pad * 2), yP = d => Hh - pad - d / Math.max(1, total) * (Hh - pad * 1.6), yL = l => Hh - pad - l / lmax * (Hh - pad * 1.6);
+  const line = (pts, col, dash) => { const p = document.createElementNS(NS, 'polyline'); p.setAttribute('points', pts.join(' ')); p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', col); p.setAttribute('stroke-width', '2.5'); if (dash) p.setAttribute('stroke-dasharray', '5 4'); svg.append(p); };
+  const txt = (tx, X, Y, anchor) => { const t = document.createElementNS(NS, 'text'); t.setAttribute('x', X); t.setAttribute('y', Y); t.setAttribute('font-size', '11'); t.setAttribute('fill', 'var(--quiet)'); if (anchor) t.setAttribute('text-anchor', anchor); t.textContent = tx; svg.append(t); };
+  const ax = document.createElementNS(NS, 'line'); Object.entries({x1: pad, x2: W - pad, y1: Hh - pad, y2: Hh - pad, stroke: 'var(--line)'}).forEach(([k, v]) => ax.setAttribute(k, v)); svg.append(ax);
+  line(tl.map(p => `${x(p[0]).toFixed(1)},${yP(p[1]).toFixed(1)}`), 'var(--teal)');
+  line(tl.map(p => `${x(p[0]).toFixed(1)},${yL(p[2]).toFixed(1)}`), '#C77700', true);
+  txt('0 s', pad, Hh - 6); txt(Math.round(tmax) + ' s', W - pad, Hh - 6, 'end');
+  svg.setAttribute('aria-label', `Addresses checked and devices found over ${Math.round(tmax)} seconds`);
+  return svg;
+}
+function netRender(p) {
+  const box = $('netProg'); if (!p || !p.network) { box.hidden = true; return; }
+  box.hidden = false; const pc = p.total ? Math.round(p.done / p.total * 100) : 0, secs = p.seconds || (p.timeline.length ? p.timeline[p.timeline.length - 1][0] : 0);
+  const ports = Object.entries(p.ports || {}).sort((a, b) => b[1] - a[1]).slice(0, 5), pmax = Math.max(1, ...ports.map(x => x[1]));
+  const stat = (v, l) => el('div', {}, el('b', {}, v), el('span', {}, l));
+  box.replaceChildren(el('div', {class: 'np'},
+    el('div', {class: 'ph'}, el('span', {}, p.running ? `Scanning ${p.network} · ${p.phase}` : `Last scan of ${p.network} · ${p.finished || ''}`), el('span', {}, pc + '%')),
+    el('div', {class: 'tr', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pc, 'aria-label': 'Network scan progress'}, el('div', {class: 'fi', style: `width:${pc}%`})),
+    netGraph(p.timeline || [], p.total),
+    el('div', {class: 'sub', style: 'display:flex;gap:16px;flex-wrap:wrap'}, el('span', {}, el('b', {style: 'color:var(--teal)'}, '━ '), 'addresses checked'), el('span', {}, el('b', {style: 'color:#C77700'}, '╍ '), 'devices found')),
+    el('div', {class: 'st'}, stat(`${p.done}/${p.total}`, 'addresses checked'), stat(p.live, 'devices found'), stat(p.ai, 'with AI services'),
+      stat((p.router_ports || []).length, 'router doors open'), stat(secs ? Math.round(secs) + ' s' : '–', 'time taken'),
+      stat(secs ? Math.round(p.done / secs) + '/s' : '–', 'addresses per second'), ...(p.running ? [] : [stat(p.named ?? '–', 'devices with names'), stat(p.new ?? 0, 'new since last time')])),
+    ports.length ? el('div', {style: 'margin-top:10px'}, el('div', {class: 'sub', style: 'font-weight:600'}, 'Most common open ports'),
+      ...ports.map(([pt, n]) => el('div', {class: 'pb'}, el('span', {}, `${pt} ${PORT_NAMES[pt] || ''}`), el('i', {style: `width:${n / pmax * 100}%`}), el('span', {}, n)))) : null,
+    (p.router_ports || []).length ? el('div', {class: 'sub', style: 'margin-top:8px'}, 'Router doors open: ' + p.router_ports.join(', ')) : null));
+}
+let netPoll = null;
+function netWatch() { clearInterval(netPoll); netPoll = setInterval(() => fetch('/api/net-progress', {headers: H}).then(r => r.json()).then(p => { netRender(p); if (p.network && !p.running && p.phase === 'Done') clearInterval(netPoll); }).catch(() => {}), 400); }
+fetch('/api/net-progress', {headers: H}).then(r => r.json()).then(p => { netRender(p); if (p.running) netWatch(); }).catch(() => {});
 let pending = null;
 function ask(kind) {
   pending = kind; $('pok').checked = false; $('pyes').disabled = true;
@@ -709,7 +753,7 @@ function ask(kind) {
 }
 $('pok').onchange = e => { $('pyes').disabled = !e.target.checked; };
 $('pno').onclick = () => $('perm').close();
-$('pyes').onclick = () => { $('perm').close(); $('devices').replaceChildren(el('div', {class: 'empty'}, 'Scanning… this can take up to a minute.'));
+$('pyes').onclick = () => { $('perm').close(); $('devices').replaceChildren(el('div', {class: 'empty'}, pending === 'net' ? '' : 'Listening… about 8 seconds.')); if (pending === 'net') setTimeout(netWatch, 150);
   post(pending === 'net' ? '/api/scan-network' : '/api/scan-nearby', {permission: true}).then(r => { if (r.error) $('devices').replaceChildren(el('div', {class: 'empty'}, r.error)); load(); }); };
 $('scanSer').onclick = () => post('/api/serial').then(r => {
   if (r.error) { $('serialList').replaceChildren(el('div', {class: 'empty'}, r.error)); return; }

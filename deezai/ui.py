@@ -349,6 +349,9 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/firmware":
                 from . import firmware
                 self._ok(json.dumps(firmware.info()))
+            elif path == "/api/net-progress":
+                from . import network as _net
+                self._ok(json.dumps({k: v for k, v in _net.SCAN.items() if k != "t0"}))
             elif path == "/api/progress":
                 self._ok(json.dumps(STATE["progress"] or {}))
             elif path == "/api/hub":
@@ -475,7 +478,11 @@ def serve(aw, host="127.0.0.1", port=8765):
                     if not net or not net.is_private:
                         self._ok('{"error":"This is not a private home or office network, so DeezAI will not scan it."}')
                         return
-                    devs = aw.survey_lan(assume_yes=True)
+                    from . import network as _net
+                    try:
+                        devs = aw.survey_lan(assume_yes=True)
+                    finally:
+                        _net.SCAN["running"] = False
                 else:
                     devs = aw.scan_nearby(assume_yes=True)
                     if devs == [] and not _has_bleak():
