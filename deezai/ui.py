@@ -31,10 +31,28 @@ def _step(kind, i, n, label):
     STATE["progress"] = {"kind": kind, "step": i, "of": n, "label": label, "t": time.time()}
 
 
+aw_ref = []
+
+
 def _connected():
     """AI in use that is not a program of its own: the helper's cloud AI, and apps whose built-in AI is being used."""
     from . import brains
     out = brains.in_use()
+    import datetime as _dt
+    seen = {}
+    for r in aw_ref[0].usage_rows() if aw_ref else []:          # cloud AI services programs here were seen talking to
+        if not r.get("requests") or r["agent"] == "DeezAI helper":
+            continue
+        e = seen.setdefault(r["service"], {"agents": set(), "requests": 0, "last": ""})
+        e["agents"].add(r["agent"]); e["requests"] += r["requests"] or 0; e["last"] = max(e["last"], r.get("last") or "")
+    for svc, e in seen.items():
+        try:
+            recent = (_dt.datetime.now() - _dt.datetime.strptime(e["last"], "%Y-%m-%d %H:%M:%S")).total_seconds() < 120
+        except ValueError:
+            recent = False
+        out.append({"name": f"{svc} (cloud AI)", "kind": "cloud-helper", "state": "active" if recent else "sleeping",
+                    "where": f"Used by {', '.join(sorted(e['agents']))} · {e['requests']} connection{'s' if e['requests'] != 1 else ''} seen today",
+                    "explain": "A cloud AI service a program on this computer was seen connecting to. DeezAI sees the connection, never what was sent."})
     for n in STATE.get("apps_ai") or []:
         out.append({"name": f"{n} (built-in AI)", "kind": "app-ai", "state": "active", "where": "An app on this computer with AI features, used in the last minute",
                     "explain": "This app has AI built in (for example a copilot or writing assistant). DeezAI saw it busy; it does not see what you typed."})
@@ -42,6 +60,8 @@ def _connected():
 
 
 def _refresh(aw, full=False):
+    if not aw_ref:
+        aw_ref.append(aw)
     STATE["checking"] = True
     try:
         if full:

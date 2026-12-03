@@ -385,4 +385,11 @@ def in_use():
                     + ("" if core.ONLINE else " · online lookups are off, so it is not being asked"),
                     "explain": f"The AI that answers DeezAI's helper questions. It runs on {p['name'].split(' (')[0]}'s servers, not on this computer. "
                                "Only what is listed in the helper's brain card is sent."})
+    used = {e["name"].split(" (DeezAI")[0] for e in out}
+    for pid, has in s["has_key"].items():
+        p = PROVIDERS.get(pid)
+        if has and p and p["where"] == "cloud" and p["name"] not in used:
+            out.append({"name": f"{p['name']} (key saved)", "kind": "cloud-helper", "state": "installed",
+                        "where": "Cloud · your API key is saved in DeezAI · not asked unless you choose it as the helper or backup",
+                        "explain": f"A cloud AI you have connected to DeezAI with your own key. It runs on {p['name'].split(' (')[0]}'s servers."})
     return out

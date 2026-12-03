@@ -110,3 +110,11 @@ def test_dial_counts_a_model_server_the_helper_can_see():
         assert {"llama3.2:latest", "qwen2.5:0.5b", "gemma3:1b"} <= names
     finally:
         brains.local_models = real
+
+
+def test_dial_lists_cloud_ais_with_keys():
+    assert brains.save({"provider": "claude", "key": "sk-ant-x", "consent": True})["ok"]
+    assert brains.save({"provider": "gemini", "key": "AIzaFAKEKEY123456789", "consent": True})["ok"]
+    names = {e["name"]: e for e in brains.in_use()}
+    assert "Gemini (Google) (DeezAI helper)" in names and "Claude (Anthropic) (key saved)" in names
+    assert all(e["kind"] == "cloud-helper" for e in names.values())

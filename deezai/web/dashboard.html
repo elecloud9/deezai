@@ -157,6 +157,8 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 #dial .hub2 b{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:700 11px Inter,system-ui;color:#fff;text-shadow:0 1px 3px #000}
 #dial .stop{position:absolute;width:30px;height:7px;border-radius:4px;background:linear-gradient(#eef2f3,#9aa6aa);box-shadow:0 1px 3px rgba(0,0,0,.45);transform-origin:0 50%}
 #dial .none{position:absolute;left:18%;right:18%;top:66%;display:flex;align-items:center;justify-content:center;text-align:center;font:600 11.5px/1.3 Inter,system-ui;color:#DDEFF1}
+#dial .hub2.more{cursor:pointer;box-shadow:0 0 0 3px #FECC02aa,0 2px 8px rgba(0,0,0,.5)}#dial .hub2.more b{background:#0b1f24cc;border-radius:6px;bottom:22px;font-size:12px}
+#dial .hole span{padding:0 3px;overflow-wrap:normal!important;word-break:normal!important;hyphens:none;letter-spacing:-.01em}
 #dial .hole.cloud{border-style:dashed;background:rgba(20,40,90,.85)}
 #dial.min .face2,#dial.min .dgrip{display:none}
 #dial .legend{display:flex;justify-content:center;gap:10px;margin-top:6px;font:600 11px Inter,system-ui;color:var(--ink2)}
@@ -1150,18 +1152,43 @@ function renderDock(s) {
   const list = Object.values(byName).sort((x, y) => (ORDER[x.state] ?? 9) - (ORDER[y.state] ?? 9) || x.name.localeCompare(y.name));
   const sig = JSON.stringify(list.map(a => [a.name, a.state, a.choice, (a.serving || []).length]));
   if (sig === renderDock.sig) return; renderDock.sig = sig;
-  const R = 90, C = 136, n = list.length, shown = list.slice(0, 10);
-  const step = shown.length > 1 ? Math.min(40, 300 / (shown.length - 1)) : 0;
-  $('dialN').textContent = n ? `${n} AI` : '';
-  $('dialRotor').replaceChildren(...(n ? shown.map((a, i) => {
-    const t = (95 - i * step) * Math.PI / 180, ring = DIAL_RING[a.state] || DIAL_RING.installed, word = (STATE_STYLE[a.state] || STATE_STYLE.installed)[2];
-    const scale = ($('dialFace').offsetWidth || 272) / 272;
-    return el('button', {class: 'hole' + (a.state === 'active' ? ' active' : '') + (a.kind === 'cloud-helper' ? ' cloud' : ''), 'aria-label': `${a.name}: ${word}`, title: `${a.name}: ${word}`,
-      style: `left:${(C + R * Math.sin(t)) * scale}px;top:${(C - R * Math.cos(t)) * scale}px;border-color:${ring}`,
-      onclick: e => { e.stopPropagation(); openPop(a); }}, (() => { const nm = dialName(a.name), lw = Math.max(...nm.split(/\s+/).map(w => w.length));
-      return el('span', {style: `font-size:${Math.max(7, Math.min(9.5, 46 / (lw * 0.66))).toFixed(1)}px`}, nm); })()); })
-    : [el('div', {class: 'none'}, 'No AI programs or AI in use yet')]));
-  if (n > 10) $('dialN').textContent = `${n} AI · 10 shown`;
+  // one ring for up to 10; past that an outer ring of 10 and an inner ring of 8 smaller holes; the rest open from the centre
+  const C = 136, n = list.length, two = n > 10;
+  const rings = two ? [{R: 104, size: 56, max: 10, font: 9.2}, {R: 57, size: 38, max: 8, font: 7.4}] : [{R: 90, size: 58, max: 10, font: 9.5}];
+  const scale = ($('dialFace').offsetWidth || 272) / 272;
+  let k = 0; const holes = [];
+  for (const ring of rings) {
+    const part = list.slice(k, k + ring.max); k += part.length;
+    const step = part.length > 1 ? Math.min(two ? 300 / (ring.max - 1) : 40, 300 / (part.length - 1)) : 0;
+    part.forEach((a, i) => {
+      const t = (95 - i * step) * Math.PI / 180, ring2 = DIAL_RING[a.state] || DIAL_RING.installed, word = (STATE_STYLE[a.state] || STATE_STYLE.installed)[2];
+      const nm = dialName(a.name), lw = Math.max(...nm.split(/\s+/).map(w => w.length));
+      const fs = Math.max(ring.size < 50 ? 5.4 : 6.6, Math.min(ring.font, (ring.size * 0.84) / (lw * 0.6)));
+      holes.push(el('button', {class: 'hole' + (a.state === 'active' ? ' active' : '') + (a.kind === 'cloud-helper' ? ' cloud' : ''), 'aria-label': `${a.name}: ${word}`, title: `${a.name}: ${word}`,
+        style: `left:${(C + ring.R * Math.sin(t)) * scale}px;top:${(C - ring.R * Math.cos(t)) * scale}px;border-color:${ring2};width:${ring.size * scale}px;height:${ring.size * scale}px;margin:${-ring.size * scale / 2}px 0 0 ${-ring.size * scale / 2}px`,
+        onclick: e => { e.stopPropagation(); openPop(a); }}, el('span', {style: `font-size:${fs.toFixed(1)}px`}, nm)));
+    });
+  }
+  const rest = list.slice(k);
+  $('dialN').textContent = n ? (rest.length ? `+${rest.length} more` : `${n} AI`) : '';
+  $('dialN').parentNode.classList.toggle('more', rest.length > 0);
+  $('dialN').parentNode.onclick = rest.length ? e => { e.stopPropagation(); openMore(list); } : null;
+  $('dialN').parentNode.title = rest.length ? `${n} AI in all. Show the full list.` : '';
+  $('dialRotor').replaceChildren(...(n ? holes : [el('div', {class: 'none'}, 'No AI programs or AI in use yet')]));
+}
+function openMore(list) {
+  const p = $('dockpop');
+  p.replaceChildren(el('b', {style: 'font-size:16px'}, `All AI (${list.length})`),
+    el('div', {style: 'display:grid;gap:4px;margin-top:8px;max-height:50vh;overflow:auto'}, ...list.map(a => {
+      const [ring, , word] = STATE_STYLE[a.state] || STATE_STYLE.installed;
+      return el('button', {class: 'btn s', style: 'justify-content:flex-start;text-align:left;gap:8px', onclick: () => openPop(a)},
+        el('i', {style: `flex:none;width:10px;height:10px;border-radius:50%;background:${DIAL_RING[a.state] || DIAL_RING.installed};${a.kind === 'cloud-helper' ? 'outline:1.5px dashed #8FB4FF;outline-offset:1px' : ''}`}),
+        el('span', {}, a.name), el('span', {class: 'sub', style: 'margin-left:auto'}, word)); })),
+    el('div', {class: 'row', style: 'margin-top:10px'}, el('button', {class: 'btn s', onclick: () => { p.hidden = true; }}, 'Close')));
+  p.hidden = false;
+  const r = $('dial').getBoundingClientRect(), W = innerWidth, H = innerHeight, pw = Math.min(340, W - 32);
+  let x = r.left - pw - 12; if (x < 8) x = Math.min(W - pw - 8, r.right + 12);
+  Object.assign(p.style, {left: x + 'px', top: Math.max(8, Math.min(H - p.offsetHeight - 8, r.top)) + 'px', bottom: 'auto', transform: 'none', width: pw + 'px'});
 }
 function openPop(a) {
   const p = $('dockpop'); const [ring, , word] = STATE_STYLE[a.state] || STATE_STYLE.installed;
