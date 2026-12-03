@@ -210,12 +210,31 @@ def installed_agents():
                         found.setdefault(label, {"name": label, "kind": cat, "where": os.path.join(r, name)})
         except OSError:
             continue
+    extra = os.pathsep.join(["/usr/local/bin", "/usr/bin", "/snap/bin", os.path.join(home, ".local", "bin")])
     for binary in ("ollama", "aider", "codex", "claude", "cursor", "lms", "llama-server", "interpreter", "gemini", "copilot"):
-        p = shutil.which(binary)
+        p = shutil.which(binary) or (shutil.which(binary, path=extra) if sysname != "Windows" else None)
         if p:
             for label, cat in match_signature(binary):
                 found.setdefault(label, {"name": label, "kind": cat, "where": p})
+    for label, info in local_servers().items():                 # a model server answering on this computer counts too
+        a = found.setdefault(label, {"name": label, "kind": "local-llm", "where": ""})
+        a["serving"] = info["models"]
+        a["where"] = (a["where"] + " · " if a["where"] else "") + f"answering at {info['url']}"
     return sorted(found.values(), key=lambda a: a["name"])
+
+
+def local_servers():
+    """Ollama / LM Studio servers answering on this computer, with the models they offer (same check as the helper's brain)."""
+    try:
+        from .brains import local_models as _lm, PROVIDERS
+    except Exception:
+        return {}
+    out = {}
+    for pid, models in (_lm() or {}).items():
+        if models is not None:
+            label = {"ollama": "Ollama local LLM", "lmstudio": "LM Studio local LLM"}[pid]
+            out[label] = {"url": PROVIDERS[pid]["url"], "models": models}
+    return out
 
 
 def local_models():
@@ -239,10 +258,22 @@ def local_models():
                 out.append({"name": d[8:].replace("--", "/"), "source": "Hugging Face cache", "size_gb": size_gb(os.path.join(hf, d))})
     except OSError:
         pass
-    om = os.path.join(os.environ.get("OLLAMA_MODELS", os.path.join(home, ".ollama", "models")), "manifests")
-    for dp, _, fs in os.walk(om):
-        for f in fs:
-            out.append({"name": f"{os.path.basename(dp)}:{f}", "source": "Ollama", "size_gb": None})
+    seen = set()
+    for base in ([os.environ["OLLAMA_MODELS"]] if os.environ.get("OLLAMA_MODELS") else []) + [
+            os.path.join(home, ".ollama", "models"), "/usr/share/ollama/.ollama/models", "/var/lib/ollama/.ollama/models"]:
+        for dp, _, fs in os.walk(os.path.join(base, "manifests")):
+            for f in fs:
+                n = f"{os.path.basename(dp)}:{f}"
+                if n not in seen:
+                    seen.add(n)
+                    out.append({"name": n, "source": "Ollama", "size_gb": None})
+    for label, info in local_servers().items():               # the service's folder may be unreadable; ask it instead
+        src = label.split(" local")[0]
+        for n in info["models"]:
+            full = n if ":" in n or src != "Ollama" else n + ":latest"
+            if full not in seen and n not in seen:
+                seen.add(full)
+                out.append({"name": full, "source": src, "size_gb": None})
     for lm in (os.path.join(home, ".lmstudio", "models"), os.path.join(home, ".cache", "lm-studio", "models"),
                os.path.join(home, ".local", "share", "nomic.ai", "GPT4All"),
                os.path.join(os.environ.get("LOCALAPPDATA", home), "nomic.ai", "GPT4All")):

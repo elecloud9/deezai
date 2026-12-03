@@ -40,7 +40,8 @@ def _refresh(aw, full=False):
             _step("full", 1, 5, "Checking network connections")
             aw.scan_network(ai)
             _step("full", 2, 5, "Finding installed AI apps and models")
-        if full or not STATE["installed"]:
+        if full or not STATE["installed"] or time.time() - STATE.get("installed_t", 0) > 60:   # catches apps installed while open
+            STATE["installed_t"] = time.time()
             STATE["installed"] = aw.installed_agents()
             STATE["models"] = aw.local_models()
         if full:

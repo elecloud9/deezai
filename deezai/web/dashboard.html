@@ -1124,10 +1124,10 @@ function dialName(n) { return n.split(' (')[0].replace(/\s+(local LLM|local AI.*
 function renderDock(s) {
   lastState = s;
   const byName = {};
-  for (const a of s.installed) byName[a.name] = {name: a.name, kind: a.kind, state: 'installed', where: a.where};
+  for (const a of s.installed) byName[a.name] = {name: a.name, kind: a.kind, state: a.serving ? 'sleeping' : 'installed', where: a.where, serving: a.serving};
   for (const a of s.agents) byName[a.name] = Object.assign(byName[a.name] || {}, a);
   const list = Object.values(byName).sort((x, y) => (ORDER[x.state] ?? 9) - (ORDER[y.state] ?? 9) || x.name.localeCompare(y.name));
-  const sig = JSON.stringify(list.map(a => [a.name, a.state, a.choice]));
+  const sig = JSON.stringify(list.map(a => [a.name, a.state, a.choice, (a.serving || []).length]));
   if (sig === renderDock.sig) return; renderDock.sig = sig;
   const R = 90, C = 136, n = list.length, shown = list.slice(0, 10);
   const step = shown.length > 1 ? Math.min(40, 300 / (shown.length - 1)) : 0;
@@ -1151,12 +1151,13 @@ function openPop(a) {
   }
   acts.append(el('button', {class: 'btn s', onclick: () => { p.hidden = true; openHelper(`Tell me about ${a.name}`); }}, 'Ask the helper'),
     el('button', {class: 'btn s', onclick: () => { p.hidden = true; }}, 'Close'));
-  p.replaceChildren(el('b', {style: 'font-size:16px'}, a.name),
+  p.replaceChildren(...[el('b', {style: 'font-size:16px'}, a.name),
     el('div', {style: `margin-top:4px;font-size:13px;font-weight:600;color:${ring}`}, word + (a.choice ? ` · ${a.choice === 'allow' ? 'Allowed' : 'Held back'}` : '')),
     a.code && a.code !== 'Unknown' ? el('div', {style: 'margin-top:6px;font-size:13px'}, el('b', {}, 'Code: '), a.code + (a.code_detail ? ` · ${a.code_detail}` : '')) : null,
     el('div', {class: 'sub', style: 'margin-top:6px;line-height:1.5'}, a.explain || 'An AI app installed on this device.'),
+    a.serving ? el('div', {style: 'margin-top:6px;font-size:13px'}, el('b', {}, `Models it offers (${a.serving.length}): `), a.serving.length ? a.serving.join(', ') : 'none downloaded yet') : null,
     a.where ? el('div', {class: 'sub', style: 'margin-top:4px;word-break:break-all'}, a.where) : null,
-    a.since ? el('div', {class: 'sub'}, `Running since ${a.since}`) : null, acts);
+    a.since ? el('div', {class: 'sub'}, `Running since ${a.since}`) : null, acts].filter(Boolean));
   p.hidden = false;
   const r = $('dial').getBoundingClientRect(), W = innerWidth, H = innerHeight, pw = Math.min(340, W - 32);
   let x = r.left - pw - 12; if (x < 8) x = Math.min(W - pw - 8, r.right + 12);
@@ -1641,7 +1642,7 @@ function brainRender() { const P = BR.providers;
     const modelVal = same ? BR.model : (p.model || '');
     if (p.where === 'local') {
       f.push(el('label', {class: 'sub'}, 'Address on this computer', el('input', {type: 'text', id: 'brUrl', value: same ? BR.url : p.url})));
-      f.push(el('div', {class: 'sub'}, lm == null ? `${p.name} is not answering at that address. Start it, then reload this card.` : lm.length ? `${lm.length} model(s) found.` : 'Running, but no models downloaded yet.'));
+      f.push(el('div', {class: 'sub'}, lm == null ? `${p.name} is not answering at that address. Start it, then reload this card.` : lm.length ? `${lm.length} model${lm.length === 1 ? "" : "s"} inside ${p.name} (one AI program, shown on the dial).` : 'Running, but no models downloaded yet.'));
     }
     f.push(lm && lm.length ? el('label', {class: 'sub'}, 'Model', el('select', {id: 'brModel'}, ...lm.map(m => { const o = el('option', {value: m}, m); if (m === modelVal) o.selected = true; return o; })))
       : el('label', {class: 'sub'}, 'Model name (you can change it)', el('input', {type: 'text', id: 'brModel', value: modelVal})));

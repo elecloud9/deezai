@@ -97,3 +97,16 @@ def test_backup_answers_when_main_fails_and_only_listed_models_download():
     assert not brains.pull("some-huge-model:70b")["ok"]
     assert brains.save({"provider": "gemini", "model": "x", "consent": True})["ok"]
     assert brains.settings()["backup"]["provider"] == "ollama"                              # saving main keeps the backup
+
+
+def test_dial_counts_a_model_server_the_helper_can_see():
+    from deezai import agents
+    real = brains.local_models
+    brains.local_models = lambda: {"ollama": ["llama3.2:latest", "qwen2.5:0.5b", "gemma3:1b"], "lmstudio": None}
+    try:
+        inst = {a["name"]: a for a in agents.installed_agents()}
+        assert inst["Ollama local LLM"]["serving"] == ["llama3.2:latest", "qwen2.5:0.5b", "gemma3:1b"]
+        names = {m["name"] for m in agents.local_models() if m["source"] == "Ollama"}
+        assert {"llama3.2:latest", "qwen2.5:0.5b", "gemma3:1b"} <= names
+    finally:
+        brains.local_models = real
