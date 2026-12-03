@@ -365,13 +365,39 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok(json.dumps(baseline.summary()))
             elif path == "/api/state":
                 self._ok(json.dumps(_summary(aw)))
+            elif path in ("/api/report-options", "/api/report-count", "/api/report-custom"):
+                from . import custom_report as cr
+                q = parse_qs(urlparse(self.path).query)
+                try:
+                    opts = json.loads(q.get("o", ["{}"])[0][:4000])
+                except ValueError:
+                    opts = {}
+                if path == "/api/report-options":
+                    self._ok(json.dumps(cr.options()))
+                elif path == "/api/report-count":
+                    self._ok(json.dumps({"count": cr.count(opts)}))
+                else:
+                    try:
+                        data, ctype, name = cr.build(opts)
+                    except ImportError as e:
+                        self._ok(json.dumps({"error": f"This document type needs an extra part ({e.name}). Run: pip install -r requirements.txt"}))
+                        return
+                    self._ok(data, ctype, {"Content-Disposition": f'attachment; filename="{name}"'})
+            elif path == "/api/data-groups":
+                from .reports import data_groups
+                self._ok(json.dumps({"groups": data_groups(), "encrypted": bool(core.CIPHER)}))
             elif path == "/api/data.zip":
                 import shutil
                 import tempfile
                 d = tempfile.mkdtemp()
                 try:
                     tmp = os.path.join(d, f"DeezAI_data_{aw.now()[:10]}.zip")
-                    aw.export_data(tmp)
+                    q = parse_qs(urlparse(self.path).query)
+                    only = q.get("only", [None])[0]
+                    from .reports import export_data as _export, DATA_GROUPS
+                    ids = {g["id"] for g in DATA_GROUPS}
+                    _export(tmp, groups=None if only is None else [x for x in only.split(",") if x in ids],
+                            spreadsheet=q.get("sheet", ["0"])[0] == "1")
                     with open(tmp, "rb") as fh:
                         data = fh.read()
                 finally:

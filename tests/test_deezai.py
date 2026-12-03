@@ -488,3 +488,35 @@ def test_notes_servers_codetype_editors(tmp_path):
     assert codetype.identify("/usr/bin/python3", ["python3", "x.py"])[0] == "Python"
     rep = editors.report()
     assert rep["editors"] and rep["managers"] and all(e["url"].startswith("https://") for e in rep["editors"])
+
+
+def test_custom_report_and_data_export(tmp_path):
+    import zipfile, datetime as _dt
+    from deezai import custom_report as cr, reports
+    core.CIPHER = None
+    core.LOG_DIR = str(tmp_path / "d"); os.makedirs(core.LOG_DIR)
+    now = _dt.datetime.now()
+    with open(os.path.join(core.LOG_DIR, "deezai_2026-12-03.jsonl"), "w", encoding="utf-8") as f:
+        for i in range(12):
+            f.write(json.dumps({"time": (now - _dt.timedelta(days=i)).strftime("%Y-%m-%d %H:%M:%S"), "run_id": "r", "host": "pc",
+                                "section": "ports" if i % 2 else "agents", "risk": ["HIGH", "MEDIUM", "LOW"][i % 3],
+                                "title": f"F{i}", "detail": "=cmd|' /C calc'!A0 aa:bb:cc:dd:ee:ff"}) + "\n")
+    for n in ("hub.json", "hub_client.json", "security.json", "vault.bin", "datakey.bin", "notes.json", "holding.json"):
+        open(os.path.join(core.LOG_DIR, n), "w").write("{}")
+    names = zipfile.ZipFile(reports.export_data(str(tmp_path / "all.zip"), groups=[g["id"] for g in reports.DATA_GROUPS])).namelist()
+    assert not any(s in n for n in names for s in ("hub", "security", "vault", "datakey"))      # secrets never leave
+    assert "deezai_data/notes.json" in names
+    assert "deezai_data/notes.json" not in zipfile.ZipFile(reports.export_data(str(tmp_path / "def.zip"))).namelist()
+    assert cr.count({"levels": ["Needs a look"], "days": 0}) == 4
+    assert cr.count({"sections": ["ports"], "days": 0}) == 6
+    assert cr.count({"days": 3}) <= 4
+    b, ct, name = cr.build({"format": "csv", "days": 0, "columns": ["title", "detail"]})
+    body = b.decode("utf-8-sig")
+    assert "'=cmd" in body and "aa:bb:cc:dd" not in body                                         # no formula injection; MACs shortened
+    for fmt in ("xlsx", "html", "pdf", "docx"):
+        try:
+            data, ct, name = cr.build({"format": fmt, "days": 0, "theme": "navy"})
+        except ImportError:
+            continue                                                                              # optional library not installed
+        assert data[:2] in (b"PK", b"%P", b"<!") and name.endswith("." + fmt)
+    assert cr.clean({"format": "exe", "theme": "x", "columns": ["password"]})["format"] == "xlsx"

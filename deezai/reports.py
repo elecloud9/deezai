@@ -293,11 +293,55 @@ def new_report_path():
     return os.path.join(core.REPORT_DIR, f"DeezAI_Report_{dt.datetime.now().strftime('%Y-%m-%d_%H%M')}.xlsx")
 
 
-def export_data(zip_path):
-    """Zip every kept data file (logs, choices, holding area, board) for later."""
+# What can be downloaded, as groups the user ticks. Secrets (vault, data key, household pairing keys,
+# Security lab settings) are never in any group, so they can never be exported.
+DATA_GROUPS = [
+    {"id": "findings", "label": "Findings and logs", "help": "Everything DeezAI noticed, day by day", "match": r"deezai_.*\.(jsonl|log)$", "on": True},
+    {"id": "holding", "label": "Holding area", "help": "Programs and addresses held or frozen, with evidence", "match": r"holding\.json$", "on": True},
+    {"id": "choices", "label": "Your Allow / Hold back choices", "help": "", "match": r"choices\.json$", "on": True},
+    {"id": "board", "label": "Message board", "help": "Notes AI agents left at the tripwires", "match": r"board\.json$", "on": True},
+    {"id": "tracker", "label": "AI tracker history", "help": "AI apps and models over time, training settings", "match": r"tracker\.json$", "on": True},
+    {"id": "baseline", "label": "What's normal (baseline)", "help": "", "match": r"baseline\.json$", "on": True},
+    {"id": "devices", "label": "Devices seen on your network", "help": "Names and shortened hardware addresses", "match": r"known_devices\.json$", "on": True},
+    {"id": "meter", "label": "Usage meter", "help": "How much AI you used, if the meter is on", "match": r"meter(_settings)?\.json$", "on": True},
+    {"id": "budgets", "label": "Free vs paid limits", "help": "", "match": r"budgets\.json$", "on": True},
+    {"id": "lookups", "label": "Address and CVE lookups", "help": "Saved answers from online lookups", "match": r"(whoiswho|cve_watch)\.json$", "on": True},
+    {"id": "servers", "label": "Watched servers", "help": "Server addresses you added", "match": r"servers\.json$", "on": True},
+    {"id": "signatures", "label": "Your own AI list additions", "help": "", "match": r"signatures_local\.json$", "on": True},
+    {"id": "notes", "label": "Notes", "help": "Your private notepad: off unless you tick it", "match": r"notes\.json$", "on": False},
+]
+NEVER = ("vault.bin", "datakey.bin", "hub.json", "hub_client.json", "security.json")
+
+
+def data_groups():
+    """Each group with how many files and bytes it has now (only groups that have data)."""
+    import re
+    names = [n for n in sorted(os.listdir(core.LOG_DIR)) if n not in NEVER] if core.LOG_DIR and os.path.isdir(core.LOG_DIR) else []
+    out = []
+    for g in DATA_GROUPS:
+        files = [n for n in names if re.match(g["match"], n)]
+        if files:
+            out.append({k: g[k] for k in ("id", "label", "help", "on")} |
+                       {"files": len(files), "bytes": sum(os.path.getsize(os.path.join(core.LOG_DIR, n)) for n in files)})
+    return out
+
+
+def export_data(zip_path, groups=None, spreadsheet=False):
+    """Zip the chosen groups of kept data (default: every group that is ticked by default). Never secrets."""
+    import re
     import zipfile
+    want = [g for g in DATA_GROUPS if (g["id"] in groups if groups is not None else g["on"])]
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for name in sorted(os.listdir(core.LOG_DIR)):
-            if name.endswith((".jsonl", ".log", ".json")) and name not in ("security.json",):
+            if name in NEVER:
+                continue
+            if any(re.match(g["match"], name) for g in want):
                 z.write(os.path.join(core.LOG_DIR, name), arcname=f"deezai_data/{name}")
+        if spreadsheet:
+            out = write_spreadsheet(new_report_path(), core.load_logs(core.LOG_DIR))
+            z.write(out, arcname=f"deezai_data/{os.path.basename(out)}")
+        z.writestr("deezai_data/README.txt",
+                   "DeezAI data export\n\nGroups: " + ", ".join(g["label"] for g in want) + (", spreadsheet" if spreadsheet else "") +
+                   "\n\nIf data encryption was on, files are still encrypted: only DeezAI with your passphrase can read them.\n"
+                   "Secrets (vault, keys, household pairing keys) are never included.\n")
     return zip_path

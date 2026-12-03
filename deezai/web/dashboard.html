@@ -40,6 +40,19 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .count{width:120px;padding:14px 16px;border-radius:12px;border:1.5px solid transparent;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
 .count:not(:disabled):hover{border-color:currentColor;transform:translateY(-1px)}.count:not(:disabled)::after{content:'See all \203A';display:block;margin-top:4px;font-size:12px;font-weight:600;opacity:.8}
 .count:disabled{cursor:default;opacity:.7}
+.xdlg{max-width:none;width:min(640px,94vw);max-height:88vh;padding:0;overflow:auto;border:1px solid var(--line);border-radius:16px}.xdlg.wide{width:min(980px,96vw)}
+.xdlg .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:inherit;border-bottom:1px solid var(--line);z-index:2}.xdlg .db{padding:8px 18px 18px}
+.xdlg fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin:10px 0 0;min-width:0}.xdlg legend{font-weight:700;font-size:14px;padding:0 4px}
+.rpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 14px}
+.ck{display:flex;align-items:flex-start;gap:8px;padding:6px 0;font-size:14px;cursor:pointer}.ck input{width:18px;height:18px;margin-top:1px;accent-color:var(--teal);flex:none}
+.lbl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}.sel{height:36px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 8px;width:100%;font:inherit}
+[data-theme=dark] .sel option{background:#162124}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.fmts label{border:1.5px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.fmts label b{font-size:15px}.fmts input{position:absolute;opacity:0}.fmts label:has(input:checked){border-color:var(--teal);background:var(--teal-t,#E4F0F1)}.fmts label:has(input:focus-visible){outline:3px solid var(--teal);outline-offset:2px}
+.fmts label.off{opacity:.45;cursor:not-allowed}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.swatches button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.swatches button[aria-checked=true]{outline:3px solid var(--ink);outline-offset:2px}
+.secs{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:160px;overflow:auto}.secs .ck{padding:3px 0}
+[data-theme=dark] .xdlg{background:#162124;color:var(--ink)}
 #lvDlg{width:min(720px,94vw);max-height:86vh;padding:0;overflow:auto}#lvDlg .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:inherit;border-bottom:1px solid var(--line);z-index:2}#lvDlg .db{padding:4px 18px 16px}#lvDlg .det{font-size:13px;color:var(--ink2);margin-top:6px;white-space:pre-wrap;word-break:break-word}.count b{display:block;font-size:28px}
 .state{border:1px solid var(--line);border-radius:14px;padding:16px 18px}.state .hd{display:flex;align-items:center;gap:10px}.state .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
 .state .n{font-size:24px;font-weight:700;margin-left:auto}.ag{padding:10px 0;border-top:1px solid var(--line2);font-size:14px}.ag .m{font-size:12.5px;color:var(--quiet);margin-top:2px}
@@ -199,7 +212,7 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
   <main id="top">
     <header class="row" style="justify-content:space-between;align-items:flex-end">
       <div><div class="sub" id="host">Loading…</div><h1 id="greet">Overview</h1></div>
-      <div class="row"><button class="btn" id="toCube">Cube view</button><button class="theme" id="theme" aria-label="Switch to dark mode" title="Dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><a class="btn" id="dd" href="/api/data.zip" style="display:inline-flex;align-items:center;text-decoration:none">Download data</a><a class="btn" id="dl" href="/api/report.xlsx" style="display:inline-flex;align-items:center;text-decoration:none">Make spreadsheet</a><button class="btn p" id="check">Check now</button></div>
+      <div class="row"><button class="btn" id="toCube">Cube view</button><button class="theme" id="theme" aria-label="Switch to dark mode" title="Dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="btn" id="dd" aria-haspopup="dialog">Download data</button><button class="btn" id="dl" aria-haspopup="dialog">Make a report</button><button class="btn p" id="check">Check now</button></div>
     </header>
 
     <div id="famban" hidden style="background:var(--moon-t);color:#2E3268;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.5"></div>
@@ -400,6 +413,29 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
   </div>
 </div>
 <dialog id="fnDlg" aria-labelledby="fnTitle"><div class="dh"><b id="fnTitle" style="font-size:17px"></b><button class="btn s" id="fnClose">Close</button></div><div class="db" id="fnBody"></div></dialog>
+<dialog id="ddDlg" class="xdlg" aria-labelledby="ddT"><div class="dh"><div><b id="ddT" style="font-size:17px">Download data</b><div class="sub">Tick what to include. Secrets (vault, keys, household pairing keys) are never included.</div></div><button class="btn s" id="ddClose">Close</button></div>
+<div class="db"><div class="row" style="gap:8px;margin:8px 0"><button class="btn s" id="ddAll">Tick all</button><button class="btn s" id="ddNone">Untick all</button></div><div id="ddList"></div>
+<label class="ck"><input type="checkbox" id="ddSheet"> <span><b>Add a spreadsheet report</b><span class="sub"> · the standard Excel summary of all findings</span></span></label>
+<p class="sub" id="ddEnc"></p><div class="row" style="justify-content:flex-end;gap:8px"><span class="sub" id="ddSize"></span><button class="btn p" id="ddGo">Download .zip</button></div></div></dialog>
+<dialog id="rpDlg" class="xdlg wide" aria-labelledby="rpT"><div class="dh"><div><b id="rpT" style="font-size:17px">Make a report</b><div class="sub">Choose the document, the rows, the columns and the colours.</div></div><button class="btn s" id="rpClose">Close</button></div>
+<div class="db">
+<fieldset><legend>Document type</legend><div class="fmts" id="rpFmt"></div></fieldset>
+<div class="rpgrid">
+<fieldset><legend>Rows: which findings</legend><div id="rpLv"></div>
+<label class="lbl" for="rpDays">Time</label><select id="rpDays" class="sel"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option><option value="0">All time</option></select>
+<label class="lbl" for="rpSort">Order</label><select id="rpSort" class="sel"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="level">Most important first</option></select>
+<label class="lbl" for="rpLimit">At most</label><select id="rpLimit" class="sel"><option value="100">100 rows</option><option value="500">500 rows</option><option value="1000">1,000 rows</option><option value="0" selected>As many as the document allows</option></select>
+<div class="lbl">Areas <span class="sub">(none ticked = all)</span></div><div id="rpSec" class="secs"></div></fieldset>
+<fieldset><legend>Columns</legend><div id="rpCols"></div>
+<legend style="margin-top:14px">Colour and layout</legend><div class="swatches" id="rpTheme" role="radiogroup" aria-label="Header colour"></div>
+<label class="ck"><input type="checkbox" id="rpShade" checked> Colour each row's level (red, amber, blue)</label>
+<label class="ck"><input type="checkbox" id="rpStripes"> Striped rows</label>
+<label class="ck"><input type="checkbox" id="rpSummary" checked> Summary at the top</label>
+<label class="ck"><input type="checkbox" id="rpLand" checked> Landscape pages (PDF, Word)</label>
+<label class="lbl" for="rpTitle">Title</label><input id="rpTitle" class="sel" maxlength="80" value="DeezAI report"></fieldset>
+</div>
+<div class="row" style="justify-content:space-between;gap:8px;margin-top:12px"><span class="sub" id="rpCount" aria-live="polite"></span><div class="row" style="gap:8px"><button class="btn s" id="rpReset">Reset</button><button class="btn p" id="rpGo">Download</button></div></div>
+</div></dialog>
 <dialog id="lvDlg" aria-labelledby="lvTitle"><div class="dh"><div><b id="lvTitle" style="font-size:17px"></b><div class="sub" id="lvSub" style="margin-top:2px"></div></div><button class="btn s" id="lvClose">Close</button></div><div class="db" id="lvBody"></div></dialog>
 <dialog id="pickDlg"><h2>Customise tile</h2>
   <label for="pickFn" style="font-size:14px">Function on this tile</label><br><select id="pickFn" style="margin:8px 0 12px;height:40px;min-width:260px"></select><br>
@@ -429,7 +465,7 @@ setThemeButton();
 const K = new URLSearchParams(location.search).get('k');
 const TOKEN = '__AIW_TOKEN__';
 const H = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
-for (const i of ['dl', 'dd']) document.getElementById(i).href += '?t=' + encodeURIComponent(TOKEN) + (K ? '&k=' + encodeURIComponent(K) : '');
+const AUTHQ = 't=' + encodeURIComponent(TOKEN) + (K ? '&k=' + encodeURIComponent(K) : '');
 const $ = id => document.getElementById(id);
 function el(tag, attrs, ...kids) {               // builds DOM safely: all text via textContent
   const e = document.createElement(tag);
@@ -565,6 +601,80 @@ let LAST = null;
 const LV_NOTE = {'Needs a look': 'Check these soon. DeezAI never acts on its own: you decide what to do.',
   'Worth knowing': 'Not urgent. You may want to change a setting or keep an eye on these.',
   'For info': 'Normal things DeezAI noticed. Nothing to do unless something looks unfamiliar.'};
+
+// ---- Download data: tick what to include ----
+const fmtBytes = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+let DD = null;
+function ddUpdate() {
+  const on = [...document.querySelectorAll('#ddList input:checked')].map(i => i.value);
+  const size = (DD ? DD.groups : []).filter(g => on.includes(g.id)).reduce((a, g) => a + g.bytes, 0);
+  $('ddSize').textContent = on.length || $('ddSheet').checked ? `${on.length} group${on.length === 1 ? '' : 's'} · about ${fmtBytes(size)} before zipping` : 'Nothing ticked';
+  $('ddGo').disabled = !on.length && !$('ddSheet').checked;
+  try { localStorage.setItem('aiw-dd', JSON.stringify({on, sheet: $('ddSheet').checked})); } catch (e) {}
+}
+function openData() {
+  fetch('/api/data-groups', {headers: H}).then(r => r.json()).then(d => {
+    DD = d; let saved = null; try { saved = JSON.parse(localStorage.getItem('aiw-dd') || 'null'); } catch (e) {}
+    $('ddList').replaceChildren(...(d.groups.length ? d.groups.map(g => el('label', {class: 'ck'},
+      el('input', {type: 'checkbox', value: g.id, ...((saved ? saved.on.includes(g.id) : g.on) ? {checked: ''} : {}), onchange: ddUpdate}),
+      el('span', {}, el('b', {}, g.label), el('span', {class: 'sub'}, ` · ${g.files} file${g.files === 1 ? '' : 's'}, ${fmtBytes(g.bytes)}${g.help ? ' · ' + g.help : ''}`))))
+      : [el('div', {class: 'sub'}, 'Nothing kept yet.')]));
+    $('ddSheet').checked = !!(saved && saved.sheet); $('ddSheet').onchange = ddUpdate;
+    $('ddEnc').textContent = d.encrypted ? 'Data encryption is on: the files stay encrypted in the download, so only DeezAI with your passphrase can read them.' : '';
+    ddUpdate(); $('ddDlg').showModal();
+  });
+}
+$('dd').onclick = openData; $('ddClose').onclick = () => $('ddDlg').close();
+$('ddAll').onclick = () => { document.querySelectorAll('#ddList input').forEach(i => { i.checked = true; }); ddUpdate(); };
+$('ddNone').onclick = () => { document.querySelectorAll('#ddList input').forEach(i => { i.checked = false; }); ddUpdate(); };
+$('ddGo').onclick = () => { const on = [...document.querySelectorAll('#ddList input:checked')].map(i => i.value);
+  location.href = `/api/data.zip?${AUTHQ}&only=${encodeURIComponent(on.join(','))}&sheet=${$('ddSheet').checked ? 1 : 0}`; $('ddDlg').close(); toast('Making your download…'); };
+
+// ---- Report builder ----
+const FMT = [['xlsx', 'Excel', '.xlsx spreadsheet'], ['pdf', 'PDF', 'to print or send'], ['docx', 'Word', '.docx document'], ['csv', 'CSV', 'plain table'], ['html', 'Web page', 'opens in a browser']];
+const RP_DEF = {format: 'xlsx', columns: ['time', 'level', 'section', 'title', 'detail'], levels: ['Needs a look', 'Worth knowing', 'For info'], days: 30, sort: 'newest', limit: 0, sections: [], theme: 'teal', shade: true, stripes: false, summary: true, landscape: true, title: 'DeezAI report'};
+let RP = null, RPO = null;
+function rpRead() {
+  return {format: (document.querySelector('#rpFmt input:checked') || {}).value || 'xlsx',
+    columns: [...document.querySelectorAll('#rpCols input:checked')].map(i => i.value), levels: [...document.querySelectorAll('#rpLv input:checked')].map(i => i.value),
+    days: +$('rpDays').value, sort: $('rpSort').value, limit: +$('rpLimit').value, sections: [...document.querySelectorAll('#rpSec input:checked')].map(i => i.value),
+    theme: (document.querySelector('#rpTheme [aria-checked=true]') || {}).dataset?.t || 'teal', shade: $('rpShade').checked, stripes: $('rpStripes').checked,
+    summary: $('rpSummary').checked, landscape: $('rpLand').checked, title: $('rpTitle').value};
+}
+function rpCount() {
+  RP = rpRead(); try { localStorage.setItem('aiw-report', JSON.stringify(RP)); } catch (e) {}
+  $('rpGo').disabled = !RP.columns.length || !RP.levels.length;
+  if ($('rpGo').disabled) { $('rpCount').textContent = 'Tick at least one level and one column.'; return; }
+  clearTimeout(rpCount.t); rpCount.t = setTimeout(() => fetch('/api/report-count?o=' + encodeURIComponent(JSON.stringify(RP)), {headers: H}).then(r => r.json()).then(c => {
+    const max = RPO.max_rows[RP.format], n = Math.min(c.count, RP.limit || max, max);
+    $('rpCount').textContent = `${n.toLocaleString()} finding${n === 1 ? '' : 's'} will be in the report` + (c.count > n ? ` (of ${c.count.toLocaleString()} that match)` : '') + '.';
+  }), 250);
+}
+function rpFill(v) {
+  const box = (id, list) => $(id).replaceChildren(...list);
+  box('rpFmt', FMT.map(([k, n, d]) => { const off = (k === 'docx' && !RPO.have.docx) || (k === 'pdf' && !RPO.have.pdf);
+    return el('label', {class: off ? 'off' : '', title: off ? 'Needs an extra part: pip install -r requirements.txt' : ''},
+      el('input', {type: 'radio', name: 'rpf', value: k, ...(v.format === k ? {checked: ''} : {}), ...(off ? {disabled: ''} : {}), onchange: rpCount}), el('b', {}, n), el('span', {class: 'sub'}, d)); }));
+  box('rpLv', RPO.levels ? Object.entries(RPO.levels).map(([l, n]) => el('label', {class: 'ck'}, el('input', {type: 'checkbox', value: l, ...(v.levels.includes(l) ? {checked: ''} : {}), onchange: rpCount}),
+    el('span', {}, el('span', {class: 'dot d-' + lv(l)}), ' ' + l, el('span', {class: 'sub'}, ` · ${n}`)))) : []);
+  box('rpCols', RPO.columns.map(([k, n]) => el('label', {class: 'ck'}, el('input', {type: 'checkbox', value: k, ...(v.columns.includes(k) ? {checked: ''} : {}), onchange: rpCount}), n)));
+  box('rpSec', RPO.sections.map(([k, n]) => el('label', {class: 'ck'}, el('input', {type: 'checkbox', value: k, ...(v.sections.includes(k) ? {checked: ''} : {}), onchange: rpCount}), `${k || 'other'} (${n})`)));
+  box('rpTheme', Object.entries(RPO.themes).map(([k, [bg]]) => el('button', {type: 'button', role: 'radio', 'aria-checked': String(v.theme === k), 'aria-label': `${k} header`, title: k, 'data-t': k,
+    style: `background:#${bg}`, onclick: e => { document.querySelectorAll('#rpTheme button').forEach(b => b.setAttribute('aria-checked', String(b === e.currentTarget))); rpCount(); }})));
+  $('rpDays').value = String(v.days); $('rpSort').value = v.sort; $('rpLimit').value = String(v.limit); $('rpShade').checked = v.shade; $('rpStripes').checked = v.stripes;
+  $('rpSummary').checked = v.summary; $('rpLand').checked = v.landscape; $('rpTitle').value = v.title;
+  rpCount();
+}
+function openReport() {
+  fetch('/api/report-options', {headers: H}).then(r => r.json()).then(o => {
+    RPO = o; let v = null; try { v = JSON.parse(localStorage.getItem('aiw-report') || 'null'); } catch (e) {}
+    rpFill(Object.assign({}, RP_DEF, v || {})); $('rpDlg').showModal(); });
+}
+['rpDays', 'rpSort', 'rpLimit', 'rpShade', 'rpStripes', 'rpSummary', 'rpLand'].forEach(id => $(id).addEventListener('change', rpCount));
+$('rpTitle').addEventListener('input', rpCount);
+$('dl').onclick = openReport; $('rpClose').onclick = () => $('rpDlg').close();
+$('rpReset').onclick = () => rpFill(RP_DEF);
+$('rpGo').onclick = () => { RP = rpRead(); location.href = `/api/report-custom?${AUTHQ}&o=${encodeURIComponent(JSON.stringify(RP))}`; $('rpDlg').close(); toast('Making your report… it will download in a moment.'); };
 function showLevel(w) {
   const items = ((LAST && LAST.findings) || []).filter(f => f.level === w);
   $('lvTitle').textContent = `${items.length} ${w}`; $('lvSub').textContent = LV_NOTE[w];
@@ -836,8 +946,8 @@ $('wwbtn').onclick = () => post('/api/whoiswho').then(r => { toast(r.error || `W
 // ---- Quick actions: one press, acts immediately ----
 const QA = {
   spot:   {label: 'Spot check now', key: 'S', run: () => post('/api/spot').then(r => r.summary)},
-  sheet:  {label: 'Make spreadsheet', key: 'R', run: () => { location.href = $('dl').href; return Promise.resolve('Making your spreadsheet. It will download in a moment.'); }},
-  data:   {label: 'Download data', key: 'D', run: () => { location.href = $('dd').href; return Promise.resolve('Downloading all kept data.'); }},
+  sheet:  {label: 'Make a report', key: 'R', run: () => { openReport(); return Promise.resolve(''); }},
+  data:   {label: 'Download data', key: 'D', run: () => { openData(); return Promise.resolve(''); }},
   holdall:{label: 'Hold back all new agents', key: 'H', run: () => post('/api/hold-all').then(r => `Held back ${r.count} agent${r.count === 1 ? '' : 's'}. You will be alerted when any of them wakes.`)},
   notice: {label: 'Agent notice on/off', key: 'N', run: () => { const on = !$('notice').checked; return post('/api/notice', {on}).then(() => `Agent notice is now ${on ? 'on' : 'off'}.`); }},
   theme:  {label: 'Dark / light mode', key: 'L', run: () => { document.getElementById('theme').click(); return Promise.resolve(''); }},
@@ -1019,7 +1129,7 @@ const FN = {
   gpu: {t: 'AI hardware', panel: 'gpuCard', then: () => $('gpuCheck').click()},
   inapp: {t: 'AI inside apps', panel: 'inapp', then: () => $('iaCheck').click()}, meter: {t: 'Usage meter', panel: 'meter', then: () => meterLoad()},
   spot: {t: 'Spot check', run: () => runQA('spot')}, check: {t: 'Full check', run: () => { $('check').click(); toast('Full check started.'); }},
-  sheet: {t: 'Make spreadsheet', run: () => runQA('sheet')}, data: {t: 'Download data', run: () => runQA('data')},
+  sheet: {t: 'Make a report', run: () => openReport()}, data: {t: 'Download data', run: () => openData()},
   holdall: {t: 'Hold back all', run: () => runQA('holdall')}, notice: {t: 'Agent notice on/off', run: () => runQA('notice')},
   theme: {t: 'Dark / light', run: () => runQA('theme')}, online: {t: 'Online lookups on/off', run: () => { $('online').click(); toast('Online lookups ' + ($('online').checked ? 'on' : 'off') + '.'); }},
   scannet: {t: 'Scan my network', run: () => $('scanNet').click()}, bt: {t: 'Listen for Bluetooth', run: () => $('scanBt').click()},
