@@ -47,6 +47,9 @@ details.prog summary::-webkit-details-marker{display:none}details.prog summary::
 .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin:8px 0 0 18px}
 .ck{font-size:13px;padding:6px 8px;border-radius:8px;background:var(--line2)}.ck b{display:block}
 code{font-size:12.5px;word-break:break-all}
+.inp{height:38px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 10px;min-width:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.spark{display:block;width:120px;height:22px}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -75,6 +78,24 @@ code{font-size:12.5px;word-break:break-all}
   <section class="card" aria-label="Busiest programs">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Busiest programs</h2><div class="seg" role="group" aria-label="Sort by"><button id="byCpu" aria-pressed="true">CPU</button><button id="byRam" aria-pressed="false">Memory</button></div></div>
     <table><thead><tr><th>Program</th><th class="num" id="colH">CPU %</th></tr></thead><tbody id="top"></tbody></table>
+  </section>
+</div>
+
+<div class="grid">
+  <section class="card" aria-label="Server watch">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2 style="margin:0">Server watch</h2><button class="btn" id="svCheck">Check now</button></div>
+    <p class="sub" style="margin:6px 0 10px;line-height:1.5">Add your own servers: a VPS, home server, n8n or website. DeezAI checks every 3 minutes that each answers, how fast, and when its HTTPS certificate runs out. It never logs in or scans.</p>
+    <form id="svForm" class="row" style="flex-wrap:wrap;gap:8px">
+      <label class="sub" for="svName" style="position:absolute;left:-9999px">Name</label><input id="svName" placeholder="Name (e.g. My VPS)" maxlength="60" class="inp" style="flex:1 1 140px">
+      <label class="sub" for="svAddr" style="position:absolute;left:-9999px">Address</label><input id="svAddr" placeholder="https://example.com or 203.0.113.5:22" maxlength="300" class="inp" style="flex:2 1 220px" required>
+      <button class="btn p">Add</button></form>
+    <div class="sub" id="svErr" role="alert" style="margin-top:6px"></div>
+    <div id="svList" style="margin-top:8px"></div>
+  </section>
+  <section class="card" aria-label="Cloud status">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2 style="margin:0">Cloud status</h2><button class="btn" id="clRef">Refresh</button></div>
+    <p class="sub" style="margin:6px 0 10px;line-height:1.5" id="clNote">AWS, Azure and the services AI tools rely on, from their public status pages.</p>
+    <div id="clList"><div class="sub">Loading…</div></div>
   </section>
 </div>
 
@@ -191,6 +212,48 @@ const get = p => fetch(p, {headers: H}).then(r => r.json());
 const post = (p, b) => fetch(p, {method: 'POST', headers: H, body: JSON.stringify(b || {})}).then(r => r.json());
 function tick() { if (document.hidden) return; get('/api/stats').then(render).catch(() => { $('host').textContent = 'Lost connection to DeezAI'; }); }
 tick(); setInterval(tick, 5000); addEventListener('resize', draw);
+
+
+// ---- server watch ----
+function spark(h) {
+  const svg = el('svg', {class: 'spark', viewBox: '0 0 120 22', 'aria-hidden': 'true'}); if (!h.length) return svg;
+  const w = 120 / Math.max(1, h.length);
+  h.forEach(([, ok, ms], i) => svg.append(el('rect', {x: (i * w).toFixed(1), y: ok ? (22 - Math.min(20, 4 + (ms || 0) / 40)).toFixed(1) : 0, width: Math.max(1, w - 1).toFixed(1),
+    height: ok ? Math.min(20, 4 + (ms || 0) / 40).toFixed(1) : 22, fill: ok ? css('--teal') : css('--red'), rx: 1})));
+  return svg;
+}
+function svRender(r) {
+  $('svList').replaceChildren(...(r.servers.length ? r.servers.map(sv => { const L = sv.last;
+    const state = !L ? ['c-q', 'Checking…'] : L.ok ? ['c-ok', 'Up'] : ['c-red', 'Down'];
+    return el('div', {class: 'rowx'},
+      el('div', {}, el('div', {style: 'font-weight:600;font-size:14px'}, el('span', {class: 'dot', style: `background:var(${!L ? '--quiet' : L.ok ? '--ok' : '--red'})`}), sv.name),
+        el('div', {class: 'sub'}, sv.target), L ? el('div', {class: 'sub'}, [L.detail, L.ms != null ? L.ms + ' ms' : null, sv.uptime != null ? `up ${sv.uptime}% of ${sv.checks} checks` : null,
+          L.cert_days != null ? `certificate ${L.cert_days} days left` : null].filter(Boolean).join(' · ')) : null, spark(sv.history)),
+      el('div', {style: 'display:flex;flex-direction:column;gap:6px;align-items:flex-end'}, el('span', {class: 'chip ' + state[0]}, state[1]),
+        L && L.cert_days != null && L.cert_days < 14 ? el('span', {class: 'chip c-amb'}, 'Certificate ending') : null,
+        el('button', {class: 'btn s', 'aria-label': 'Stop watching ' + sv.name, onclick: () => post('/api/servers-remove', {id: sv.id}).then(svLoad)}, 'Remove'))); })
+    : [el('div', {class: 'sub'}, 'No servers yet. Add one above.')]));
+}
+const svLoad = () => get('/api/servers').then(svRender).catch(() => {});
+$('svForm').addEventListener('submit', e => { e.preventDefault(); $('svErr').textContent = '';
+  post('/api/servers-add', {name: $('svName').value, target: $('svAddr').value}).then(r => { if (!r.ok) { $('svErr').textContent = r.error; return; }
+    $('svName').value = ''; $('svAddr').value = ''; svLoad(); setTimeout(svLoad, 4000); }); });
+$('svCheck').onclick = () => { $('svCheck').disabled = true; post('/api/servers-check').then(svRender).finally(() => { $('svCheck').disabled = false; }); };
+svLoad(); setInterval(() => { if (!document.hidden) svLoad(); }, 30000);
+
+// ---- cloud status ----
+const CL = {ok: ['c-ok', 'OK'], recent: ['c-q', 'Resolved updates'], issue: ['c-red', 'Problem reported'], unknown: ['c-q', 'Unknown']};
+function clRender(c) {
+  $('clNote').textContent = c.online ? `${c.note} Checked ${c.checked}.` : c.note;
+  $('clList').replaceChildren(...c.providers.map(p => { const [cls, w] = CL[p.state] || CL.unknown;
+    return el('details', {class: 'prog', ...(p.state === 'issue' ? {open: true} : {})}, el('summary', {}, el('span', {style: 'flex:1;font-weight:600'}, p.name), el('span', {class: 'chip ' + cls}, w)),
+      el('div', {class: 'sub', style: 'margin:6px 0 0 18px'}, p.summary),
+      ...p.items.map(i => el('div', {class: 'sub', style: 'margin:6px 0 0 18px'}, el('a', {href: /^https:\/\//.test(i.link) ? i.link : p.page, target: '_blank', rel: 'noopener noreferrer'}, i.title), i.when ? ' · ' + i.when : '')),
+      el('div', {class: 'sub', style: 'margin:6px 0 0 18px'}, el('a', {href: p.page, target: '_blank', rel: 'noopener noreferrer'}, 'Status page ↗'))); }));
+}
+get('/api/cloud').then(clRender).catch(() => {});
+$('clRef').onclick = () => { $('clRef').disabled = true; $('clList').replaceChildren(el('div', {class: 'sub'}, 'Checking…'));
+  post('/api/cloud-refresh').then(clRender).finally(() => { $('clRef').disabled = false; }); };
 
 // ---- firmware ----
 function fwRender(d, upd) {

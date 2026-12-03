@@ -182,6 +182,8 @@ def serve(aw, host="127.0.0.1", port=8765):
     threading.Thread(target=_usage_loop, args=(aw,), daemon=True).start()
     from . import stats as _stats
     threading.Thread(target=_stats.loop, daemon=True).start()
+    from . import servers as _servers
+    threading.Thread(target=_servers.loop, daemon=True).start()
     if core.FAMILY:
         threading.Thread(target=_family_loop, args=(aw,), daemon=True).start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
@@ -329,6 +331,12 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/stats":
                 from . import stats
                 self._ok(json.dumps(stats.report()))
+            elif path == "/api/servers":
+                from . import servers
+                self._ok(json.dumps(servers.report()))
+            elif path == "/api/cloud":
+                from . import servers
+                self._ok(json.dumps(servers.cloud()))
             elif path == "/api/notes":
                 from . import notes
                 self._ok(json.dumps(notes.listing()))
@@ -463,6 +471,19 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/hardening":
                 from . import hardening
                 self._ok(json.dumps(hardening.report([a for a in STATE["agents"]])))
+            elif path == "/api/servers-add":
+                from . import servers
+                self._ok(json.dumps(servers.add_server(b.get("name"), b.get("target"))))
+            elif path == "/api/servers-remove":
+                from . import servers
+                self._ok(json.dumps(servers.remove_server(str(b.get("id") or "")[:20])))
+            elif path == "/api/servers-check":
+                from . import servers
+                servers.check_all()
+                self._ok(json.dumps(servers.report()))
+            elif path == "/api/cloud-refresh":
+                from . import servers
+                self._ok(json.dumps(servers.cloud(force=True)))
             elif path == "/api/notes-delete":
                 from . import notes
                 self._ok(json.dumps(notes.delete(str(b.get("id") or "")[:32])))

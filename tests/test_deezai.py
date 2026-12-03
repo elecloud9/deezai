@@ -458,3 +458,33 @@ def test_stats_firmware_hardening_crypto(tmp_path):
     c = cryptocheck.report()
     assert c["timeline"][0]["year"] < c["timeline"][-1]["year"] and all(l["url"].startswith("https://") for l in c["learn"])
     assert any(x["quantum"] == "vulnerable" for x in c["deezai"])
+
+
+def test_notes_servers_codetype_editors(tmp_path):
+    import datetime as _dt, email.utils as _eu
+    from deezai import notes, servers, codetype, editors
+    core.CIPHER = None
+    core.LOG_DIR = str(tmp_path / "data")
+    r = notes.save("", "Shopping", "milk")
+    assert r["ok"] and notes.listing()["notes"][0]["title"] == "Shopping"
+    assert not notes.save("", "big", "x" * (notes.MAX_NOTE + 1))["ok"]
+    if os.name != "nt":
+        assert (os.stat(os.path.join(core.LOG_DIR, "notes.json")).st_mode & 0o777) == 0o600
+    assert notes.delete(r["note"]["id"])["ok"] and notes.listing()["notes"] == []
+    # server targets: only http(s)/tcp with a host and port; never script or credentials in the address
+    assert servers._parse_target("example.com")["scheme"] == "https"
+    assert servers._parse_target("10.0.0.5:22")["scheme"] == "tcp"
+    for bad in ("javascript:alert(1)", "https://user:pw@example.com", "http://x:99999", "file:///etc/passwd", "a b"):
+        assert servers._parse_target(bad) is None
+    now = _dt.datetime.now(_dt.timezone.utc)
+    rss = (f"<rss><channel><item><title>Service disruption: errors</title><pubDate>{_eu.format_datetime(now)}</pubDate></item>"
+           "<item><title>[RESOLVED] old</title><pubDate>Fri, 14 Jan 2022 14:44:00 PST</pubDate></item></channel></rss>")
+    assert [i["title"] for i in servers._items(rss)] == ["Service disruption: errors", "[RESOLVED] old"]
+    with pytest.raises(ValueError):
+        servers._items('<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "b">]><rss/>')
+    core.ONLINE = False
+    assert servers.cloud()["online"] is False
+    assert codetype.identify("/usr/bin/node", ["node", "app.ts"]) == ("TypeScript", "run by Node.js")
+    assert codetype.identify("/usr/bin/python3", ["python3", "x.py"])[0] == "Python"
+    rep = editors.report()
+    assert rep["editors"] and rep["managers"] and all(e["url"].startswith("https://") for e in rep["editors"])
