@@ -117,6 +117,26 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-99 | Calm notifications | Desktop notification only for 'Needs a look', at most one per 10 minutes, with quiet hours. | Should | Desktop | Partial |
 | FR-100 | Household hub | Paired family devices send finding titles and levels (never content) to one hub: one-time code, X25519 + HKDF key, AES-256-GCM, replay guard, private addresses only. | Could | Desktop, Network | Done |
 | FR-101 | DeezAI Enterprise | Organisation, sites, departments and devices; admin console; thin-client/VM window; policies; DPIA template; opt-out (docs/enterprise.md). | Could | All | Planned |
+| **Computer health, firmware and memory safety** |  |  |  |  |  |
+| FR-102 | Computer statistics | Live CPU, GPU, memory, drive and battery use with temperatures; per-core use; drive and network speed; busiest programs; 5-minute to 1-hour history. | Should | Desktop | Done |
+| FR-103 | BIOS / firmware check | Show BIOS maker, version, date and age, UEFI or legacy, Secure Boot and virtual machine; ask fwupd for updates on Linux; link the maker's support page. Never installs. | Should | Desktop | Done |
+| FR-104 | Buffer-overflow defences | Check system protections (ASLR, NX/DEP, kernel flags) and each running AI program's file (PIE, NX, RELRO, stack canary, FORTIFY; ASLR, DEP, CFG on Windows); list recent memory-bug crashes. | Should | Desktop | Done |
+| FR-105 | Code type | Show the language or runtime behind each AI program (Python, TypeScript, Node.js, Bun, Electron, Go, Rust, .NET, Java, native). | Should | Desktop | Done |
+| **Cryptography and quantum readiness** |  |  |  |  |  |
+| FR-106 | Post-quantum readiness | Check OpenSSL for ML-KEM, SSH for post-quantum key exchange, DeezAI's crypto library, and drive encryption (LUKS/BitLocker). | Should | Desktop | Done |
+| FR-107 | DeezAI's own cryptography | List every algorithm DeezAI uses and whether a large quantum computer could break it. | Should | All | Done |
+| FR-108 | Quantum learning | Explain why quantum matters, the NIST post-quantum standards, a first-to-latest quantum computing timeline, and free courses. | Could | All | Done |
+| FR-109 | Post-quantum household pairing | Hybrid X25519 + ML-KEM-768 key exchange for household pairing, and ML-DSA beside Ed25519 for signature updates. | Should | Desktop, Network | Planned |
+| **Editors, agent managers and servers** |  |  |  |  |  |
+| FR-110 | Code editors | Show code editors on the device by type (AI-first, code editor, IDE, terminal, text, notebook) with AI features and extensions; open VS Code or vscode.dev. | Could | Desktop | Done |
+| FR-111 | Agent managers | Recognise and explain agent managers and orchestrators (Paperclip, n8n, OpenClaw, LifeOS, tmux-based managers, Flowise/Langflow/Dify) with what to watch out for. | Should | Desktop | Done |
+| FR-112 | Server watch | Watch servers the user adds (VPS, home server, website): reachability, response time, HTTP status, TLS version, certificate expiry, uptime; alert on down/up and certificate ending. | Should | Desktop | Done |
+| FR-113 | Cloud status | Show public status of AWS, Azure, Google Cloud, Cloudflare, GitHub, OpenAI and Anthropic (online mode). | Could | Desktop | Done |
+| FR-114 | Cloud account health | Optional read-only connection to the user's own AWS Health / Azure Service Health for account-specific events. | Could | Desktop | Planned |
+| **Notes and personal data** |  |  |  |  |  |
+| FR-115 | Notepad | Private notes saved as you type; open a copy in the computer's own text editor; download as .txt. | Could | Desktop | Done |
+| FR-116 | Safe paste: text | Find personal data in pasted text (emails, phones, card numbers, IBAN, NI/SSN, sort codes, addresses, postcodes, IPs, keys, passwords) and copy a redacted version. | Should | All | Done |
+| FR-117 | Safe paste: pictures | Show hidden photo data (GPS, device, serial, dates); let the user cover parts; copy or download a clean copy with no metadata. | Should | All | Done |
 
 ### A.2 Non-functional requirements
 
@@ -158,6 +178,13 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | NFR-41 | Sandbox isolation | Snippet runs: network, writable root, privileges, memory, CPU, processes, time | none, none, dropped, 256 MB, 0.5 CPU, 64, 15 s | Must |
 | NFR-42 | Secrets never shown | Keys, tokens and passwords in command lines shown by the tracker | Masked 100% | Must |
 | NFR-43 | Opt-out deletes | Usage meter switched off | History file deleted at once | Must |
+| NFR-44 | Notes protected | Notes file permissions; encryption when data encryption is on | 0600; AES-256-GCM | Must |
+| NFR-45 | Safe paste stays in the page | Pasted text and pictures sent to DeezAI or anywhere else | Never (checked in the browser only) | Must |
+| NFR-46 | Clean pictures | Metadata left in a 'clean' picture (GPS, device, dates, C2PA) | None: pixels re-drawn | Must |
+| NFR-47 | Server checks are polite | What a server check sends | One connection and one HEAD request; no logins, no port scans | Must |
+| NFR-48 | Feed safety | Status feeds with their own XML entity declarations; feed size | Refused; <= 600 KB | Must |
+| NFR-49 | Read-only checks | Firmware, memory-defence and editor checks change, install or run nothing (except opening a note in an editor when asked, from this computer only) | 100% | Must |
+| NFR-50 | Low overhead | Statistics sampler and server watch | Every 5 s and every 3 min; history capped (720 / 480 points) | Should |
 | **Usability and accessibility** |  |  |  |  |
 | NFR-20 | Plain English | Finding titles and explanations readable by a 12-year-old | Flesch reading ease >= 60 | Must |
 | NFR-21 | Not colour alone | Attention shown by word and colour; contrast | WCAG 2.2 AA | Must |
@@ -248,6 +275,11 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | EC-22 | First look of the AI tracker | Everything found is the starting point; nothing is reported as new. | FR-90 |
 | EC-24 | Someone on the network tries to pair or send fake reports | Wrong code refused (5 tries, 10 minutes); reports need the device key; replays and old reports refused. | FR-100 |
 | EC-23 | A provider moves its training setting | The record shows when it was last checked and asks for a re-check after 90 days. | FR-92 |
+| EC-25 | Virtual machine or container | Temperatures and BIOS details are not shared; DeezAI says so and points to the hypervisor for updates. | FR-102, FR-103 |
+| EC-26 | Screenshot with words in it | DeezAI cannot read text inside pictures; it says so and offers cover-up boxes. | FR-117 |
+| EC-27 | A watched server's certificate is not trusted | Shown as 'Certificate problem' with the reason; no data is sent. | FR-112 |
+| EC-28 | Online lookups switched off | Cloud status asks to switch them on; the BIOS check uses fwupd's existing list. | FR-103, FR-113 |
+| EC-29 | An AI program runs in an interpreter | The memory check names the runtime (e.g. Python) and explains that the language itself prevents most buffer overflows. | FR-104, FR-105 |
 
 ### A.6 Prototype traceability
 
@@ -264,3 +296,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | Agents and holding area | FR-53 to FR-58 | agent_states(), hold(), holding_action(), dashboard | Covered |
 | Nearby Bluetooth | FR-59 | scan_nearby() (needs bleak) | Partial: untested on hardware |
 | Security, privacy and power-user | FR-62 to FR-81 | fingerprint(), route(), usage_sample(), security.html, vault.py, secure_store.py, extension/, mini.html, serial_listen() | Mostly covered; live online checks and extension untested here |
+| Computer health and memory safety | FR-102 to FR-105 | stats.py, firmware.py, hardening.py, codetype.py, web/stats.html | Covered; temperatures/BIOS need real hardware |
+| Cryptography and quantum | FR-106 to FR-109 | cryptocheck.py, web/crypto.html | Covered; FR-109 planned |
+| Editors, agent managers, servers | FR-110 to FR-114 | editors.py, servers.py, signatures.py, web/code.html, web/stats.html | Covered; cloud feeds untested from the build sandbox; FR-114 planned |
+| Notes and personal data | FR-115 to FR-117 | notes.py, web/notes.html | Covered |

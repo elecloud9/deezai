@@ -69,6 +69,10 @@ Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program
 | **Background service** | `--install-service` starts DeezAI when you sign in (Task Scheduler, launchd or systemd, per user, no admin); `--uninstall-service`, `--service-status` |
 | **Calm notifications** | `--notify`: only "Needs a look", at most one every 10 minutes, quiet 22:00–07:00 |
 | **Household hub** | Run the hub with `--ui-host 0.0.0.0`, press "Pair a device", then on the family device `--pair http://HUB:8765 CODE`. Titles and levels only, encrypted per device |
+| **Computer statistics** | Open `/stats`: CPU, GPU, memory, drives, battery and temperatures with history; BIOS/firmware check; buffer-overflow defences; server watch; AWS/Azure cloud status |
+| **Cryptography & quantum** | Open `/crypto`: post-quantum readiness of this computer, how DeezAI encrypts, NIST standards, quantum timeline, free courses |
+| **Code editors & agent managers** | Open `/code`: editors by type with AI features, VS Code links; Paperclip, n8n, OpenClaw, LifeOS and tmux agent managers |
+| **Notepad & safe paste** | Open `/notes`: private notes; a paste area that finds personal data in text and screenshots (GPS etc.) and makes a clean copy, all in the page |
 | **Encrypted data mode** | `--encrypt-data` encrypts all kept data with a passphrase (AES-256-GCM, slow scrypt); `--encrypt-existing` converts old logs. Hardware addresses are shortened in spreadsheets unless `--full-mac` |
 
 ## Attention levels
@@ -148,7 +152,8 @@ Everything stays on your device. No message, page or file content is ever read. 
 
 ## Project docs
 
-- [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md): 101 functional and 43 non-functional requirements (MoSCoW), acceptance checks, edge cases and traceability. Generated from `docs/catalogue.py`.
+- [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md): 117 functional and 50 non-functional requirements (MoSCoW), acceptance checks, edge cases and traceability. Generated from `docs/catalogue.py`.
+- [`docs/streaming.md`](docs/streaming.md): what live information DeezAI streams now and what it could add.
 - [`docs/android-flip-tiles.md`](docs/android-flip-tiles.md): the Android flip-tile ("fidget") layout spec.
 - [`docs/enterprise.md`](docs/enterprise.md): DeezAI Enterprise design (organisation, hub, admin console, policies, DPIA, opt-out).
 - [`docs/install-deezai.html`](docs/install-deezai.html): how to install DeezAI on Windows, macOS or Linux, step by step with copy buttons.
