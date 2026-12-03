@@ -39,7 +39,7 @@ Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program
 
 ## Signing in
 
-The first time you open the dashboard on the DeezAI computer it asks you to create a username and a PIN (6 or more digits) or a password. Only a salted scrypt hash is kept, in `signin.json` in the DeezAI folder. After that every page asks you to sign in; you stay signed in for up to 12 hours (2 hours idle) or until DeezAI restarts. Five wrong tries pause sign-in for 5 minutes. Change it with **Change my PIN** on the sign-in page; if you forget it, run `python deezai.py --reset-signin` on the computer and set a new one. Sign out with ⏻ in the Activity bar. The Security lab keeps its own passcode on top.
+The first time you open the dashboard on the DeezAI computer it asks you to create a username and a PIN (6 or more digits) or a password. Only a salted scrypt hash is kept, in `signin.json` in the DeezAI folder. After that every page asks you to sign in; while the dashboard is open you stay signed in, and windows opened from it never ask again; you sign in again after 2 hours with no DeezAI page open, when the browser closes, or when DeezAI restarts. Signing out in any window locks every DeezAI window at once (and the Security lab). Five wrong tries pause sign-in for 5 minutes. Change it with **Change my PIN** on the sign-in page; if you forget it, run `python deezai.py --reset-signin` on the computer and set a new one. Sign out with ⏻ in the Activity bar. The Security lab keeps its own passcode on top.
 
 ## Home and away
 

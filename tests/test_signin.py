@@ -31,8 +31,12 @@ def test_setup_login_lockout_change_and_reset():
     assert not signin.change("tester", "999999", "", "730194")[0]
     assert signin.change("tester", "482915", "", "730194")[0] and not signin.ok(tok)     # everyone signs in again
     assert signin.login("tester", "730194")[0] and signin.login("tester", "482915")[0] is None
-    s = signin.new_session(); signin.SESSIONS[s]["seen"] = time.time() - signin.IDLE - 1
-    assert not signin.ok(s)                                                               # idle too long
+    s = signin.new_session(); signin.SESSIONS[s]["seen"] = time.time() - 30 * 3600
+    assert signin.ok(s, touch=False) is False                                             # 30 h with nothing open: ended
+    s = signin.new_session(); t0 = time.time() - signin.IDLE + 60; signin.SESSIONS[s]["seen"] = t0
+    assert signin.ok(s, touch=False) and signin.SESSIONS[s]["seen"] == t0                # the lock check never extends it
+    assert signin.ok(s) and signin.SESSIONS[s]["seen"] > t0                               # an open dashboard does
+    assert "Max-Age" not in signin.set_cookie("t")                                        # ends when the browser closes
     assert signin.cookie_from("a=1; deezai_s=xyz; b=2") == "xyz" and "HttpOnly" in signin.set_cookie("t") and "SameSite=Strict" in signin.set_cookie("t")
     signin.reset()
     assert not signin.is_set()

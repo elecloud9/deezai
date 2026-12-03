@@ -241,7 +241,7 @@ def serve(aw, host="127.0.0.1", port=8765):
                + pkgutil.get_data("deezai", "web/common.js").decode("utf-8") + "</script>\n</body>")
     pages = {p: h.replace("</body>", _common, 1) for p, h in pages.items()}
     pages["/signin"] = pkgutil.get_data("deezai", "web/signin.html").decode("utf-8")
-    PUBLIC = {"/signin", "/signin/api", "/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"}
+    PUBLIC = {"/signin", "/signin/api", "/signin/check", "/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"}
 
     class H(BaseHTTPRequestHandler):
         timeout = 15                    # slow or stalled clients are dropped
@@ -420,7 +420,10 @@ def serve(aw, host="127.0.0.1", port=8765):
             path = urlparse(self.path).path
             if self._away(path):
                 return
-            if path in pages:
+            if path == "/signin/check":                # open windows ask this to lock themselves; it never extends a session
+                from . import signin
+                self._ok(json.dumps({"ok": signin.ok(signin.cookie_from(self.headers.get("Cookie")), touch=False)}))
+            elif path in pages:
                 self._page(path)
             elif path == "/api/token":
                 # only browser extensions may fetch the token this way; web pages get it in the page itself

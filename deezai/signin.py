@@ -3,7 +3,8 @@
 
 Only a salted scrypt hash is kept (signin.json in the DeezAI folder, readable by this user only).
 A good sign-in gives a random session in a cookie that page scripts cannot read and other sites
-cannot send (HttpOnly, SameSite=Strict). Sessions live in memory, so a restart asks again.
+cannot send (HttpOnly, SameSite=Strict). It stays signed in while the dashboard is open; it ends after
+2 hours with nothing open, when the browser closes, on sign-out, or when DeezAI restarts.
 Five wrong tries in five minutes pause sign-in for five minutes, and each wrong try is a finding.
 The Security lab keeps its own passcode on top of this."""
 import hashlib
@@ -16,12 +17,13 @@ import time
 from . import core
 
 COOKIE = "deezai_s"
-IDLE = 2 * 3600            # signed out after 2 hours with no use
-MAX_AGE = 12 * 3600        # and after 12 hours at most
+IDLE = 2 * 3600            # signed out after 2 hours with no DeezAI page open or used
+# No fixed limit beyond that: while the dashboard is open it keeps the sign-in alive, and every window
+# opened from it shares it. The cookie lasts until the browser closes, and sessions end when DeezAI restarts.
 LOCK_TRIES, LOCK_WINDOW, LOCK_FOR = 5, 300, 300
 _N, _R, _P = 2 ** 15, 8, 1  # scrypt: about 0.1 s and 32 MB per try, so guessing a PIN offline is slow
 
-SESSIONS = {}              # token -> {"exp": t, "seen": t}
+SESSIONS = {}              # token -> {"seen": t}
 _FAILS = []
 
 
@@ -121,29 +123,41 @@ def new_session():
     _prune()
     tok = secrets.token_urlsafe(32)
     t = time.time()
-    SESSIONS[tok] = {"exp": t + MAX_AGE, "seen": t}
+    SESSIONS[tok] = {"seen": t}
     return tok
 
 
 def _prune():
     t = time.time()
-    for k in [k for k, v in SESSIONS.items() if v["exp"] < t or t - v["seen"] > IDLE]:
+    for k in [k for k, v in SESSIONS.items() if t - v["seen"] > IDLE]:
         SESSIONS.pop(k, None)
     while len(SESSIONS) > 30:
         SESSIONS.pop(next(iter(SESSIONS)))
 
 
-def ok(tok):
+def ok(tok, touch=True):
+    """touch=False only looks (the open windows' lock check must not keep a session alive)."""
     _prune()
     s = SESSIONS.get(tok or "")
     if not s:
         return False
-    s["seen"] = time.time()
+    if touch:
+        s["seen"] = time.time()
     return True
 
 
 def logout(tok):
     SESSIONS.pop(tok or "", None)
+    _lock_security_lab()
+
+
+def _lock_security_lab():
+    """Signing out of the dashboard locks the Security lab too."""
+    try:
+        from . import security
+        security.SEC_SESSIONS.clear()
+    except Exception:
+        pass
 
 
 def change(user, pin, new_user, new_pin):
@@ -157,6 +171,7 @@ def change(user, pin, new_user, new_pin):
         return False, err
     _write(new_user, new_pin)
     SESSIONS.clear()                       # everyone signs in again with the new PIN
+    _lock_security_lab()
     _log(True, "dashboard sign-in changed")
     return True, "Changed. Sign in with the new details."
 
@@ -180,7 +195,7 @@ def cookie_from(header):
 
 
 def set_cookie(tok):
-    return f"{COOKIE}={tok}; Path=/; HttpOnly; SameSite=Strict; Max-Age={MAX_AGE}"
+    return f"{COOKIE}={tok}; Path=/; HttpOnly; SameSite=Strict"          # no Max-Age: gone when the browser closes
 
 
 def clear_cookie():

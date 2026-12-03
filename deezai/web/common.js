@@ -96,7 +96,19 @@
   function signedOut(res) { if (res.status === 401 && !leaving && PAGE !== '/signin') { leaving = true;
       location.href = '/signin?next=' + encodeURIComponent(location.pathname + location.search) + (KEY ? '&k=' + encodeURIComponent(KEY) : ''); }
     return res; }
-  DZ.signOut = async () => { await ofetch('/signin/api' + (KEY ? '?k=' + encodeURIComponent(KEY) : ''), {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, KEY ? {'X-Key': KEY} : {}), body: '{"action":"logout"}'});
+  // every open window locks: at once when you sign out in any of them, and within 20 s after a timeout or restart
+  function lockNow() { if (leaving || PAGE === '/signin') return; leaving = true;
+    try { document.documentElement.style.visibility = 'hidden'; } catch (e) {}
+    location.replace('/signin?next=' + encodeURIComponent(location.pathname + location.search) + (KEY ? '&k=' + encodeURIComponent(KEY) : '')); }
+  DZ.lockNow = lockNow;
+  let bc = null; try { bc = new BroadcastChannel('deezai-signin'); bc.onmessage = e => { if (e.data === 'out') lockNow(); }; } catch (e) {}
+  addEventListener('storage', e => { if (e.key === 'deezai-signout') lockNow(); });
+  function check() { ofetch('/signin/check' + (KEY ? '?k=' + encodeURIComponent(KEY) : ''), {credentials: 'same-origin', cache: 'no-store'})
+    .then(r => r.ok ? r.json() : {ok: r.status !== 403 ? false : true}).then(d => { if (d && d.ok === false) lockNow(); }).catch(() => {}); }
+  setInterval(check, 20000);
+  addEventListener('focus', check); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  DZ.signOut = async () => {
+    try { bc && bc.postMessage('out'); localStorage.setItem('deezai-signout', String(Date.now())); sessionStorage.removeItem('deezai-sec'); } catch (e) {} await ofetch('/signin/api' + (KEY ? '?k=' + encodeURIComponent(KEY) : ''), {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, KEY ? {'X-Key': KEY} : {}), body: '{"action":"logout"}'});
     location.href = '/signin' + (KEY ? '?k=' + encodeURIComponent(KEY) : ''); };
   let seq = 0;
   window.fetch = function (input, init) {
