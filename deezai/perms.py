@@ -25,8 +25,9 @@ KINDS = {
     "family": "Family AI audit (which AI services, for how long)",
     "helper": "Helper's brain (built in, on this computer, or a cloud AI)",
     "download": "Download a small helper model (once)",
+    "home-network": "This network is my home (network features allowed here)",
 }
-STANDING = {"helper", "family", "router", "online", "unifi", "hub", "server", "meter", "security-lab"}   # stay on until withdrawn
+STANDING = {"home-network", "helper", "family", "router", "online", "unifi", "hub", "server", "meter", "security-lab"}   # stay on until withdrawn
 MAX = 2000
 _lock = threading.Lock()
 

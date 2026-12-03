@@ -160,6 +160,10 @@ def main():
     ap.add_argument("--spreadsheet", action="store_true", help="also build the conclusive spreadsheet after this check")
     ap.add_argument("--export", metavar="ZIP", help="export all kept data to a zip file and stop")
     ap.add_argument("--xlsx", metavar="FILE", help="spreadsheet path (default <reportdir>/DeezAI_Report_<date>.xlsx)")
+    ap.add_argument("--place", choices=["auto", "home", "away", "campus"],
+                    help="auto: recognise your home router; away/campus: keep to this computer (no scans, silent tripwires)")
+    ap.add_argument("--remember-home", action="store_true", help="treat the network you are on now as home, then stop")
+    ap.add_argument("--forget-homes", action="store_true", help="stop treating any network as home, then stop")
     ap.add_argument("--no-agent-notice", action="store_true",
                     help="tripwires stay silent instead of replying with the agent notice")
     ap.add_argument("--explain", action="store_true", help="built-in helper explains the findings")
@@ -183,6 +187,34 @@ def main():
         once_mode(a)
         return
     core.private_dir(core.LOG_DIR)
+    from . import place as _place
+    if a.remember_home or a.forget_homes:
+        if a.forget_homes:
+            _place.forget_homes()
+            print("No network is treated as home now. Away rules apply everywhere when you use --place auto.")
+            return
+        fp = _place.fingerprint()
+        print(f"This network: Wi-Fi {fp['wifi'] or '(none / cable)'}, router {fp['gateway'] or '?'}"
+              + (f" ({fp['gateway_mac']})" if fp['gateway_mac'] else ""))
+        if not a.yes and input("Treat it as your home network, so network features are allowed here? [y/N] ").strip().lower() != "y":
+            print("Nothing changed.")
+            return
+        r = _place.remember_home(fp)
+        print(f"Remembered '{r['label']}' as home." if r["ok"] else r["message"])
+        return
+    if a.place:
+        where, why = _place.apply(a.place)
+        if where == "away":
+            print(col(f"Away mode ({why}): ", "B") + "tripwires answer only on this computer and stay silent; network scans, "
+                  "router, Bluetooth and household features are off; the dashboard stays on this computer.")
+            if a.ui_host not in ("127.0.0.1", "localhost"):
+                print(f"  --ui-host {a.ui_host} ignored away from home: the dashboard stays on 127.0.0.1.")
+                a.ui_host = "127.0.0.1"
+            if a.lan or a.nearby:
+                print("  --lan / --nearby skipped away from home.")
+                a.lan = a.nearby = False
+        else:
+            print(col(f"At home ({why}): ", "B") + "all features available; each still asks before it touches your network.")
     if a.install_service or a.uninstall_service or a.service_status:
         from . import service
         if a.service_status:

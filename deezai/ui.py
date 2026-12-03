@@ -182,6 +182,7 @@ def _summary(aw):
             "security_count": sum(1 for a in STATE["agents"] if a["kind"] == "recon"),
             "installed": STATE["installed"], "models": STATE["models"],
             "connected": _connected(),
+            "place": __import__("deezai.place", fromlist=["status"]).status(),
             "whoiswho": {"updated": aw.load_whoiswho().get("updated"), "count": len(aw.load_whoiswho().get("models", {}))},
             "learn": aw.LEARN_LINKS,
             "usage": aw.usage_rows(),
@@ -349,10 +350,19 @@ def serve(aw, host="127.0.0.1", port=8765):
             except ValueError:
                 return {}
 
+        def _away(self, path):
+            from . import place
+            msg = place.blocked(path)
+            if msg:
+                self._ok(json.dumps({"ok": False, "away": True, "error": msg, "message": msg}))
+            return bool(msg)
+
         def do_GET(self):
             if not self._guard():
                 return
             path = urlparse(self.path).path
+            if self._away(path):
+                return
             if path in pages:
                 self._page(path)
             elif path == "/api/token":
@@ -551,6 +561,15 @@ def serve(aw, host="127.0.0.1", port=8765):
             self._deny(403, "Cross-site request refused")
 
         def do_POST(self):
+            from . import place as _pl
+            if _pl.blocked(urlparse(self.path).path):
+                if urlparse(self.path).path.startswith("/hub/"):
+                    self._deny(403, "Away from home")
+                    return
+                if not self._guard():
+                    return
+                self._away(urlparse(self.path).path)
+                return
             if urlparse(self.path).path in ("/hub/pair", "/hub/report"):
                 self._hub(urlparse(self.path).path)
                 return
@@ -1011,6 +1030,15 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/baseline-reset":
                 from . import baseline
                 self._ok(json.dumps({"reset": baseline.reset()}))
+            elif path in ("/api/place-home", "/api/place-forget"):
+                from . import place
+                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                    self._ok('{"ok":false,"message":"Only on this computer itself."}')
+                    return
+                r = place.remember_home() if path.endswith("home") else place.forget_homes()
+                if r.get("ok") and core.PLACE is not None:
+                    place.apply("auto")
+                self._ok(json.dumps({**r, **place.status()}))
             elif path == "/api/chat-save":
                 from . import chats
                 self._ok(json.dumps(chats.save(b.get("msgs"), b.get("title", ""), b.get("id"))))

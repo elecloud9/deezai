@@ -251,6 +251,11 @@ a.seclink::after{content:'';position:absolute;inset:0;border-radius:inherit;poin
 a.seclink svg{flex:none;color:#FF4655}
 a.seclink small{flex-basis:100%;padding-left:24px;font:500 11px Inter,system-ui;letter-spacing:.04em;color:#9AA7B4}
 a.seclink:hover,a.seclink:focus-visible{transform:translateY(-1px);outline:none;box-shadow:0 0 0 1px #000 inset,0 0 0 2px #B3121E,0 6px 20px #B3121E99,0 0 32px #FF2B3A55}
+.placebox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.placebox .pb{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:700 12px Inter,system-ui}
+.placebox .pb.home{color:#4A2A10;background:linear-gradient(135deg,#F7E3C6,#EBC58E);border:1px solid #D9A25E}
+.placebox .pb.away{color:#E8EDF2;background:linear-gradient(135deg,#1E2A3A,#2B3A50);border:1px solid #5E7FA8}
+[data-theme=dark] .placebox .pb.home{color:#F3E2CC;background:linear-gradient(135deg,#4E2A14,#6A3A1C);border-color:#9C6A36}
 /* ---- search ---- */
 .searchbtn{--eb:#0A6CFF;position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;min-width:220px;padding:0 12px;border-radius:10px;border:2px solid var(--eb);
   background:linear-gradient(135deg,#0A6CFF,#1E90FF 55%,#00B4FF);color:#fff;font:600 14px Inter,system-ui;cursor:pointer;
@@ -340,7 +345,7 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
   </nav>
   <main id="top">
     <header class="row" style="justify-content:space-between;align-items:flex-end">
-      <div><div class="sub" id="host">Loading…</div><h1 id="greet">Overview</h1></div>
+      <div><div class="sub" id="host">Loading…</div><h1 id="greet">Overview</h1><div id="placeBox" class="placebox" hidden></div></div>
       <div class="row"><button class="searchbtn" id="srOpen" aria-label="Search DeezAI" title="Search (Ctrl+K or /)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search menus and words<kbd>Ctrl K</kbd></button><button class="btn" id="toCube">Cube view</button><button class="theme" id="theme" aria-label="Switch to dark mode" title="Dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="btn" id="dd" aria-haspopup="dialog">Download data</button><button class="btn" id="dl" aria-haspopup="dialog">Make a report</button><button class="btn p" id="check">Check now</button></div>
     </header>
 
@@ -745,7 +750,7 @@ function render(s) {
       td(r.requests === null ? (r.tokens ? `~${r.tokens} tokens` : '-') : String(r.requests), r.over ? 'color:var(--red-d);font-weight:700' : ''),
       td(r.minutes === null ? '-' : String(r.minutes)), td(limit), td(r.over ? el('span', {class: 'tag lv-Needs', style: 'margin:0'}, 'Over limit') : ''));
   }));
-  $('greet').textContent = s.greeting; $('cubeGreet').textContent = s.greeting;
+  $('greet').textContent = s.greeting; $('cubeGreet').textContent = s.greeting; placeRender(s.place);
   $('secCount').hidden = !s.security_count; $('secCount').textContent = s.security_count ? `Locked · ${s.security_count} security tool${s.security_count === 1 ? '' : 's'} found` : '';
   if (K) document.querySelectorAll('nav a.pagelink, #seclink').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + '?k=' + encodeURIComponent(K); });
   renderDock(s);
@@ -1680,6 +1685,14 @@ document.querySelectorAll('#navlinks a').forEach((a, i) => a.style.setProperty('
 // ---- helper's brain ----
 let BR = null, BR_PICK = null;
 async function loadBrain() { BR = await (await fetch('/api/brain' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json(); BR_PICK = BR_PICK || BR.provider; brainRender(); backupRender(); }
+function placeRender(pl) { const b = $('placeBox'); if (!pl || !pl.place) { b.hidden = true; return; } b.hidden = false;
+  const home = pl.place === 'home';
+  const kids = [el('span', {class: 'pb ' + (home ? 'home' : 'away'), title: home ? 'Your home network: all features available, each still asks first.' : 'Away mode: ' + pl.blocked.join(', ') + ' are off. Tripwires answer only on this computer and stay silent.'},
+    home ? '⌂ At home' : '✈ Away mode'), el('span', {class: 'sub'}, home ? 'Network features available.' : 'Scans, router, Bluetooth and household features are off on this network.')];
+  if (!home) kids.push(el('button', {class: 'btn s', onclick: async e => { const t = e.target;
+    if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Yes, this is my home network'; return; }
+    const r = await post('/api/place-home', {}); toast(r.ok ? `Remembered “${r.label}” as home. Restart DeezAI so the tripwires watch your network again.` : r.message); load(); }}, 'This is my home network…'));
+  b.replaceChildren(...kids); }
 function brainRender() { const P = BR.providers;
   $('brNow').textContent = 'Now: ' + P[BR.provider].name + (BR.model && BR.provider !== 'builtin' ? ' · ' + BR.model : '');
   $('brList').replaceChildren(...Object.entries(P).map(([id, p]) => el('button', {class: 'brcard', role: 'radio', 'aria-checked': String(id === BR_PICK), onclick: () => { BR_PICK = id; brainRender(); }},

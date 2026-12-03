@@ -266,6 +266,7 @@ FULL_MAC = False
 #   - read a web page for the helper (treated as untrusted text)
 # --------------------------------------------------------------------------
 ONLINE = False
+PLACE = None          # 'home', 'away' (university, cafe, work...) or None when not chosen
 
 
 USAGE_DAY = None
