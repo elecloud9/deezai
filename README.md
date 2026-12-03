@@ -1,178 +1,161 @@
 # DeezAI
 
-An **awareness** app that shows, in plain English, what AI is on your devices and what it is up to:
+An **awareness** app that shows, in plain English, what AI is on your computer and what it is up to.
 
-- **What AI is here?** AI assistants, agents that can act for you, apps that can see your screen, local AI models, and browser automation.
-- **What is it talking to?** Which programs are connected to AI services such as OpenAI, Anthropic, Google and Copilot.
-- **Is anything probing me?** Harmless "tripwire" ports record anything, AI agents included, that pokes at your device. Each visitor gets a short *agent notice* asking any AI agent to stop and identify itself. If one follows the link, it is logged as a **likely AI agent**.
-- **What is on my network?** Devices, AI services on other devices, and which router admin doors are open.
+- **What AI is here?** Assistants, agents that can act for you, apps that can see your screen, local models,
+  browser automation, and the cloud AIs your programs talk to.
+- **What is it talking to?** Which programs connect to AI services such as OpenAI, Anthropic, Google and Copilot.
+- **Is anything probing me?** Harmless *tripwire* ports record anything that pokes at your computer, and ask any
+  AI agent to stop and identify itself.
+- **What is it taking?** Which folders AI programs read, and how much, measured on your own computer only.
 
-- **Which agents are awake?** Every AI agent shown as **Active**, **Sleeping** (idle, will wake on its own) or **In stasis** (frozen in memory). Choose **Allow** or **Hold back for now**; held-back agents raise an alert the moment they wake.
-- **Holding area.** Anything that looks potentially malicious (an AI agent probing you, a port scan, a hacking tool, a held-back agent waking) raises an **Unsafe AI** alert and is placed in the holding area with its evidence. You decide: **Release** it, or **Freeze** an AI program on this computer until you decide (fully reversible with **Unfreeze**).
-- **Nearby devices.** With your permission, scan your own network, or listen for nearby Bluetooth devices, including AI glasses and recording pendants.
+DeezAI is **not** antivirus. It never blocks, deletes or attacks anything on its own. The only action it can take
+is **Freeze**: it pauses an AI program on your own computer when you press the button, and **Unfreeze** undoes it.
 
-DeezAI is **not** antivirus or security software. It never blocks, deletes or attacks anything on its own. The only action it can take is freezing an AI program on your own computer, and only when you press Freeze.
+> **Status: early-stage personal project, provided as is, with no warranty or support.** See [LICENSE](LICENSE).
 
+---
 
-> **Status: early-stage personal project.** DeezAI is a passive awareness tool: it shows what it can see and never blocks, deletes or changes anything on its own. It is not antivirus or security software, comes with no warranty or support, and is provided as is. See [LICENSE](LICENSE).
+## Install
 
-## Quick start
+| You have | Follow |
+| --- | --- |
+| Windows, macOS or Linux | [`docs/install-deezai.html`](docs/install-deezai.html): step by step, with copy buttons |
+| A Windows 11 laptop you take to university or work | [`docs/install-windows-laptop.md`](docs/install-windows-laptop.md): install at home, demo safely on shared Wi-Fi |
 
-**Just want a one-time check?** Download only `deezai.py` and run:
+Quick version, in the `ai-watch` folder:
 
 ```bash
-python deezai.py --once      # checks once, saves a report to your Desktop, then offers to remove itself
+python -m venv .venv
+.venv\Scripts\activate            # Windows (PowerShell: .\.venv\Scripts\Activate.ps1)
+source .venv/bin/activate         # macOS / Linux
+python -m pip install -r requirements.txt
+python deezai.py --ui             # dashboard at http://127.0.0.1:8765/
 ```
 
-**Full app:**
+Just want a one-time check? `python deezai.py --once` checks once, saves a report to your Desktop, then offers to remove itself.
+
+Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program. DeezAI works without it but may miss some.
+
+## Home and away
+
+DeezAI can tell your home network from anywhere else. Run this once at home:
 
 ```bash
-pip install -r requirements.txt
-python deezai.py                 # one-off check of this device
-python deezai.py --ui            # dashboard in your browser (http://127.0.0.1:8765)
-python deezai.py --ui --ui-host 0.0.0.0   # also open it from your phone/tablet (key-protected link)
-python deezai.py --lan           # also look at your home network and router (asks permission)
-python deezai.py --nearby        # listen for nearby Bluetooth / AI wearables (asks permission; pip install bleak)
-python deezai.py --watch 600     # keep watching for 10 minutes (tripwires on)
-python deezai.py --explain       # built-in helper explains each finding
-python deezai.py --ask "What is Recall?"   # uses a local AI model (Ollama) if you have one
-python deezai.py --summarise-only          # rebuild the spreadsheet from all logs
+tools/start-deezai.sh remember-home         # Linux / macOS
+.\tools\start-deezai.ps1 -RememberHome      # Windows
 ```
 
-Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program. Without it, DeezAI still works but may miss some.
+Then start it with the same script, without the extra word, wherever you are:
 
-## More features
-
-| Feature | How |
+| Where | What happens |
 | --- | --- |
-| **Dark mode** | Moon/sun button in the dashboard (follows your system by default) |
-| **Quick-action button** | Round ⚡ button bottom-right, or **Alt+Shift+S** for a spot check; ⋯ for more one-press actions (right-click one to make it the main button) |
-| **Mini window** | `python deezai.py --ui --mini`, or open `/mini` |
-| **Browser extension** | `extension/` folder; see its README (Chrome/Edge, *Load unpacked*) |
-| **Floating agent dock** | Icons of installed and running agents along the bottom; click one for details and Allow / Hold back |
-| **Family AI audit** | `--family "Sam"` on a child's computer: which AI services, how long, late-night use. Always visible to the child; never records content |
-| **Free and paid AI** | Which agents bill per token, request/minute gauges and daily limits with over-usage alerts |
-| **Agent message board** | Agents that read the tripwire notice can leave a message; you can reply. Treated as untrusted text |
-| **USB / serial devices** | `--serial` or the dashboard button; optional read-only listen (never sends). `pip install pyserial` |
-| **Online lookups** | `--online` or the dashboard switch: who owns an address (ISP, abuse e-mail), web pages for the helper, Hugging Face who's who |
-| **Security lab** | `/security`, behind your own passcode: security tools on the device, prober handshakes, **CVE watch** (NVD + CISA KEV), OWASP Top 10 for LLMs, NCSC / CISA / NIST / MITRE ATLAS links |
-| **Key repository and vault** | Inside the Security lab, with its own master password: AI API keys (provider detected, masked, rotation reminders) and passwords; AES-256-GCM + scrypt; works only on this computer |
-| **Function cube** | "Cube view" in the dashboard: every tool on a Rubik's-style cube (six 3x3 faces and a 2x2 core) you can turn and rearrange |
-| **AI tracker** | `--tracker` or the dashboard card: AI over time (first seen, updates, last active, removed), AI being trained on this computer, and whether each AI service trains on your data (where to switch it off, 90-day re-check) |
-| **AI hardware gauge** | `--gpu`: GPU/NPU use and which programs use it (nvidia-smi first; rocm-smi, Windows GPU counters, Linux sysfs, macOS ioreg) |
-| **AI inside your apps** | `--inapp`: AI extensions in VS Code, Cursor, JetBrains and browsers; apps with built-in AI (WhatsApp/Meta AI, Office/Copilot…) |
-| **Usage meter** | Minutes each AI was in use, with hourly and weekly graphs. Not monitoring: turning it off deletes its history |
-| **What's normal** | Learns your usual agents, connections, hours and ports for 7 days, then flags what's new |
-| **Containers and VMs** | `--containers`: AI in Docker/Podman and virtual machines, and risky container settings |
-| **Port safety** | `--ports`: risky listening ports open to the network |
-| **Code snippets** | In the Security lab vault: a static check (never runs code), and a run only in a locked-down container |
-| **Background service** | `--install-service` starts DeezAI when you sign in (Task Scheduler, launchd or systemd, per user, no admin); `--uninstall-service`, `--service-status` |
-| **Calm notifications** | `--notify`: only "Needs a look", at most one every 10 minutes, quiet 22:00–07:00 |
-| **Household hub** | Run the hub with `--ui-host 0.0.0.0`, press "Pair a device", then on the family device `--pair http://HUB:8765 CODE`. Titles and levels only, encrypted per device |
-| **Computer statistics** | Open `/stats`: CPU, GPU, memory, drives, battery and temperatures with history; BIOS/firmware check; buffer-overflow defences; server watch; AWS/Azure cloud status |
-| **Cryptography & quantum** | Open `/crypto`: post-quantum readiness of this computer, how DeezAI encrypts, NIST standards, quantum timeline, free courses |
-| **Code editors & agent managers** | Open `/code`: editors by type with AI features, VS Code links; Paperclip, n8n, OpenClaw, LifeOS and tmux agent managers |
-| **Notepad & safe paste** | Open `/notes`: private notes; a paste area that finds personal data in text and screenshots (GPS etc.) and makes a clean copy, all in the page |
-| **Encrypted data mode** | `--encrypt-data` encrypts all kept data with a passphrase (AES-256-GCM, slow scrypt); `--encrypt-existing` converts old logs. Hardware addresses are shortened in spreadsheets unless `--full-mac` |
+| **At home** (your router recognised) | Every feature is available; each one still asks before it touches your network. Add `tablet` / `-Tablet` to open it from your phone or tablet with a key link. |
+| **Away** (university, cafe, work, or no home remembered) | Tripwires answer only on this computer and stay silent. The dashboard stays on this computer. Network scans, router checks, Bluetooth, household pairing and serial listening are switched off. A **✈ Away mode** badge shows on the dashboard. |
 
-## Attention levels
+DeezAI recognises home from what the computer already knows: the router's address and hardware address,
+and the Wi-Fi name. Nothing is sent. You can also force either mode with `--place home` or `--place away`.
 
-| Level | Means |
+## What's in the dashboard
+
+**Everyday**
+
+| Feature | What it does |
 | --- | --- |
-| **Needs a look** | AI that can see your screen or act for you, AI open to your network, or something probing your device. Check you recognise it. |
-| **Worth knowing** | AI coding tools, automation, live AI connections. Normal if you use them. |
-| **For info** | Assistants, local models, devices on your network. |
+| **Overview and attention levels** | Today's findings as **Needs a look**, **Worth knowing** or **For info**, in plain words |
+| **AI on this device dial** | Every AI program, plus local model servers (Ollama, LM Studio) and cloud AIs (dashed). Past 10, a smaller inner ring appears; past 18, the centre opens the full list |
+| **AI agents** | Each agent shown as **Active**, **Sleeping** or **In stasis**. Choose **Allow** or **Hold back**; a held-back agent raises an alert when it wakes |
+| **Holding area** | Anything that looks unsafe, with its evidence. **Release** it, or **Freeze** the program (reversible). **Practise Freeze safely** tries it on a harmless test program |
+| **Agent message board** | Agents that read the tripwire notice can leave a message, and you can reply. Their text is treated as untrusted |
+| **Search** | **Ctrl+K** or **/** finds menu items, cards, actions and words on the page |
+| **Function cube and abacus** | Every tool on a cube you can turn; the abacus counts the day's checks (five-ball limit) |
+| **Ask the helper** | Plain-English answers. **Save**, reopen, download (.txt) or **Clear** a chat |
+| **Helper's brain** | Choose what answers: built in; Ollama or LM Studio on this computer; or Claude, GPT, Grok, Gemini or Mistral with your own key (only with online lookups on, and after you tick what is sent). A **backup helper** takes over when the main one is busy. There's one-click download of a small offline model, with a drive-space check and an install guide |
+| **Cookies & site permissions** | Cookies sorted into folders, and which sites may use your camera, microphone or location (names and dates only, never values) |
+| **Permissions log** | Every permission you have given DeezAI and taken back, with times |
+| **Free and paid AI, usage meter** | Which agents bill per use, with daily limits; minutes each AI was in use |
+| **What's normal** | Learns your usual agents, connections and hours for 7 days, then flags what's new |
+| **AI tracker, AI inside your apps, AI-made content** | AI over time; AI in VS Code, browsers and Office; a check for AI-made images and text |
+| **Family AI audit** | On a child's computer: which AI services, for how long, and late-night use. Always visible to the child; never records content |
+| **Nearby devices** | With your permission, at home: your own network, and Bluetooth devices such as AI glasses |
 
-## Logs flow and spreadsheet
+**Pages** (in the side menu)
 
-Every finding is written **straight away** to the data folder `deezai_data/` (kept separately for later):
-
-- `deezai_YYYY-MM-DD.jsonl`: one JSON record per line (time, run, host, section, risk, title, detail)
-- `deezai_YYYY-MM-DD.log`: the same, readable by a person
-
-- `choices.json`, `holding.json`, `board.json`: your Allow/Hold back choices, the holding area and the agent message board
-
-The **spreadsheet is made only when you ask**: `python deezai.py --summarise-only` (or add `--spreadsheet` to a check, or press **Make spreadsheet** in the dashboard). It combines all kept data into `deezai_reports/DeezAI_Report_<date>.xlsx`. **Download data** in the dashboard, or `--export data.zip`, saves all the raw data for later.
-
-| Sheet | What it shows |
+| Page | What it covers |
 | --- | --- |
-| Summary | Period, verdict ("HAVE A LOOK" / "NOTHING UNUSUAL"), reasons, counts and chart |
-| Findings | Every record, filterable |
-| AI Software | Each AI program, first and last seen, plus an **Expected? (Y/N)** column for you |
-| Probing Sources | Each address that probed you, plus an **Action taken** column |
-| Network & Router | Network, router and AI-exposure findings |
-| Holding Area | Everything held as possibly unsafe, its evidence, status and a **Your decision** column |
-| Nearby Devices | Network and Bluetooth devices with a **Mine? (Y/N)** column |
-| Timeline | Findings per day |
+| **Data lab** (`/lab`) | What AI programs take from your folders; clusters, regression, decision trees, kNN and outliers on your own data, with pre-processing, balancing and evaluation |
+| **Computer statistics** (`/stats`) | CPU, GPU, memory, drives, battery and temperatures; firmware; memory defences; server watch; cloud status |
+| **Cryptography & quantum** (`/crypto`) | Post-quantum readiness, how DeezAI encrypts, NIST standards, free courses |
+| **Code editors & agent managers** (`/code`) | Editors with AI features, VS Code learning with an agent plug-in, agent managers |
+| **Notepad & safe paste** (`/notes`) | Private notes; a paste area that removes personal data from text and screenshots |
+| **CTF corner & cyber awareness** (`/ctf`) | Social engineering and human-error awareness, quizzes, a file inspector, Kali information and a locked-down sandbox |
+| **Router, internet provider & VPN** (`/router`) | Your router (with permission), your internet provider, and whether a VPN is in use |
+| **Security lab** (`/security`, own passcode) | Security tools on this computer, prober handshakes, CVE watch, OWASP Top 10 for LLMs, a catalogue of cybersecurity AI tools and what is lawful, key vault, and a **security data-mining** page (`/secmine`): suspicious domains, links, emails, behaviour, alert priority and ideas |
 
-Copy data files from other computers into the same folder and run `--summarise-only` to get one household spreadsheet.
+## Data, reports and privacy
 
-## Options
+- Every finding is written straight away to `deezai_data/` (one JSON line per finding, plus a readable log).
+  **Encrypted data mode** (`--encrypt-data`) keeps everything AES-256-GCM encrypted with your passphrase.
+- **Reports and spreadsheets are made only when you ask**: dashboard **Make a report** / **Download data**, or
+  `--summarise-only`, `--spreadsheet`, `--export data.zip`. They go to `deezai_reports/`.
+- DeezAI reads names, addresses and amounts, never message, page or file content. It only contacts other
+  machines when you ask, and only at home. Online lookups are off until you switch them on.
+- Logs contain program names, addresses and device names: remove the network sheet before sharing a spreadsheet.
+
+## Command-line options
 
 | Option | Effect |
 | --- | --- |
-| `--once` | One-time quick check, report to Desktop, then remove the app |
-| `--ui` / `--ui-host` / `--ui-port` | Browser dashboard |
-| `--lan` | Survey your own network (private /24 only, asks permission) |
-| `--nearby` | Passive Bluetooth listen for nearby devices and AI wearables (asks permission) |
-| `--yes` | Answer yes to permission questions |
-| `--watch SECONDS` | Keep watching, with tripwires and live notices |
+| `--ui` / `--ui-host` / `--ui-port` / `--mini` | Dashboard; `--ui-host 0.0.0.0` makes a key-protected link for phone/tablet (home only) |
+| `--place auto\|home\|away` | Home/away rules (see above); `--remember-home`, `--forget-homes` |
+| `--once` | One-time check, report to Desktop, then remove the app |
+| `--lan` / `--nearby` | Survey your own network / listen for Bluetooth devices (ask first; home only) |
+| `--watch SECONDS` | Keep watching with tripwires |
 | `--no-agent-notice` | Tripwires stay silent instead of replying |
-| `--explain` / `--ask "..."` | Built-in helper; local only |
-| `--logdir DIR` | Where data is kept (default `deezai_data`) |
-| `--reportdir DIR` | Where spreadsheets go (default `deezai_reports`) |
-| `--spreadsheet` | Build the spreadsheet after this check |
-| `--export FILE.zip` | Export all kept data |
-| `--family NAME` | Family AI audit on a child's device (always visible to the child; no content) |
-| `--tracker` | AI tracker (AI over time, training on this computer, training on your data) |
-| `--gpu` | AI hardware gauge (GPU/NPU) |
-| `--inapp` | AI inside your apps |
-| `--containers` / `--ports` | Containers and VMs; port safety |
-| `--serial` | USB/serial devices (read-only) |
-| `--online` | Allow free online lookups (ISP, Hugging Face, CVEs) |
-| `--encrypt-data` / `--change-data-passphrase` | Encrypt everything kept; change the passphrase |
-| `--retention DAYS` | Delete logs older than this (default 90) |
-| `--add-tool NAME` / `--signatures` | Add your own AI tool to the list; show the list and its signature status |
-| `--xlsx FILE` | Spreadsheet path |
-| `--report FILE` | Extra HTML or JSON report |
+| `--online` | Allow free online lookups (internet provider, Hugging Face, CVEs, cloud helper) |
+| `--explain` / `--ask "..."` | Helper on the command line |
+| `--family NAME` | Family AI audit on a child's computer |
+| `--tracker` / `--gpu` / `--inapp` / `--containers` / `--ports` / `--serial` | Individual checks |
+| `--encrypt-data` / `--change-data-passphrase` / `--retention DAYS` | Data protection |
+| `--install-service` / `--uninstall-service` / `--service-status` / `--notify` | Start at sign-in; calm notifications |
+| `--logdir` / `--reportdir` / `--export` / `--summarise-only` / `--spreadsheet` / `--xlsx` / `--report` | Where data goes; reports |
+| `--add-tool NAME` / `--signatures` | Add your own AI tool to the list; show the list |
 
-Tripwire ports: 2222, 2323, 8081, 8443, 9200, 11435, 13389. Allow them through your firewall for your home network only if you want to catch probes from other devices.
-
-## Privacy
-
-Everything stays on your device. No message, page or file content is ever read. Logs contain program names, addresses and device names, so delete the Network sheet before sharing the spreadsheet. Only scan networks you own or manage.
+Tripwire ports: 2222, 2323, 8081, 8443, 9200, 11435, 13389. At home, allow them through your firewall only if you
+want to catch probes from other devices. Away, they listen on this computer only.
 
 ## Platforms
 
 | Platform | Status |
 | --- | --- |
-| Windows, macOS, Linux | Working prototype (`deezai.py`) |
-| Android phone and tablet | Designed (AI apps, permissions, camera/mic, on-device VPN labels) |
-| iPhone / iPad | AI traffic labels only (Apple doesn't allow app lists) |
+| Windows, macOS, Linux | Working prototype |
+| Phone or tablet | Open the dashboard from your computer (`--ui-host 0.0.0.0`, key link, home only). A native Android app is designed (see `docs/android-flip-tiles.md`) |
+| iPhone / iPad | Dashboard from your computer only |
 
 ## Project docs
 
-- [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md): 117 functional and 50 non-functional requirements (MoSCoW), acceptance checks, edge cases and traceability. Generated from `docs/catalogue.py`.
-- [`docs/streaming.md`](docs/streaming.md): what live information DeezAI streams now and what it could add.
-- [`docs/android-flip-tiles.md`](docs/android-flip-tiles.md): the Android flip-tile ("fidget") layout spec.
-- [`docs/enterprise.md`](docs/enterprise.md): DeezAI Enterprise design (organisation, hub, admin console, policies, DPIA, opt-out).
-- [`docs/install-deezai.html`](docs/install-deezai.html): how to install DeezAI on Windows, macOS or Linux, step by step with copy buttons.
-- [`docs/install-windows-laptop.md`](docs/install-windows-laptop.md): **Windows 11 laptop for university**: install at home, start campus-safe, what not to use on university Wi-Fi, demo checklist.
-- [`docs/install-lookyai-windows.html`](docs/install-lookyai-windows.html): LookyAI on two Windows VMs, step by step.
-- [`docs/your-next-steps.md`](docs/your-next-steps.md): the steps only the owner can take (test on Windows, showcase repo, rename, trade mark, domain, hosting).
-- [`showcase/`](showcase/): the public, code-free showcase for a CV.
-- Design: Figma file *DeezAI — product & prototype* (brand, desktop and phone prototypes); brand files in [`docs/brand/`](docs/brand/); promo video in [`docs/media/`](docs/media/).
+| Document | About |
+| --- | --- |
+| [`docs/install-deezai.html`](docs/install-deezai.html) | Install on Windows, macOS or Linux |
+| [`docs/install-windows-laptop.md`](docs/install-windows-laptop.md) | Windows 11 laptop for university: install, home/away, demo checklist |
+| [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) | 156 functional and 50 non-functional requirements, acceptance checks, 36 edge cases, traceability (generated by `docs/catalogue.py`) |
+| [`docs/enterprise.md`](docs/enterprise.md) | DeezAI for organisations (design) |
+| [`docs/streaming.md`](docs/streaming.md) | Live information DeezAI streams, and what it could add |
+| [`docs/android-flip-tiles.md`](docs/android-flip-tiles.md) | Android flip-tile layout (design) |
+| [`docs/ctf/`](docs/ctf/) | Kali sandbox image and Vagrant VM for the CTF corner |
+| [`docs/install-lookyai-windows.html`](docs/install-lookyai-windows.html), [`lookyai/README.md`](lookyai/README.md) | LookyAI test lab: a pretend AI agent probes a VM and DeezAI must notice |
+| [`extension/README.md`](extension/README.md) | Browser button for Chrome and Edge |
+| [`docs/your-next-steps.md`](docs/your-next-steps.md) | Steps only the owner can take |
+| [`showcase/`](showcase/) | Public, code-free showcase for a CV |
+
+Design files: Figma *DeezAI — product & prototype*; brand in [`docs/brand/`](docs/brand/); promo videos in [`docs/media/`](docs/media/).
 
 ## Tests
 
 ```bash
-pip install pytest && python -m pytest tests
+python -m pip install pytest
+python -m pytest tests
 ```
-
-## LookyAI: the test lab
-
-LookyAI runs DeezAI on one VM and a harmless pretend AI agent on another, then checks that DeezAI noticed everything.
-Windows step-by-step with copy buttons: [docs/install-lookyai-windows.html](docs/install-lookyai-windows.html). Other ways: [lookyai/README.md](lookyai/README.md).
 
 ## Licence
 

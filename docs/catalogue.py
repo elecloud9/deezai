@@ -94,7 +94,7 @@ FR = [
         ("FR-69", "Online lookups", "Opt-in, on request only: ISP and abuse contact of an address (RDAP) and web pages for the helper (untrusted).", "Could", "Desktop", "Partial"),
         ("FR-70", "Hugging Face who's who", "Opt-in refresh of known models from Hugging Face; list AI models downloaded on this device.", "Could", "Desktop", "Partial"),
         ("FR-71", "Learning session", "Links to free Hugging Face courses on AI agents, with the helper to explain terms.", "Could", "All", "Done"),
-        ("FR-72", "Personal greeting and agent dock", "Greet the device owner by name; floating dock of installed and running agents with state colours and quick choices.", "Should", "All", "Done"),
+        ("FR-72", "Personal greeting and AI dial", "Greet the device owner by name; a rotary dial of installed and running AI (replacing the earlier floating dock) with state colours and quick choices.", "Should", "All", "Done"),
         ("FR-73", "Security lab", "Separate page behind a local passcode for security agents, prober handshakes and security resources.", "Should", "Desktop", "Done"),
         ("FR-74", "CVE watch", "On request, check installed AI software against NIST NVD and CISA KEV, with links.", "Should", "Desktop", "Partial"),
         ("FR-75", "OWASP and agency resources", "OWASP Top 10 for LLM Applications mapped to DeezAI features; links to NCSC, CISA, NIST, MITRE ATLAS, AISI, ENISA, CVE.", "Could", "All", "Done"),
@@ -186,6 +186,11 @@ FR = [
         ("FR-149", "Search", "Search box (Ctrl+K or /) in both views: side-menu items, cards, cube actions, other pages and their sections, and words on the page, with highlights and keyboard use.", "Should", "All", "Done"),
         ("FR-150", "Side-menu wedges", "Side-menu items are gentle-slope tiles shaded in the app's own colours; the current one is filled and stands out. Buttons carry faint blue speckles.", "Could", "Desktop", "Done"),
         ("FR-151", "Helper's brain", "Choose what answers in Ask the helper: built in; Ollama or LM Studio on this computer; or Claude, GPT, Grok, Gemini or Mistral with your own key, only with online lookups on and a tick accepting what is sent. Keys stored encrypted and never sent back to the page; choice recorded in the permissions log; test button.", "Should", "All", "Done"),
+        ("FR-152", "Backup helper and offline model", "When the main helper is busy, offline, out of credit or refuses its key, a backup answers instead (a model on this computer, or another cloud AI with your key). One-click download of a small listed model into Ollama, after a confirm, with progress, a drive-space check and an install guide.", "Should", "Desktop", "Done"),
+        ("FR-153", "Saved helper chats", "Save, reopen, update, delete and download (.txt) helper conversations; kept with DeezAI's data, encrypted when encryption is on; Clear says whether the chat was saved.", "Could", "All", "Done"),
+        ("FR-154", "AI on this device dial", "Rotary dial of AI programs, model servers that answer locally, the helper's cloud AI, cloud AIs with saved keys, cloud AI services programs were seen using, and apps whose built-in AI is in use. Cloud ones are dashed; past 10 a smaller inner ring; past 18 the centre opens the full list.", "Should", "Desktop", "Done"),
+        ("FR-155", "Home and away", "Remember the home router on the person's say-so (gateway, its hardware address, Wi-Fi name; read locally). Away from home: tripwires answer only on this computer and stay silent, the dashboard is never shared, and scans, router, Bluetooth, household and serial-listen features are off. Badge on the dashboard; start scripts for Windows and Linux/macOS.", "Should", "Desktop", "Done"),
+        ("FR-156", "Consistent home and lab styling", "One matching Dashboard button on every page that keeps the network key; Home sits at the top right of the side menu; the Security lab link and lock screen look serious.", "Could", "Desktop", "Done")
     ]),
 ]
 
@@ -333,6 +338,10 @@ EDGE = [
     ("EC-30", "No Docker or Podman for the CTF sandbox", "Nothing runs; the page says what to install. The file inspector and toolbox still work.", "FR-123"),
     ("EC-31", "Message checker finds nothing", "It says that no signs found is not a guarantee and to check another way before giving money, codes or logins.", "FR-127"),
     ("EC-32", "Too few rows for a model", "The Data lab says how many usable rows there are and that it needs at least 10; nothing crashes.", "FR-136"),
+    ("EC-33", "Cloud helper busy (503)", "Waits briefly and tries once more, then a lighter model, then the backup helper; otherwise the built-in answer with the provider's own reason.", "FR-152"),
+    ("EC-34", "Not enough drive space for a model", "The download is refused with the free space and what is needed; the guide explains how to make room.", "FR-152"),
+    ("EC-35", "No home network remembered", "Away rules apply until the person says the current network is home.", "FR-155"),
+    ("EC-36", "Browser closes a connection early", "Ignored quietly; no traceback.", "NFR"),
     ("EC-29", "An AI program runs in an interpreter", "The memory check names the runtime (e.g. Python) and explains that the language itself prevents most buffer overflows.", "FR-104, FR-105"),
 ]
 
@@ -352,7 +361,7 @@ TRACE = [
     ("Cryptography and quantum", "FR-106 to FR-109", "cryptocheck.py, web/crypto.html", "Covered; FR-109 planned"),
     ("Editors, agent managers, servers", "FR-110 to FR-114", "editors.py, servers.py, signatures.py, web/code.html, web/stats.html", "Covered; cloud feeds untested from the build sandbox; FR-114 planned"),
     ("Notes and personal data", "FR-115 to FR-117", "notes.py, web/notes.html", "Covered"),
-    ("Cube, CTF corner and awareness", "FR-118 to FR-151", "tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, secmine.py, vpn.py, brains.py, web/secmine.html, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
+    ("Cube, CTF corner and awareness", "FR-118 to FR-156", "tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, secmine.py, vpn.py, brains.py, chats.py, place.py, web/secmine.html, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
 ]
 
 
