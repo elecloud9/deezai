@@ -242,6 +242,11 @@ nav .pagelink::after{content:'';position:absolute;inset:0;background:var(--blue-
 #srDlg,[data-theme=dark] #srDlg{border-color:#0A6CFF!important;background-image:linear-gradient(90deg,#0A6CFF,#00B4FF,#0A6CFF)!important;background-size:100% 5px!important;background-repeat:no-repeat!important}
 #srDlg{background-color:var(--card,#fff)}[data-theme=dark] #srDlg{background-color:#162124!important}
 #srIn{padding-top:5px!important}
+.brbackup{margin-top:18px;padding:14px 16px;border-radius:12px;border:1px dashed color-mix(in srgb,#0A6CFF 55%,transparent);background:color-mix(in srgb,#0A6CFF 6%,transparent);max-width:820px}
+.brbackup h3{margin:0 0 4px;font-size:16px}.brbackup .smgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}
+.brbackup .sm{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:4px;background:var(--card,#fff)}
+[data-theme=dark] .brbackup .sm{background:#162124}
+.brbackup progress{width:100%;height:10px;accent-color:#0A6CFF}
 #srDlg::backdrop{background:rgba(0,16,48,.55);backdrop-filter:blur(2px)}
 #srIn{width:100%;height:56px;border:0;border-bottom:2px solid #0A6CFF;padding:0 18px;font:500 17px Inter,system-ui;background:transparent;color:var(--ink);outline:none}
 #srList{max-height:60vh;overflow:auto;padding:6px}
@@ -486,6 +491,8 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
         <div class="row"><svg width="44" height="44" aria-hidden="true"><use href="#spiral"/></svg><div><h2 style="margin:0">Ask the helper</h2><div class="sub" id="hsub">Runs on this computer</div></div><button class="btn s hclose" id="hclose" aria-label="Close the helper">Close</button></div>
         <div class="chat" id="chat" aria-live="polite"></div>
         <form class="row" id="askf" style="flex-wrap:nowrap"><label for="ask" class="vh">Ask a question</label><input id="ask" type="text" placeholder="Ask about any finding or agent" autocomplete="off"><button class="btn p">Ask</button></form>
+        <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn s" id="hsave" title="Keep this conversation on this computer">Save chat</button><button type="button" class="btn s" id="hsaved" aria-expanded="false" aria-controls="hlist">Saved chats</button><button type="button" class="btn s" id="hdl" title="Download as a text file">Download .txt</button><button type="button" class="btn s" id="hclear" title="Clear the conversation and the question box">Clear</button><span class="sub" id="hmsg" role="status" aria-live="polite"></span></div>
+        <div id="hlist" hidden style="display:grid;gap:6px;max-height:220px;overflow:auto"></div>
       </section>
     </div>
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:20px;margin-top:20px">
@@ -504,6 +511,7 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
         <div id="brList" class="brgrid" role="radiogroup" aria-label="Helper type"></div>
         <div id="brForm" style="margin-top:14px;display:grid;gap:10px;max-width:760px"></div>
         <div class="row" style="margin-top:12px;gap:8px"><button class="btn p" id="brSave">Save</button><button class="btn" id="brTest">Test it</button><span class="sub" id="brMsg" role="status" aria-live="polite"></span></div>
+        <div id="brBackup" class="brbackup"></div>
       </section>
       <section class="card" id="permlog" aria-labelledby="plT">
         <div class="row" style="justify-content:space-between"><h2 id="plT" style="margin:0">Permissions log</h2><button class="btn s" id="plRefresh">Refresh</button></div>
@@ -1075,14 +1083,37 @@ $('blReset').onclick = () => { if (confirm('Forget everything DeezAI learned and
 $('blLoad').click();
 $('scanNet').onclick = () => ask('net'); $('scanBt').onclick = () => ask('bt');
 
-function say(who, text) {
+let CHAT = [], CHAT_ID = null;
+function say(who, text, by) {
+  CHAT.push({who, text: String(text), by: by || '', t: new Date().toLocaleString()});
   const c = $('chat');
   c.append(who === 'me' ? el('div', {class: 'me'}, text)
     : el('div', {class: 'bot'}, (() => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', 28); s.setAttribute('height', 28); s.setAttribute('aria-hidden', 'true'); s.style.flex = 'none'; const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#spiral'); s.append(u); return s; })(), el('div', {}, text)));
   c.scrollTop = c.scrollHeight;
 }
 $('askf').onsubmit = e => { e.preventDefault(); const q = $('ask').value.trim(); if (!q) return; $('ask').value = ''; say('me', q);
-  post('/api/ask', {q}).then(r => { say('bot', r.answer); $('hsub').textContent = r.local_model ? 'Answered by ' + r.who : 'Built-in answers' + (r.note ? ' · ' + r.note : ' · choose a helper brain for AI answers'); }); };
+  post('/api/ask', {q}).then(r => { say('bot', r.answer, r.who); $('hsub').textContent = r.local_model ? 'Answered by ' + r.who : 'Built-in answers' + (r.note ? ' · ' + r.note : ' · choose a helper brain for AI answers'); }); };
+$('hclear').onclick = () => { $('chat').replaceChildren(); $('ask').value = ''; $('ask').focus();
+  $('hmsg').textContent = CHAT_ID ? 'Cleared from the screen. The saved copy is still in Saved chats.' : (CHAT.length ? 'Cleared. It was not saved.' : '');
+  CHAT = []; CHAT_ID = null; };
+$('hsave').onclick = async () => { if (!CHAT.length) { $('hmsg').textContent = 'Nothing to save yet.'; return; }
+  const r = await post('/api/chat-save', {msgs: CHAT, id: CHAT_ID}); $('hmsg').textContent = r.ok ? `Saved as “${r.title}”.` : r.message;
+  if (r.ok) { CHAT_ID = r.id; if (!$('hlist').hidden) chatList(); } };
+$('hdl').onclick = () => { if (!CHAT.length) { $('hmsg').textContent = 'Nothing to download yet.'; return; }
+  const txt = 'DeezAI helper conversation\n' + new Date().toLocaleString() + '\n\n' + CHAT.map(m => `[${m.t}] ${m.who === 'me' ? 'You' : 'Helper' + (m.by ? ' (' + m.by + ')' : '')}:\n${m.text}\n`).join('\n');
+  const a = el('a', {href: URL.createObjectURL(new Blob([txt], {type: 'text/plain'})), download: 'deezai-chat-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.txt'});
+  document.body.append(a); a.click(); a.remove(); };
+async function chatList() { const r = await (await fetch('/api/chats' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json();
+  $('hlist').replaceChildren(...(r.chats.length ? r.chats.map(c => el('div', {class: 'row', style: 'gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px'},
+    el('div', {style: 'flex:1;min-width:0'}, el('div', {style: 'font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, c.title), el('div', {class: 'sub'}, `${c.updated} · ${c.count} messages`)),
+    el('button', {class: 'btn s', onclick: () => chatOpen(c.id)}, 'Open'),
+    el('button', {class: 'btn s', 'aria-label': 'Delete ' + c.title, onclick: async e => { if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Delete for good?'; return; }
+      await post('/api/chat-delete', {id: c.id}); if (CHAT_ID === c.id) CHAT_ID = null; chatList(); }}, 'Delete')))
+    : [el('div', {class: 'sub'}, 'No saved chats yet. Press Save chat to keep one.')])); }
+async function chatOpen(id) { const c = await (await fetch('/api/chats?id=' + encodeURIComponent(id) + (K ? '&k=' + encodeURIComponent(K) : ''), {headers: H})).json();
+  if (!c || !c.msgs) return; $('chat').replaceChildren(); CHAT = []; c.msgs.forEach(m => say(m.who, m.text, m.by)); CHAT = c.msgs.slice(); CHAT_ID = c.id;
+  $('hmsg').textContent = `Opened “${c.title}”. Saving again updates it.`; }
+$('hsaved').onclick = () => { const l = $('hlist'); l.hidden = !l.hidden; $('hsaved').setAttribute('aria-expanded', String(!l.hidden)); if (!l.hidden) chatList(); };
 // ---- Floating dock: installed + running agents ----
 const STATE_STYLE = {active: ['#16606B', '#E4F0F1', 'Active now'], sleeping: ['#4A4F8C', '#ECEDF7', 'Sleeping'], stasis: ['#2C6E9E', '#E3EEF6', 'In stasis'], installed: ['#9AA6A5', '#F4F6F6', 'Installed, not running']};
 let lastState = null, dockHidden = false;
@@ -1599,7 +1630,7 @@ document.querySelectorAll('#navlinks a').forEach((a, i) => a.style.setProperty('
 
 // ---- helper's brain ----
 let BR = null, BR_PICK = null;
-async function loadBrain() { BR = await (await fetch('/api/brain' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json(); BR_PICK = BR_PICK || BR.provider; brainRender(); }
+async function loadBrain() { BR = await (await fetch('/api/brain' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json(); BR_PICK = BR_PICK || BR.provider; brainRender(); backupRender(); }
 function brainRender() { const P = BR.providers;
   $('brNow').textContent = 'Now: ' + P[BR.provider].name + (BR.model && BR.provider !== 'builtin' ? ' · ' + BR.model : '');
   $('brList').replaceChildren(...Object.entries(P).map(([id, p]) => el('button', {class: 'brcard', role: 'radio', 'aria-checked': String(id === BR_PICK), onclick: () => { BR_PICK = id; brainRender(); }},
@@ -1633,7 +1664,86 @@ $('brTest').onclick = async () => { const g = id => document.getElementById(id);
   if (BR_PICK !== BR.provider || (g('brKey') && g('brKey').value) || (g('brModel') && g('brModel').value !== BR.model) || (g('brConsent') && g('brConsent').checked !== BR.consent)) {
     $('brMsg').textContent = 'Saving first…'; await $('brSave').onclick(); if (!/^Saved/.test($('brMsg').textContent)) return; }
   $('brMsg').textContent = 'Asking…'; const r = await post('/api/brain-test', {});
-  $('brMsg').textContent = r.ok ? `${r.who} answered in ${r.seconds} s: “${r.answer.slice(0, 140)}”` : (r.note || 'Built in: no AI model is used.'); };
+  $('brMsg').textContent = r.ok ? `${r.who} answered in ${r.seconds} s: “${r.answer.slice(0, 140)}”` : (r.note || 'Built in: no AI model is used.') + (r.ok || (BR.backup || {}).provider ? '' : ' Tip: set a backup helper below so this never leaves you without an AI answer.'); };
+function backupRender() { const P = BR.providers, b = BR.backup || {}, lm = BR.local_models || {}, opts = [['', 'None (built-in answers)']];
+  (lm.ollama || []).forEach(m => opts.push(['ollama|' + m, 'Ollama · ' + m + ' (on this PC, free)']));
+  (lm.lmstudio || []).forEach(m => opts.push(['lmstudio|' + m, 'LM Studio · ' + m + ' (on this PC, free)']));
+  Object.entries(P).forEach(([id, p]) => { if (p.where === 'cloud' && BR.has_key[id]) opts.push([id + '|' + (b.provider === id && b.model ? b.model : p.model), p.name + ' (cloud, your key)']); });
+  const cur = b.provider && b.provider !== 'builtin' ? b.provider + '|' + (b.model || '') : '';
+  const sel = el('select', {id: 'bkSel', 'aria-label': 'Backup helper'}, ...opts.map(([v, t]) => { const o = el('option', {value: v}, t); if (v === cur) o.selected = true; return o; }));
+  const consent = el('label', {class: 'sub', id: 'bkConsentRow', style: 'display:none;gap:6px;align-items:flex-start'}, el('input', {type: 'checkbox', id: 'bkConsent', ...(b.consent ? {checked: ''} : {})}), 'I accept that questions go to this cloud AI when it stands in.');
+  const showConsent = () => { const pid = sel.value.split('|')[0]; consent.style.display = pid && P[pid].where === 'cloud' ? 'flex' : 'none'; };
+  sel.onchange = showConsent;
+  const save = el('button', {class: 'btn s', onclick: async () => { const [pid, ...m] = sel.value.split('|');
+    const r = await post('/api/brain-backup', {provider: pid || 'builtin', model: m.join('|'), consent: $('bkConsent').checked});
+    $('bkMsg').textContent = r.ok ? 'Backup saved.' : r.message; if (r.ok) loadBrain(); }}, 'Save backup');
+  const now = b.provider && b.provider !== 'builtin' ? `Now: ${P[b.provider].name}${b.model ? ' · ' + b.model : ''}` : 'No backup yet: if the main helper is busy or offline, you get built-in answers.';
+  const sm = el('div', {class: 'smgrid'}, ...BR.small_models.map(m => { const have = (lm.ollama || []).some(x => x === m.name || x.startsWith(m.name + ':') || (m.name.indexOf(':') > 0 && x === m.name));
+    return el('div', {class: 'sm'}, el('b', {}, m.name), el('span', {class: 'sub'}, m.size + ' · ' + m.about),
+      have ? el('span', {class: 'sub', style: 'color:#1F7A5C;font-weight:600'}, '✓ On this computer')
+           : el('button', {class: 'btn s', onclick: e => pullAsk(m, e.target)}, 'Download…')); }));
+  $('brBackup').replaceChildren(el('h3', {}, 'Backup helper'),
+    el('p', {class: 'sub', style: 'margin:0 0 8px'}, 'Answers automatically when the main helper is busy, offline, out of credit or refuses the key. A small model on this computer is the safest backup: free, private, and works without the internet.'),
+    el('div', {class: 'sub', style: 'margin-bottom:6px'}, now),
+    el('div', {class: 'row', style: 'gap:8px;flex-wrap:wrap'}, sel, save, el('span', {class: 'sub', id: 'bkMsg', role: 'status'})), consent,
+    installGuide(),
+    el('h3', {style: 'margin-top:14px'}, 'Download a small model'),
+    el('p', {class: 'sub', style: 'margin:0'}, lm.ollama == null
+      ? el('span', {}, 'Needs Ollama, a free app that runs models on this computer. ', el('a', {href: 'https://ollama.com/download', target: '_blank', rel: 'noopener noreferrer'}, 'Get Ollama ↗'), ', start it, then reload this card.')
+      : 'Ollama is running. Pick one; it downloads from ollama.com into Ollama, and is set as your backup if you have none.'),
+    sm, el('div', {id: 'pullBox', class: 'sub', style: 'margin-top:8px'}));
+  showConsent(); if (BR.pull && !BR.pull.finished) pullWatch(); }
+const GB = n => n == null ? '?' : (n / 1e9).toFixed(n < 1e10 ? 1 : 0) + ' GB';
+function installGuide() { const d = BR.disk || {}, app = BR.ollama_app, sm = BR.small_models, installed = (BR.local_models || {}).ollama != null;
+  const need = (installed ? 0 : app.bytes) + sm[0].bytes + 1e9, needAll = (installed ? 0 : app.bytes) + sm.reduce((a, m) => a + m.bytes, 0) + 1e9;
+  const pct = d.total ? Math.round(100 * (d.total - d.free) / d.total) : 0;
+  const ok = d.free == null ? null : d.free >= need;
+  const code = t => el('pre', {style: 'margin:4px 0;padding:8px 10px;border-radius:8px;background:#0B1416;color:#E6F2F3;font:12.5px ui-monospace,monospace;white-space:pre-wrap'}, t);
+  const row = (a, b) => el('tr', {}, el('td', {style: 'padding:3px 10px 3px 0'}, a), el('td', {style: 'padding:3px 0;font-weight:600'}, b));
+  return el('details', {class: 'sm', style: 'margin-top:14px', ...(ok === false ? {open: ''} : {})},
+    el('summary', {style: 'cursor:pointer;font-weight:700'}, 'Install the offline model · drive space'),
+    el('div', {style: 'display:grid;gap:10px;margin-top:10px'},
+      el('div', {}, el('b', {}, 'This drive: '), d.free == null ? 'could not read the free space.' : `${GB(d.free)} free of ${GB(d.total)} (${pct}% used).`,
+        el('div', {class: 'sub'}, 'Models are kept in ', el('code', {}, d.path || '?'), d.exists ? ` · they use ${GB(d.models_use)} now.` : ' (made when Ollama is installed).'),
+        ok == null ? '' : el('div', {style: `margin-top:4px;font-weight:600;color:${ok ? '#1F7A5C' : '#B3261E'}`},
+          ok ? `Enough room for Ollama and the smallest model (needs about ${GB(need)}).` + (d.free >= needAll ? ' Room for all four too.' : '')
+             : `Not enough room yet: needs about ${GB(need)}. See "Making more room" below.`)),
+      el('table', {class: 'sub', style: 'border-collapse:collapse'},
+        row('Ollama program', installed ? 'already installed' : app.size), ...sm.map(m => row(m.name, `${m.size} on disk · ${m.ram} memory`)),
+        row('Spare to keep free', '1 GB at least'), row('Smallest set-up in total', GB(need)), row('Everything listed', GB(needAll))),
+      el('div', {class: 'sub'}, app.note),
+      el('h4', {style: 'margin:6px 0 0'}, 'Install on Linux Mint (or Ubuntu)'),
+      el('ol', {class: 'sub', style: 'margin:0;padding-left:20px;display:grid;gap:4px'},
+        el('li', {}, 'Open a Terminal and run Ollama\'s own installer (it asks for your password and sets Ollama up to start on its own):', code('curl -fsSL https://ollama.com/install.sh | sh')),
+        el('li', {}, 'Check it worked:', code('ollama --version')),
+        el('li', {}, 'Come back here and reload this card: it should say "Ollama is running". Then press Download on a model below, or in the Terminal:', code('ollama pull qwen2.5:0.5b')),
+        el('li', {}, 'Pick it as the backup above (DeezAI does this for you if you have none).')),
+      el('h4', {style: 'margin:6px 0 0'}, 'Install on Windows or Mac'),
+      el('div', {class: 'sub'}, 'Download the installer from ', el('a', {href: 'https://ollama.com/download', target: '_blank', rel: 'noopener noreferrer'}, 'ollama.com/download ↗'), ', run it, then come back and reload this card.'),
+      el('h4', {style: 'margin:6px 0 0'}, 'Making more room'),
+      el('ol', {class: 'sub', style: 'margin:0;padding-left:20px;display:grid;gap:4px'},
+        el('li', {}, el('b', {}, 'Back up first. '), 'Resizing a disk is safe when done carefully, but a copy of your files means nothing can be lost.'),
+        el('li', {}, el('b', {}, 'If Mint runs in a virtual machine: '), 'shut Mint down completely, make its virtual disk bigger in the VM program (VirtualBox: Tools › Media; VMware: Settings › Hard Disk › Expand; Hyper-V: Edit Disk), then start Mint.'),
+        el('li', {}, el('b', {}, 'Then grow the partition into the new space: '), 'Mint cannot resize the partition it is running from, so start from a Mint USB stick (or a GParted Live USB), open GParted, choose the main partition, Resize/Move to fill the free space, Apply, then restart normally. On a physical disk, you need unallocated space next to the partition first.'),
+        el('li', {}, el('b', {}, 'Or keep models on another drive: '), 'run ', el('code', {}, 'sudo systemctl edit ollama.service'), ', add the two lines below, save, then ', el('code', {}, 'sudo systemctl restart ollama'), '. The folder must belong to the ollama user (', el('code', {}, 'sudo chown -R ollama:ollama /path/to/models'), ').',
+          code('[Service]\nEnvironment="OLLAMA_MODELS=/path/to/bigger/drive/ollama-models"')),
+        el('li', {}, 'Check the space afterwards: ', el('code', {}, 'df -h /'), ', or reload this card.'))));
+}
+function pullAsk(m, btn) { const box = btn.parentNode; if (box.querySelector('.cf')) return;
+  box.append(el('div', {class: 'cf sub', style: 'display:grid;gap:6px'}, `Download ${m.name} (${m.size}) from ollama.com into Ollama on this computer?`,
+    el('div', {class: 'row', style: 'gap:6px'}, el('button', {class: 'btn p s', onclick: async () => { const r = await post('/api/brain-pull', {model: m.name});
+      if (!r.ok) { $('pullBox').textContent = r.message; return; } pullWatch(m.name); }}, 'Yes, download'),
+      el('button', {class: 'btn s', onclick: e => e.target.closest('.cf').remove()}, 'Cancel')))); }
+let PULL_T = null;
+function pullWatch(name) { clearInterval(PULL_T); const bar = el('progress', {max: 100, value: 0}), txt = el('span', {}, 'Starting…');
+  $('pullBox').replaceChildren(txt, bar);
+  PULL_T = setInterval(async () => { const r = await (await fetch('/api/brain-pull' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json();
+    const pct = r.total ? Math.round(100 * r.done / r.total) : 0; bar.value = pct;
+    txt.textContent = `${r.model}: ${r.status || '…'}${r.total ? ` · ${pct}% of ${(r.total / 1e6).toFixed(0)} MB` : ''}`;
+    if (r.finished) { clearInterval(PULL_T); bar.remove();
+      if (r.error) { txt.textContent = `${r.model} did not download: ${r.error}`; return; }
+      if (!BR.backup || !BR.backup.provider || BR.backup.provider === 'builtin') await post('/api/brain-backup', {provider: 'ollama', model: r.model});
+      await loadBrain(); $('pullBox').textContent = `${r.model} is ready on this computer.` + ((BR.backup || {}).model === r.model ? ' It is now your backup helper.' : ''); } }, 1000); }
 function openBrain() { goSection('brain'); }
 loadBrain();
 // ---- AI marker and pop-out windows ----

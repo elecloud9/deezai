@@ -51,13 +51,14 @@ def settings():
     keys = core._jload(_path("helper_keys.json"), {}) if core.LOG_DIR else {}
     keys = keys if isinstance(keys, dict) else {}
     return {"provider": pid, "model": d.get("model") or PROVIDERS[pid].get("model", ""), "url": d.get("url") or PROVIDERS[pid].get("url", ""),
-            "consent": bool(d.get("consent")), "has_key": {k: bool(v) for k, v in keys.items()}, "_keys": keys}
+            "consent": bool(d.get("consent")), "backup": d.get("backup") if isinstance(d.get("backup"), dict) else {}, "has_key": {k: bool(v) for k, v in keys.items()}, "_keys": keys}
 
 
 def public():
     s = settings()
     s.pop("_keys")
-    return {**s, "providers": PROVIDERS, "sent": SENT, "online": core.ONLINE}
+    return {**s, "providers": PROVIDERS, "sent": SENT, "online": core.ONLINE, "small_models": SMALL_MODELS, "pull": PULL,
+            "ollama_app": OLLAMA_APP, "disk": disk()}
 
 
 def save(b):
@@ -71,7 +72,8 @@ def save(b):
     if p["where"] == "cloud" and b.get("consent") is not True:
         return {"ok": False, "message": "Tick the box to accept what is sent to the cloud helper."}
     core._jdump(_path("helper_brain.json"), {"provider": pid, "model": str(b.get("model") or p.get("model", ""))[:80].strip(), "url": url,
-                                             "consent": bool(b.get("consent")), "saved": time.strftime("%Y-%m-%d %H:%M:%S")})
+                                             "consent": bool(b.get("consent")), "backup": settings().get("backup") or {},
+                                             "saved": time.strftime("%Y-%m-%d %H:%M:%S")})
     key = str(b.get("key") or "").strip()
     if key or b.get("forget_key"):
         keys = settings()["_keys"]
@@ -141,17 +143,155 @@ def _gemini_pick(hdr, avoid=None, lite=False):
     order = (lites + flash if lite else flash + lites) or ok
     return order[0] if order else None
 
-def ask(prompt, system="You are DeezAI's helper. Explain calmly and plainly to a non-technical person. Never suggest anything harmful."):
-    """Returns (answer or None, who answered, error or None)."""
-    s = settings()
-    pid, model = s["provider"], s["model"]
+
+# Small models that run on most computers, for a free offline backup (sizes are the download, roughly).
+SMALL_MODELS = [
+    {"name": "qwen2.5:0.5b", "size": "about 400 MB", "bytes": 400_000_000, "ram": "2 GB", "about": "Tiny and quick. Fine for short explanations; weaker on detail."},
+    {"name": "gemma3:1b", "size": "about 800 MB", "bytes": 815_000_000, "ram": "4 GB", "about": "Google's small open model. A good balance for older laptops."},
+    {"name": "llama3.2:1b", "size": "about 1.3 GB", "bytes": 1_300_000_000, "ram": "4 GB", "about": "Meta's small model. Clear, plain answers."},
+    {"name": "llama3.2:3b", "size": "about 2 GB", "bytes": 2_000_000_000, "ram": "8 GB", "about": "Better answers; wants 8 GB of memory or more."},
+]
+OLLAMA_APP = {"size": "about 2 to 4 GB", "bytes": 4_000_000_000,
+              "note": "The Linux download includes graphics-card libraries, so the program itself takes a few GB."}
+
+
+def model_dir():
+    """Where Ollama keeps models on this computer (or will, once installed)."""
+    import sys
+    env = os.environ.get("OLLAMA_MODELS")
+    home = os.path.expanduser("~")
+    cands = ([env] if env else []) + (
+        [os.path.join(home, ".ollama", "models")] if sys.platform in ("win32", "darwin")
+        else ["/usr/share/ollama/.ollama/models", "/var/lib/ollama/.ollama/models", os.path.join(home, ".ollama", "models")])
+    for c in cands:
+        if os.path.isdir(c):
+            return c, True
+    return cands[0], False
+
+
+def disk():
+    """Free space on the drive that holds (or will hold) the models. Sizes only; nothing is read."""
+    import shutil
+    path, exists = model_dir()
+    probe = path
+    while probe and not os.path.exists(probe):
+        parent = os.path.dirname(probe)
+        if parent == probe:
+            break
+        probe = parent
+    try:
+        u = shutil.disk_usage(probe or "/")
+    except OSError:
+        return {"path": path, "exists": exists, "free": None, "total": None}
+    used = 0
+    if exists:
+        try:
+            for root, _d, files in os.walk(path):
+                used += sum(os.path.getsize(os.path.join(root, f)) for f in files)
+        except OSError:
+            pass
+    return {"path": path, "exists": exists, "free": u.free, "total": u.total, "models_use": used}
+PULL = {"model": None, "status": "", "done": 0, "total": 0, "error": None, "finished": True}
+
+
+def save_backup(b):
+    """The helper that answers when the main one is busy, offline or out of credit."""
+    pid = b.get("provider") or "builtin"
+    if pid not in PROVIDERS:
+        return {"ok": False, "message": "Unknown helper type."}
     p = PROVIDERS[pid]
+    if p["where"] == "cloud":
+        if b.get("consent") is not True:
+            return {"ok": False, "message": f"Tick the box to accept what is sent to {p['name']} when it stands in."}
+        if not settings()["has_key"].get(pid):
+            return {"ok": False, "message": f"Save a key for {p['name']} first (pick it above, paste the key, Save), then choose it as the backup."}
+    d = core._jload(_path("helper_brain.json"), {}) or {}
+    d = d if isinstance(d, dict) else {}
+    d["backup"] = {"provider": pid, "model": str(b.get("model") or p.get("model", ""))[:80].strip(), "consent": b.get("consent") is True}
+    core._jdump(_path("helper_brain.json"), d)
+    from . import perms
+    perms.log("helper", p["where"] == "cloud", "Backup: " + p["name"], ("cloud: " + SENT) if p["where"] == "cloud" else "runs on this computer; nothing sent")
+    return {"ok": True}
+
+
+def ollama_url():
+    s = settings()
+    return (s["url"] if s["provider"] == "ollama" and s["url"] else PROVIDERS["ollama"]["url"]).rstrip("/")
+
+
+def pull(name):
+    """Start downloading one of SMALL_MODELS into Ollama on this computer. Only on the person's click."""
+    if name not in {m["name"] for m in SMALL_MODELS}:
+        return {"ok": False, "message": "Only the listed small models can be downloaded from here."}
+    if not PULL["finished"]:
+        return {"ok": False, "message": f"Already downloading {PULL['model']}."}
+    try:
+        _get(ollama_url() + "/api/tags")
+    except Exception:
+        return {"ok": False, "message": "Ollama is not running on this computer. Install it from ollama.com, start it, then try again.",
+                "need_ollama": True}
+    m = next(x for x in SMALL_MODELS if x["name"] == name)
+    free = disk().get("free")
+    if free is not None and free < m["bytes"] + 1_000_000_000:
+        return {"ok": False, "message": f"Not enough room: {name} needs {m['size']} plus 1 GB spare, and the drive has "
+                                        f"{free / 1e9:.1f} GB free. See 'Making more room' below."}
+    PULL.update(model=name, status="starting", done=0, total=0, error=None, finished=False)
+    import threading
+    threading.Thread(target=_pull_run, args=(name,), daemon=True).start()
+    from . import perms
+    perms.log("download", True, name, "small helper model downloaded into Ollama on this computer")
+    return {"ok": True}
+
+
+def _pull_run(name):
+    try:
+        req = urllib.request.Request(ollama_url() + "/api/pull", data=json.dumps({"model": name, "stream": True}).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=3600) as r:
+            for line in r:
+                try:
+                    ev = json.loads(line)
+                except ValueError:
+                    continue
+                if ev.get("error"):
+                    PULL["error"] = str(ev["error"])[:200]
+                    break
+                PULL["status"] = str(ev.get("status", ""))[:80]
+                if ev.get("total"):
+                    PULL["total"], PULL["done"] = int(ev["total"]), int(ev.get("completed") or 0)
+    except Exception as e:
+        PULL["error"] = f"{type(e).__name__}: {e}"[:200]
+    PULL["finished"] = True
+    if not PULL["error"]:
+        PULL["status"] = "success"
+
+SYSTEM = "You are DeezAI's helper. Explain calmly and plainly to a non-technical person. Never suggest anything harmful."
+
+
+def ask(prompt, system=SYSTEM):
+    """Returns (answer or None, who answered, error or None). The backup helper answers if the main one cannot."""
+    s = settings()
+    ans, who, note = _ask_one(s, s["provider"], s["model"], s["consent"], prompt, system)
+    b = s.get("backup") or {}
+    bp = b.get("provider")
+    useful = bp and bp != "builtin" and (bp != s["provider"] or (b.get("model") or "") != (s["model"] or ""))
+    if ans is None and note and useful:
+        a2, w2, n2 = _ask_one(s, b["provider"], b.get("model", ""), b.get("consent", False), prompt, system)
+        if a2 is not None:
+            return a2, w2 + " (backup)", "Main helper could not answer: " + note.split(". Built-in")[0] + ". The backup answered."
+        return None, who, note.replace(" Built-in answer instead.", "") + f" Backup {w2} also failed: " + (n2 or "no answer").replace(" Built-in answer instead.", "") + " Built-in answer instead."
+    return ans, who, note
+
+
+def _ask_one(s, pid, model, consent, prompt, system):
+    p = PROVIDERS.get(pid) or PROVIDERS["builtin"]
+    url = s["url"] if pid == s["provider"] and s["url"] else p.get("url", "")
     if pid == "builtin":
         return None, p["name"], None
     if p["where"] == "cloud":
         if not core.ONLINE:
             return None, p["name"], "Online lookups are off, so the cloud helper was not asked. Built-in answer instead."
-        if not s["consent"]:
+        if not consent:
             return None, p["name"], "Cloud helper chosen but not agreed to. Built-in answer instead."
         key = s["_keys"].get(pid)
         if not key:
@@ -159,10 +299,10 @@ def ask(prompt, system="You are DeezAI's helper. Explain calmly and plainly to a
     who = f"{p['name']} · {model}" if model else p["name"]
     try:
         if pid == "ollama":
-            d = _post(s["url"].rstrip("/") + "/api/generate", {"model": model or "llama3.2", "prompt": system + "\n\n" + prompt, "stream": False}, {})
+            d = _post(url.rstrip("/") + "/api/generate", {"model": model or "llama3.2", "prompt": system + "\n\n" + prompt, "stream": False}, {})
             ans = d.get("response", "")
         elif pid in ("lmstudio", "openai", "grok", "mistral"):
-            base = {"lmstudio": s["url"].rstrip("/") + "/v1", "openai": "https://api.openai.com/v1", "grok": "https://api.x.ai/v1",
+            base = {"lmstudio": url.rstrip("/") + "/v1", "openai": "https://api.openai.com/v1", "grok": "https://api.x.ai/v1",
                     "mistral": "https://api.mistral.ai/v1"}[pid]
             hdr = {} if pid == "lmstudio" else {"Authorization": "Bearer " + s["_keys"][pid]}
             body = {"messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}

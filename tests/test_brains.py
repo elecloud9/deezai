@@ -79,3 +79,21 @@ def test_gemini_busy_retries_then_uses_lighter_model():
     finally:
         brains._post, brains._gemini_pick, brains.RETRY_WAIT = real
         core.ONLINE = False
+
+
+def test_backup_answers_when_main_fails_and_only_listed_models_download():
+    assert brains.save({"provider": "gemini", "model": "gemini-flash-latest", "key": "AIzaFAKEKEY123456789", "consent": True})["ok"]
+    assert brains.save_backup({"provider": "ollama", "model": "qwen2.5:0.5b"})["ok"]
+    assert brains.settings()["backup"]["model"] == "qwen2.5:0.5b"
+    core.ONLINE = False                      # main (cloud) cannot be asked; backup on this computer can
+    real = brains._post
+    brains._post = lambda url, body, headers, limit=0: {"response": "Local hello."}
+    try:
+        ans, who, note = brains.ask("hi")
+        assert ans == "Local hello." and "(backup)" in who and "Online lookups are off" in note
+    finally:
+        brains._post = real
+    assert not brains.save_backup({"provider": "openai", "consent": True})["ok"]          # no key saved for it
+    assert not brains.pull("some-huge-model:70b")["ok"]
+    assert brains.save({"provider": "gemini", "model": "x", "consent": True})["ok"]
+    assert brains.settings()["backup"]["provider"] == "ollama"                              # saving main keeps the backup

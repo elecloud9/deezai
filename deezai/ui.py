@@ -440,6 +440,13 @@ def serve(aw, host="127.0.0.1", port=8765):
                 from . import vpn, tally
                 tally.bump("system")
                 self._ok(json.dumps(vpn.check()))
+            elif path == "/api/brain-pull":
+                from . import brains
+                self._ok(json.dumps(brains.PULL))
+            elif path == "/api/chats":
+                from . import chats
+                cid = (parse_qs(urlparse(self.path).query).get("id") or [""])[0][:20]
+                self._ok(json.dumps(chats.get(cid) if cid else {"chats": chats.listing()}))
             elif path == "/api/brain":
                 from . import brains
                 self._ok(json.dumps({**brains.public(), "local_models": brains.local_models()}))
@@ -962,6 +969,18 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/baseline-reset":
                 from . import baseline
                 self._ok(json.dumps({"reset": baseline.reset()}))
+            elif path == "/api/chat-save":
+                from . import chats
+                self._ok(json.dumps(chats.save(b.get("msgs"), b.get("title", ""), b.get("id"))))
+            elif path == "/api/chat-delete":
+                from . import chats
+                self._ok(json.dumps(chats.delete(str(b.get("id", ""))[:20])))
+            elif path == "/api/brain-backup":
+                from . import brains
+                self._ok(json.dumps(brains.save_backup(b)))
+            elif path == "/api/brain-pull":
+                from . import brains
+                self._ok(json.dumps(brains.pull(str(b.get("model", ""))[:40])))
             elif path in ("/api/brain-save", "/api/brain-test"):
                 from . import brains
                 if path.endswith("save"):

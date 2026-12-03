@@ -24,6 +24,7 @@ KINDS = {
     "cookies": "Read browser cookie and site-permission lists (names only)",
     "family": "Family AI audit (which AI services, for how long)",
     "helper": "Helper's brain (built in, on this computer, or a cloud AI)",
+    "download": "Download a small helper model (once)",
 }
 STANDING = {"helper", "family", "router", "online", "unifi", "hub", "server", "meter", "security-lab"}   # stay on until withdrawn
 MAX = 2000
