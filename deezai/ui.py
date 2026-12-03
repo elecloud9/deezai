@@ -22,18 +22,28 @@ from urllib.parse import unquote, urlparse, parse_qs
 from . import core
 from . import vault as vault_mod
 
-STATE = {"agents": [], "checked": None, "checking": False, "tripwires": [], "installed": [], "models": []}
+STATE = {"agents": [], "checked": None, "checking": False, "tripwires": [], "installed": [], "models": [], "progress": None}
+
+
+def _step(kind, i, n, label):
+    """Progress for the dashboard bar: step i of n (i == n means done)."""
+    STATE["progress"] = {"kind": kind, "step": i, "of": n, "label": label, "t": time.time()}
 
 
 def _refresh(aw, full=False):
     STATE["checking"] = True
     try:
         if full:
+            _step("full", 0, 5, "Looking at running programs")
             ai = aw.scan_processes()
+            _step("full", 1, 5, "Checking network connections")
             aw.scan_network(ai)
+            _step("full", 2, 5, "Finding installed AI apps and models")
         if full or not STATE["installed"]:
             STATE["installed"] = aw.installed_agents()
             STATE["models"] = aw.local_models()
+        if full:
+            _step("full", 3, 5, "Working out what each AI agent is doing")
         agents = aw.agent_states()
         aw.check_held_back(agents)
         if time.time() - STATE.get("meter_t", 0) > 55:               # usage meter: in-use minutes only
@@ -59,8 +69,12 @@ def _refresh(aw, full=False):
             tracker.snapshot(active=[a["name"] for a in agents if a["state"] == "active"])
         STATE["agents"] = agents
         STATE["checked"] = aw.now()
+        if full:
+            _step("full", 5, 5, "Done")
     finally:
         STATE["checking"] = False
+        if full and STATE["progress"] and STATE["progress"]["step"] < 5:
+            _step("full", 5, 5, "Stopped")
 
 
 def _family_loop(aw):
@@ -309,6 +323,8 @@ def serve(aw, host="127.0.0.1", port=8765):
                                      "holding": list(aw.load_holding().values()), "cve": aw.last_cve_watch(),
                                      "owasp": aw.OWASP_LLM, "links": aw.AGENCY_LINKS, "online": core.ONLINE,
                                      "installed": STATE["installed"]}))
+            elif path == "/api/progress":
+                self._ok(json.dumps(STATE["progress"] or {}))
             elif path == "/api/hub":
                 from . import hub
                 self._ok(json.dumps(hub.household()))
@@ -415,9 +431,13 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/spot":
                 before = {k for k, v in aw.load_holding().items() if v["status"] != "released"}
                 t0 = aw.now()
+                _step("spot", 0, 4, "Looking at running programs")
                 ai = aw.scan_processes()
+                _step("spot", 1, 4, "Checking network connections")
                 aw.scan_network(ai)
+                _step("spot", 2, 4, "Working out what each AI agent is doing")
                 _refresh(aw)
+                _step("spot", 3, 4, "Comparing with the holding area")
                 new = [f for f in list(aw.findings) if f["time"] >= t0]
                 held = [v["name"] for k, v in aw.load_holding().items() if v["status"] != "released" and k not in before]
                 act = sum(1 for a in STATE["agents"] if a["state"] == "active")
@@ -425,6 +445,7 @@ def serve(aw, host="127.0.0.1", port=8765):
                 msg = (f"Spot check done at {aw.now()[11:16]}: {len(STATE['agents'])} AI programs ({act} active), "
                        f"{look} need a look." + (f" New in holding area: {', '.join(held)}." if held else " Nothing new is held."))
                 aw.add("spot", "INFO", "Spot check", msg)
+                _step("spot", 4, 4, "Done")
                 self._ok(json.dumps({"summary": msg}))
             elif path == "/api/hold-all":
                 count = 0

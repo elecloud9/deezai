@@ -11,12 +11,18 @@
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--teal)}button{font:inherit;cursor:pointer}
 .app{display:flex;flex-wrap:wrap;min-height:100vh}
-nav{flex:1 1 220px;max-width:260px;min-width:200px;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+nav{flex:1 1 220px;max-width:260px;min-width:200px;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;align-self:flex-start;height:100vh;overflow:hidden}
+.navlinks{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-height:0}.navlinks a[data-hidden]{display:none}
+.navpager{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 4px}
+.navpager button{min-width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink2);font:600 14px Inter,system-ui;cursor:pointer}
+.navpager button[aria-current=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.navpager button:hover:not([aria-current=true]){border-color:var(--teal);color:var(--teal)}
+[data-theme=dark] .navpager button[aria-current=true]{color:#06242A}
 nav .brand{display:flex;align-items:center;gap:10px;padding:0 8px 24px;font-size:18px;font-weight:700}
 nav a{text-decoration:none;padding:10px 12px;border-radius:8px;color:var(--ink2);font-size:14px}nav a.on{background:var(--teal-t);color:var(--teal-d);font-weight:600}
 nav .foot{margin-top:auto;padding:16px 12px 0;border-top:1px solid var(--line);font-size:12px;color:var(--quiet);line-height:1.5}
 main{flex:999 1 560px;min-width:0;padding:32px 40px 48px;display:flex;flex-direction:column;gap:24px;max-width:1120px}
-@media(max-width:700px){nav{max-width:none;flex-direction:row;flex-wrap:wrap;padding:12px}nav .brand{padding:0 8px 0 0}nav .foot{display:none}main{padding:20px 16px}}
+@media(max-width:700px){nav{max-width:none;flex-direction:row;flex-wrap:wrap;padding:12px;position:static;height:auto}.navlinks{flex-direction:row;flex-wrap:wrap}.navlinks a[data-hidden]{display:inline}.navpager{display:none!important}nav .brand{padding:0 8px 0 0}nav .foot{display:none}main{padding:20px 16px}}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px}
 h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17px;font-weight:600}
 .sub{font-size:13px;color:var(--quiet)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -84,6 +90,53 @@ main{padding-bottom:140px!important}
 .theme{height:44px;width:44px;border-radius:10px;border:1px solid #C9D3D3;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
 [data-theme=dark] .theme{background:#162124;border-color:var(--line)}
 
+
+/* ---- floating helper ---- */
+#helper.float{position:fixed;right:20px;bottom:104px;width:min(400px,calc(100vw - 40px));height:min(560px,calc(100vh - 140px));z-index:62;margin:0;box-shadow:0 14px 44px rgba(0,0,0,.22)}
+#helper.float .chat{flex:1;max-height:none;min-height:0}
+#helper .hclose{margin-left:auto}
+#helper:not(.float) .hclose{display:none}
+.qa .hb{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.qa .hb[aria-expanded=true]{outline:3px solid var(--teal);outline-offset:2px}
+[data-theme=dark] .qa .hb{background:#162124;border-color:var(--line)}
+/* ---- quick-action menu timer ---- */
+.qa .menu .qtime{display:flex;align-items:center;gap:8px;padding:2px 12px 6px;font-size:12px;color:var(--quiet)}
+.qa .menu .qtrack{flex:1;height:4px;border-radius:2px;background:var(--line2);overflow:hidden}
+.qa .menu .qfill{height:100%;width:100%;background:var(--teal);transform-origin:left;transition:transform .2s linear}
+/* ---- check progress ---- */
+#prog{position:fixed;right:100px;bottom:26px;z-index:55;width:min(320px,calc(100vw - 130px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:12px 14px}
+body:has(#prog:not([hidden])) .toast{bottom:124px}
+#prog .pt{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:600}
+#prog .pl{font-size:12.5px;color:var(--quiet);margin-top:2px}
+#prog .ptrack{height:8px;border-radius:4px;background:var(--line2);overflow:hidden;margin-top:8px}
+#prog .pfill{height:100%;width:0;background:var(--teal);border-radius:4px;transition:width .35s ease}
+#prog.done .pfill{background:#2E8B57}
+[data-theme=dark] #prog{background:#162124;border-color:var(--line)}
+/* ---- rotary dial of AI on this device ---- */
+.dock{display:none!important}
+#dial{position:fixed;z-index:44;width:212px;touch-action:none;user-select:none;-webkit-user-select:none}
+#dial .dhead{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+#dial .dgrip,#dial .dmin{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:0;border-radius:999px;background:rgba(15,74,83,.78);color:#fff;font:600 12px Inter,system-ui;cursor:grab}
+#dial .dmin{cursor:pointer;padding:0 9px}
+#dial .face2{position:relative;width:212px;height:212px;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.16),rgba(10,40,46,.55) 72%);border:2px solid rgba(63,180,194,.5);box-shadow:inset 0 2px 12px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:grab}
+#dial.drag .face2,#dial.drag .dgrip{cursor:grabbing}
+#dial .rotor{position:absolute;inset:0;animation:dial 10s cubic-bezier(.45,0,.3,1) infinite}
+#dial .hole{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px Inter,system-ui;color:rgba(255,255,255,.95);background:rgba(15,74,83,.5);border:2px solid;cursor:pointer;padding:0;backdrop-filter:blur(3px)}
+#dial .hole.active{animation:holeglow 2.4s ease-in-out infinite}
+#dial .hole:focus-visible{outline:3px solid #FECC02;outline-offset:2px}
+#dial .hub2{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:#0b1f24;box-shadow:0 0 0 3px rgba(63,180,194,.35),0 2px 8px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#dial .hub2 img{width:100%;height:100%;object-fit:cover}
+#dial .hub2 b{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:700 11px Inter,system-ui;color:#fff;text-shadow:0 1px 3px #000}
+#dial .stop{position:absolute;width:30px;height:7px;border-radius:4px;background:linear-gradient(#eef2f3,#9aa6aa);box-shadow:0 1px 3px rgba(0,0,0,.45);transform-origin:0 50%}
+#dial .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 40px;text-align:center;font:600 12px Inter,system-ui;color:#fff}
+#dial.min .face2,#dial.min .dgrip{display:none}
+#dial .legend{display:flex;justify-content:center;gap:10px;margin-top:6px;font:600 11px Inter,system-ui;color:var(--ink2)}
+#dial .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#dial.min .legend{display:none}
+@keyframes dial{0%,34%{transform:rotate(0)}50%,54%{transform:rotate(42deg)}78%,100%{transform:rotate(0)}}
+@keyframes holeglow{0%,100%{box-shadow:0 0 0 0 rgba(63,180,194,0)}50%{box-shadow:0 0 16px 4px rgba(63,180,194,.85)}}
+@media (prefers-reduced-motion:reduce){#dial .rotor,#dial .hole.active{animation:none}}
+@media(max-width:700px){#dial{width:180px}#dial .face2{width:180px;height:180px}}
 /* ---- function cube ---- */
 :root{--tile-base:#fff}
 [data-theme=dark]{--tile-base:#162124}
@@ -119,8 +172,11 @@ main{padding-bottom:140px!important}
 <div class="app">
   <nav aria-label="Main">
     <div class="brand"><img src="data:image/png;base64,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" width="30" height="30" alt="" aria-hidden="true" style="flex:none">DeezAI</div>
+    <div class="navlinks" id="navlinks">
     <a class="on" href="#top">Overview</a><a href="#family">Family audit</a><a href="#holding">Holding area</a><a href="#board">Agent message board</a><a href="#paid">Free and paid AI</a><a href="#agents">AI agents</a><a href="#touched">Who touched my device</a>
     <a href="#tracker">AI tracker</a><a href="#household">Household</a><a href="#aicontent">AI-made content</a><a href="#nearby">Nearby devices</a><a href="#helper">Ask the helper</a>
+    </div>
+    <div class="navpager" id="navpager" hidden role="group" aria-label="Menu pages"></div>
     <a href="/security" id="seclink" style="margin-top:12px;border:1px solid var(--line)">🔒 Security lab</a>
     <div class="foot" id="foot">Everything stays on this computer</div>
   </nav>
@@ -285,7 +341,7 @@ main{padding-bottom:140px!important}
         <div id="devices" style="margin-top:8px"></div>
       </section>
       <section class="card" id="helper" aria-label="Ask the helper" style="display:flex;flex-direction:column;gap:12px">
-        <div class="row"><svg width="44" height="44" aria-hidden="true"><use href="#spiral"/></svg><div><h2 style="margin:0">Ask the helper</h2><div class="sub" id="hsub">Runs on this computer</div></div></div>
+        <div class="row"><svg width="44" height="44" aria-hidden="true"><use href="#spiral"/></svg><div><h2 style="margin:0">Ask the helper</h2><div class="sub" id="hsub">Runs on this computer</div></div><button class="btn s hclose" id="hclose" aria-label="Close the helper">Close</button></div>
         <div class="chat" id="chat" aria-live="polite"></div>
         <form class="row" id="askf" style="flex-wrap:nowrap"><label for="ask" class="vh">Ask a question</label><input id="ask" type="text" placeholder="Ask about any finding or agent" autocomplete="off"><button class="btn p">Ask</button></form>
       </section>
@@ -295,12 +351,15 @@ main{padding-bottom:140px!important}
 
 <div class="qa" aria-label="Quick actions">
   <div class="menu" id="qmenu" hidden role="menu" aria-label="Quick actions"></div>
+  <button class="hb" id="qhelp" aria-label="Ask the helper" aria-expanded="false" aria-controls="helper" title="Ask the helper"><svg width="34" height="34" aria-hidden="true"><use href="#spiral"/></svg></button>
   <button class="more" id="qmore" aria-label="More quick actions" aria-expanded="false" aria-controls="qmenu">⋯</button>
   <button class="go" id="qgo" aria-label="Spot check now (Alt+Shift+S)" title="Spot check now (Alt+Shift+S)">
     <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
   </button>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+<div id="prog" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Check progress"><div class="pt"><span id="progT">Spot check</span><span id="progP">0%</span></div><div class="pl" id="progL"></div><div class="ptrack"><div class="pfill" id="progF"></div></div></div>
+<div id="dial" aria-label="AI on this device"><div class="dhead"><button class="dgrip" id="dialGrip" aria-label="AI on this device dial. Drag it, or use the arrow keys to move it. Home puts it back."><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>AI on this device</button><button class="dmin" id="dialMin" aria-label="Shrink the dial" aria-expanded="true">–</button></div><div class="face2" id="dialFace"><div class="rotor" id="dialRotor"></div><div class="hub2"><img id="dialOrb" alt=""><b id="dialN"></b></div><span class="stop" aria-hidden="true"></span></div><div class="legend" aria-hidden="true"><span><i style="background:#3FB4C2"></i>Active</span><span><i style="background:#8F94E0"></i>Sleeping</span><span><i style="background:#6FA8D6"></i>Stasis</span><span><i style="background:#9AA6A5"></i>Installed</span></div></div>
 <div class="dock" id="dock" role="navigation" aria-label="Installed AI agents"></div>
 <div class="dockpop" id="dockpop" role="dialog" aria-label="Agent details" hidden></div>
 
@@ -491,8 +550,7 @@ function showLevel(w) {
       el('div', {class: 'm'}, `${(f.time || '').slice(11, 16)} · ${f.section}${f.explain ? ' · ' + f.explain : ''}`),
       f.detail ? el('div', {class: 'det'}, String(f.detail).slice(0, 600)) : '',
       el('div', {style: 'margin-top:8px'}, el('button', {class: 'btn s', onclick: () => {
-        $('lvDlg').close(); if ($('fnDlg').open) $('fnClose').click(); if (!$('cubeView').hidden) setView('classic');
-        $('ask').value = `What does this mean: ${f.title}`; $('askf').requestSubmit(); $('helper').scrollIntoView({behavior: 'smooth'}); }}, 'Ask the helper'))))) 
+        $('lvDlg').close(); if ($('fnDlg').open) $('fnClose').click(); openHelper(`What does this mean: ${f.title}`); }}, 'Ask the helper'))))) 
     : [el('div', {class: 'empty'}, 'Nothing at this level right now.')]));
   $('lvDlg').showModal();
 }
@@ -500,7 +558,7 @@ function showLevel(w) {
 $('lvClose').onclick = () => $('lvDlg').close();
 function load() { return fetch('/api/state', {headers: H}).then(r => r.json()).then(render).catch(() => { $('host').textContent = 'Lost connection to DeezAI'; }); }
 
-$('check').onclick = () => post('/api/check').then(() => setTimeout(load, 2500));
+$('check').onclick = () => { progress('full'); post('/api/check').then(() => setTimeout(load, 2500)); };
 $('notice').onchange = e => post('/api/notice', {on: e.target.checked});
 $('online').onchange = e => post('/api/online', {on: e.target.checked});
 function whoOwns(ip, box) {
@@ -693,19 +751,27 @@ $('askf').onsubmit = e => { e.preventDefault(); const q = $('ask').value.trim();
 const STATE_STYLE = {active: ['#16606B', '#E4F0F1', 'Active now'], sleeping: ['#4A4F8C', '#ECEDF7', 'Sleeping'], stasis: ['#2C6E9E', '#E3EEF6', 'In stasis'], installed: ['#9AA6A5', '#F4F6F6', 'Installed, not running']};
 let lastState = null, dockHidden = false;
 function initials(n) { const w = n.replace(/\(.*?\)/g, '').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).replace(/^./, c => c.toUpperCase()); }
+const DIAL_RING = {active: '#3FB4C2', sleeping: '#8F94E0', stasis: '#6FA8D6', installed: '#9AA6A5'};
+const ORDER = {active: 0, sleeping: 1, stasis: 2, installed: 3};
 function renderDock(s) {
   lastState = s;
   const byName = {};
   for (const a of s.installed) byName[a.name] = {name: a.name, kind: a.kind, state: 'installed', where: a.where};
   for (const a of s.agents) byName[a.name] = Object.assign(byName[a.name] || {}, a);
-  const list = Object.values(byName);
-  const dock = $('dock');
-  if (dockHidden) { dock.replaceChildren(el('button', {class: 'hide', 'aria-label': 'Show agent dock', onclick: () => { dockHidden = false; renderDock(lastState); }}, '▴ Agents')); return; }
-  dock.hidden = !list.length;
-  dock.replaceChildren(...list.map(a => { const [ring, bg, word] = STATE_STYLE[a.state] || STATE_STYLE.installed;
-    return el('button', {class: 'ag-i', 'aria-label': `${a.name}: ${word}`, title: `${a.name}: ${word}`, onclick: () => openPop(a)},
-      el('span', {class: 'disc', style: `border-color:${ring};background:${bg};color:${ring}`}, initials(a.name)), a.name.split(' (')[0].slice(0, 12)); }),
-    el('button', {class: 'hide', 'aria-label': 'Hide agent dock', onclick: () => { dockHidden = true; $('dockpop').hidden = true; renderDock(lastState); }}, '▾'));
+  const list = Object.values(byName).sort((x, y) => (ORDER[x.state] ?? 9) - (ORDER[y.state] ?? 9) || x.name.localeCompare(y.name));
+  const sig = JSON.stringify(list.map(a => [a.name, a.state, a.choice]));
+  if (sig === renderDock.sig) return; renderDock.sig = sig;
+  const R = 74, C = 106, n = list.length, shown = list.slice(0, 10);
+  const span = Math.min(300, Math.max(0, shown.length - 1) * 34), step = shown.length > 1 ? span / (shown.length - 1) : 0;
+  $('dialN').textContent = n ? `${n} AI` : '';
+  $('dialRotor').replaceChildren(...(n ? shown.map((a, i) => {
+    const t = (95 - i * step) * Math.PI / 180, ring = DIAL_RING[a.state] || DIAL_RING.installed, word = (STATE_STYLE[a.state] || STATE_STYLE.installed)[2];
+    const scale = $('dial').offsetWidth / 212 || 1;
+    return el('button', {class: 'hole' + (a.state === 'active' ? ' active' : ''), 'aria-label': `${a.name}: ${word}`, title: `${a.name}: ${word}`,
+      style: `left:${(C + R * Math.sin(t)) * scale}px;top:${(C - R * Math.cos(t)) * scale}px;border-color:${ring}`,
+      onclick: e => { e.stopPropagation(); openPop(a); }}, initials(a.name)); })
+    : [el('div', {class: 'none'}, 'No AI apps found on this device yet')]));
+  if (n > 10) $('dialN').textContent = `${n} AI · 10 shown`;
 }
 function openPop(a) {
   const p = $('dockpop'); const [ring, , word] = STATE_STYLE[a.state] || STATE_STYLE.installed;
@@ -714,7 +780,7 @@ function openPop(a) {
     acts.append(el('button', {class: 'btn s', onclick: () => { choose(a.name, 'allow'); p.hidden = true; }}, 'Allow'),
       el('button', {class: 'btn s', onclick: () => { choose(a.name, 'hold'); p.hidden = true; }}, 'Hold back for now'));
   }
-  acts.append(el('button', {class: 'btn s', onclick: () => { p.hidden = true; $('ask').value = `Tell me about ${a.name}`; $('askf').requestSubmit(); location.hash = '#helper'; }}, 'Ask the helper'),
+  acts.append(el('button', {class: 'btn s', onclick: () => { p.hidden = true; openHelper(`Tell me about ${a.name}`); }}, 'Ask the helper'),
     el('button', {class: 'btn s', onclick: () => { p.hidden = true; }}, 'Close'));
   p.replaceChildren(el('b', {style: 'font-size:16px'}, a.name),
     el('div', {style: `margin-top:4px;font-size:13px;font-weight:600;color:${ring}`}, word + (a.choice ? ` · ${a.choice === 'allow' ? 'Allowed' : 'Held back'}` : '')),
@@ -722,6 +788,10 @@ function openPop(a) {
     a.where ? el('div', {class: 'sub', style: 'margin-top:4px;word-break:break-all'}, a.where) : null,
     a.since ? el('div', {class: 'sub'}, `Running since ${a.since}`) : null, acts);
   p.hidden = false;
+  const r = $('dial').getBoundingClientRect(), W = innerWidth, H = innerHeight, pw = Math.min(340, W - 32);
+  let x = r.left - pw - 12; if (x < 8) x = Math.min(W - pw - 8, r.right + 12);
+  const y = Math.max(8, Math.min(H - p.offsetHeight - 8, r.top));
+  Object.assign(p.style, {left: x + 'px', top: y + 'px', bottom: 'auto', transform: 'none', width: pw + 'px'});
 }
 $('wwbtn').onclick = () => post('/api/whoiswho').then(r => { toast(r.error || `Who's who updated: ${r.count} models from Hugging Face.`); load(); });
 
@@ -740,8 +810,8 @@ try { mainAction = localStorage.getItem('aiw-main') || 'spot'; } catch (e) {}
 if (!QA[mainAction]) mainAction = 'spot';
 function toast(msg) { if (!msg) return; const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 6000); }
 function runQA(name) {
-  const a = QA[name]; const g = $('qgo'); g.classList.add('busy');
-  return a.run().then(m => { toast(m); load(); }).catch(() => toast('That did not work. Is DeezAI still running?')).finally(() => g.classList.remove('busy'));
+  const a = QA[name]; const g = $('qgo'); g.classList.add('busy'); if (name === 'spot') progress('spot');
+  return a.run().then(m => { toast(m); load(); }).catch(() => { toast('That did not work. Is DeezAI still running?'); if (name === 'spot') { $('progL').textContent = 'Stopped'; finishProg(); } }).finally(() => { g.classList.remove('busy'); if (name === 'spot' && !$('prog').classList.contains('done')) finishProg(); });
 }
 function buildMenu() {
   $('qmenu').replaceChildren(...Object.entries(QA).map(([k, a]) => {
@@ -752,8 +822,8 @@ function buildMenu() {
     return b; }),
     el('div', {class: 'sub', style: 'padding:6px 12px 2px'}, 'Right-click an action to make it the main button.'));
 }
-function closeMenu() { $('qmenu').hidden = true; $('qmore').setAttribute('aria-expanded', 'false'); }
-$('qmore').onclick = () => { const open = $('qmenu').hidden; buildMenu(); $('qmenu').hidden = !open; $('qmore').setAttribute('aria-expanded', String(open)); };
+function closeMenu() { clearInterval(menuTick); $('qmenu').hidden = true; $('qmore').setAttribute('aria-expanded', 'false'); }
+$('qmore').onclick = () => { const open = $('qmenu').hidden; buildMenu(); $('qmenu').hidden = !open; $('qmore').setAttribute('aria-expanded', String(open)); if (open) { menuPaused = false; menuTimer(); } else clearInterval(menuTick); };
 $('qgo').onclick = () => runQA(mainAction);
 document.addEventListener('keydown', e => {
   if (!e.altKey || !e.shiftKey) return;
@@ -763,6 +833,133 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
+
+const MENU_SECS = 10; let menuLeft = 0, menuTick = null, menuPaused = false;
+// ---- Floating helper, fixed to the screen ----
+const helperCard = $('helper'); helperCard.classList.add('float'); helperCard.hidden = true;
+function openHelper(q) {
+  closeMenu(); helperCard.hidden = false; $('qhelp').setAttribute('aria-expanded', 'true');
+  try { localStorage.setItem('aiw-helper', 'open'); } catch (e) {}
+  if (q) { $('ask').value = q; $('askf').requestSubmit(); }
+  setTimeout(() => $('ask').focus(), 30);
+}
+function closeHelper() { helperCard.hidden = true; $('qhelp').setAttribute('aria-expanded', 'false'); try { localStorage.setItem('aiw-helper', 'closed'); } catch (e) {} $('qhelp').focus(); }
+$('qhelp').onclick = () => helperCard.hidden ? openHelper() : closeHelper();
+$('hclose').onclick = closeHelper;
+helperCard.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeHelper(); } });
+document.querySelectorAll('a[href="#helper"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openHelper(); }));
+if (location.hash === '#helper') openHelper();
+try { if (localStorage.getItem('aiw-helper') === 'open') openHelper(); } catch (e) {}
+
+// ---- Rotary dial: drag anywhere, remembered ----
+(function () {
+  const d = $('dial'), orb = document.querySelector('.brand img'); if (orb) $('dialOrb').src = orb.src;
+  const stopA = 128 * Math.PI / 180, st = d.querySelector('.stop');
+  const place = () => { const S = d.querySelector('.face2').offsetWidth || 212, c = S / 2, r = S / 2 - 8;
+    Object.assign(st.style, {left: (c + r * Math.sin(stopA)) + 'px', top: (c - r * Math.cos(stopA) - 3) + 'px', transform: `rotate(${128 + 90}deg)`}); };
+  let pos = null; try { pos = JSON.parse(localStorage.getItem('aiw-dial') || 'null'); } catch (e) {}
+  const home = () => ({x: Math.max(8, innerWidth - 212 - 130), y: Math.max(8, innerHeight - 290)});
+  const clamp = p => ({x: Math.min(Math.max(0, p.x), Math.max(0, innerWidth - d.offsetWidth)), y: Math.min(Math.max(0, p.y), Math.max(0, innerHeight - d.offsetHeight))});
+  const apply = (save) => { pos = clamp(pos || home()); d.style.left = pos.x + 'px'; d.style.top = pos.y + 'px'; if (save) try { localStorage.setItem('aiw-dial', JSON.stringify(pos)); } catch (e) {} };
+  apply(false); place(); addEventListener('resize', () => { apply(false); place(); renderDock.sig = null; if (lastState) renderDock(lastState); });
+  d.addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest('.hole,.dmin')) return;
+    const sx = e.clientX, sy = e.clientY, start = Object.assign({}, pos); let moved = false;
+    const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      moved = true; d.classList.add('drag'); $('dockpop').hidden = true; pos = {x: start.x + dx, y: start.y + dy}; apply(false); };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); d.classList.remove('drag'); if (moved) apply(true); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  $('dialGrip').addEventListener('keydown', e => {
+    if (e.key === 'Home') { e.preventDefault(); pos = home(); apply(true); return; }
+    const k = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key]; if (!k) return;
+    e.preventDefault(); const m = e.shiftKey ? 60 : 20; pos = {x: pos.x + k[0] * m, y: pos.y + k[1] * m}; apply(true); });
+  $('dialGrip').addEventListener('dblclick', () => { pos = home(); apply(true); });
+  const setMin = m => { d.classList.toggle('min', m); $('dialMin').textContent = m ? 'AI on this device ▴' : '–';
+    $('dialMin').setAttribute('aria-label', m ? 'Show the dial' : 'Shrink the dial'); $('dialMin').setAttribute('aria-expanded', String(!m));
+    try { localStorage.setItem('aiw-dial-min', m ? '1' : '0'); } catch (e) {} apply(false); };
+  $('dialMin').onclick = () => setMin(!d.classList.contains('min'));
+  try { if (localStorage.getItem('aiw-dial-min') === '1') setMin(true); } catch (e) {}
+})();
+
+// ---- Quick-action menu closes itself after a short time ----
+function menuTimer() {
+  clearInterval(menuTick); menuLeft = MENU_SECS * 1000;
+  const row = el('div', {class: 'qtime', 'aria-hidden': 'true'}, el('div', {class: 'qtrack'}, el('div', {class: 'qfill', id: 'qfill'})), el('span', {id: 'qsecs'}, `${MENU_SECS}s`));
+  $('qmenu').prepend(row);
+  menuTick = setInterval(() => {
+    if (menuPaused) return;
+    menuLeft -= 200; if (menuLeft <= 0) { closeMenu(); return; }
+    $('qfill').style.transform = `scaleX(${menuLeft / (MENU_SECS * 1000)})`; $('qsecs').textContent = `${Math.ceil(menuLeft / 1000)}s`; }, 200);
+}
+$('qmenu').addEventListener('pointerenter', () => { menuPaused = true; $('qsecs') && ($('qsecs').textContent = 'paused'); });
+$('qmenu').addEventListener('pointerleave', () => { menuPaused = false; });
+$('qmenu').addEventListener('focusin', () => { menuPaused = true; $('qsecs') && ($('qsecs').textContent = 'paused'); });
+$('qmenu').addEventListener('focusout', e => { if (!$('qmenu').contains(e.relatedTarget)) menuPaused = false; });
+
+// ---- Progress bar for spot and full checks ----
+let progPoll = null, progShown = 0;
+function progress(kind) {
+  const box = $('prog'), names = {spot: 'Spot check', full: 'Full check'};
+  clearInterval(progPoll); clearTimeout(progress.hide);
+  box.hidden = false; box.classList.remove('done'); $('progT').textContent = names[kind]; $('progL').textContent = 'Starting…'; progShown = 0; setProg(0);
+  const t0 = Date.now();
+  progPoll = setInterval(() => fetch('/api/progress', {headers: H}).then(r => r.json()).then(p => {
+    if (!p.kind || p.kind !== kind || p.t * 1000 < t0 - 1500) return;
+    const base = p.step / p.of, next = Math.min(1, (p.step + 1) / p.of);
+    progShown = Math.max(progShown, base, Math.min(next - 0.02, progShown + (next - base) * 0.08));
+    $('progL').textContent = p.step >= p.of ? (p.label === 'Done' ? 'Finished' : p.label) : `Step ${p.step + 1} of ${p.of} · ${p.label}`;
+    setProg(progShown);
+    if (p.step >= p.of) finishProg();
+  }).catch(() => {}), 300);
+}
+function setProg(f) { const pc = Math.round(f * 100); $('progF').style.width = pc + '%'; $('progP').textContent = pc + '%'; $('prog').setAttribute('aria-valuenow', pc); }
+function finishProg() { clearInterval(progPoll); setProg(1); $('prog').classList.add('done'); if (!/Finished|Stopped/.test($('progL').textContent)) $('progL').textContent = 'Finished';
+  progress.hide = setTimeout(() => { $('prog').hidden = true; }, 2500); }
+
+// ---- Side menu: stays on screen, splits into numbered pages when it is taller than the window ----
+(function () {
+  const box = $('navlinks'), pager = $('navpager'), links = [...box.querySelectorAll('a')];
+  let pages = [[...links]], page = 0;
+  function layout() {
+    links.forEach(a => a.removeAttribute('data-hidden'));
+    if (matchMedia('(max-width:700px)').matches) { pager.hidden = true; return; }
+    pager.hidden = true;
+    const room = box.clientHeight;
+    if (box.scrollHeight <= room + 1) { pages = [[...links]]; page = 0; return; }
+    pager.hidden = false;
+    const avail = box.clientHeight;                       // smaller now the pager shows
+    pages = []; let cur = [], used = 0;
+    for (const a of links) { const h = a.offsetHeight + 4;
+      if (used + h > avail && cur.length) { pages.push(cur); cur = []; used = 0; }
+      cur.push(a); used += h; }
+    if (cur.length) pages.push(cur);
+    page = Math.min(page, pages.length - 1); show(page, false);
+  }
+  function show(i, focus) {
+    page = i;
+    pages.forEach((pg, k) => pg.forEach(a => k === i ? a.removeAttribute('data-hidden') : a.setAttribute('data-hidden', '')));
+    pager.replaceChildren(...pages.map((pg, k) => el('button', {type: 'button', 'aria-current': String(k === i),
+      'aria-label': `Menu page ${k + 1} of ${pages.length}: ${pg[0].textContent} to ${pg[pg.length - 1].textContent}`,
+      title: `${pg[0].textContent} … ${pg[pg.length - 1].textContent}`, onclick: () => show(k, true)}, String(k + 1))));
+    if (pages.length < 2) pager.hidden = true;
+    if (focus) pages[i][0].focus();
+  }
+  // follow the page: highlight the section in view and turn to its menu page
+  const secs = links.map(a => a.getAttribute('href')).filter(h => h && h[0] === '#' && h !== '#helper').map(h => $(h.slice(1))).filter(Boolean);
+  function spy() {
+    let cur = secs[0];
+    for (const sct of secs) { if (sct.offsetParent !== null && sct.getBoundingClientRect().top < innerHeight * 0.3) cur = sct; }
+    if (!cur) return;
+    const id = cur.id === 'top' ? '#top' : '#' + cur.id;
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === id));
+    const k = pages.findIndex(pg => pg.some(a => a.getAttribute('href') === id));
+    if (k >= 0 && k !== page && !box.contains(document.activeElement) && !pager.contains(document.activeElement)) show(k, false);
+  }
+  addEventListener('resize', () => { layout(); spy(); });
+  addEventListener('scroll', () => { cancelAnimationFrame(spy.f); spy.f = requestAnimationFrame(spy); }, {passive: true});
+  layout(); spy();
+})();
 
 // ---- Function cube ----
 const SHAPES = {
@@ -774,7 +971,7 @@ const FN = {
   verdict: {t: 'Verdict', panel: 'verdictCard'}, findings: {t: "Today's findings", panel: 'findingsCard'}, agents: {t: 'AI agents', panel: 'agents'},
   holding: {t: 'Holding area', panel: 'holding'}, board: {t: 'Agent board', panel: 'board'}, family: {t: 'Family audit', panel: 'family'},
   paid: {t: 'Free & paid AI', panel: 'paid'}, touched: {t: 'Who touched me', panel: 'touched'}, nearby: {t: 'Nearby devices', panel: 'nearby'},
-  helper: {t: 'Ask the helper', panel: 'helper'}, models: {t: 'AI models', panel: 'models'}, learn: {t: 'Learning', panel: 'learn'},
+  helper: {t: 'Ask the helper', run: () => openHelper()}, models: {t: 'AI models', panel: 'models'}, learn: {t: 'Learning', panel: 'learn'},
   containers: {t: 'Containers & VMs', panel: 'containers', then: () => $('cvCheck').click()}, ports: {t: 'Port safety', panel: 'portsCard', then: () => $('ptCheck').click()},
   normal: {t: "What's normal", panel: 'normal', then: () => $('blLoad').click()},
   aicontent: {t: 'Is it AI-made?', panel: 'aicontent'},
