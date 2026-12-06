@@ -67,6 +67,23 @@ a.homebtn svg{flex:none;color:#8A4418}
 a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;box-shadow:0 4px 12px #C98A3A66,0 0 16px #E8B06A55;text-decoration:none}
 [data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24);box-shadow:0 2px 8px #00000055,0 0 10px #C98A3A33}
 [data-theme=dark] a.homebtn svg{color:#E9BE86}
+
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:8px}
+.team{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:12px 14px}.team h3{margin:0 0 6px;font-size:15.5px;color:var(--c)}
+.team p{margin:4px 0;font-size:13.5px;line-height:1.5}.team .l{color:var(--quiet);font-weight:600}
+.phase{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 14px}.phase span{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px}.phase i{color:var(--quiet);font-style:normal}
+.tl2{list-style:none;margin:0;padding:0}.tl2 li{padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.tl2 a{font-weight:700}
+.dash{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:linear-gradient(180deg,#0E1A1D,#0B1416)}
+.dash h3{margin:0;font-size:16px}.dash .who{font-size:13px;color:var(--quiet);margin:2px 0 10px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#0B1214}
+.kp b{display:block;font-size:22px}.kp span{font-size:12px;color:var(--quiet)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:10px}
+.pnl{border:1px solid var(--line);border-radius:10px;padding:10px;background:#0B1214;min-width:0}.pnl b{font-size:13px}
+.hb{display:grid;grid-template-columns:110px 1fr 54px;gap:6px;align-items:center;font-size:12.5px;margin-top:6px}.hb .bar{height:12px;border-radius:4px}
+.sp{display:flex;align-items:flex-end;gap:2px;height:70px;margin-top:8px}.sp i{flex:1;background:#3FB4C2;border-radius:2px 2px 0 0;min-height:2px}
+.pt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.pt td,.pt th{padding:5px;border-top:1px solid var(--line);text-align:left}
+.pt .fits{color:#7FD1A8}.pt .tight{color:#F2B45C}.pt .spills{color:#F0857A}
+.bsteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px}.bsteps li{font-size:14px;line-height:1.55}.bsteps pre{margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -93,6 +110,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
     <button role="tab" data-p="tools" aria-selected="false">Toolbox</button>
     <button role="tab" data-p="file" aria-selected="false">File inspector</button>
     <button role="tab" data-p="sbx" aria-selected="false">Sandbox</button>
+    <button role="tab" data-p="soc" aria-selected="false">Red, blue &amp; SOC</button>
     <button role="tab" data-p="kali" aria-selected="false">Kali, ISOs &amp; VMs</button>
     <button role="tab" data-p="mine" aria-selected="false">My tournament</button>
   </div>
@@ -188,6 +206,21 @@ strings -n 6 /chal/* | grep -iE 'flag|ctf' | head</textarea>
   </section>
 
   <!-- KALI -->
+  <!-- RED, BLUE & SOC -->
+  <section role="tabpanel" id="p-soc" hidden>
+    <div class="grid">
+      <div class="card" style="grid-column:1/-1"><h2>Who does what in cyber security</h2><p class="sub" id="socRules"></p><div class="tgrid" id="socTeams"></div></div>
+      <div class="card" style="grid-column:1/-1"><h2>How the work flows</h2><div id="socPhases"></div></div>
+      <div class="card" style="grid-column:1/-1"><h2>Tools each team uses</h2><div class="tgrid" id="socTools"></div></div>
+      <div class="card" style="grid-column:1/-1"><h2>Example SOC dashboards</h2>
+        <p class="sub">Made-up example data, drawn so you can see what a good dashboard shows. The local-AI speeds come from the Hardware lab calculator.</p>
+        <div id="socDash"></div></div>
+      <div class="card" style="grid-column:1/-1"><h2>Build these dashboards in your own lab</h2><ol class="bsteps" id="socBuild"></ol></div>
+      <div class="card"><h2>Frameworks</h2><div id="socFw"></div></div>
+      <div class="card"><h2>Practise and learn</h2><div id="socLearn"></div></div>
+    </div>
+  </section>
+
   <section role="tabpanel" id="p-kali" hidden>
     <div class="grid">
       <div class="card dl" id="isoMenu"><h2>ISO downloads</h2><p class="sub">Kali and everyday operating systems, from their official pages (latest version and its SHA-256).</p><div id="kIsos"></div></div>
@@ -334,12 +367,50 @@ async function boot() {
     Network: 'Traffic captures and services on the game network.'};
   $('cats').replaceChildren(el('table', {}, ...G.cats.map(c => el('tr', {}, el('td', {}, el('b', {}, c)), el('td', {}, CAT_ABOUT[c] || '')))));
   $('learn').replaceChildren(...G.learn.filter(l => !l.aware).map(l => el('div', {style: 'margin:6px 0'}, el('a', {href: safeUrl(l.url), target: '_blank', rel: 'noopener noreferrer'}, l.name), el('div', {class: 'sub'}, l.why))));
-  people(); kali(); mine();
+  people(); kali(); mine(); socTab();
   let t = 'start'; try { t = sessionStorage.getItem('deezai-ctf-tab') || 'start'; } catch (e) {}
   const hs = location.hash.slice(1); if (hs && $('p-' + hs)) t = hs;
   tab(t);
 }
 
+
+/* ---------- red, blue & SOC ---------- */
+function socTab() { const S = G.soc; if (!S) return;
+  $('socRules').textContent = S.rules;
+  $('socTeams').replaceChildren(...S.teams.map(t => el('div', {class: 'team', style: '--c:' + t.colour}, el('h3', {}, t.name), el('p', {}, t.what),
+    el('p', {}, el('span', {class: 'l'}, 'A typical job: '), t.day), el('p', {}, el('span', {class: 'l'}, 'Skills: '), t.skills))));
+  $('socPhases').replaceChildren(...Object.entries(S.phases).map(([n, steps]) => el('div', {}, el('b', {}, n),
+    el('div', {class: 'phase'}, ...steps.flatMap((x, i) => i ? [el('i', {}, '→'), el('span', {}, x)] : [el('span', {}, x)])))));
+  $('socTools').replaceChildren(...S.tools.map(g => el('div', {class: 'team', style: '--c:' + g.colour}, el('h3', {}, g.team),
+    el('ul', {class: 'tl2'}, ...g.items.map(([n, w, u]) => el('li', {}, el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, n), ' · ', w))))));
+  const mx = a => Math.max(...a, 1);
+  $('socDash').replaceChildren(...S.dashboards.map(d => {
+    const kids = [el('h3', {}, d.title), el('div', {class: 'who'}, d.who)];
+    if (d.kpis) kids.push(el('div', {class: 'kp'}, ...d.kpis.map(([l, v]) => el('div', {}, el('b', {}, v), el('span', {}, l)))));
+    const panels = [];
+    if (d.bars) { const m = mx(d.bars.data.map(x => x[1]));
+      panels.push(el('div', {class: 'pnl'}, el('b', {}, d.bars.title), ...d.bars.data.map(([l, v, c]) => el('div', {class: 'hb'}, el('span', {}, l),
+        el('div', {}, el('div', {class: 'bar', style: `width:${Math.max(2, 100 * v / m)}%;background:${c}`})), el('span', {style: 'text-align:right'}, String(v)))))); }
+    if (d.spark) { const m = mx(d.spark.data);
+      panels.push(el('div', {class: 'pnl'}, el('b', {}, d.spark.title), el('div', {class: 'sp', role: 'img', 'aria-label': d.spark.title},
+        ...d.spark.data.map((v, i) => el('i', {title: `${String(i).padStart(2, '0')}:00  ${v}`, style: `height:${Math.max(3, 100 * v / m)}%;${v / m > 0.6 ? 'background:#F0857A' : ''}`}))),
+        el('div', {class: 'sub', style: 'margin-top:6px'}, d.spark.note))); }
+    if (d.table) panels.push(el('div', {class: 'pnl'}, el('b', {}, d.table.title), el('table', {class: 'pt'}, el('tr', {}, ...d.table.head.map(h => el('th', {}, h))),
+      ...d.table.rows.map(r => el('tr', {}, ...r.map(c => el('td', {}, String(c))))))));
+    if (d.perf) { const P = S.perf;
+      panels.push(el('div', {class: 'pnl', style: 'grid-column:1/-1'}, el('b', {}, 'Tokens per second (8k context, upper bound) and whether it fits'),
+        el('div', {style: 'overflow-x:auto'}, el('table', {class: 'pt'}, el('tr', {}, el('th', {}, 'Model'), el('th', {}, 'Quantisation'), ...P.cards.map(c => el('th', {}, c))),
+          ...P.rows.map(r => el('tr', {}, el('td', {}, r.model), el('td', {}, r.quant), ...P.cards.map(c => { const x = r[c];
+            return el('td', {class: x.fit}, x.tps != null ? `≈ ${x.tps} tok/s` : '—', el('span', {class: 'sub'}, ` · ${x.need_gb} GB · ${x.fit}`)); })))))));
+      panels.push(el('div', {class: 'pnl', style: 'grid-column:1/-1'}, el('b', {}, 'What this shows'), el('ul', {style: 'margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5'}, ...d.notes.map(n => el('li', {}, n))),
+        el('div', {style: 'margin-top:8px'}, el('a', {href: '/hardware#calc', target: '_blank', rel: 'noopener'}, 'Try your own numbers in the Hardware lab calculator ↗')))); }
+    kids.push(el('div', {class: 'dgrid'}, ...panels));
+    return el('div', {class: 'dash'}, ...kids); }));
+  $('socBuild').replaceChildren(...S.build.map(b => el('li', {}, el('b', {}, b.title), el('div', {}, b.text), b.cmd ? el('pre', {}, b.cmd) : null,
+    b.links ? el('div', {style: 'margin-top:4px;display:flex;gap:12px;flex-wrap:wrap'}, ...b.links.map(([t, u]) => el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, t + ' ↗'))) : null)));
+  $('socFw').replaceChildren(...S.frameworks.map(([n, w, u]) => el('div', {style: 'margin:6px 0'}, el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, n), el('div', {class: 'sub'}, w))));
+  $('socLearn').replaceChildren(...S.learn.map(([n, u]) => el('div', {style: 'margin:6px 0'}, el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, n + ' ↗'))));
+}
 /* ---------- people ---------- */
 function people() {
   $('social').replaceChildren(...G.social.map(s => el('details', {}, el('summary', {}, s.name),

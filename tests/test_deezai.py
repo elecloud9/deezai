@@ -620,3 +620,16 @@ def test_firewall_lab_guide():
     f = hwlab.report()["firewall"]
     assert all(u.startswith("https://") for _, u in f["links"]) and all(len(r) == 3 for r in f["compare"])
     assert any("VLAN" in s["title"] for s in f["steps"]) and any("isolated" in t["zone"] for t in f["topology"])
+
+
+def test_soc_guide_and_dashboards():
+    from deezai import socguide
+    r = socguide.report()
+    assert {t["id"] for t in r["teams"]} >= {"pentest", "red", "blue", "purple", "soc"}
+    urls = [u for g in r["tools"] for _, _, u in g["items"]] + [u for _, _, u in r["frameworks"]] + [u for _, u in r["learn"]]
+    assert all(u.startswith("https://") for u in urls)
+    assert len(r["dashboards"]) == 3 and any(d["id"] == "ai" for d in r["dashboards"])
+    rows = {(x["model"], x["quant"]): x for x in r["perf"]["rows"]}
+    card = r["perf"]["cards"][0]
+    assert rows[("8B", "4-bit")][card]["tps"] > rows[("8B", "FP16")][card]["tps"]        # quantised is faster
+    assert rows[("32B", "FP16")][card]["fit"] == "spills"                                # does not fit in 24 GB
