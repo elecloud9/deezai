@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Hardware lab</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;--blue:#006AA7;--blue-t:#E2EEF6;
+--red:#B3261E;--red-t:#FBE9E7;--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;--blue:#6AB8E8;--blue-t:#15283A;
+--red:#F0857A;--red-t:#3A1F1C;--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Schibsted Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button,input,select{font:inherit}button{cursor:pointer}
+.wrap{max-width:1160px;margin:0 auto;padding:24px 22px 80px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}h3{margin:18px 0 8px;font-size:15px}.sub{font-size:13px;color:var(--quiet)}
+.lead{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 14px;max-width:62em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none;gap:6px}
+.btn.s{height:32px;padding:0 10px;font-size:13px}
+.btn.go{border-color:var(--teal);color:var(--teal);font-weight:700}.btn.go:hover{background:var(--teal-t)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.tabs a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);text-decoration:none;font-size:14px;font-weight:600}
+.tabs a.on{background:var(--teal);border-color:var(--teal);color:#fff}[data-theme=dark] .tabs a.on{color:#06242A}
+.group{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);margin:6px 0 -8px}
+.head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.fits{background:var(--ok-t);color:var(--ok)}.tight{background:var(--amb-t);color:var(--amb)}.spills{background:var(--red-t);color:var(--red)}.unk{background:var(--line2);color:var(--quiet)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.ex{border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.ex h3{margin:0 0 6px;font-size:15px}.ex p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.ex dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px}.ex dt{color:var(--quiet)}.ex dd{margin:0;color:var(--ink2)}
+.ex .links{margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px;white-space:nowrap}td{padding:9px 6px;border-top:1px solid var(--line2);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.filters button{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font-size:13px;font-weight:600}
+.filters button.on{background:var(--teal-t);border-color:var(--teal);color:var(--teal)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--quiet)}
+.form input,.form select{height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;min-width:0}
+.result{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:16px}
+.big{font-size:26px;font-weight:800}.kpis{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.bar{position:relative;height:26px;border-radius:8px;background:var(--line2);overflow:hidden;margin:14px 0 6px;display:flex}
+.bar span{height:100%}.bar .w{background:var(--teal)}.bar .k{background:var(--blue)}.bar .o{background:var(--quiet)}
+.cap{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--quiet)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note{font-size:13px;color:var(--quiet);line-height:1.5;margin-top:10px}
+.rule{border-left:4px solid var(--teal)}
+.xlink{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-radius:12px;background:var(--teal-t);margin-top:14px;font-size:14px;color:var(--ink2)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+a.homebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px 12px 12px 4px;
+  font:700 14px Inter,system-ui,sans-serif;text-decoration:none;color:#4A2A10;border:1px solid #D9A25E;
+  background:linear-gradient(135deg,#F7E3C6,#EBC58E 60%,#DFA86C);box-shadow:0 2px 8px #C98A3A44,0 0 12px #E8B06A2E;transition:box-shadow .2s,transform .2s}
+a.homebtn svg{flex:none;color:#8A4418}
+a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;box-shadow:0 4px 12px #C98A3A66,0 0 16px #E8B06A55;text-decoration:none}
+[data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24);box-shadow:0 2px 8px #00000055,0 0 10px #C98A3A33}
+[data-theme=dark] a.homebtn svg{color:#E9BE86}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="sub" id="upd">Hardware lab · reference and awareness only</div><h1>Hardware lab</h1></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="/stats">Computer statistics</a></div>
+</header>
+<p class="lead" style="margin:0">Headsets, AI chips, small boards and industrial controllers: what they can run, what they can see, and how to keep them safe. Nothing on this page scans or changes anything.</p>
+<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#ics">ICS &amp; PLCs</a></nav>
+
+<div class="group">A · Spatial computing</div>
+<section class="card" id="xr" aria-labelledby="h-xr">
+  <h2 id="h-xr">XR headsets and their operating systems</h2>
+  <p class="lead">Each headset carries cameras, eye and hand trackers, and now a built-in AI assistant. What the AI can see depends on the platform.</p>
+  <div class="grid" id="xrList"></div>
+  <h3>Other XR platforms</h3>
+  <div class="grid" id="xrOther"></div>
+</section>
+
+<section class="card" id="xrsec" aria-labelledby="h-xrsec">
+  <h2 id="h-xrsec">Why XR is hard on hardware</h2>
+  <div class="grid" id="xrLoad"></div>
+  <h3 style="margin-top:22px">XR threat and defence matrix</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Threat</th><th>What can leak or go wrong</th><th>How to defend</th></tr></thead><tbody id="xrThreats"></tbody></table></div>
+</section>
+
+<div class="group">B · AI compute hardware</div>
+<section class="card" id="silicon" aria-labelledby="h-sil">
+  <div class="head"><h2 id="h-sil">Compute silicon and AI limits</h2><a class="btn go s" href="/#tracker" title="Open the AI tracker on the dashboard">View AI Model &amp; Compute Limits →</a></div>
+  <p class="lead">Consumer, workstation and datacenter chips side by side. Memory decides which models fit; bandwidth decides how fast they write.</p>
+  <div class="grid" id="eco"></div>
+  <h3 style="margin-top:22px">Reference cards</h3>
+  <div class="filters" id="tierF" role="group" aria-label="Filter by tier"></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Maker</th><th>Chip</th><th class="n">Memory</th><th class="n">Bandwidth</th><th>ECC</th><th class="n">Biggest 4-bit model</th><th class="n">8B 4-bit speed</th><th></th></tr></thead><tbody id="silRows"></tbody></table></div>
+  <p class="note">Peak figures from the makers. "Biggest 4-bit model" assumes a 4k-token context; "speed" is a rough upper bound for writing text with one card.</p>
+  <h3>CPUs, GPUs, unified memory and NPUs</h3>
+  <div class="grid" id="cpuGpu"></div>
+</section>
+
+<section class="card" id="calc" aria-labelledby="h-calc">
+  <div class="head"><h2 id="h-calc">Hardware-to-AI limits calculator</h2><a class="btn go s" href="/#tracker">View AI Model &amp; Compute Limits →</a></div>
+  <p class="lead">Pick a model size and a chip to see whether it fits and roughly how fast it will write. Change any number.</p>
+  <div class="form">
+    <label>Model size (billions of parameters)<input id="cParams" type="number" min="0.5" max="2000" step="0.5" value="8" list="sizes"><datalist id="sizes"><option value="1"><option value="3"><option value="8"><option value="14"><option value="32"><option value="70"><option value="120"><option value="405"></datalist></label>
+    <label>Quantisation<select id="cQuant"></select></label>
+    <label>Context (tokens)<select id="cCtx"><option value="2048">2k</option><option value="4096" selected>4k</option><option value="8192">8k</option><option value="32768">32k</option><option value="131072">128k</option></select></label>
+    <label>Hardware<select id="cHw"></select></label>
+    <label>Memory per card (GB)<input id="cVram" type="number" min="1" max="2000" step="1"></label>
+    <label>Bandwidth per card (GB/s)<input id="cBw" type="number" min="10" max="20000" step="1"></label>
+    <label>Number of cards<input id="cGpus" type="number" min="1" max="8" step="1" value="1"></label>
+    <label>System RAM bandwidth (GB/s)<input id="cSys" type="number" min="10" max="2000" step="1"></label>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn s" id="myGpu" type="button">Use this computer's GPU</button><span class="sub" id="myGpuNote"></span></div>
+  <div class="result" id="cOut" aria-live="polite"></div>
+  <p class="note">Generation speed only: reading a long prompt first (prefill) is limited by compute instead. Real speeds vary with the runtime (llama.cpp, Ollama, vLLM, MLX) and drivers.</p>
+</section>
+
+<section class="card" id="rules" aria-labelledby="h-rules">
+  <h2 id="h-rules">VRAM and bandwidth bottleneck rules</h2>
+  <div class="grid" id="ruleList"></div>
+  <h3 style="margin-top:22px">Memory needed, worked examples (4k context)</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Model</th><th class="n">4-bit</th><th class="n">FP16</th></tr></thead><tbody id="exRows"></tbody></table></div>
+  <div class="xlink"><span>See which AI models run on this computer, and what is training here:</span><a class="btn go s" href="/#tracker">View AI Model &amp; Compute Limits →</a></div>
+</section>
+
+<div class="group">C · Microcontrollers, boards, IoT and industrial</div>
+<section class="card" id="boards" aria-labelledby="h-boards">
+  <h2 id="h-boards">Raspberry Pi, Pico, Arduino and HATs</h2>
+  <div class="grid" id="boardList"></div>
+</section>
+
+<section class="card" id="iot" aria-labelledby="h-iot">
+  <h2 id="h-iot">RF multi-tools and everyday IoT</h2>
+  <p class="lead">Awareness only. In the UK, transmitting on radio bands without a licence breaks the Wireless Telegraphy Act, and touching devices you don't own breaks the Computer Misuse Act.</p>
+  <div class="grid" id="iotList"></div>
+</section>
+
+<section class="card" id="ics" aria-labelledby="h-ics">
+  <h2 id="h-ics">ICS, SCADA and PLC hardening</h2>
+  <p class="lead">Industrial control systems run factories, water and buildings. Defensive basics only.</p>
+  <div class="grid" id="icsList"></div>
+  <h3>Guidance</h3>
+  <div class="ex" style="display:flex;gap:16px;flex-wrap:wrap" id="icsLinks"></div>
+</section>
+</div>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+if (K) document.querySelectorAll('a[href^="/"]').forEach(a => { const u = new URL(a.getAttribute('href'), location.origin); u.searchParams.set('k', K); a.setAttribute('href', u.pathname + u.search + u.hash); });
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let t = null; try { t = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const safeUrl = u => /^https:\/\//.test(u) ? u : '#';
+const ext = (u, text) => el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, text || new URL(u).hostname + ' ↗');
+const gb = x => x >= 100 ? Math.round(x) + ' GB' : (Math.round(x * 10) / 10) + ' GB';
+const bw = x => x >= 2000 ? +(x / 1000).toFixed(2) + ' TB/s' : x + ' GB/s';
+const FIT = {fits: 'Fits', tight: 'Tight fit', spills: 'Spills into system RAM'};
+let D = null;
+
+// --- the same sizing maths as deezai/hwlab.py estimate() ---
+function bits(q) { return (D.calc.quants.find(x => x.id === q) || D.calc.quants[0]).bits; }
+function estimate(p, q, ctx, vram, bwg, gpus, sysbw) {
+  const C = D.calc, weights = p * bits(q) / 8, kv = (C.kv_mb_base + C.kv_mb_per_b * p) * ctx / 1000, need = weights + kv + C.overhead_gb;
+  const o = {weights, kv, need, overhead: C.overhead_gb};
+  if (!vram || !bwg) return o;
+  gpus = Math.max(1, gpus | 0);
+  const cap = vram * gpus, gbw = bwg * Math.pow(C.multi_gpu_penalty, gpus - 1), spill = Math.max(0, need - cap), onGpu = Math.max(0, weights - spill);
+  const spt = (onGpu / gbw + Math.min(spill, weights) / (sysbw || C.sys_bw_default)) / C.efficiency;
+  return Object.assign(o, {cap, spill, fit: need <= cap * 0.9 ? 'fits' : need <= cap ? 'tight' : 'spills', tps: spt > 0 ? Math.round(1 / spt) : null});
+}
+function biggest(cap) {   // largest 4-bit model (billions) that fits at 4k context
+  const C = D.calc, perB = bits('q4') / 8 + C.kv_mb_per_b * 4.096, fixed = C.overhead_gb + C.kv_mb_base * 4.096;
+  return Math.max(0, (cap - fixed) / perB);
+}
+
+function render() {
+  $('upd').textContent = `Hardware lab · reference and awareness only · figures checked ${D.updated}`;
+  $('xrList').replaceChildren(...D.xr.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.ai),
+    el('dl', {}, el('dt', {}, 'System'), el('dd', {}, x.os), el('dt', {}, 'Input'), el('dd', {}, x.input), el('dt', {}, 'Standards'), el('dd', {}, x.standards), el('dt', {}, 'Privacy'), el('dd', {}, x.privacy)),
+    el('div', {class: 'links'}, ext(x.url)))));
+  $('xrOther').replaceChildren(...D.xr_other.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text), el('div', {class: 'links'}, ext(x.url)))));
+  $('xrLoad').replaceChildren(...D.xr_load.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
+  $('xrThreats').replaceChildren(...D.xr_threats.map(x => el('tr', {}, el('td', {}, el('b', {}, x.threat)), el('td', {}, x.risk), el('td', {}, x.defend))));
+  $('eco').replaceChildren(...D.ecosystems.map(x => el('div', {class: 'ex'}, el('h3', {}, x.vendor, ' · ', el('span', {class: 'sub'}, x.stack)), el('p', {}, x.strengths),
+    el('p', {style: 'margin-top:6px'}, el('b', {}, 'Limits: '), x.limits), el('div', {class: 'links'}, ext(x.url)))));
+  $('cpuGpu').replaceChildren(...D.cpu_vs_gpu.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
+  $('ruleList').replaceChildren(...D.rules.map(x => el('div', {class: 'ex rule', id: 'rule-' + x.id}, el('h3', {}, x.title), el('p', {}, x.text))));
+  $('exRows').replaceChildren(...D.examples.map(x => el('tr', {}, el('td', {}, x.params_b + 'B'), el('td', {class: 'n'}, '≈ ' + gb(x.q4_gb)), el('td', {class: 'n'}, '≈ ' + gb(x.fp16_gb)))));
+  $('boardList').replaceChildren(...D.boards.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text),
+    el('div', {class: 'links'}, ext(x.url, 'Product ↗'), ext(x.os, 'OS & software ↗')))));
+  $('iotList').replaceChildren(...D.rf_iot.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text), el('div', {class: 'links'}, ext(x.url)))));
+  $('icsList').replaceChildren(...D.ics.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
+  $('icsLinks').replaceChildren(...D.ics_links.map(x => ext(x.url, x.name + ' ↗')));
+  // tiers
+  const TIERS = [['all', 'All'], ['consumer', 'Consumer'], ['workstation', 'Workstation'], ['datacenter', 'Datacenter'], ['unified', 'Unified memory & CPU']];
+  let tier = 'all';
+  const rows = () => $('silRows').replaceChildren(...D.silicon.filter(s => tier === 'all' || s.tier === tier || (tier === 'unified' && s.tier === 'cpu')).map(s => {
+    const e = estimate(8, 'q4', 4096, s.vram_gb, s.bw_gbs, 1);
+    return el('tr', {}, el('td', {}, s.vendor), el('td', {}, el('b', {}, s.name), s.note ? el('div', {class: 'sub'}, s.note) : null),
+      el('td', {class: 'n'}, gb(s.vram_gb), el('div', {class: 'sub'}, s.mem)), el('td', {class: 'n'}, bw(s.bw_gbs)), el('td', {}, s.ecc ? 'Yes' : '—'),
+      el('td', {class: 'n'}, '≈ ' + Math.floor(biggest(s.vram_gb)) + 'B'), el('td', {class: 'n'}, e.tps ? '≈ ' + e.tps + ' tok/s' : '—'),
+      el('td', {}, el('button', {class: 'btn s', type: 'button', onclick: () => { pick(D.silicon.indexOf(s)); $('calc').scrollIntoView({behavior: 'smooth'}); }}, 'Calculate')));
+  }));
+  $('tierF').replaceChildren(...TIERS.map(([id, label]) => el('button', {type: 'button', class: id === tier ? 'on' : null, 'aria-pressed': String(id === tier),
+    onclick: ev => { tier = id; [...$('tierF').children].forEach(b => { b.classList.toggle('on', b === ev.target); b.setAttribute('aria-pressed', String(b === ev.target)); }); rows(); }}, label)));
+  rows();
+  // calculator
+  $('cQuant').replaceChildren(...D.calc.quants.map(q => el('option', {value: q.id}, q.label)));
+  $('cSys').value = D.calc.sys_bw_default;
+  $('cHw').replaceChildren(...D.silicon.map((s, i) => el('option', {value: String(i)}, `${s.vendor} ${s.name}`)), el('option', {value: 'custom'}, 'Custom / this computer'));
+  pick(D.silicon.findIndex(s => s.name === 'GeForce RTX 4090'));
+  ['cParams', 'cQuant', 'cCtx', 'cVram', 'cBw', 'cGpus', 'cSys'].forEach(id => $(id).addEventListener('input', calc));
+  $('cHw').addEventListener('change', () => $('cHw').value === 'custom' ? calc() : pick(+$('cHw').value));
+  ['cVram', 'cBw'].forEach(id => $(id).addEventListener('input', () => { $('cHw').value = 'custom'; }));
+}
+function pick(i) { const s = D.silicon[i]; if (!s) return; $('cHw').value = String(i); $('cVram').value = s.vram_gb; $('cBw').value = s.bw_gbs; calc(); }
+function calc() {
+  const p = +$('cParams').value, ctx = +$('cCtx').value, v = +$('cVram').value, b = +$('cBw').value, n = +$('cGpus').value || 1, sys = +$('cSys').value;
+  if (!(p > 0 && p <= 2000)) { $('cOut').replaceChildren(el('div', {class: 'sub'}, 'Enter a model size between 0.5 and 2,000 billion parameters.')); return; }
+  const e = estimate(p, $('cQuant').value, ctx, v, b, n, sys);
+  const scale = Math.max(e.need, e.cap || 0) * 1.05, pct = x => (100 * x / scale).toFixed(2) + '%';
+  $('cOut').replaceChildren(...[
+    el('div', {class: 'kpis'},
+      el('div', {}, el('div', {class: 'sub'}, 'Memory needed'), el('div', {class: 'big'}, gb(e.need))),
+      e.cap != null ? el('div', {}, el('div', {class: 'sub'}, 'Available' + (n > 1 ? ` (${n} cards)` : '')), el('div', {class: 'big'}, gb(e.cap))) : null,
+      e.tps != null ? el('div', {}, el('div', {class: 'sub'}, 'Writing speed (upper bound)'), el('div', {class: 'big'}, '≈ ' + e.tps + ' tok/s')) : null,
+      e.fit ? el('span', {class: 'chip ' + e.fit}, FIT[e.fit]) : el('span', {class: 'chip unk'}, 'Enter memory and bandwidth')),
+    el('div', {class: 'bar', role: 'img', 'aria-label': `Weights ${gb(e.weights)}, KV cache ${gb(e.kv)}, overhead ${gb(e.overhead)}` + (e.cap ? `, available ${gb(e.cap)}` : '')},
+      el('span', {class: 'w', style: 'width:' + pct(e.weights)}), el('span', {class: 'k', style: 'width:' + pct(e.kv)}), el('span', {class: 'o', style: 'width:' + pct(e.overhead)}),
+      e.cap ? el('span', {class: 'cap', style: 'left:' + pct(e.cap), title: 'Available memory'}) : null),
+    el('div', {class: 'legend'}, el('span', {}, el('i', {style: 'background:var(--teal)'}), 'Weights ' + gb(e.weights)), el('span', {}, el('i', {style: 'background:var(--blue)'}), 'KV cache ' + gb(e.kv)),
+      el('span', {}, el('i', {style: 'background:var(--quiet)'}), 'Runtime ' + gb(e.overhead)), e.cap ? el('span', {}, el('i', {style: 'background:var(--ink);width:3px'}), 'Available memory') : null),
+    e.fit === 'spills' ? el('p', {class: 'note'}, `About ${gb(e.spill)} has to live in system RAM, which is read at ${sys || D.calc.sys_bw_default} GB/s instead of ${bw(b)}. Try a smaller quantisation, a shorter context, or more VRAM.`) : null,
+    e.fit === 'tight' ? el('p', {class: 'note'}, 'It fits, but with little room for a longer conversation, other programs or the desktop.') : null].filter(Boolean));
+}
+
+$('myGpu').addEventListener('click', () => {
+  $('myGpuNote').textContent = 'Reading the GPU gauge…';
+  fetch('/api/gpu', {method: 'POST', headers: H, body: '{}'}).then(r => r.json()).then(r => {
+    const gpus = (r.sources || []).flatMap(s => (s.gpus || []).map(g => Object.assign({vendor: s.vendor}, g))).filter(g => g.mem_total_mb);
+    if (!gpus.length) { $('myGpuNote').textContent = r.note || 'No graphics card memory figure found on this computer.'; return; }
+    const g = gpus.sort((a, b) => b.mem_total_mb - a.mem_total_mb)[0], name = String(g.name || '').toLowerCase();
+    const hit = D.silicon.findIndex(s => name.includes(s.name.toLowerCase().replace(/^(geforce|radeon) /, '').replace(/ \(.*\)$/, '')));
+    if (hit >= 0) { pick(hit); }
+    else { $('cHw').value = 'custom'; $('cVram').value = Math.round(g.mem_total_mb / 1024); $('cBw').value = ''; calc(); }
+    $('myGpuNote').textContent = `${g.vendor} · ${g.name || 'GPU'} · ${Math.round(g.mem_total_mb / 1024)} GB` + (hit >= 0 ? '' : '. Enter its bandwidth from the maker\'s page.');
+  }).catch(() => { $('myGpuNote').textContent = 'Lost connection to DeezAI.'; });
+});
+
+fetch('/api/hardware', {headers: H}).then(r => r.json()).then(d => { D = d; render(); if (location.hash) { const s = $(location.hash.slice(1)); if (s) s.scrollIntoView(); } })
+  .catch(() => { $('xrList').replaceChildren(el('div', {class: 'sub'}, 'Lost connection to DeezAI.')); });
+
+const tabs = [...document.querySelectorAll('.tabs a')];
+addEventListener('scroll', () => { let cur = tabs[0];
+  for (const a of tabs) { const s = $(a.getAttribute('href').slice(1)); if (s && s.getBoundingClientRect().top < 140) cur = a; }
+  tabs.forEach(a => a.classList.toggle('on', a === cur)); }, {passive: true});
+</script>
+</body>
+</html>

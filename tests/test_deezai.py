@@ -557,3 +557,25 @@ def test_router_permission(tmp_path):
     assert router.grant("192.168.1.1")["ok"] and router.allowed("192.168.1.1") and not router.allowed("192.168.1.2")
     router.revoke()
     assert router.permission() is None and not router.allowed("192.168.1.1")
+
+
+def test_hardware_lab_reference_and_calculator():
+    from deezai import hwlab
+    r = hwlab.report()
+    urls = [x["url"] for k in ("xr", "xr_other", "rf_iot", "ics_links", "ecosystems") for x in r[k]] + [u for b in r["boards"] for u in (b["url"], b["os"])]
+    assert urls and all(u.startswith("https://") for u in urls)
+    assert all(s["vram_gb"] > 0 and s["bw_gbs"] > 0 for s in r["silicon"])
+    # worked examples land in the ranges the page promises (4-bit, 4k context)
+    ex = {e["params_b"]: e["q4_gb"] for e in r["examples"]}
+    assert 4 <= ex[8] <= 6 and 8 <= ex[14] <= 10 and 18 <= ex[32] <= 22 and ex[70] >= 40
+    fits = hwlab.estimate(8, "q4", 4096, vram_gb=24, bw_gbs=1008)
+    assert fits["fit"] == "fits" and fits["tokens_per_s"] > 50
+    spills = hwlab.estimate(70, "q4", 4096, vram_gb=24, bw_gbs=1008)
+    assert spills["fit"] == "spills" and spills["spill_gb"] > 15 and spills["tokens_per_s"] < fits["tokens_per_s"] / 10
+    assert hwlab.estimate(70, "q4", 4096, vram_gb=32, bw_gbs=1792, gpus=2)["fit"] == "fits"
+    assert hwlab.estimate(8, "fp16")["need_gb"] > hwlab.estimate(8, "q4")["need_gb"] * 2
+    import pytest
+    with pytest.raises(ValueError):
+        hwlab.estimate(8, "q3")
+    with pytest.raises(ValueError):
+        hwlab.estimate(0, "q4")

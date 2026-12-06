@@ -1,0 +1,241 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+"""Hardware lab page: spatial computing (XR) headsets, AI compute silicon and what it limits,
+and small boards, IoT and industrial controllers (reference and awareness only).
+
+Kept apart from the Security lab and the CTF corner: nothing here scans, probes or changes anything.
+The one live part is optional: the calculator can read this computer's own GPU memory through
+the existing read-only GPU gauge (gpu.py).
+
+Sizing rules used by the calculator (also mirrored in web/hardware.html from CALC below):
+  memory  = weights (parameters x effective bits / 8) + KV cache (grows with context) + runtime overhead
+  speed   = generating each token reads all the weights once, so tokens/s ~ efficiency x bandwidth / weights.
+            Weights that spill out of VRAM are read from system RAM at its (much lower) bandwidth.
+  prefill (reading your prompt) and training are compute-bound (TFLOPS/TOPS), not modelled here.
+"""
+
+UPDATED = "December 2026"
+
+# ---------------------------------------------------------------- the calculator
+# Effective bits per weight, including the scales that quantised formats carry (GGUF-style).
+CALC = {
+    "quants": [
+        {"id": "q4", "label": "4-bit (Q4_K_M, AWQ, GPTQ)", "bits": 4.8},
+        {"id": "q5", "label": "5-bit (Q5_K_M)", "bits": 5.7},
+        {"id": "q6", "label": "6-bit (Q6_K)", "bits": 6.6},
+        {"id": "q8", "label": "8-bit (Q8_0, FP8)", "bits": 8.5},
+        {"id": "fp16", "label": "16-bit (FP16 / BF16)", "bits": 16.0},
+    ],
+    "efficiency": 0.6,          # share of peak bandwidth real runtimes reach while generating
+    "overhead_gb": 0.5,         # runtime, CUDA/ROCm context, buffers
+    "kv_mb_base": 0.1,          # KV cache per token at FP16, for grouped-query-attention models:
+    "kv_mb_per_b": 0.003,       #   ~0.12 MB (8B) ... ~0.31 MB (70B) per token
+    "multi_gpu_penalty": 0.95,  # each extra card split by layers over PCIe
+    "sys_bw_default": 80,       # GB/s: dual-channel DDR5 desktop
+}
+
+
+def _quant_bits(quant):
+    for q in CALC["quants"]:
+        if q["id"] == quant:
+            return q["bits"]
+    raise ValueError("unknown quantisation")
+
+
+def estimate(params_b, quant="q4", ctx=4096, vram_gb=None, bw_gbs=None, gpus=1, sys_bw_gbs=None):
+    """Memory needed and a rough generation speed for one model on one machine.
+
+    params_b: parameters in billions. ctx: context length in tokens. vram_gb/bw_gbs: one card.
+    Returns GB figures rounded to 0.1 and tokens/s rounded to whole numbers (an upper bound).
+    """
+    params_b, ctx, gpus = float(params_b), int(ctx), max(1, int(gpus))
+    if not (0 < params_b <= 2000) or not (0 < ctx <= 2_000_000):
+        raise ValueError("out of range")
+    weights = params_b * _quant_bits(quant) / 8
+    kv = (CALC["kv_mb_base"] + CALC["kv_mb_per_b"] * params_b) * ctx / 1000
+    need = weights + kv + CALC["overhead_gb"]
+    out = {"weights_gb": round(weights, 1), "kv_gb": round(kv, 1), "need_gb": round(need, 1)}
+    if not vram_gb or not bw_gbs:
+        return out
+    cap = float(vram_gb) * gpus
+    sys_bw = float(sys_bw_gbs or CALC["sys_bw_default"])
+    gpu_bw = float(bw_gbs) * CALC["multi_gpu_penalty"] ** (gpus - 1)
+    spill = max(0.0, need - cap)                      # what has to live in system RAM instead
+    on_gpu = max(0.0, weights - spill)
+    sec_per_token = (on_gpu / gpu_bw + min(spill, weights) / sys_bw) / CALC["efficiency"]
+    fit = "fits" if need <= cap * 0.9 else "tight" if need <= cap else "spills"
+    out.update({"capacity_gb": round(cap, 1), "spill_gb": round(spill, 1), "fit": fit,
+                "tokens_per_s": round(1 / sec_per_token) if sec_per_token > 0 else None})
+    return out
+
+
+def rule_examples():
+    """The worked examples on the page, computed with the same formula as the calculator."""
+    return [{"params_b": p, "q4_gb": estimate(p, "q4")["need_gb"], "fp16_gb": estimate(p, "fp16")["need_gb"]}
+            for p in (8, 14, 32, 70)]
+
+
+# ---------------------------------------------------------------- compute silicon
+# vram_gb / bw_gbs are per card (peak, from the maker). unified=True: memory shared with the CPU.
+SILICON = [
+    # NVIDIA: CUDA, Tensor Cores, TensorRT-LLM
+    {"vendor": "NVIDIA", "name": "GeForce RTX 3060 Ti", "tier": "consumer", "vram_gb": 8, "mem": "GDDR6", "bw_gbs": 448, "ecc": False},
+    {"vendor": "NVIDIA", "name": "GeForce RTX 4090", "tier": "consumer", "vram_gb": 24, "mem": "GDDR6X", "bw_gbs": 1008, "ecc": False},
+    {"vendor": "NVIDIA", "name": "GeForce RTX 5070", "tier": "consumer", "vram_gb": 12, "mem": "GDDR7", "bw_gbs": 672, "ecc": False},
+    {"vendor": "NVIDIA", "name": "GeForce RTX 5080", "tier": "consumer", "vram_gb": 16, "mem": "GDDR7", "bw_gbs": 960, "ecc": False},
+    {"vendor": "NVIDIA", "name": "GeForce RTX 5090", "tier": "consumer", "vram_gb": 32, "mem": "GDDR7", "bw_gbs": 1792, "ecc": False},
+    {"vendor": "NVIDIA", "name": "RTX 5000 Ada Generation", "tier": "workstation", "vram_gb": 32, "mem": "GDDR6", "bw_gbs": 576, "ecc": True},
+    {"vendor": "NVIDIA", "name": "RTX PRO 6000 Blackwell", "tier": "workstation", "vram_gb": 96, "mem": "GDDR7", "bw_gbs": 1792, "ecc": True},
+    {"vendor": "NVIDIA", "name": "H100 SXM", "tier": "datacenter", "vram_gb": 80, "mem": "HBM3", "bw_gbs": 3350, "ecc": True},
+    {"vendor": "NVIDIA", "name": "H200 SXM", "tier": "datacenter", "vram_gb": 141, "mem": "HBM3e", "bw_gbs": 4800, "ecc": True},
+    {"vendor": "NVIDIA", "name": "B200", "tier": "datacenter", "vram_gb": 180, "mem": "HBM3e", "bw_gbs": 8000, "ecc": True},
+    # AMD: ROCm, Matrix Cores
+    {"vendor": "AMD", "name": "Radeon RX 7900 XTX", "tier": "consumer", "vram_gb": 24, "mem": "GDDR6", "bw_gbs": 960, "ecc": False},
+    {"vendor": "AMD", "name": "Radeon RX 9070 XT", "tier": "consumer", "vram_gb": 16, "mem": "GDDR6", "bw_gbs": 640, "ecc": False},
+    {"vendor": "AMD", "name": "Radeon AI PRO R9700", "tier": "workstation", "vram_gb": 32, "mem": "GDDR6", "bw_gbs": 640, "ecc": True,
+     "note": "ECC on Linux only. Same chip as the RX 9070 XT with twice the memory."},
+    {"vendor": "AMD", "name": "Radeon PRO W7900", "tier": "workstation", "vram_gb": 48, "mem": "GDDR6", "bw_gbs": 864, "ecc": True},
+    {"vendor": "AMD", "name": "Instinct MI300X", "tier": "datacenter", "vram_gb": 192, "mem": "HBM3", "bw_gbs": 5300, "ecc": True},
+    {"vendor": "AMD", "name": "Instinct MI350X", "tier": "datacenter", "vram_gb": 288, "mem": "HBM3E", "bw_gbs": 8000, "ecc": True},
+    # Intel: oneAPI / SYCL, OpenVINO
+    {"vendor": "Intel", "name": "Arc A770 16 GB", "tier": "consumer", "vram_gb": 16, "mem": "GDDR6", "bw_gbs": 560, "ecc": False},
+    {"vendor": "Intel", "name": "Arc B580", "tier": "consumer", "vram_gb": 12, "mem": "GDDR6", "bw_gbs": 456, "ecc": False},
+    # Unified memory and edge (the GPU/NPU shares system memory)
+    {"vendor": "Apple", "name": "M4 Max (up to 128 GB)", "tier": "unified", "vram_gb": 128, "mem": "LPDDR5X unified", "bw_gbs": 546, "ecc": False, "unified": True,
+     "note": "macOS lets the GPU use roughly three quarters of unified memory by default."},
+    {"vendor": "Apple", "name": "M3 Ultra (up to 512 GB)", "tier": "unified", "vram_gb": 512, "mem": "LPDDR5 unified", "bw_gbs": 819, "ecc": False, "unified": True},
+    {"vendor": "AMD", "name": "Ryzen AI Max+ 395 (up to 128 GB)", "tier": "unified", "vram_gb": 128, "mem": "LPDDR5X unified", "bw_gbs": 256, "ecc": False, "unified": True,
+     "note": "NPU about 50 TOPS. Up to 96 GB can be set aside for the GPU."},
+    {"vendor": "Intel", "name": "Core Ultra 200V (Lunar Lake)", "tier": "unified", "vram_gb": 32, "mem": "LPDDR5X on package", "bw_gbs": 136, "ecc": False, "unified": True,
+     "note": "NPU about 48 TOPS for low-power Copilot+ features."},
+    {"vendor": "CPU", "name": "Desktop CPU, dual-channel DDR5-6000", "tier": "cpu", "vram_gb": 64, "mem": "DDR5 system RAM", "bw_gbs": 96, "ecc": False, "unified": True,
+     "note": "Plenty of room, little bandwidth: big models run, but slowly."},
+]
+
+ECOSYSTEMS = [
+    {"vendor": "NVIDIA", "stack": "CUDA, cuDNN, TensorRT-LLM", "url": "https://developer.nvidia.com/cuda-zone",
+     "strengths": "Tensor Cores for fast matrix maths, NVLink to join cards, and the most mature software: almost every AI tool supports CUDA first.",
+     "limits": "Consumer cards top out at 32 GB. Datacenter parts cost far more per GB."},
+    {"vendor": "AMD", "stack": "ROCm (HIP), Matrix Cores", "url": "https://rocm.docs.amd.com",
+     "strengths": "More VRAM per pound on RDNA 3 / RDNA 4 and CDNA. Open-source ROCm works with Ollama, llama.cpp (HIP), PyTorch and vLLM.",
+     "limits": "Check the ROCm support list for your exact card and operating system before buying."},
+    {"vendor": "Intel", "stack": "oneAPI / SYCL, OpenVINO", "url": "https://www.intel.com/content/www/us/en/developer/tools/openvino-toolkit/overview.html",
+     "strengths": "Arc cards give 12-16 GB cheaply. OpenVINO also runs on Intel CPUs and Core Ultra NPUs.",
+     "limits": "Smaller ecosystem: fewer tools are tested on Arc."},
+    {"vendor": "Apple", "stack": "Metal, MLX, Core ML", "url": "https://github.com/ml-explore/mlx",
+     "strengths": "Unified memory: the GPU can use most of the system memory, so very large models fit in one quiet box.",
+     "limits": "Bandwidth below top discrete GPUs, and prompt prefill is slower."},
+]
+
+CPU_VS_GPU = [
+    {"title": "CPUs", "text": "A few fast cores with big caches, built for low-latency step-by-step work. System DDR5 can reach terabytes on servers, "
+                              "but a desktop gets only about 60-100 GB/s, so tokens come slowly once a model spills out of VRAM."},
+    {"title": "GPUs", "text": "Thousands of simple cores and very fast memory (GDDR7 or HBM). Ideal for the huge matrix multiplications in AI, "
+                              "as long as the model fits in VRAM."},
+    {"title": "Unified memory", "text": "Apple Silicon and AMD Ryzen AI Max share one pool of memory between CPU and GPU. "
+                                        "Large models fit without a big graphics card, at middling bandwidth."},
+    {"title": "NPUs", "text": "Low-power AI engines in Ryzen AI, Core Ultra, Snapdragon and phones (tens of TOPS). Good for always-on small models, "
+                              "background blur and transcription; not for large chat models."},
+]
+
+RULES = [
+    {"id": "capacity", "title": "Memory capacity rule",
+     "text": "Model weights plus the KV cache for your context must fit in VRAM. About 0.5 bytes per parameter at 4-bit, 2 bytes at FP16. "
+             "If they do not fit, the rest is read over PCIe from system RAM and speed collapses."},
+    {"id": "bandwidth", "title": "Memory bandwidth rule",
+     "text": "Generating text is bound by memory bandwidth (GB/s): each new token reads all the weights once. "
+             "Reading your prompt (prefill) and training are bound by compute (TFLOPS / TOPS)."},
+    {"id": "power", "title": "Thermal, power and multi-GPU limits",
+     "text": "Leave PSU headroom over the card's TDP (an RTX 5090 is rated 575 W). Cards throttle when hot. "
+             "Splitting a model across cards adds PCIe hops; NVLink is much faster than PCIe, but consumer cards no longer have it. "
+             "Check how many PCIe lanes each slot really gets."},
+]
+
+# ---------------------------------------------------------------- spatial computing
+XR = [
+    {"name": "Samsung Galaxy XR", "os": "Android XR", "url": "https://www.android.com/xr/",
+     "ai": "Gemini Live sees what you see and hear (multimodal).", "input": "Eyes, hands and voice",
+     "standards": "OpenXR, WebXR", "privacy": "Camera and eye data go through Android permissions; Gemini features send data to Google when used."},
+    {"name": "Apple Vision Pro", "os": "visionOS", "url": "https://www.apple.com/os/visionos/",
+     "ai": "Apple Intelligence and Visual Intelligence.", "input": "Eyes, hands and voice",
+     "standards": "visionOS SDK (RealityKit); WebXR in Safari", "privacy": "Optic ID iris data stays in the Secure Enclave. Ordinary apps never see the raw passthrough cameras or where you look."},
+    {"name": "Meta Quest", "os": "Meta Horizon OS", "url": "https://developers.meta.com/horizon",
+     "ai": "Meta AI with vision (Llama models).", "input": "Controllers, hands and voice",
+     "standards": "OpenXR, WebXR", "privacy": "Colour passthrough, scene and Guardian room mapping. Apps can ask for passthrough camera access, so check permissions."},
+    {"name": "Valve Steam Frame / SteamVR", "os": "SteamOS (Arch Linux based; Arm on the Frame)", "url": "https://store.steampowered.com/steamos",
+     "ai": "No built-in cloud assistant. You can add local or self-hosted AI overlays without mandatory telemetry.", "input": "Controllers, eye tracking",
+     "standards": "OpenXR via SteamVR", "privacy": "Eye tracking drives Foveated Streaming from a PC over Wi-Fi 6E."},
+]
+XR_OTHER = [
+    {"name": "XREAL", "url": "https://www.xreal.com", "text": "Display glasses tethered to a phone, PC or compute puck; light, with limited sensors."},
+    {"name": "HTC VIVE", "url": "https://www.vive.com", "text": "PC VR and business headsets (VIVE Focus). SteamVR and OpenXR."},
+    {"name": "Microsoft HoloLens / Windows Mixed Reality", "url": "https://learn.microsoft.com/en-us/hololens/",
+     "text": "HoloLens 2 production ended in 2024, and Windows Mixed Reality was removed from Windows 11 24H2. Still found in industry; plan to replace."},
+]
+XR_LOAD = [
+    {"title": "Two high-resolution displays", "text": "Each eye is rendered separately, often at 90 Hz or more: twice the work of a monitor, with a hard frame deadline."},
+    {"title": "SLAM tracking", "text": "Cameras and motion sensors map the room and track your head many times a second. It runs all the time, even in menus."},
+    {"title": "Multimodal vision AI", "text": "An assistant that looks through the passthrough cameras runs vision models on top of rendering, on a phone-class chip with a small power budget."},
+    {"title": "Foveated rendering and streaming", "text": "Eye tracking means only the spot you look at needs full detail. Heavy GPU work can move to a PC, which streams sharp pixels where you look."},
+]
+XR_THREATS = [
+    {"threat": "Gaze and biometric side channels", "risk": "Eye movements, pupil size and body motion can reveal what you type, what interests you, or who you are. "
+                                                             "Researchers rebuilt typed text from a Vision Pro avatar's eyes (GAZEploit, 2024).",
+     "defend": "Keep the OS updated; don't share gaze or avatar during password entry; give eye tracking only to apps that need it."},
+    {"threat": "SLAM room-mapping privacy", "risk": "The 3D room map shows layout, size, furniture and sometimes where valuables are.",
+     "defend": "Clear saved spaces you don't need; refuse spatial-data permissions to apps that don't need them; check cloud backup of room maps."},
+    {"threat": "Indirect visual prompt injection", "risk": "Text on a poster, screen or sign seen by the passthrough cameras can carry hidden instructions to a multimodal assistant.",
+     "defend": "Confirm before an assistant acts (sends, buys, opens links); be careful asking it to 'read this' in public spaces."},
+    {"threat": "Sensor permission creep", "risk": "Microphones, cameras, hand and eye data are richer than on a phone, and easy to grant once and forget.",
+     "defend": "Review XR app permissions monthly, like the Permissions log on the dashboard."},
+    {"threat": "Blue team: 3D SOC views", "risk": "Defenders use XR to see network graphs and alerts spatially. The headset itself then becomes a sensitive endpoint.",
+     "defend": "Manage the headset like a work laptop: MDM, updates, no sideloaded apps, a separate account."},
+]
+
+# ---------------------------------------------------------------- boards, IoT and industrial
+BOARDS = [
+    {"name": "Raspberry Pi 5 / Pi 4", "url": "https://www.raspberrypi.com/products/raspberry-pi-5/", "os": "https://www.raspberrypi.com/software/",
+     "text": "Arm single-board computers running Raspberry Pi OS (Debian based). The Pi 5 adds a PCIe connector used by AI and NVMe HATs."},
+    {"name": "Raspberry Pi Pico / Pico W / Pico 2", "url": "https://www.raspberrypi.com/documentation/microcontrollers/", "os": "https://micropython.org/download/",
+     "text": "Microcontrollers (RP2040, RP2350). No operating system: C/C++ SDK or MicroPython. The W models add Wi-Fi and Bluetooth."},
+    {"name": "Arduino", "url": "https://www.arduino.cc", "os": "https://docs.arduino.cc",
+     "text": "Microcontroller boards and the Arduino IDE. Great for sensors, motors and learning electronics."},
+    {"name": "AI HAT+ (13 or 26 TOPS)", "url": "https://www.raspberrypi.com/documentation/accessories/ai-hat-plus.html", "os": "https://github.com/hailo-ai/hailo-apps",
+     "text": "Hailo-8L / Hailo-8 accelerator for the Pi 5. Computer vision such as object detection and pose estimation."},
+    {"name": "AI HAT+ 2 (40 TOPS)", "url": "https://www.raspberrypi.com/products/ai-hat-plus-2/", "os": "https://github.com/hailo-ai/hailo-apps",
+     "text": "Hailo-10H with 8 GB of its own RAM (40 TOPS INT4). Runs small generative models (LLMs, vision-language) on a Pi 5."},
+    {"name": "PoE+ HAT", "url": "https://www.raspberrypi.com/products/poe-plus-hat/", "os": "https://www.raspberrypi.com/documentation/accessories/",
+     "text": "Power a Pi 5 or Pi 4 over the network cable from a PoE+ switch: one cable for cameras and sensors."},
+    {"name": "PiKVM", "url": "https://pikvm.org", "os": "https://docs.pikvm.org",
+     "text": "Keyboard, video and mouse over the network, down to the BIOS. Powerful, so change the default passwords, turn on 2FA and never expose it to the internet."},
+]
+RF_IOT = [
+    {"name": "Flipper Zero", "url": "https://docs.flipper.net",
+     "text": "Pocket multi-tool for sub-GHz radio, NFC, 125 kHz RFID, infrared and GPIO. Keep the official firmware updated (qFlipper or the mobile app). "
+             "Third-party firmware can unlock radio bands that are illegal to transmit on in the UK."},
+    {"name": "Raspberry Pi and ESP32 equivalents", "url": "https://docs.espressif.com/projects/esp-idf/en/stable/",
+     "text": "A Pi with an RTL-SDR dongle can listen to radio (receive only). ESP32 boards cover Wi-Fi and Bluetooth Low Energy experiments. Only test your own devices."},
+    {"name": "Consumer IoT attack surface", "url": "https://www.ncsc.gov.uk/guidance/smart-devices-in-the-home",
+     "text": "Smart plugs, switches, IP cameras and iPhone-paired gadgets (HomeKit, Matter): default passwords, old firmware, UPnP port openings and cloud accounts. "
+             "Since April 2024 UK law (PSTI) bans universal default passwords on new devices."},
+    {"name": "Wi-Fi and phone metadata tracking", "url": "https://support.apple.com/en-gb/102509",
+     "text": "Phones broadcast Wi-Fi probe requests and Bluetooth adverts that shops and trackers can log. Private (randomised) MAC addresses on iOS, Android and Windows "
+             "make this harder: keep them on, forget networks you no longer use, and turn on unwanted-tracker alerts."},
+]
+ICS = [
+    {"title": "What a PLC is", "text": "A programmable logic controller runs machines, pumps and building systems in a tight loop. Many were designed before the internet and trust whatever talks to them."},
+    {"title": "Separate OT from IT", "text": "Put controllers in their own zones with firewalled conduits (Purdue model, IEC 62443). Office laptops and the internet should never reach a PLC directly."},
+    {"title": "Harden the controller", "text": "Change default passwords, turn off unused web, SNMP and programming services, use the physical RUN key switch, and only install signed firmware."},
+    {"title": "Remote access", "text": "Go through a jump host with multi-factor sign-in and logging; no direct VPN to the controller network, no exposed remote desktop."},
+    {"title": "Watch and back up", "text": "Passive monitoring spots new devices and unusual commands. Keep offline backups of the PLC programs to recover after an incident."},
+]
+ICS_LINKS = [
+    {"name": "NCSC: operational technology", "url": "https://www.ncsc.gov.uk/collection/operational-technology"},
+    {"name": "CISA: industrial control systems", "url": "https://www.cisa.gov/topics/industrial-control-systems"},
+    {"name": "ISA/IEC 62443 series", "url": "https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards"},
+]
+
+
+def report():
+    return {"updated": UPDATED, "calc": CALC, "examples": rule_examples(), "silicon": SILICON, "ecosystems": ECOSYSTEMS,
+            "cpu_vs_gpu": CPU_VS_GPU, "rules": RULES, "xr": XR, "xr_other": XR_OTHER, "xr_load": XR_LOAD, "xr_threats": XR_THREATS,
+            "boards": BOARDS, "rf_iot": RF_IOT, "ics": ICS, "ics_links": ICS_LINKS}
