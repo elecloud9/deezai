@@ -188,6 +188,8 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-164 | Depth and colour cues | Page backgrounds darken the further down you go; the Security lab and Outputs margins use three colours that fade down each list; top buttons step from plum to mauve. | Could | Desktop | Done |
 | FR-166 | Hardware lab page | A /hardware page kept apart from the Security lab and CTF corner: XR headsets and their AI (Android XR, visionOS, Horizon OS, SteamOS, others), XR compute load and a threat and defence matrix; GPU, CPU, unified-memory and NPU reference cards for NVIDIA, AMD, Intel and Apple; Raspberry Pi, Pico, Arduino and HATs; RF multi-tools, consumer IoT and phone tracking defences; ICS/PLC hardening. Reference only: nothing is scanned. | Should | Desktop | Done |
 | FR-167 | Hardware-to-AI limits calculator | For a model size, quantisation, context and chip (or this computer's GPU from the read-only gauge), shows memory needed (weights, KV cache, runtime) against VRAM, whether it fits, tight or spills into system RAM, and a bandwidth-bound writing speed. Linked both ways with the AI tracker. | Should | Desktop | Done |
+| FR-168 | ISO and VM download menus, saved links | The CTF corner's Kali tab has an ISO downloads menu (Kali installer and live ISOs, Parrot, Ubuntu, Debian, Fedora, Windows 11) and a Virtual machines menu (Kali ready-made VMs, VirtualBox, VMware, Hyper-V, UTM, QEMU, Vagrant), official pages only, with SHA-256 check commands; My saved links keeps the person's own https download links with a kind and a note. | Should | Desktop | Done |
+| FR-169 | Your CTFs: add from a link, find, auto-add, expire | Add a CTF from a pasted link (TryHackMe rooms and Advent of Cyber recognised, CTFtime events, Hack The Box, any https page); find upcoming CTFs on CTFtime and, if switched on, add matching ones automatically every 6 hours (online lookups only); ended CTFs are removed unless kept; any CTF can fill in My tournament. | Should | Desktop | Done |
 
 ### A.2 Non-functional requirements
 
@@ -342,6 +344,8 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | EC-40 | Sign-in not set up yet and opened from a tablet | Refused: the first sign-in can only be made on the DeezAI computer; the tablet is told so. | FR-165 |
 | EC-41 | Signed out while a page is open (idle, or DeezAI restarted) | The next call returns to the sign-in page and then back to the same page. | FR-165 |
 | EC-42 | This computer's GPU is not in the reference list | Its memory is filled in from the gauge and the person is asked for its bandwidth; the calculator shows memory only until then. | FR-167 |
+| EC-43 | A tracked CTF has no end date (TryHackMe room) | It is never removed automatically; the person can Keep it or set an end date. | FR-169 |
+| EC-44 | Online lookups are off when finding or auto-adding CTFs | Nothing goes online; the page says to switch online lookups on. Adding from a link still works offline. | FR-169 |
 | EC-39 | Browser storage full | The oldest big results are dropped first, then the oldest runs; the run itself is still listed. | FR-158 |
 | EC-29 | An AI program runs in an interpreter | The memory check names the runtime (e.g. Python) and explains that the language itself prevents most buffer overflows. | FR-104, FR-105 |
 
@@ -363,6 +367,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | Computer health and memory safety | FR-102 to FR-105 | stats.py, firmware.py, hardening.py, codetype.py, web/stats.html | Covered; temperatures/BIOS need real hardware |
 | Cryptography and quantum | FR-106 to FR-109 | cryptocheck.py, web/crypto.html | Covered; FR-109 planned |
 | Hardware lab | FR-166, FR-167 | hwlab.py, web/hardware.html, gpu.py | Covered |
+| CTF downloads and tracked CTFs | FR-168, FR-169 | ctf.py, web/ctf.html | Covered; live CTFtime fetch untested from the build sandbox |
 | Editors, agent managers, servers | FR-110 to FR-114 | editors.py, servers.py, signatures.py, web/code.html, web/stats.html | Covered; cloud feeds untested from the build sandbox; FR-114 planned |
 | Notes and personal data | FR-115 to FR-117 | notes.py, web/notes.html | Covered |
 | Cube, CTF corner and awareness | FR-118 to FR-165 | signin.py, web/signin.html, web/common.js, web/common.css, web/outputs.html, tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, secmine.py, vpn.py, brains.py, chats.py, place.py, web/secmine.html, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/ | Covered |

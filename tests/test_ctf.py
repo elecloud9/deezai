@@ -44,3 +44,46 @@ def test_sandbox_stage_is_read_only_and_flat():
         assert not os.access(d, os.W_OK) or os.geteuid() == 0
     sandbox._unstage(d)
     assert not os.path.exists(d)
+
+
+def test_download_menus_and_saved_links():
+    g = ctf.guide()
+    assert g["isos"] and g["vms"] and any("Kali" in x["name"] for x in g["isos"]) and any("VirtualBox" in x["name"] for x in g["vms"])
+    assert all(x["url"].startswith("https://") for x in g["isos"] + g["vms"])
+    assert ctf.save_link({"name": "x", "url": "http://example.com/a.iso"})["ok"] is False
+    assert ctf.save_link({"name": "x", "url": "javascript:alert(1)"})["ok"] is False
+    r = ctf.save_link({"name": "Kali mirror", "url": "https://cdimage.kali.org/current/", "kind": "ISO", "note": "sha256 ok"})
+    assert r["ok"]
+    links = ctf.load()["links"]
+    assert len(links) == 1 and links[0]["kind"] == "ISO" and links[0]["name"] == "Kali mirror"
+    assert ctf.save_link({"url": "https://example.com/vm.ova", "kind": "nonsense"})["ok"]
+    assert {l["kind"] for l in ctf.load()["links"]} == {"ISO", "Other"} and any(l["name"] == "example.com" for l in ctf.load()["links"])
+    ctf.delete_link(r["id"])
+    assert [l["kind"] for l in ctf.load()["links"]] == ["Other"]
+
+
+def test_tracked_ctfs_from_links_expire_unless_kept():
+    import time as _t
+    assert ctf.from_link("http://tryhackme.com/room/blue") is None
+    aoc = ctf.from_link("https://tryhackme.com/adventofcyber")
+    assert aoc["source"] == "TryHackMe" and aoc["start"].startswith("2026-12-01") and aoc["end"]
+    room = ctf.from_link("https://tryhackme.com/room/blue")
+    assert room["name"] == "TryHackMe room: Blue" and room["end"] == ""
+    assert ctf.from_link("https://ctftime.org/event/2345")["ctftime_id"] == 2345
+    assert ctf.track_link("https://tryhackme.com/room/blue")["ok"]
+    assert ctf.track_link("https://tryhackme.com/room/blue")["ok"] and len(ctf.load()["tracked"]) == 1   # same link: no duplicate
+    ctf.track({"name": "Ended", "url": "https://ended.example/", "end": "2026-01-01T00:00:00Z"})
+    kept = ctf.track({"name": "Ended but kept", "url": "https://kept.example/", "end": "2026-01-01T00:00:00Z", "saved": True})
+    ctf.track({"name": "Running", "url": "https://running.example/", "end": ctf._iso(_t.time() + 86400)})
+    v = ctf.tracked_view()
+    names = [r["name"] for r in v["tracked"]]
+    assert v["removed"] == ["Ended"] and "Ended but kept" in names and "Running" in names and "TryHackMe room: Blue" in names
+    ctf.untrack(kept["id"])
+    assert "Ended but kept" not in [r["name"] for r in ctf.load()["tracked"]]
+    old = ctf.core.ONLINE
+    ctf.core.ONLINE = False
+    try:
+        assert ctf.upcoming()["ok"] is False
+        assert ctf.set_auto(True, "beginner")["ok"] and ctf.auto_add(force=True)["added"] == []   # offline: never goes online
+    finally:
+        ctf.core.ONLINE = old

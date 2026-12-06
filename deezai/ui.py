@@ -503,6 +503,8 @@ def serve(aw, host="127.0.0.1", port=8765):
                     self._ok(json.dumps(ctf.guide()))
                 elif path == "/api/ctf/sandbox":
                     self._ok(json.dumps(sandbox.ready()))
+                elif path == "/api/ctf/tracked":
+                    self._ok(json.dumps(ctf.tracked_view()))
                 else:
                     self.send_error(404)
             elif path == "/api/permissions":
@@ -903,7 +905,8 @@ def serve(aw, host="127.0.0.1", port=8765):
                                 hosts += [x["site"] for x in fold.get("sites", [])]
                     r = {"domains": secmine.classify_domains(hosts)}
                 self._ok(json.dumps(r))
-            elif path in ("/api/ctf/event", "/api/ctf/save", "/api/ctf/delete", "/api/ctf/used"):
+            elif path in ("/api/ctf/event", "/api/ctf/save", "/api/ctf/delete", "/api/ctf/used", "/api/ctf/link-save", "/api/ctf/link-delete",
+                          "/api/ctf/track", "/api/ctf/track-link", "/api/ctf/untrack", "/api/ctf/upcoming", "/api/ctf/auto", "/api/ctf/auto-run"):
                 if not aw.sec_ok(self.headers.get("X-Sec")):
                     self.send_error(401, "Locked")
                     return
@@ -913,7 +916,14 @@ def serve(aw, host="127.0.0.1", port=8765):
                     tally.bump("ctf")
                     self._ok('{"ok":true}')
                     return
+                if path in ("/api/ctf/track", "/api/ctf/track-link", "/api/ctf/untrack", "/api/ctf/upcoming", "/api/ctf/auto", "/api/ctf/auto-run"):
+                    r = (ctf.track(b) if path == "/api/ctf/track" else ctf.track_link(b.get("url")) if path == "/api/ctf/track-link"
+                         else ctf.untrack(b.get("id")) if path == "/api/ctf/untrack" else ctf.upcoming() if path == "/api/ctf/upcoming"
+                         else ctf.set_auto(b.get("on"), b.get("words", "")) if path == "/api/ctf/auto" else ctf.auto_add(force=bool(b.get("force"))))
+                    self._ok(json.dumps(r))
+                    return
                 r = (ctf.save_event(b) if path == "/api/ctf/event" else ctf.save_challenge(b) if path == "/api/ctf/save"
+                     else ctf.save_link(b) if path == "/api/ctf/link-save" else ctf.delete_link(b.get("id")) if path == "/api/ctf/link-delete"
                      else ctf.delete_challenge(b.get("id")))
                 self._ok(json.dumps(r))
             elif path == "/api/cookies":

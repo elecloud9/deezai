@@ -42,7 +42,18 @@ pre{background:#0B1214;border:1px solid var(--line);border-radius:10px;padding:1
 .ent{display:flex;align-items:flex-end;gap:1px;height:60px;margin:6px 0}.ent span{flex:1;min-width:1px;background:var(--teal);border-radius:1px 1px 0 0}
 .warn{border-left:4px solid var(--amb);padding:8px 12px;background:#2A2416;border-radius:6px}
 .sep{border-left:4px solid var(--teal);padding:8px 12px;background:#132428;border-radius:6px}
-details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}details summary{cursor:pointer;font-weight:600}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}
+.dl .it{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-top:1px solid var(--line)}
+.dl .it b{font-size:14.5px}.dl .it .m{font-size:13px;color:var(--quiet);line-height:1.45}.dl .it .acts{display:flex;gap:6px;flex-wrap:wrap}
+.dl .tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--quiet);margin-left:6px;vertical-align:1px}
+.lform{display:grid;grid-template-columns:minmax(140px,1fr) minmax(200px,2fr) auto minmax(140px,1.4fr) auto;gap:8px;margin:8px 0}
+@media(max-width:800px){.lform{grid-template-columns:1fr}}
+#lList .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.trk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.trk .when{font-size:12.5px;color:var(--quiet)}.trk .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.trk.kept b::after{content:'Kept';margin-left:8px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#FECC0233;color:#FECC02}
+.trk .live{color:#7FD1A8;font-weight:700}
+#lList .u{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--quiet);word-break:break-all}details summary{cursor:pointer;font-weight:600}
 ul{margin:6px 0;padding-left:20px}li{margin:2px 0}
 .q{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.q pre{margin:0 0 8px}
 .chal{display:grid;grid-template-columns:1fr auto;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
@@ -82,7 +93,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
     <button role="tab" data-p="tools" aria-selected="false">Toolbox</button>
     <button role="tab" data-p="file" aria-selected="false">File inspector</button>
     <button role="tab" data-p="sbx" aria-selected="false">Sandbox</button>
-    <button role="tab" data-p="kali" aria-selected="false">Kali Linux &amp; VMs</button>
+    <button role="tab" data-p="kali" aria-selected="false">Kali, ISOs &amp; VMs</button>
     <button role="tab" data-p="mine" aria-selected="false">My tournament</button>
   </div>
 
@@ -179,6 +190,18 @@ strings -n 6 /chal/* | grep -iE 'flag|ctf' | head</textarea>
   <!-- KALI -->
   <section role="tabpanel" id="p-kali" hidden>
     <div class="grid">
+      <div class="card dl" id="isoMenu"><h2>ISO downloads</h2><p class="sub">Kali and everyday operating systems, from their official pages (latest version and its SHA-256).</p><div id="kIsos"></div></div>
+      <div class="card dl" id="vmMenu"><h2>Virtual machines</h2><p class="sub">Programs that run VMs, and ready-made VM images.</p><div id="kVms"></div></div>
+      <div class="card" id="myLinks" style="grid-column:1/-1"><h2>My saved links</h2>
+        <p class="sub">Keep the exact download links you use (for example a mirror your course gave you). Saved with your CTF notebook on this computer; https links only.</p>
+        <div class="lform"><input class="vi" id="lName" placeholder="Name, e.g. Kali 2026.4 installer" aria-label="Link name" maxlength="80">
+          <input class="vi" id="lUrl" placeholder="https://…" aria-label="Link address" maxlength="500" inputmode="url">
+          <select id="lKind" aria-label="Kind"></select>
+          <input class="vi" id="lNote" placeholder="Note (optional), e.g. SHA-256 or which VM" aria-label="Note" maxlength="200">
+          <button class="btn p" id="lSave" type="button">Save link</button></div>
+        <div class="sub" id="lMsg" role="status"></div>
+        <div id="lList"></div></div>
+      <div class="card" style="grid-column:1/-1"><h2>Check the download</h2><p class="sub" id="vNote"></p><div id="vCmds"></div></div>
       <div class="card" style="grid-column:1/-1"><h2>Kali Linux</h2><p id="kWhat"></p><div id="kWays"></div></div>
       <div class="card"><h2>Stay safe with a CTF VM</h2><ul id="kSafe"></ul></div>
       <div class="card" style="grid-column:1/-1"><h2>What Vagrant is and how it works</h2>
@@ -223,6 +246,21 @@ vagrant destroy                  # when the event is over</pre></div>
   <!-- MINE -->
   <section role="tabpanel" id="p-mine" hidden>
     <div class="grid">
+      <div class="card" id="yours" style="grid-column:1/-1"><h2>Your CTFs</h2>
+        <p class="sub">Paste a link to add a CTF: a TryHackMe room or event (Advent of Cyber is recognised), a CTFtime event, Hack The Box, or any https page. When a CTF ends it is removed automatically, unless you press <b>Keep</b>. Your challenge notes below are never removed.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><input class="vi" id="tLink" placeholder="https://tryhackme.com/room/… or https://ctftime.org/event/…" aria-label="CTF link" style="flex:1;min-width:260px" inputmode="url">
+          <button class="btn p" id="tAdd" type="button">Add CTF</button>
+          <button class="btn" id="tAoc" type="button" title="TryHackMe Advent of Cyber 2026, 1-24 December">+ Advent of Cyber 2026</button>
+          <button class="btn" id="tFind" type="button">Find upcoming CTFs</button></div>
+        <div class="sub" id="tMsg" role="status" style="margin-top:6px"></div>
+        <div id="tList"></div>
+        <div id="tUp"></div>
+        <details style="margin-top:10px"><summary>Add CTFs automatically</summary>
+          <p class="sub">With online lookups on, DeezAI checks CTFtime every 6 hours (when this page is open) and adds upcoming CTFs whose name or format contains one of your words. Leave the words empty to add everything in the next 3 weeks (a lot). TryHackMe has no public event list, so add its rooms from a link.</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap"><label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="aOn"> Add automatically</label>
+            <input class="vi" id="aWords" placeholder="beginner, student, uk" aria-label="Words to match" style="flex:1;min-width:200px">
+            <button class="btn s" id="aSave" type="button">Save</button><button class="btn s" id="aRun" type="button">Check now</button></div></details>
+      </div>
       <div class="card"><h2>The tournament</h2>
         <div style="display:grid;gap:8px">
           <label class="sub">Name<input class="vi" id="eName" style="width:100%"></label>
@@ -482,7 +520,34 @@ Vagrant.configure("2") do |config|
   end
 end
 `;
+function dlRow(x) {
+  return el('div', {class: 'it'}, el('div', {}, el('b', {}, x.name), el('span', {class: 'tag'}, x.kind)), el('div', {class: 'm'}, x.what),
+    el('div', {class: 'acts'}, el('a', {class: 'btn s p', href: safeUrl(x.url), target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none;display:inline-flex;align-items:center'}, 'Download page ↗'),
+      el('button', {class: 'btn s', type: 'button', title: 'Put this in My saved links', onclick: () => { $('lName').value = x.name; $('lUrl').value = x.url; $('lKind').value = G.vms.includes(x) ? 'VM' : 'ISO'; $('lNote').focus(); $('myLinks').scrollIntoView({behavior: 'smooth', block: 'center'}); }}, 'Save')));
+}
+function links() {
+  const L = (D.links || []).slice().sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
+  $('lList').replaceChildren(...(L.length ? L.map(x => el('div', {class: 'it'},
+    el('div', {}, el('b', {}, x.name), el('span', {class: 'tag', style: 'font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--quiet);margin-left:6px'}, x.kind),
+      el('div', {class: 'u'}, x.url), x.note ? el('div', {class: 'sub'}, x.note) : null),
+    el('div', {class: 'row', style: 'gap:6px;flex-wrap:wrap;justify-content:flex-end'},
+      el('a', {class: 'btn s p', href: safeUrl(x.url), target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none;display:inline-flex;align-items:center'}, 'Open ↗'),
+      el('button', {class: 'btn s', type: 'button', onclick: ev => { navigator.clipboard && navigator.clipboard.writeText(x.url).then(() => { ev.target.textContent = 'Copied'; setTimeout(() => { ev.target.textContent = 'Copy'; }, 1200); }); }}, 'Copy'),
+      el('button', {class: 'btn s', type: 'button', onclick: async () => { if (!confirm(`Remove "${x.name}" from your saved links?`)) return; await api('/api/ctf/link-delete', {id: x.id}); D = await (await api('/api/ctf/data')).json(); links(); }}, 'Remove'))))
+    : [el('p', {class: 'sub'}, 'No saved links yet. Paste one above, or press Save next to any download.')]));
+}
+$('lSave').onclick = async () => {
+  const url = $('lUrl').value.trim();
+  if (!/^https:\/\/\S+$/.test(url)) { $('lMsg').textContent = 'Paste a link that starts with https://'; $('lUrl').focus(); return; }
+  const r = await (await api('/api/ctf/link-save', {name: $('lName').value, url, kind: $('lKind').value, note: $('lNote').value})).json();
+  if (!r.ok) { $('lMsg').textContent = r.error || 'Could not save.'; return; }
+  ['lName', 'lUrl', 'lNote'].forEach(id => { $(id).value = ''; }); $('lMsg').textContent = 'Saved.'; setTimeout(() => { $('lMsg').textContent = ''; }, 2000);
+  D = await (await api('/api/ctf/data')).json(); links(); };
 function kali() { const k = G.kali; $('kWhat').textContent = k.what;
+  $('kIsos').replaceChildren(...G.isos.map(dlRow)); $('kVms').replaceChildren(...G.vms.map(dlRow));
+  $('lKind').replaceChildren(...G.link_kinds.map(c => el('option', {}, c))); links();
+  $('vNote').textContent = G.verify.note;
+  $('vCmds').replaceChildren(...[['Windows (PowerShell)', G.verify.windows], ['Linux', G.verify.linux], ['macOS', G.verify.mac]].map(([t, c]) => el('div', {}, el('b', {class: 'sub'}, t), el('pre', {}, c))));
   $('kWays').replaceChildren(...k.ways.map((w, i) => el('details', i === 0 ? {open: ''} : {}, el('summary', {}, w.how), el('p', {style: 'margin:6px 0'}, w.detail), w.cmd ? el('pre', {}, w.cmd) : null,
     el('a', {href: safeUrl(w.link), target: '_blank', rel: 'noopener noreferrer'}, 'Official guide ↗'))));
   $('kSafe').replaceChildren(...k.safety.map(s => el('li', {}, s)));
@@ -491,7 +556,68 @@ function kali() { const k = G.kali; $('kWhat').textContent = k.what;
 $('vDl').onclick = () => { const a = el('a', {href: URL.createObjectURL(new Blob([VAGRANT], {type: 'text/plain'})), download: 'Vagrantfile'}); document.body.append(a); a.click(); a.remove(); };
 
 /* ---------- my tournament ---------- */
-function mine() { const e = D.event; $('eFmt').replaceChildren(...G.formats.map(f => el('option', {}, f.name)));
+/* ---------- your CTFs (tracked) ---------- */
+const fmtWhen = iso => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); };
+const toLocalInput = iso => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; const z = new Date(d - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16); };
+const fromLocalInput = v => v ? new Date(v).toISOString() : '';
+let TR = null;
+async function trLoad() {
+  TR = await (await api('/api/ctf/tracked')).json();
+  if (TR.auto.on && TR.online) { const r = await (await api('/api/ctf/auto-run', {})).json(); if (r.added && r.added.length) { $('tMsg').textContent = `Added automatically: ${r.added.join(', ')}`; TR = await (await api('/api/ctf/tracked')).json(); } }
+  if (TR.removed.length) $('tMsg').textContent = `Ended and removed: ${TR.removed.join(', ')}`;
+  $('aOn').checked = !!TR.auto.on; $('aWords').value = TR.auto.words || '';
+  trList();
+}
+function trStatus(r) { const now = Date.now(), s = r.start ? Date.parse(r.start) : null, e = r.end ? Date.parse(r.end) : null;
+  if (s && now < s) return el('span', {}, `Starts in ${fmtDur(s - now)}`);
+  if (e && now < e) return el('span', {class: 'live'}, `Running · ends in ${fmtDur(e - now)}`);
+  if (e) return el('span', {}, 'Ended');
+  return el('span', {}, 'No end date'); }
+function trList() {
+  const T = TR.tracked;
+  $('tList').replaceChildren(...(T.length ? T.map(r => {
+    const dates = el('details', {}, el('summary', {class: 'sub'}, 'Dates'),
+      el('div', {class: 'row', style: 'gap:8px;flex-wrap:wrap;margin-top:6px'},
+        el('label', {class: 'sub'}, 'Starts', el('input', {class: 'vi', type: 'datetime-local', value: toLocalInput(r.start), 'data-k': 'start'})),
+        el('label', {class: 'sub'}, 'Ends', el('input', {class: 'vi', type: 'datetime-local', value: toLocalInput(r.end), 'data-k': 'end'})),
+        el('button', {class: 'btn s', type: 'button', onclick: async ev => { const box = ev.target.parentNode, v = {};
+          box.querySelectorAll('input').forEach(i => { v[i.dataset.k] = fromLocalInput(i.value); });
+          await api('/api/ctf/track', Object.assign({id: r.id, url: r.url}, v)); trLoad(); }}, 'Save dates')));
+    return el('div', {class: 'trk' + (r.saved ? ' kept' : '')},
+      el('div', {}, el('b', {}, r.name), el('span', {class: 'tag', style: 'font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--quiet);margin-left:6px'}, r.source || 'Link'),
+        el('div', {class: 'when'}, [r.start ? fmtWhen(r.start) : null, r.end ? '→ ' + fmtWhen(r.end) : null].filter(Boolean).join(' '), r.start || r.end ? ' · ' : '', trStatus(r), r.format ? ' · ' + r.format : ''),
+        r.note ? el('div', {class: 'sub'}, r.note) : null, dates),
+      el('div', {class: 'acts'},
+        el('a', {class: 'btn s p', href: safeUrl(r.url), target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none;display:inline-flex;align-items:center'}, 'Open ↗'),
+        el('button', {class: 'btn s', type: 'button', 'aria-pressed': String(!!r.saved), title: r.saved ? 'Kept: it stays after it ends' : 'Keep it after it ends', onclick: async () => { await api('/api/ctf/track', {id: r.id, url: r.url, saved: !r.saved}); trLoad(); }}, r.saved ? '★ Kept' : '☆ Keep'),
+        el('button', {class: 'btn s', type: 'button', title: 'Fill in "The tournament" below with this CTF', onclick: () => {
+          $('eName').value = r.name; if ([...$('eFmt').options].some(o => o.value === r.format || o.text === r.format)) $('eFmt').value = r.format;
+          $('eStart').value = toLocalInput(r.start); $('eEnd').value = toLocalInput(r.end); countdown(); $('eName').scrollIntoView({behavior: 'smooth', block: 'center'});
+          $('eMsg').textContent = 'Filled in: press Save to keep it.'; }}, 'Use for my tournament'),
+        el('button', {class: 'btn s', type: 'button', onclick: async () => { if (!confirm(`Remove ${r.name}?`)) return; await api('/api/ctf/untrack', {id: r.id}); trLoad(); }}, 'Remove')));
+  }) : [el('p', {class: 'sub'}, 'No CTFs yet. Paste a link, or press + Advent of Cyber 2026.')]));
+}
+async function trAdd(url) { $('tMsg').textContent = 'Adding…';
+  const r = await (await api('/api/ctf/track-link', {url})).json();
+  $('tMsg').textContent = r.ok ? 'Added.' : (r.error || 'Could not add.'); if (r.ok) { $('tLink').value = ''; trLoad(); } }
+$('tAdd').onclick = () => { const u = $('tLink').value.trim(); if (!/^https:\/\/\S+$/.test(u)) { $('tMsg').textContent = 'Paste a link that starts with https://'; return; } trAdd(u); };
+$('tLink').addEventListener('keydown', e => { if (e.key === 'Enter') $('tAdd').click(); });
+$('tAoc').onclick = () => trAdd('https://tryhackme.com/adventofcyber');
+$('tFind').onclick = async () => { $('tUp').replaceChildren(el('p', {class: 'sub'}, 'Asking CTFtime…'));
+  const r = await (await api('/api/ctf/upcoming', {})).json();
+  if (!r.ok) { $('tUp').replaceChildren(el('p', {class: 'sub'}, r.error)); return; }
+  const have = new Set(TR.tracked.map(t => t.url));
+  $('tUp').replaceChildren(el('h3', {}, `Upcoming on CTFtime (next 30 days) · ${r.events.length}`), ...r.events.map(e => el('div', {class: 'trk'},
+    el('div', {}, el('b', {}, e.name), el('div', {class: 'when'}, `${fmtWhen(e.start)} → ${fmtWhen(e.end)} · ${e.format} · ${e.note}`)),
+    el('div', {class: 'acts'}, el('a', {class: 'btn s', href: safeUrl(e.url), target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none;display:inline-flex;align-items:center'}, 'CTFtime ↗'),
+      have.has(e.url) ? el('span', {class: 'sub'}, 'Added') : el('button', {class: 'btn s p', type: 'button', onclick: async ev => { ev.target.disabled = true; await api('/api/ctf/track', e); ev.target.replaceWith(el('span', {class: 'sub'}, 'Added')); trLoad(); }}, 'Add')))),
+    el('p', {class: 'sub'}, 'Listed from ctftime.org.')); };
+$('aSave').onclick = async () => { await api('/api/ctf/auto', {on: $('aOn').checked, words: $('aWords').value}); $('tMsg').textContent = $('aOn').checked ? 'Automatic adding is on.' : 'Automatic adding is off.'; };
+$('aRun').onclick = async () => { await api('/api/ctf/auto', {on: $('aOn').checked, words: $('aWords').value});
+  const r = await (await api('/api/ctf/auto-run', {force: true})).json();
+  $('tMsg').textContent = !r.ok ? r.error : !$('aOn').checked ? 'Tick "Add automatically" first.' : r.added.length ? `Added: ${r.added.join(', ')}` : 'Nothing new matched your words.'; trLoad(); };
+
+function mine() { trLoad(); const e = D.event; $('eFmt').replaceChildren(...G.formats.map(f => el('option', {}, f.name)));
   $('eName').value = e.name; $('eFmt').value = e.format || 'Jeopardy'; $('eFlag').value = e.flag; $('eStart').value = e.start; $('eEnd').value = e.end; $('eRules').value = e.rules; setFlagRx(e.flag);
   $('cCat').replaceChildren(...G.cats.map(c => el('option', {}, c))); $('cStat').replaceChildren(...G.statuses.map(c => el('option', {}, c)));
   if ($('cFilter').options.length === 1) $('cFilter').append(...G.statuses.map(c => el('option', {}, c)));

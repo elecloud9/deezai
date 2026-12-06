@@ -31,6 +31,46 @@ EMBED = [s for s in SIGS if len(s[0]) >= 4]          # short magics are too nois
 FLAG_RX = re.compile(rb"[A-Za-z0-9_]{2,20}\{[ -z|~]{3,120}\}")
 
 
+# Official download pages only (they always carry the latest file and its SHA-256), never mirrors or direct file links.
+ISOS = [
+    {"name": "Kali Linux installer ISO", "what": "Install Kali on a VM or a spare computer. Pick 'Installer' for amd64 (or arm64 on Apple Silicon / Arm).",
+     "url": "https://www.kali.org/get-kali/#kali-installer-images", "kind": "Security"},
+    {"name": "Kali Linux live ISO", "what": "Boot Kali from USB without installing; add persistence if you want your changes kept.",
+     "url": "https://www.kali.org/get-kali/#kali-live", "kind": "Security"},
+    {"name": "Parrot Security OS", "what": "Debian-based security distro, like Kali. Security edition has the tools; Home edition is for everyday use.",
+     "url": "https://parrotsec.org/download/", "kind": "Security"},
+    {"name": "Ubuntu Desktop", "what": "The most common Linux desktop. A good clean VM for coding, testing or a second opinion.",
+     "url": "https://ubuntu.com/download/desktop", "kind": "Everyday"},
+    {"name": "Debian", "what": "Stable Linux that Kali and Parrot are built on. Small 'netinst' ISO downloads the rest while installing.",
+     "url": "https://www.debian.org/download", "kind": "Everyday"},
+    {"name": "Fedora Workstation", "what": "Up-to-date Linux desktop from the Red Hat family.",
+     "url": "https://fedoraproject.org/workstation/download", "kind": "Everyday"},
+    {"name": "Windows 11 ISO", "what": "Microsoft's own download page. A Windows VM needs a licence to activate.",
+     "url": "https://www.microsoft.com/software-download/windows11", "kind": "Everyday"},
+]
+VMS = [
+    {"name": "Kali ready-made VM images", "what": "Pre-built Kali for VirtualBox, VMware, Hyper-V and QEMU: import and start. Login kali / kali, change it straight away.",
+     "url": "https://www.kali.org/get-kali/#kali-virtual-machines", "kind": "Ready-made VM"},
+    {"name": "VirtualBox", "what": "Free VM program for Windows, Linux and Intel Macs. Works with the DeezAI Vagrantfile.",
+     "url": "https://www.virtualbox.org/wiki/Downloads", "kind": "VM program"},
+    {"name": "VMware Workstation Pro / Fusion Pro", "what": "Free since 2024. Download from the Broadcom portal (free account and sign-in needed).",
+     "url": "https://support.broadcom.com/group/ecx/productdownloads?subfamily=VMware+Workstation+Pro", "kind": "VM program"},
+    {"name": "Hyper-V (Windows 11 Pro)", "what": "Built into Windows Pro and Education; switch it on in Windows features.",
+     "url": "https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/quick-start/enable-hyper-v", "kind": "VM program"},
+    {"name": "UTM (Mac)", "what": "Free VM app for Apple Silicon Macs; use the arm64 Kali or Parrot images.",
+     "url": "https://mac.getutm.app", "kind": "VM program"},
+    {"name": "QEMU / KVM", "what": "Fast open-source virtualisation on Linux (virt-manager gives it a window).",
+     "url": "https://www.qemu.org/download/", "kind": "VM program"},
+    {"name": "Vagrant", "what": "Builds throwaway VMs from a short recipe: the DeezAI Vagrantfile below.",
+     "url": "https://developer.hashicorp.com/vagrant/install", "kind": "VM program"},
+]
+VERIFY = {"windows": "Get-FileHash .\\kali-linux-installer-amd64.iso -Algorithm SHA256",
+          "linux": "sha256sum kali-linux-installer-amd64.iso",
+          "mac": "shasum -a 256 kali-linux-installer-amd64.iso",
+          "note": "Compare the result with the SHA-256 on the same official page. If it differs, delete the file."}
+MAX_LINKS = 100
+LINK_KINDS = ("ISO", "VM", "Other")
+
 def _path():
     return os.path.join(core.LOG_DIR, "ctf.json")
 
@@ -41,6 +81,9 @@ def load():
         d = {}
     d.setdefault("event", {"name": "", "format": "Jeopardy", "flag": "flag{...}", "start": "", "end": "", "rules": ""})
     d.setdefault("challenges", [])
+    d.setdefault("links", [])
+    d.setdefault("tracked", [])
+    d.setdefault("auto", {"on": False, "words": "beginner, student, uk, tryhackme", "last": 0})
     return d
 
 
@@ -74,6 +117,213 @@ def save_challenge(c):
                 "notes": _clip(c.get("notes"), 20000), "flag": _clip(c.get("flag"), 300), "updated": time.strftime("%Y-%m-%d %H:%M")})
     core._jdump(_path(), d)
     return {"ok": True, "id": row["id"]}
+
+
+def save_link(x):
+    """Your own saved download links (ISO, VM or other). https only; kept with the CTF notebook on this computer."""
+    d = load()
+    url = _clip(x.get("url"), 500).strip()
+    if not re.match(r"^https://[^\s/$.?#][^\s]*$", url):
+        return {"ok": False, "error": "Only https:// links can be saved."}
+    lid = _clip(x.get("id"), 16)
+    row = next((r for r in d["links"] if r["id"] == lid), None)
+    if row is None:
+        if len(d["links"]) >= MAX_LINKS:
+            return {"ok": False, "error": f"{MAX_LINKS} saved links at most."}
+        row = {"id": secrets.token_hex(6)}
+        d["links"].append(row)
+    row.update({"name": _clip(x.get("name"), 80).strip() or url.split("/")[2], "url": url,
+                "kind": x.get("kind") if x.get("kind") in LINK_KINDS else "Other",
+                "note": _clip(x.get("note"), 200), "saved": time.strftime("%Y-%m-%d %H:%M")})
+    core._jdump(_path(), d)
+    return {"ok": True, "id": row["id"]}
+
+
+def delete_link(lid):
+    d = load()
+    d["links"] = [r for r in d["links"] if r["id"] != _clip(lid, 16)]
+    core._jdump(_path(), d)
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- tracked CTFs (yours, found, or added from a link)
+# Times are kept as UTC ISO strings. A tracked CTF that has ended is removed when the page next loads,
+# unless you pressed Keep. Your challenge notebook ("My tournament") is never removed automatically.
+KNOWN = [
+    {"match": r"tryhackme\.com/(adventofcyber|christmas)", "name": "TryHackMe Advent of Cyber 2026", "source": "TryHackMe",
+     "url": "https://tryhackme.com/adventofcyber", "start": "2026-12-01T16:00:00Z", "end": "2026-12-31T23:59:00Z", "format": "Learning path",
+     "note": "24 beginner rooms, one a day at 4 pm GMT from 1 to 24 December. End date is a guess: change it if the prize deadline differs."},
+]
+MAX_TRACKED = 200
+
+
+def _ts(iso):
+    import calendar
+    try:
+        return calendar.timegm(time.strptime(str(iso)[:19], "%Y-%m-%dT%H:%M:%S"))
+    except ValueError:
+        try:
+            return calendar.timegm(time.strptime(str(iso)[:16], "%Y-%m-%dT%H:%M"))
+        except ValueError:
+            return None
+
+
+def _iso(t):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+
+
+def from_link(url):
+    """What we can tell from a pasted CTF link without going online."""
+    url = str(url or "").strip()[:500]
+    if not re.match(r"^https://[^\s/$.?#][^\s]*$", url):
+        return None
+    for k in KNOWN:
+        if re.search(k["match"], url, re.I):
+            return {x: k[x] for x in ("name", "source", "url", "start", "end", "format", "note")}
+    m = re.search(r"tryhackme\.com/(?:r/)?room/([A-Za-z0-9_-]{1,60})", url, re.I)
+    if m:
+        slug = m.group(1)
+        return {"name": "TryHackMe room: " + re.sub(r"[-_]+", " ", slug).strip().title(), "source": "TryHackMe", "url": url,
+                "start": "", "end": "", "format": "Room", "note": "TryHackMe rooms have no end date: press Keep, or set an end date."}
+    m = re.search(r"hackthebox\.com/", url, re.I)
+    if m:
+        return {"name": "Hack The Box", "source": "Hack The Box", "url": url, "start": "", "end": "", "format": "", "note": ""}
+    m = re.search(r"ctftime\.org/event/(\d{1,7})", url, re.I)
+    if m:
+        return {"name": f"CTFtime event {m.group(1)}", "source": "CTFtime", "url": url, "start": "", "end": "", "format": "",
+                "note": "", "ctftime_id": int(m.group(1))}
+    host = url.split("/")[2]
+    return {"name": host, "source": "Link", "url": url, "start": "", "end": "", "format": "", "note": ""}
+
+
+def _ctftime_event(e):
+    return {"name": _clip(e.get("title"), 120), "source": "CTFtime", "url": _clip(e.get("ctftime_url") or e.get("url"), 500),
+            "start": _clip(e.get("start"), 25)[:19] + "Z" if e.get("start") else "", "end": _clip(e.get("finish"), 25)[:19] + "Z" if e.get("finish") else "",
+            "format": _clip(e.get("format"), 40), "note": ("On-site. " if e.get("onsite") else "Online. ") + (f"Weight {e.get('weight')}." if e.get("weight") else ""),
+            "ctftime_id": e.get("id"), "official": _clip(e.get("url"), 500)}
+
+
+def upcoming(days=30, limit=40):
+    """Upcoming CTFs from CTFtime's public API. Only when online lookups are switched on."""
+    if not core.ONLINE:
+        return {"ok": False, "error": "Online lookups are off. Switch them on in the dashboard to find upcoming CTFs."}
+    import json as _json
+    from . import online
+    t = int(time.time())
+    try:
+        raw = _json.loads(online._get(f"https://ctftime.org/api/v1/events/?limit={int(limit)}&start={t}&finish={t + int(days) * 86400}"))
+    except Exception as ex:  # network, JSON or refusal
+        return {"ok": False, "error": f"CTFtime could not be reached ({type(ex).__name__})."}
+    return {"ok": True, "events": [_ctftime_event(e) for e in raw if isinstance(e, dict)][:limit]}
+
+
+def track(x, d=None):
+    """Add or update a tracked CTF. x may be a link-derived dict or a CTFtime event."""
+    own = d is None
+    d = d or load()
+    url = _clip(x.get("url"), 500)
+    if not url.startswith("https://"):
+        return {"ok": False, "error": "Only https:// links can be added."}
+    tid = _clip(x.get("id"), 16)
+    row = next((r for r in d["tracked"] if (tid and r["id"] == tid) or (not tid and r["url"] == url)), None)
+    if row is None:
+        if len(d["tracked"]) >= MAX_TRACKED:
+            return {"ok": False, "error": f"{MAX_TRACKED} tracked CTFs at most."}
+        row = {"id": secrets.token_hex(6), "saved": False, "added": _iso(time.time())}
+        d["tracked"].append(row)
+    for k, n in (("name", 120), ("source", 30), ("format", 40), ("note", 300)):
+        if k in x:
+            row[k] = _clip(x.get(k), n)
+    row["url"] = url
+    for k in ("start", "end"):
+        if k in x:
+            t = _ts(x.get(k)) if x.get(k) else None
+            row[k] = _iso(t) if t else ""
+    if "saved" in x:
+        row["saved"] = bool(x.get("saved"))
+    if x.get("ctftime_id"):
+        row["ctftime_id"] = int(x["ctftime_id"])
+    row.setdefault("name", url.split("/")[2])
+    if own:
+        core._jdump(_path(), d)
+    return {"ok": True, "id": row["id"]}
+
+
+def track_link(url):
+    info = from_link(url)
+    if not info:
+        return {"ok": False, "error": "Paste a link that starts with https://"}
+    if info.get("ctftime_id") and core.ONLINE:
+        import json as _json
+        from . import online
+        try:
+            info.update(_ctftime_event(_json.loads(online._get(f"https://ctftime.org/api/v1/events/{info['ctftime_id']}/"))))
+            info["url"] = url
+        except Exception:
+            pass
+    return track(info)
+
+
+def untrack(tid):
+    d = load()
+    d["tracked"] = [r for r in d["tracked"] if r["id"] != _clip(tid, 16)]
+    core._jdump(_path(), d)
+    return {"ok": True}
+
+
+def prune(d=None, now_t=None):
+    """Remove tracked CTFs that have ended (an hour's grace), unless kept. Returns the names removed."""
+    own = d is None
+    d = d or load()
+    now_t = now_t or time.time()
+    gone = [r for r in d["tracked"] if not r.get("saved") and r.get("end") and (_ts(r["end"]) or now_t) < now_t - 3600]
+    if gone:
+        d["tracked"] = [r for r in d["tracked"] if r not in gone]
+        if own:
+            core._jdump(_path(), d)
+    return [r["name"] for r in gone]
+
+
+def set_auto(on, words):
+    d = load()
+    d["auto"].update({"on": bool(on), "words": _clip(words, 200)})
+    core._jdump(_path(), d)
+    return {"ok": True}
+
+
+def auto_add(force=False):
+    """If automatic adding is on (and online lookups are on), add upcoming CTFtime events whose name or
+    format contains one of your words. Runs at most every 6 hours."""
+    d = load()
+    a = d["auto"]
+    if not a.get("on") or not core.ONLINE or (not force and time.time() - a.get("last", 0) < 6 * 3600):
+        return {"ok": True, "added": []}
+    words = [w.strip().lower() for w in a.get("words", "").split(",") if w.strip()]
+    up = upcoming(days=21, limit=60)
+    if not up.get("ok"):
+        return up
+    added = []
+    have = {r["url"] for r in d["tracked"]} | {r.get("ctftime_id") for r in d["tracked"]}
+    for e in up["events"]:
+        text = f"{e['name']} {e['format']} {e['note']}".lower()
+        if e["url"] in have or e.get("ctftime_id") in have or (words and not any(w in text for w in words)):
+            continue
+        if track(e, d).get("ok"):
+            added.append(e["name"])
+    a["last"] = int(time.time())
+    core._jdump(_path(), d)
+    return {"ok": True, "added": added}
+
+
+def tracked_view():
+    """Tracked CTFs after pruning, soonest first, plus what was just removed."""
+    d = load()
+    gone = prune(d)
+    if gone:
+        core._jdump(_path(), d)
+    def key(r):
+        return (_ts(r.get("end")) or 4e9, r.get("name", ""))
+    return {"tracked": sorted(d["tracked"], key=key), "removed": gone, "auto": d["auto"], "online": bool(core.ONLINE)}
 
 
 def delete_challenge(cid):
@@ -273,5 +523,5 @@ QUIZ = [  # fictional brands and people only
 
 
 def guide():
-    return {"kali": KALI, "learn": LEARN, "formats": FORMATS, "cats": CATS, "statuses": STATUSES,
+    return {"isos": ISOS, "vms": VMS, "verify": VERIFY, "link_kinds": list(LINK_KINDS), "kali": KALI, "learn": LEARN, "formats": FORMATS, "cats": CATS, "statuses": STATUSES,
             "social": SOCIAL, "human": HUMAN_ERROR, "report": REPORT_UK, "quiz": QUIZ}
