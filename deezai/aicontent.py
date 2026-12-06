@@ -67,6 +67,20 @@ WEAK_TEXT = [
     (re.compile(r"\[(?:Your|Insert|Recipient(?:'s)?|Company|Client)(?: [A-Z][a-z]+){0,3}\]"), "template placeholder left in, e.g. [Your Name]"),
 ]
 HIDDEN = re.compile("[​‌‍⁠⁢⁣⁤﻿]")
+_BASE = {"tools": list(AI_TOOLS), "strong": list(STRONG_TEXT), "weak": list(WEAK_TEXT)}
+
+
+def extend(tools=(), strong=(), weak=()):
+    """Add AI tool names and phrases from a signed rules update (deezai.rules_update).
+    Plain text only: every entry is escaped, so an update can never inject a regular expression.
+    Calling it again replaces the previous additions (built-in lists are kept)."""
+    global AI_TOOL_RE
+    extra = [t for t in tools if t not in _BASE["tools"]]
+    AI_TOOLS[:] = _BASE["tools"] + extra
+    AI_TOOL_RE = re.compile("(?<![A-Za-z])(" + "|".join(re.escape(t) for t in AI_TOOLS) + ")(?![A-Za-z])")
+    STRONG_TEXT[:] = _BASE["strong"] + [(re.compile(r"(?<!\w)" + re.escape(p) + r"(?!\w)", re.I), f"AI chat text: \"{p}\" (rules update)") for p in strong]
+    WEAK_TEXT[:] = _BASE["weak"] + [(re.compile(r"(?<!\w)" + re.escape(p) + r"(?!\w)", re.I), f"sounds like a chatbot: \"{p}\" (rules update)") for p in weak]
+    return {"tools": len(extra), "strong": len(strong), "weak": len(weak)}
 
 
 def _strings(data, minlen=6):

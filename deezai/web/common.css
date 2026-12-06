@@ -78,3 +78,37 @@ body.dz-win .dz-winbtn{display:none!important}
 .dz-gotit{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:8px;border:1px solid #ffffff2a;background:#2A1A47;color:#86EFAC;font:700 14px Inter,system-ui;cursor:pointer}
 .dz-gotit:hover,.dz-gotit:focus-visible{background:#3B2366;outline:2px solid #86EFAC}
 .dz-allread{height:30px;border-radius:9px;border:1px solid #ffffff22;background:transparent;color:#C4B5FD;font:600 12.5px Inter,system-ui;cursor:pointer}
+/* golden-ratio launcher: a draggable rotary dial with a Fibonacci spiral (every page) */
+#dzPhiWrap{position:fixed;z-index:65;width:64px;height:64px;touch-action:none;user-select:none;-webkit-user-select:none}
+#dzPhi{width:64px;height:64px;border-radius:50%;padding:0;border:2px solid #C9A227;cursor:grab;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 38% 32%,#1F5A63,#0B2A30 72%);box-shadow:0 6px 22px #0006,inset 0 1px 8px #ffffff22;transition:transform .25s,box-shadow .25s}
+#dzPhiWrap.drag #dzPhi{cursor:grabbing;transform:scale(1.06);box-shadow:0 12px 30px #0007}
+#dzPhi:hover,#dzPhi:focus-visible{outline:3px solid #FECC02;outline-offset:3px}
+#dzPhi svg{overflow:visible;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+#dzPhi:hover svg,#dzPhiWrap.open #dzPhi svg{transform:rotate(-137.5deg)}  /* the golden angle */
+#dzPhi .dzphi-face{fill:none;stroke:#C9A22755;stroke-width:.5}
+#dzPhi .dzphi-tick{stroke:#E8D48A;stroke-width:.45;stroke-linecap:round}
+#dzPhi .dzphi-sq{fill:color-mix(in srgb,#C9A227 calc(var(--q) * 22%),transparent);stroke:#E8D48A66;stroke-width:.18}
+#dzPhi .dzphi-spiral{fill:none;stroke:#FFD96A;stroke-width:.9;stroke-linecap:round}
+#dzPhiMenu{position:absolute;left:0;top:0;width:0;height:0}
+.dzphi-item{position:absolute;left:var(--x);top:var(--y);transform:translate(0,-50%);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+  height:36px;padding:0 13px 0 6px;border-radius:999px;background:#0F2A2F;color:#F4EED8;border:1px solid #C9A227;font:600 13px Inter,system-ui,sans-serif;
+  text-decoration:none;cursor:pointer;box-shadow:0 6px 18px #0005;animation:dzPhiIn .28s var(--d) both}
+.dzphi-item.left{flex-direction:row-reverse;padding:0 6px 0 13px;transform:translate(-100%,-50%)}
+.dzphi-item:hover,.dzphi-item:focus-visible{background:#C9A227;color:#1A1405;outline:3px solid #FECC02;outline-offset:2px}
+.dzphi-ic{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#C9A22733;font-size:13px}
+@keyframes dzPhiIn{from{opacity:0;scale:.6}}
+@media (prefers-reduced-motion:reduce){#dzPhi svg,#dzPhi{transition:none}.dzphi-item{animation:none}#dzPhi:hover svg,#dzPhiWrap.open #dzPhi svg{transform:none}}
+@media print{#dzPhiWrap{display:none!important}}
+body.dz-win #dzPhiWrap{display:none}
+/* the dashboard's old helper button is replaced by the launcher (the helper is in its menu) */
+body.dz-p-dash .qa .hb#qhelp{display:none}
+/* multi-shaded tabs: a light-to-dark ramp (dark-to-light in dark mode), the active tab stays solid */
+.dz-shaded>a:not(.on):not([aria-selected=true]),.dz-shaded>button:not(.on):not([aria-selected=true]),.dz-shaded>[role=tab]:not([aria-selected=true]){
+  background:linear-gradient(90deg,color-mix(in srgb,var(--dz-tab,var(--teal,#16606B)) var(--dz-s0),var(--panel,#fff)),color-mix(in srgb,var(--dz-tab,var(--teal,#16606B)) var(--dz-s1),var(--panel,#fff)))!important;
+  color:var(--ink,#172322)!important;border-color:color-mix(in srgb,var(--dz-tab,var(--teal,#16606B)) calc(var(--dz-s1) + 20%),var(--panel,#fff))!important}
+#navlinks.dz-shaded>a:not(.on){border-radius:8px}
+.dz-shaded>a:not(.on):hover,.dz-shaded>a:not(.on):focus-visible{filter:brightness(.96) saturate(1.2)}
+[data-theme=dark] .dz-shaded>a:not(.on):hover,body.dz-dark .dz-shaded>a:not(.on):hover{filter:brightness(1.15)}
+.dz-shaded>a.on,.dz-shaded>[aria-selected=true]{box-shadow:0 0 0 2px var(--panel,#fff),0 0 0 4px var(--teal,#16606B)}
+@media (forced-colors:active){.dz-shaded>a{background:Canvas!important;color:LinkText!important;border:1px solid CanvasText!important}.dz-shaded>a.on{outline:2px solid Highlight}}

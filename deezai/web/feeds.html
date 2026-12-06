@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Feeds &amp; AI models</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
+--red:#B3261E;--red-t:#FBE9E7;--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA;--gold:#8A6A00;--gold-t:#FBF3D9}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;
+--red:#F0857A;--red-t:#3A1F1C;--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;--gold:#F2D272;--gold-t:#3A3214;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button,input,select{font:inherit}button{cursor:pointer}
+.skip{position:absolute;left:-999px;top:8px;background:var(--panel);padding:8px 12px;border-radius:8px;z-index:99}.skip:focus{left:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 22px 96px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:19px}h3{margin:0;font-size:15.5px}.sub{font-size:13px;color:var(--quiet)}
+.lead{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 8px;max-width:66em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}[data-theme=dark] .btn.p{color:#06242A}
+.btn:disabled{opacity:.55;cursor:progress}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+.tabs [role=tab]{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font-size:14px;font-weight:600}
+.tabs [role=tab][aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}[data-theme=dark] .tabs [role=tab][aria-selected=true]{color:#06242A}
+.banner{border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.banner.off{background:var(--amb-t);border:1px solid var(--amb)}.banner.on{background:var(--ok-t);border:1px solid var(--ok)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.feed{border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.feed .fh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.feed ul{list-style:none;margin:0;padding:0}.feed li{padding:8px 0;border-top:1px solid var(--line2)}
+.feed li a{font-weight:600;text-decoration:none;color:var(--ink);line-height:1.4}.feed li a:hover,.feed li a:focus-visible{color:var(--teal);text-decoration:underline}
+.feed li p{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}.feed .when{font-size:12px;color:var(--quiet)}
+.err{font-size:12.5px;color:var(--red)}.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--gold-t);color:var(--gold)}
+.new{background:var(--teal);color:#fff}[data-theme=dark] .new{color:#06242A}
+.prov{display:flex;flex-direction:column;gap:8px}.prov .links{display:flex;flex-wrap:wrap;gap:6px}
+.prov .links a{font-size:13px;font-weight:600;padding:5px 10px;border-radius:9px;border:1px solid var(--line);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px}td{padding:9px 6px;border-top:1px solid var(--line2);vertical-align:top}
+input[type=text],input[type=url],select{height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--panel);color:var(--ink);min-width:0}
+.form{display:grid;grid-template-columns:2fr 3fr 1fr auto;gap:8px;align-items:end}@media(max-width:760px){.form{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--quiet)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:70;max-width:min(620px,92vw);padding:12px 16px;border-radius:12px;background:#0F2A2F;color:#F4EED8;border:1px solid #C9A227;box-shadow:0 8px 26px #0006}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+a.homebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px 12px 12px 4px;
+  font:700 14px Inter,system-ui,sans-serif;text-decoration:none;color:#4A2A10;border:1px solid #D9A25E;background:linear-gradient(135deg,#F7E3C6,#EBC58E 60%,#DFA86C)}
+[data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24)}
+@media (prefers-contrast:more){:root{--quiet:#2F3B3A;--ink2:#1D2828;--line:#8A9A99}}
+</style>
+</head>
+<body>
+<a class="skip" href="#panels">Skip to content</a>
+<div class="wrap">
+<header>
+  <div><div class="sub">Live feeds</div><h1>Feeds &amp; AI models</h1></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <a class="homebtn" href="/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a>
+    <button class="btn p" id="refresh" type="button">↻ Refresh feeds</button>
+    <a class="btn" href="/ctf">CTF corner</a><a class="btn" href="/credits#feeds">Feed credits</a>
+  </div>
+</header>
+<p class="lead">AI and tech news (including your own Inoreader feeds), the big AI providers with their official links, and upcoming CTF events.
+DeezAI fetches feeds itself, so this page never contacts outside sites and nobody learns what you read. Titles and links only; articles stay with their publishers.</p>
+<div id="state" class="banner off" role="status"></div>
+
+<div class="tabs" role="tablist" aria-label="Feed sections" id="tablist">
+  <button role="tab" id="t-news" aria-controls="p-news" aria-selected="true" tabindex="0">AI &amp; tech news</button>
+  <button role="tab" id="t-models" aria-controls="p-models" aria-selected="false" tabindex="-1">Top of the Pops: AI models</button>
+  <button role="tab" id="t-ctf" aria-controls="p-ctf" aria-selected="false" tabindex="-1">CTF &amp; TryHackMe</button>
+  <button role="tab" id="t-src" aria-controls="p-src" aria-selected="false" tabindex="-1">Sources &amp; Inoreader</button>
+</div>
+
+<div id="panels">
+<section class="card" role="tabpanel" data-dz-nofold id="p-news" aria-labelledby="t-news" tabindex="0"><div class="cols" id="news"></div></section>
+
+<section class="card" role="tabpanel" data-dz-nofold id="p-models" aria-labelledby="t-models" tabindex="0" hidden>
+  <h2>AI providers and models</h2>
+  <p class="lead">Official chat apps, developer consoles and model lists for each provider, with their latest announcements from the news feeds.
+  Benchmark standings change daily, so DeezAI links to the live leaderboards rather than copying numbers that go stale.</p>
+  <div class="cols" id="models"></div>
+  <h3 style="margin-top:16px">Live leaderboards</h3><div class="prov" style="margin-top:6px"><div class="links" id="boards"></div></div>
+</section>
+
+<section class="card" role="tabpanel" data-dz-nofold id="p-ctf" aria-labelledby="t-ctf" tabindex="0" hidden>
+  <h2>Upcoming CTF events</h2>
+  <p class="lead">From CTFtime's public events list (next three weeks). New events since your last visit are marked <span class="chip new">New</span>.
+  <label style="display:inline-flex;gap:6px;align-items:center;margin-left:6px"><input type="checkbox" id="notify"> pop-up when new events appear</label></p>
+  <div style="overflow-x:auto"><table><thead><tr><th>Event</th><th>Starts (your time)</th><th>Format</th><th>Weight</th></tr></thead><tbody id="ctfRows"></tbody></table></div>
+  <h3 style="margin-top:18px">TryHackMe and practice platforms</h3>
+  <p class="sub">TryHackMe does not publish a public feed of new rooms, so DeezAI links straight to its pages (and you can add any feed you trust under Sources).</p>
+  <div class="prov"><div class="links" id="thm"></div></div>
+</section>
+
+<section class="card" role="tabpanel" data-dz-nofold id="p-src" aria-labelledby="t-src" tabindex="0" hidden>
+  <h2>Sources</h2>
+  <p class="lead">Switch feeds on or off. To add Inoreader: in Inoreader open a folder or tag, choose <b>Export</b> (or <b>Get RSS feed</b>) and copy the RSS link. No Inoreader password or token is ever needed or stored.</p>
+  <div style="overflow-x:auto"><table><thead><tr><th>On</th><th>Feed</th><th>Group</th><th>Last fetched</th><th></th></tr></thead><tbody id="srcRows"></tbody></table></div>
+  <h3 style="margin-top:18px">Add a feed (Inoreader or any RSS/Atom)</h3>
+  <form class="form" id="addf">
+    <label class="f">Name<input type="text" id="fName" maxlength="80" placeholder="Inoreader: my AI folder"></label>
+    <label class="f">RSS address (https)<input type="url" id="fUrl" required placeholder="https://www.inoreader.com/stream/user/…/tag/…"></label>
+    <label class="f">Show under<select id="fGroup"><option value="news">News</option><option value="ctf">CTF</option></select></label>
+    <button class="btn p" type="submit">Add</button>
+  </form>
+  <p class="sub" id="rules"></p>
+</section>
+</div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'X-AIW-Token': TOKEN, 'Content-Type': 'application/json'}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let t = null; try { t = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+if (K) document.querySelectorAll('a[href^="/"]').forEach(a => { const u = new URL(a.getAttribute('href'), location.origin); u.searchParams.set('k', K); a.setAttribute('href', u.pathname + u.search + u.hash); });
+const ext = u => /^https?:\/\//.test(u) ? u : '#';
+const ls = {get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+const when = iso => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'}); };
+const ago = iso => { const s = (Date.now() - new Date(iso)) / 1000; if (!iso || isNaN(s)) return ''; return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : when(iso); };
+function toast(msg) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').hidden = true, 6000); }
+
+/* tabs: WAI-ARIA tabs pattern (arrow keys, Home/End) */
+const TABS = [...document.querySelectorAll('[role=tab]')];
+function select(tab, focus) { TABS.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; });
+  if (focus) tab.focus(); try { history.replaceState(null, '', '#' + tab.id.slice(2)); } catch (e) {} }
+TABS.forEach((t, i) => { t.onclick = () => select(t); t.onkeydown = e => { const k = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+  if (k) { e.preventDefault(); select(TABS[(i + k + TABS.length) % TABS.length], true); } else if (e.key === 'Home') { e.preventDefault(); select(TABS[0], true); } else if (e.key === 'End') { e.preventDefault(); select(TABS[TABS.length - 1], true); } }; });
+const h0 = TABS.find(t => t.id === 't-' + location.hash.slice(1)); if (h0) select(h0);
+
+let D = null;
+function feedBox(f) {
+  return el('div', {class: 'feed'}, el('div', {class: 'fh'}, el('h3', {}, f.site ? el('a', {href: ext(f.site), target: '_blank', rel: 'noopener noreferrer'}, f.name) : f.name),
+      el('span', {class: 'when'}, f.ok ? 'updated ' + f.ok : '')),
+    f.error ? el('div', {class: 'err'}, 'Last try failed: ' + f.error) : null,
+    !f.items.length ? el('p', {class: 'sub'}, D.online ? 'Nothing yet. Press Refresh feeds.' : 'Turn online lookups on to fetch this feed.') :
+    el('ul', {}, f.items.slice(0, 8).map(i => el('li', {}, el('a', {href: ext(i.link), target: '_blank', rel: 'noopener noreferrer'}, i.title),
+      el('div', {class: 'when'}, ago(i.date)), i.summary ? el('p', {}, i.summary) : null))));
+}
+const PROVIDER_FEED = {openai: 'openai', google: 'deepmind', xai: 'xai'};
+function render(d) {
+  D = d;
+  const st = $('state'); st.className = 'banner ' + (d.online ? 'on' : 'off');
+  st.replaceChildren(el('span', {}, d.online ? (d.busy ? 'Fetching feeds…' : 'Online lookups are on: feeds refresh when you open this page and every 30 minutes while it stays open.')
+    : 'Online lookups are off, so nothing is fetched. Showing what was saved last time.'),
+    d.online ? null : el('button', {class: 'btn', type: 'button', onclick: goOnline}, 'Turn online lookups on'));
+  $('refresh').disabled = !d.online || d.busy;
+  const news = d.groups.news.filter(f => f.on);
+  $('news').replaceChildren(...(news.length ? news.map(feedBox) : [el('p', {class: 'sub'}, 'All news feeds are switched off. Turn some on under Sources.')]));
+  // models
+  const byId = Object.fromEntries(d.groups.news.map(f => [f.id, f]));
+  $('models').replaceChildren(...d.models.providers.map(p => { const f = byId[PROVIDER_FEED[p.id]];
+    const links = [['Chat', p.chat], ['Developer console / API', p.api], ['Model list', p.docs], ['News', p.news]].filter(([, u]) => u);
+    return el('div', {class: 'feed prov'}, el('h3', {}, p.name),
+      p.latest && p.latest.length ? el('div', {}, el('span', {class: 'sub'}, 'Current models: '), p.latest.map(m => el('span', {class: 'chip', style: 'margin:2px'}, m))) : el('span', {class: 'sub'}, 'See the official model list for current names.'),
+      el('div', {class: 'links'}, links.map(([l, u]) => el('a', {href: ext(u), target: '_blank', rel: 'noopener noreferrer'}, l + ' ↗'))),
+      f && f.items.length ? el('ul', {}, f.items.slice(0, 3).map(i => el('li', {}, el('a', {href: ext(i.link), target: '_blank', rel: 'noopener noreferrer'}, i.title), el('div', {class: 'when'}, ago(i.date)))))
+        : el('p', {class: 'sub'}, p.id === 'anthropic' ? 'Anthropic publishes no RSS feed: open News for announcements.' : 'Latest announcements appear here once feeds are fetched.')); }));
+  $('boards').replaceChildren(...d.models.leaderboards.map(b => el('a', {href: ext(b.url), target: '_blank', rel: 'noopener noreferrer'}, b.name + ' ↗')));
+  // CTF
+  const seen = new Set(ls.get('dz-ctf-seen', [])), first = !seen.size, items = d.groups.ctf.filter(f => f.on).flatMap(f => f.items).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const fresh = items.filter(i => !seen.has(i.link));
+  $('ctfRows').replaceChildren(...(items.length ? items.map(i => el('tr', {}, el('td', {}, el('a', {href: ext(i.link), target: '_blank', rel: 'noopener noreferrer'}, i.title),
+      !first && !seen.has(i.link) ? el('span', {class: 'chip new', style: 'margin-left:6px'}, 'New') : null),
+    el('td', {}, when(i.date)), el('td', {}, i.summary || ''), el('td', {}, i.weight != null ? String(i.weight) : '–')))
+    : [el('tr', {}, el('td', {colspan: 4, class: 'sub'}, d.online ? 'No events fetched yet.' : 'Turn online lookups on to fetch CTF events.'))]));
+  if (fresh.length && !first) notifyNew(fresh);
+  if (items.length) ls.set('dz-ctf-seen', [...new Set([...seen, ...items.map(i => i.link)])].slice(-400));
+  $('thm').replaceChildren(...d.tryhackme.map(x => el('a', {href: ext(x.url), target: '_blank', rel: 'noopener noreferrer'}, x.name + ' ↗')));
+  $('notify').checked = !!d.settings.notify;
+  // sources
+  const all = [...d.groups.news, ...d.groups.ctf];
+  $('srcRows').replaceChildren(...all.map(f => el('tr', {},
+    el('td', {}, el('input', {type: 'checkbox', checked: f.on ? '' : null, 'aria-label': 'Show ' + f.name, onchange: e => toggle(f.id, e.target.checked)})),
+    el('td', {}, f.name, f.inoreader ? el('span', {class: 'chip', style: 'margin-left:6px'}, 'Inoreader') : null, f.custom ? el('span', {class: 'chip', style: 'margin-left:6px'}, 'Yours') : null),
+    el('td', {}, d.groups.news.includes(f) ? 'News' : 'CTF'), el('td', {class: 'sub'}, f.ok || '–', f.error ? el('div', {class: 'err'}, f.error) : null),
+    el('td', {}, f.custom ? el('button', {class: 'btn', type: 'button', onclick: () => save({remove: f.id})}, 'Remove') : null))));
+  const r = d.rules; $('rules').textContent = `Rules and feed list: version ${r.version} (${r.source})` + (r.error ? ` · ${r.error}` : '') + (r.configured ? '' : ' · no update source set, using built-in rules');
+}
+function notifyNew(fresh) {
+  const msg = fresh.length === 1 ? `New CTF event: ${fresh[0].title}` : `${fresh.length} new CTF events, e.g. ${fresh[0].title}`;
+  toast(msg);
+  if (D.settings.notify && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('DeezAI · CTF', {body: msg}); } catch (e) {} }
+}
+const api = (p, body) => fetch(p, body === undefined ? {headers: H} : {method: 'POST', headers: H, body: JSON.stringify(body)}).then(r => r.json());
+function load() { return api('/api/feeds').then(d => { render(d); if (d.busy) setTimeout(load, 2000); }).catch(() => { $('state').textContent = 'Lost connection to DeezAI.'; }); }
+function refresh(force) { $('refresh').disabled = true; return api('/api/feeds-refresh', {force: !!force}).then(r => { if (r.error) toast(r.error); setTimeout(load, 800); }); }
+function save(b) { return api('/api/feeds-settings', b).then(r => { if (r.error) toast(r.error); return load(); }); }
+function toggle(id, on) { const off = new Set(D.settings.off); on ? off.delete(id) : off.add(id); save({off: [...off]}); }
+function goOnline() {
+  if (!confirm('Turn on online lookups? DeezAI will then fetch the feeds you switched on (and other online features become available). Nothing about you is sent. You can turn it off again on the dashboard.')) return;
+  api('/api/online', {on: true}).then(() => refresh(true));
+}
+$('refresh').onclick = () => refresh(true);
+$('addf').onsubmit = e => { e.preventDefault(); save({add: {name: $('fName').value, url: $('fUrl').value, group: $('fGroup').value}}).then(() => { $('fName').value = ''; $('fUrl').value = ''; refresh(); }); };
+$('notify').onchange = e => { save({notify: e.target.checked}); if (e.target.checked && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); };
+load().then(() => { if (D && D.online) refresh(false); });
+setInterval(() => { if (D && D.online && !document.hidden) refresh(false); }, 30 * 60 * 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<!-- One template for the read-only reference pages: /homelab (Software & VMs), /hardware (Hardware lab), /credits. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Reference</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
+--red:#B3261E;--red-t:#FBE9E7;--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA;--gold:#8A6A00;--gold-t:#FBF3D9}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;
+--red:#F0857A;--red-t:#3A1F1C;--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;--gold:#F2D272;--gold-t:#3A3214;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button{font:inherit;cursor:pointer}
+.skip{position:absolute;left:-999px;top:8px;background:var(--panel);padding:8px 12px;border-radius:8px;z-index:99}.skip:focus{left:8px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 22px 96px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:19px}.sub{font-size:13px;color:var(--quiet)}
+.lead{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 6px;max-width:66em}
+.notice{border:1px solid var(--amb);background:var(--amb-t);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0;scroll-margin-top:70px}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.tabs a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);text-decoration:none;font-size:14px;font-weight:600}
+.tabs a.on{background:var(--teal);border-color:var(--teal);color:#fff}[data-theme=dark] .tabs a.on{color:#06242A}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:10px}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.item h3{margin:0;font-size:16px}.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--gold);background:var(--gold-t);padding:3px 9px;border-radius:999px;align-self:flex-start}
+.item p{margin:0;font-size:14px;line-height:1.55;color:var(--ink2)}
+.item ol,.item ul{margin:0;padding-left:20px;font-size:13.5px;line-height:1.55;color:var(--ink2)}.item li{margin:3px 0}
+.item code{font-size:12.5px;background:var(--line2);padding:1px 6px;border-radius:6px;word-break:break-word}
+.lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--quiet);margin-top:4px}
+.sec li::marker{content:'⛨  ';color:var(--ok)}.notes li::marker{content:'ℹ  ';color:var(--teal)}
+.links{display:flex;flex-wrap:wrap;gap:6px}.links a{font-size:13px;font-weight:600;padding:5px 10px;border-radius:9px;border:1px solid var(--line);text-decoration:none;background:var(--panel)}
+.links a:hover,.links a:focus-visible{border-color:var(--teal)}.links a .host{font-weight:400;color:var(--quiet);margin-left:4px}
+details.more summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--teal)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+dialog{max-width:min(720px,94vw);border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:#0008}dialog h2{margin-top:0}dialog pre{background:var(--line2);padding:10px 12px;border-radius:10px;overflow:auto;font-size:13px}
+dialog li{margin:4px 0;line-height:1.5;font-size:14px}
+a.homebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px 12px 12px 4px;
+  font:700 14px Inter,system-ui,sans-serif;text-decoration:none;color:#4A2A10;border:1px solid #D9A25E;background:linear-gradient(135deg,#F7E3C6,#EBC58E 60%,#DFA86C)}
+[data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24)}
+.theme{height:38px;width:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+@media (prefers-contrast:more){:root{--quiet:#2F3B3A;--ink2:#1D2828;--line:#8A9A99}[data-theme=dark]{--quiet:#D0DCDC;--ink2:#E6EEEE;--line:#6E8487}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header>
+  <div><div class="sub" id="kicker">Reference</div><h1 id="title">Loading…</h1></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a>
+    <a class="btn" href="/homelab">Software &amp; VMs</a><a class="btn" href="/hardware">Hardware lab</a><a class="btn" href="/feeds">Feeds</a><a class="btn" href="/credits">Credits</a>
+    <button class="theme" id="theme" type="button" aria-label="Switch light or dark theme" title="Light / dark">◐</button>
+  </div>
+</header>
+<p class="lead" id="intro"></p>
+<div class="notice" id="notice" role="note" hidden></div>
+<nav class="tabs" id="tabs" aria-label="Sections on this page"></nav>
+<main id="main" style="display:flex;flex-direction:column;gap:20px" aria-live="polite"></main>
+<p class="sub" id="upd"></p>
+</div>
+
+<dialog id="contrib" aria-labelledby="cTitle">
+  <h2 id="cTitle">Contributing: branch, don't overwrite v1</h2>
+  <p>DeezAI is proprietary (see LICENSE). Contributions are by invitation: collaborators work in this repository's branches, never on someone's own public copy.</p>
+  <ol>
+    <li><b>The <code>v1</code> tag is the baseline.</b> It marks the first release and is never moved, deleted or force-pushed.</li>
+    <li>Make a feature branch from <code>main</code> (or from <code>v1</code> to fix the baseline):<pre>git switch main &amp;&amp; git pull
+git switch -c feature/short-name</pre></li>
+    <li>Test locally (<code>python -m pytest -q tests</code>) and in a throwaway VM (see the Software &amp; VM guide) before opening a pull request.</li>
+    <li>Open a pull request into <code>main</code>. No direct pushes, no force-pushes, no history rewrites on <code>main</code> or tags.</li>
+    <li>Add every new library, feed, icon or data source to the Credits page in the same pull request.</li>
+    <li>Never commit keys, passwords, ISOs, installers or other people's binaries: link to the vendor instead.</li>
+  </ol>
+  <p class="sub">Full rules: CONTRIBUTING.md and PRIVACY_AND_COMPLIANCE.md in the repository.</p>
+  <form method="dialog"><button class="btn" id="cClose">Close</button></form>
+</dialog>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let t = null; try { t = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+$('theme').onclick = () => { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('aiw-theme', n); } catch (e) {} };
+if (K) document.querySelectorAll('a[href^="/"]').forEach(a => { const u = new URL(a.getAttribute('href'), location.origin); u.searchParams.set('k', K); a.setAttribute('href', u.pathname + u.search + u.hash); });
+const IDS = {'/homelab': 'homelab', '/hardware': 'hardware', '/credits': 'credits'};
+const gid = IDS[location.pathname] || 'homelab';
+// only https links to other sites, or this app's own pages
+const safe = u => /^https:\/\//.test(u) ? u : /^\/[a-z]+$/.test(u) ? (K ? u + '?k=' + encodeURIComponent(K) : u) : '#';
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+function card(c) {
+  const kids = [el('h3', {}, c.name)];
+  if (c.tag) kids.push(el('span', {class: 'tag'}, c.tag));
+  if (c.what) kids.push(el('p', {}, c.what));
+  if (c.links && c.links.length) kids.push(el('div', {class: 'links'}, c.links.map(([l, u]) => { const ext = /^https:/.test(u);
+    return el('a', {href: safe(u), ...(ext ? {target: '_blank', rel: 'noopener noreferrer'} : {})}, l, ext ? el('span', {class: 'host'}, host(u) + ' ↗') : null); })));
+  const list = (label, arr, tag, cls) => arr && arr.length ? [el('div', {class: 'lbl'}, label), el(tag, {class: cls}, arr.map(x => el('li', {}, x)))] : [];
+  const steps = list('Steps', c.steps, 'ol', 'steps'), notes = list('Notes', c.notes, 'ul', 'notes'), sec = list('Security notes', c.security, 'ul', 'sec');
+  const body = [...steps, ...notes, ...sec];
+  if (body.length > 8 || (c.steps || []).length > 5) kids.push(el('details', {class: 'more', open: (c.steps || []).length <= 3 ? '' : null}, el('summary', {}, `How to (${(c.steps || []).length} steps)`), ...body));
+  else kids.push(...body);
+  return el('article', {class: 'item'}, ...kids);
+}
+fetch('/api/guide/' + gid, {headers: H}).then(r => r.json()).then(g => {
+  document.title = 'DeezAI · ' + g.title;
+  $('kicker').textContent = g.kicker; $('title').textContent = g.title; $('intro').textContent = g.intro;
+  if (g.notice) { $('notice').hidden = false; $('notice').textContent = g.notice; }
+  $('upd').textContent = `Checked against the vendors' own pages on ${g.updated}. Always use the newest version each vendor offers.`;
+  $('tabs').replaceChildren(...g.sections.map((s, i) => el('a', {href: '#' + s.id, class: i === 0 ? 'on' : null}, s.title)));
+  const secs = g.sections.map(s => el('section', {class: 'card', id: s.id, 'aria-labelledby': 'h-' + s.id},
+    el('h2', {id: 'h-' + s.id}, s.title), s.intro ? el('p', {class: 'lead'}, s.intro) : null, el('div', {class: 'grid'}, s.cards.map(card))));
+  if (g.contribute) secs.push(el('section', {class: 'card', id: 'contribute', 'aria-labelledby': 'h-contribute'}, el('h2', {id: 'h-contribute'}, 'Contributing'),
+    el('p', {class: 'lead'}, 'How collaborators branch off without overwriting the v1 baseline.'),
+    el('button', {class: 'btn', type: 'button', onclick: () => $('contrib').showModal()}, 'Read the contributing rules')));
+  $('main').replaceChildren(...secs);
+  if (g.contribute) $('tabs').append(el('a', {href: '#contribute'}, 'Contributing'));
+  if (location.hash) { const tgt = document.getElementById(location.hash.slice(1)); tgt && tgt.scrollIntoView(); }
+  follow();
+}).catch(() => { $('main').replaceChildren(el('p', {class: 'sub'}, 'Lost connection to DeezAI.')); });
+// tabs follow the section in view
+function follow() {
+  const tabs = [...document.querySelectorAll('#tabs a')];
+  const upd = () => { let cur = tabs[0]; for (const a of tabs) { const s = $(a.getAttribute('href').slice(1)); if (s && s.getBoundingClientRect().top < 140) cur = a; }
+    tabs.forEach(a => a.classList.toggle('on', a === cur)); };
+  addEventListener('scroll', upd, {passive: true}); upd();
+}
+</script>
+</body>
+</html>

@@ -95,6 +95,11 @@ and the Wi-Fi name. Nothing is sent. You can also force either mode with `--plac
 | **CTF corner & cyber awareness** (`/ctf`) | Social engineering and human-error awareness, quizzes, a file inspector, Kali information and a locked-down sandbox |
 | **Router, internet provider & VPN** (`/router`) | Your router (with permission), your internet provider, and whether a VPN is in use |
 | **Security lab** (`/security`, own passcode) | Security tools on this computer, prober handshakes, CVE watch, OWASP Top 10 for LLMs, a catalogue of cybersecurity AI tools and what is lawful, key vault, and a **security data-mining** page (`/secmine`): suspicious domains, links, emails, behaviour, alert priority and ideas |
+| **Feeds & AI models** (`/feeds`) | AI and tech news (your own Inoreader exports too), *Top of the Pops*: Claude, GPT, Gemini and Grok with official links and live leaderboards, upcoming CTFtime events with pop-ups, TryHackMe links. Fetched only when online lookups are on |
+| **Software & VM guide** (`/homelab`) | Official links and steps for VirtualBox, VMware Workstation Pro (Broadcom), Proxmox VE, Cisco Packet Tracer, Ubuntu, Linux Mint, Kali and Raspberry Pi OS |
+| **Hardware lab** (`/hardware`) | Raspberry Pi, Pico, Arduino, AI HAT+ / AI HAT+ 2, PoE+, PiKVM, Flipper Zero and ESP32 equivalents, IoT, ICS/SCADA and PLC hardening, wireless-metadata privacy |
+| **Credits, licences & references** (`/credits`) | Every third-party library, feed, service, artwork and standard, plus the contributing rules |
+| **Golden-ratio launcher** (every page) | Drag the Fibonacci-spiral dial anywhere; click it for every DeezAI page |
 
 ## Data, reports and privacy
 
@@ -124,6 +129,8 @@ and the Wi-Fi name. Nothing is sent. You can also force either mode with `--plac
 | `--install-service` / `--uninstall-service` / `--service-status` / `--notify` | Start at sign-in; calm notifications |
 | `--logdir` / `--reportdir` / `--export` / `--summarise-only` / `--spreadsheet` / `--xlsx` / `--report` | Where data goes; reports |
 | `--add-tool NAME` / `--signatures` | Add your own AI tool to the list; show the list |
+| `--rsa-gen 3072\|4096` / `--rsa-sign FILE KEY` / `--rsa-verify FILE SIG PUB` / `--rsa-check PUB` | RSA keys (RSA-PSS/SHA-256); keys under 2048 bits are flagged insecure |
+| `--update-rules` | Fetch the signed rules update now (crypto rules, AI-content phrases, feed list); needs online lookups |
 
 Tripwire ports: 2222, 2323, 8081, 8443, 9200, 11435, 13389. At home, allow them through your firewall only if you
 want to catch probes from other devices. Away, they listen on this computer only.
@@ -150,6 +157,10 @@ want to catch probes from other devices. Away, they listen on this computer only
 | [`docs/install-lookyai-windows.html`](docs/install-lookyai-windows.html), [`lookyai/README.md`](lookyai/README.md) | LookyAI test lab: a pretend AI agent probes a VM and DeezAI must notice |
 | [`extension/README.md`](extension/README.md) | Browser button for Chrome and Edge |
 | [`docs/your-next-steps.md`](docs/your-next-steps.md) | Steps only the owner can take |
+| [`docs/ARCHITECTURE-v2.md`](docs/ARCHITECTURE-v2.md) | v2 file plan and data flow (feeds, signed rules, RSA, launcher) |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branching off `v1`, local and VM testing, pull-request checklist |
+| [`PRIVACY_AND_COMPLIANCE.md`](PRIVACY_AND_COMPLIANCE.md) | Privacy-by-design, IP and accessibility checklist |
+| [`REFERENCES.md`](REFERENCES.md) | Third-party attribution |
 | [`showcase/`](showcase/) | Public, code-free showcase for a CV |
 
 Design files: Figma *DeezAI — product & prototype*; brand in [`docs/brand/`](docs/brand/); promo videos in [`docs/media/`](docs/media/).

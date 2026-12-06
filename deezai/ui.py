@@ -221,6 +221,8 @@ def serve(aw, host="127.0.0.1", port=8765):
     token = secrets.token_urlsafe(32)          # per-run secret every /api call must carry
     hosts = _allowed_hosts(host)
     STATE["tripwires"] = aw.start_tripwires()
+    from . import rules_update as _rules
+    _rules.startup()                            # signed rules: cached copy now, a fresh check in the background if online
     threading.Thread(target=_background, args=(aw,), daemon=True).start()
     threading.Thread(target=_usage_loop, args=(aw,), daemon=True).start()
     from . import stats as _stats
@@ -235,7 +237,8 @@ def serve(aw, host="127.0.0.1", port=8765):
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
                                 ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"),
-                                ("/outputs", "outputs.html"))}
+                                ("/outputs", "outputs.html"), ("/feeds", "feeds.html"),
+                                ("/homelab", "guide.html"), ("/hardware", "guide.html"), ("/credits", "guide.html"))}
     # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
     _common = ("<style>" + pkgutil.get_data("deezai", "web/common.css").decode("utf-8") + "</style>\n<script>"
                + pkgutil.get_data("deezai", "web/common.js").decode("utf-8") + "</script>\n</body>")
@@ -561,6 +564,22 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok(json.dumps(r))
             elif path == "/api/state":
                 self._ok(json.dumps(_summary(aw)))
+            elif path == "/api/feeds":
+                from . import feeds
+                self._ok(json.dumps(feeds.data()))
+            elif path.startswith("/api/guide/"):
+                from . import guides
+                g = guides.get(path.rsplit("/", 1)[-1])
+                if g is None:
+                    self.send_error(404)
+                    return
+                self._ok(json.dumps(g))
+            elif path == "/api/rules":
+                from . import rules_update
+                self._ok(json.dumps({**rules_update.status(), "crypto": rules_update.current()["crypto"]}))
+            elif path == "/api/rsa/keys":
+                from . import rsakeys
+                self._ok(json.dumps({"keys": rsakeys.list_keys(), "policy": rsakeys.policy()}))
             elif path in ("/api/report-options", "/api/report-count", "/api/report-custom"):
                 from . import custom_report as cr
                 q = parse_qs(urlparse(self.path).query)
@@ -1018,6 +1037,39 @@ def serve(aw, host="127.0.0.1", port=8765):
                 r = aw.update_whoiswho()
                 STATE["models"] = aw.local_models()
                 self._ok(json.dumps(r))
+            elif path == "/api/feeds-refresh":
+                from . import feeds
+                if not core.ONLINE:
+                    self._ok(json.dumps({"ok": False, "error": "Online lookups are off. Turn them on to fetch feeds."}))
+                    return
+                if not feeds._RUN["busy"]:
+                    threading.Thread(target=feeds.refresh, kwargs={"force": bool(b.get("force"))}, daemon=True).start()
+                self._ok(json.dumps({"ok": True, "started": True}))
+            elif path == "/api/feeds-settings":
+                from . import feeds
+                try:
+                    st = feeds.save_settings(b)
+                    if b.get("add") or b.get("remove"):
+                        from . import perms
+                        perms.log("feeds", bool(b.get("add")), "feed added" if b.get("add") else "feed removed")
+                    self._ok(json.dumps({"ok": True, "settings": st}))
+                except (ValueError, TypeError) as e:
+                    self._ok(json.dumps({"ok": False, "error": str(e)[:200]}))
+            elif path == "/api/rules-update":
+                from . import rules_update
+                self._ok(json.dumps(rules_update.check_now(force=True)))
+            elif path == "/api/rsa/check":
+                from . import rsakeys
+                self._ok(json.dumps(rsakeys.check_public(str(b.get("pem", ""))[:9000])))
+            elif path == "/api/rsa/generate":
+                from . import rsakeys, perms
+                try:
+                    r = rsakeys.generate(int(b.get("bits", 3072)), str(b.get("name", "deezai"))[:40])
+                    perms.log("rsa-key", True, f"RSA-{r['bits']} key pair made", r["fingerprint"])
+                    r.pop("private_key_file", None)        # the page never needs the private key's path
+                    self._ok(json.dumps({"ok": True, **r}))
+                except (ValueError, OSError) as e:
+                    self._ok(json.dumps({"ok": False, "error": str(e)[:200]}))
             elif path == "/api/online":
                 core.ONLINE = bool(b.get("on"))
                 if core.LOG_DIR:

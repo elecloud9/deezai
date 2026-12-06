@@ -9,7 +9,8 @@
   const PAGE = location.pathname;
   const PAGES = {'/': 'Dashboard', '/security': 'Security lab', '/secmine': 'Security analytics', '/lab': 'Data lab', '/stats': 'Computer statistics',
     '/crypto': 'Cryptography & quantum', '/code': 'Code editors & agent managers', '/notes': 'Notepad & safe paste', '/router': 'Router, provider & VPN',
-    '/ctf': 'CTF corner & cyber awareness', '/mini': 'Mini window', '/outputs': 'Outputs'};
+    '/ctf': 'CTF corner & cyber awareness', '/mini': 'Mini window', '/outputs': 'Outputs',
+    '/feeds': 'Feeds & AI models', '/homelab': 'Software & VM guide', '/hardware': 'Hardware lab', '/credits': 'Credits, licences & references'};
   DZ.PAGES = PAGES;
   const MINI = PAGE === '/mini';
   const withK = u => KEY ? u + (u.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(KEY) : u;
@@ -22,7 +23,7 @@
   /* ---------------- the run log ---------------- */
   const STORE = 'deezai-runs', DURS = 'deezai-durations', SECS = 'deezai-runs-sec', MAXRUNS = 150, MAXRES = 60000;
   // never kept: polling, passcodes, vault, keys, notes and chats
-  const SKIP = /^\/api\/(token|state|progress|net-progress|sec\/(status|set|unlock|lock|data)|vault\/|brain$|brain-save|brain-test|notes|chats|chat-|place-|abacus|usage|meter$|hub$|tracker$|report-count|report-options|data-groups|editors|stats$|servers$|cloud$)/;
+  const SKIP = /^\/api\/(token|state|progress|net-progress|sec\/(status|set|unlock|lock|data)|vault\/|brain$|brain-save|brain-test|notes|chats|chat-|place-|abacus|usage|meter$|hub$|tracker$|report-count|report-options|data-groups|editors|stats$|servers$|cloud$|feeds$|feeds-settings|guide\/|rules$|rsa\/keys)/;
   const SECURE = /^\/api\/(sec\/|secmine\/|ctf\/)/;          // results stay in this tab only, like the Security lab passcode
   const CATS = [[/^\/api\/spot/, 'Spot checks'], [/^\/api\/check$/, 'Full checks'], [/^\/api\/datalab\//, 'Data lab'], [/^\/api\/secmine\//, 'Security analytics'],
     [/^\/api\/(scan-network|scan-nearby|ports|router|isp|unifi|vpn|containers)/, 'Network'], [/^\/api\/ctf\//, 'CTF corner'], [/^\/api\/sec\/cve/, 'Security lab'],
@@ -354,12 +355,123 @@
     btns.forEach((b, i) => { const c = SPECTRUM[Math.min(i, SPECTRUM.length - 1)]; b.classList.add('dz-plum'); b.style.setProperty('--dz-c', c); b.style.setProperty('--dz-ink', i >= 4 ? '#3A1230' : '#fff'); });
   }
 
+  /* ---------------- golden-ratio launcher: a draggable rotary dial on every page ----------------
+     The icon is drawn from the golden ratio itself: Fibonacci squares (1,1,2,3,5,8,13) tile a golden
+     rectangle and quarter-circle arcs through them form the spiral. Click (or Enter/Space) opens a
+     rotary menu of DeezAI's pages fanned towards the middle of the screen; drag it anywhere (or
+     Shift+arrow keys); Home puts it back. Position is kept in this browser only. */
+  const PHI = (1 + Math.sqrt(5)) / 2;
+  DZ.LAUNCH = [['/', 'Dashboard', '⌂'], ['/feeds', 'Feeds & AI models', '◉'], ['/homelab', 'Software & VMs', '▣'], ['/hardware', 'Hardware lab', '⚙'],
+    ['/crypto', 'Cryptography', '⚿'], ['/ctf', 'CTF corner', '⚑'], ['/security', 'Security lab', '⛨'], ['/credits', 'Credits & licences', '©']];
+  function spiralSvg(size) {
+    const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), fib = [1, 1, 2, 3, 5, 8, 13];
+    const W = 21, H = 13;                                    // 21 x 13: a Fibonacci (golden) rectangle
+    s.setAttribute('viewBox', '-2 -6 25 25'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('aria-hidden', 'true');
+    const add = (tag, a) => { const n = document.createElementNS(ns, tag); for (const k in a) n.setAttribute(k, a[k]); s.append(n); return n; };
+    add('circle', {cx: 10.5, cy: 6.5, r: 12, class: 'dzphi-face'});
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r1 = 10.9, r2 = i % 3 ? 11.5 : 11.9;
+      add('line', {x1: 10.5 + r1 * Math.cos(a), y1: 6.5 + r1 * Math.sin(a), x2: 10.5 + r2 * Math.cos(a), y2: 6.5 + r2 * Math.sin(a), class: 'dzphi-tick'}); }
+    // lay the squares out anticlockwise, largest first, and draw one quarter arc in each
+    let x = 0, y = 0, w = W, h = H, d = '';
+    for (let i = fib.length - 1, k = 0; i >= 0; i--, k++) {
+      const f = fib[i], dir = k % 4; let sx, sy, cx, cy, a0;
+      if (dir === 0) { sx = x; sy = y; x += f; w -= f; cx = sx + f; cy = sy + f; a0 = Math.PI; }
+      else if (dir === 1) { sx = x; sy = y; y += f; h -= f; cx = sx; cy = sy + f; a0 = -Math.PI / 2; }
+      else if (dir === 2) { sx = x + w - f; sy = y; w -= f; cx = sx; cy = sy; a0 = 0; }
+      else { sx = x; sy = y + h - f; h -= f; cx = sx + f; cy = sy; a0 = Math.PI / 2; }
+      add('rect', {x: sx, y: sy, width: f, height: f, class: 'dzphi-sq', style: `--q:${(i + 1) / fib.length}`});
+      const p = t => [cx + f * Math.cos(a0 + t), cy + f * Math.sin(a0 + t)].map(v => v.toFixed(3)).join(' ');
+      d += (d ? ' L ' : 'M ') + p(0) + ` A ${f} ${f} 0 0 1 ` + p(Math.PI / 2);
+    }
+    add('path', {d, class: 'dzphi-spiral'});
+    return s;
+  }
+  function phi() {
+    if (MINI || document.body.classList.contains('dz-win') || document.getElementById('dzPhi')) return;
+    const wrap = mk('div', {id: 'dzPhiWrap'});
+    const btn = mk('button', {id: 'dzPhi', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'dzPhiMenu',
+      'aria-label': 'DeezAI menu. Press Enter to open. Shift and arrow keys move it, Home puts it back.', title: 'DeezAI menu · drag to move'}, spiralSvg(46));
+    const menu = mk('div', {id: 'dzPhiMenu', role: 'menu', 'aria-label': 'DeezAI pages', hidden: true});
+    const items = DZ.LAUNCH.filter(([p]) => p !== PAGE).map(([p, label, ic]) => mk('a', {role: 'menuitem', href: withK(p), class: 'dzphi-item', tabindex: '-1'},
+      mk('span', {class: 'dzphi-ic', 'aria-hidden': 'true'}, ic), mk('span', {}, label)));
+    const helpBtn = document.getElementById('qhelp');
+    if (helpBtn) items.unshift(mk('button', {role: 'menuitem', type: 'button', class: 'dzphi-item', tabindex: '-1', onclick: () => { close(); helpBtn.click(); }},
+      mk('span', {class: 'dzphi-ic', 'aria-hidden': 'true'}, '?'), mk('span', {}, 'Ask the helper')));
+    menu.append(...items); wrap.append(menu, btn); document.body.append(wrap);
+    const KEYPOS = 'dz-phi-pos', SZ = 64;
+    const home = () => ({x: innerWidth - SZ - 22, y: Math.round(innerHeight / PHI - SZ / 2)});   // the golden section of the screen height
+    const clamp = p => ({x: Math.min(Math.max(4, p.x), innerWidth - SZ - 4), y: Math.min(Math.max(4, p.y), innerHeight - SZ - 4)});
+    let pos = ls.get(KEYPOS, null);
+    const place = save => { pos = clamp(pos || home()); wrap.style.left = pos.x + 'px'; wrap.style.top = pos.y + 'px'; if (save) ls.set(KEYPOS, pos); if (!menu.hidden) fan(); };
+    function fan() {                                   // a curved column, like the finger holes of a rotary dial: it opens towards the middle of the screen
+      const cx = pos.x + SZ / 2, cy = pos.y + SZ / 2, n = items.length, gap = 46, total = (n - 1) * gap;
+      const R = Math.max(150, total / 2 + 40), left = cx > innerWidth / 2;
+      const top = Math.min(Math.max(cy - total / 2, 26), innerHeight - 26 - total);   // keep the whole column on screen
+      items.forEach((it, i) => { const y = top + i * gap, dy = y - cy, dx = Math.sqrt(Math.max(R * R - dy * dy, (R * 0.45) ** 2)) - R * 0.35;
+        it.style.setProperty('--x', (SZ / 2 + (left ? -dx : dx)) + 'px'); it.style.setProperty('--y', (y - pos.y) + 'px');
+        it.style.setProperty('--d', (i * 22) + 'ms'); it.classList.toggle('left', left); });
+    }
+    function open() { fan(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); wrap.classList.add('open'); items[0] && items[0].focus(); }
+    function close(refocus) { if (menu.hidden) return; menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); wrap.classList.remove('open'); if (refocus) btn.focus(); }
+    DZ.phiOpen = open; DZ.phiClose = close;
+    btn.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      const sx = e.clientX, sy = e.clientY, start = {...pos}; let moved = false;
+      btn.setPointerCapture && btn.setPointerCapture(e.pointerId);
+      const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (!moved && Math.hypot(dx, dy) < 5) return;
+        if (!moved) { moved = true; close(); wrap.classList.add('drag'); } pos = {x: start.x + dx, y: start.y + dy}; place(false); };
+      const up = () => { btn.removeEventListener('pointermove', mv); btn.removeEventListener('pointerup', up); btn.removeEventListener('pointercancel', up);
+        wrap.classList.remove('drag'); if (moved) { place(true); btn.dataset.dragged = '1'; setTimeout(() => delete btn.dataset.dragged, 0); } };
+      btn.addEventListener('pointermove', mv); btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
+    });
+    btn.addEventListener('click', () => { if (btn.dataset.dragged) return; menu.hidden ? open() : close(true); });
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'Home') { e.preventDefault(); pos = home(); place(true); return; }
+      const k = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+      if (k && e.shiftKey) { e.preventDefault(); pos = {x: pos.x + k[0] * 24, y: pos.y + k[1] * 24}; place(true); }
+      else if (k && !e.shiftKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); open(); }
+    });
+    menu.addEventListener('keydown', e => {
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (['ArrowDown', 'ArrowRight'].includes(e.key)) { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (['ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); } else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+      else if (e.key === 'Tab') close();
+    });
+    addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) close(); }, true);
+    addEventListener('resize', () => place(false));
+    place(false);
+  }
+
+  /* ---------------- multi-shaded tabs: each tab one step along a light-to-dark (or dark-to-light) ramp ----------------
+     Works on every tab strip (.tabs, the dashboard side menu, role=tablist) with two or more entries.
+     In light mode shades go light -> dark, in dark mode dark -> light, so the strip reads as one gradient;
+     the active tab keeps its solid, high-contrast style. Text colour never changes, so contrast stays AA. */
+  function shadeTabs() {
+    const strips = [...document.querySelectorAll('nav.tabs, .tabs[role=tablist], [role=tablist], #navlinks')];
+    strips.forEach(st => {
+      const tabs = [...st.children].filter(n => n.matches('a,button,[role=tab]') && !n.hidden && getComputedStyle(n).display !== 'none');
+      st.classList.toggle('dz-shaded', tabs.length > 1);
+      if (tabs.length < 2) return;
+      const dark = document.documentElement.dataset.theme === 'dark' || document.body.classList.contains('dz-dark');
+      const lo = dark ? 30 : 6, hi = dark ? 6 : 30, n = tabs.length;
+      tabs.forEach((t, i) => { const p = lo + (hi - lo) * i / (n - 1), q = lo + (hi - lo) * Math.min(i + 1, n - 1) / (n - 1);
+        t.style.setProperty('--dz-s0', p.toFixed(1) + '%'); t.style.setProperty('--dz-s1', q.toFixed(1) + '%');
+        if (t.tagName === 'A' && st.matches('nav.tabs, #navlinks')) { t.classList.contains('on') ? t.setAttribute('aria-current', 'location') : t.removeAttribute('aria-current'); } });
+    });
+  }
+  const shadeMo = new MutationObserver(() => { clearTimeout(shadeMo.t); shadeMo.t = setTimeout(shadeTabs, 60); });
+
   function start() {
     mo.observe(document.body, {subtree: true, childList: true, characterData: true});
     scan(document.body);
     deep(); new MutationObserver(deep).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     document.body.classList.add('dz-p-' + (PAGE.replace(/\W/g, '') || 'dash'));
     spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); folds();
+    phi(); shadeTabs();
+    document.querySelectorAll('nav.tabs, [role=tablist], #navlinks').forEach(st => shadeMo.observe(st, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-selected']}));
+    new MutationObserver(shadeTabs).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     if (KEY) document.querySelectorAll('a[href^="/"]:not([href*="k="])').forEach(a => { if (!a.classList.contains('dz-nok')) a.setAttribute('href', withK(a.getAttribute('href').split('#')[0]) + (a.getAttribute('href').includes('#') ? '#' + a.getAttribute('href').split('#')[1] : '')); });
   }
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();

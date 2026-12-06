@@ -26,6 +26,9 @@ DEEZAI = [
     {"what": "Pairing household devices", "alg": "X25519 + HKDF-SHA256, then AES-256-GCM", "kind": "key exchange", "quantum": "vulnerable",
      "why": "The key exchange could be broken later from a recording. It only carries finding titles and levels on your home network. "
             "Planned: hybrid X25519 + ML-KEM-768, as OpenSSH now uses."},
+    {"what": "RSA keys you make with DeezAI (--rsa-gen, Cryptography page)", "alg": "RSA-3072 / RSA-4096, RSA-PSS with SHA-256", "kind": "signature", "quantum": "vulnerable",
+     "why": "About 128-bit classical security at 3072 bits (NIST SP 800-57). Like all RSA, Shor's algorithm breaks it on a large quantum computer; "
+            "key sizes under 2048 bits (for example 348, 512 or 1024) are already broken today and are flagged as insecure."},
     {"what": "Dashboard session tokens", "alg": "Random 256-bit tokens + HMAC compare", "kind": "symmetric", "quantum": "safe",
      "why": "Random secrets and hashes are not weakened in a useful way."},
 ]
@@ -160,5 +163,7 @@ def _disk_encryption():
 
 
 def report():
+    from . import rsakeys, rules_update
     return {"updated": UPDATED, "deezai": DEEZAI, "system": system(), "standards": STANDARDS,
-            "timeline": [{"year": y, "title": t, "text": x} for y, t, x in TIMELINE], "learn": LEARN}
+            "timeline": [{"year": y, "title": t, "text": x} for y, t, x in TIMELINE], "learn": LEARN,
+            "rules": {**rules_update.status(), **rules_update.current()["crypto"]}, "rsa": {"policy": rsakeys.policy(), "keys": rsakeys.list_keys()}}

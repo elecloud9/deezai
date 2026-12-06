@@ -56,7 +56,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div><div class="sub" id="upd">Cryptography</div><h1>Cryptography and quantum computing</h1></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="/stats">Statistics</a></div>
 </header>
-<nav class="tabs" aria-label="On this page"><a href="#ready" class="on">Your computer</a><a href="#deezai">How DeezAI protects you</a><a href="#why">Why quantum matters</a><a href="#standards">New standards</a><a href="#history">First to latest</a><a href="#learn">Learn for free</a></nav>
+<nav class="tabs" aria-label="On this page"><a href="#ready" class="on">Your computer</a><a href="#deezai">How DeezAI protects you</a><a href="#why">Why quantum matters</a><a href="#rsa">RSA keys</a><a href="#standards">New standards</a><a href="#history">First to latest</a><a href="#learn">Learn for free</a></nav>
 
 <section class="card" id="ready" aria-labelledby="h-ready">
   <h2 id="h-ready">Is this computer ready for quantum computers?</h2>
@@ -80,6 +80,30 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
     <div class="ex"><h3>Not today</h3><p>No quantum computer can break real-world encryption yet. Experts expect it to need thousands of error-corrected (logical) qubits.</p></div>
     <div class="ex"><h3>What you can do</h3><p>Keep your system, browser and SSH updated, turn on drive encryption, and use long passphrases. Most of the switch happens in software updates.</p></div>
   </div>
+</section>
+
+<section class="card" id="rsa" aria-labelledby="h-rsa">
+  <h2 id="h-rsa">RSA keys: 3072 and 4096 bits</h2>
+  <p class="lead">Make an RSA key pair on this computer, or check how strong a public key is. New keys are 3072 or 4096 bits and sign with RSA-PSS / SHA-256.
+  Keys under 2048 bits (for example 348, 512 or 1024 bits) are flagged as insecure. The private key never leaves the DeezAI data folder; this page only ever sees the public key.</p>
+  <div class="explain">
+    <div class="ex"><h3>Check a public key</h3>
+      <label for="rsaPem" class="sub">Paste a PEM public key (-----BEGIN PUBLIC KEY-----). Never paste a private key anywhere.</label>
+      <textarea id="rsaPem" rows="6" style="width:100%;margin-top:6px;font:12.5px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--panel);color:var(--ink)"></textarea>
+      <button class="btn" id="rsaCheck" type="button" style="margin-top:8px">Check strength</button>
+      <div id="rsaOut" class="m" role="status" style="margin-top:8px"></div></div>
+    <div class="ex"><h3>Make a key pair</h3>
+      <p>Saved in the DeezAI data folder under <code>keys/</code>, private key owner-only. To encrypt it with a passphrase, use the command line:
+      <code>DEEZAI_RSA_PASSPHRASE=… python deezai.py --rsa-gen 3072</code></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+        <label class="sub">Name <input id="rsaName" value="deezai" maxlength="40" style="height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--panel);color:var(--ink)"></label>
+        <button class="btn" id="rsa3072" type="button">Make RSA-3072</button><button class="btn" id="rsa4096" type="button">Make RSA-4096</button></div>
+      <div id="rsaGen" class="m" role="status" style="margin-top:8px"></div></div>
+  </div>
+  <h3 style="margin:16px 0 4px;font-size:15px">Your RSA keys</h3><div id="rsaKeys" class="sub">None yet.</div>
+  <h3 style="margin:16px 0 4px;font-size:15px">Current recommendations</h3><p class="sub" id="rulesVer"></p>
+  <div style="overflow-x:auto"><table><thead><tr><th>For</th><th>Use</th><th>Why</th></tr></thead><tbody id="recs"></tbody></table></div>
+  <p class="m" id="deps"></p>
 </section>
 
 <section class="card" id="standards" aria-labelledby="h-std">
@@ -131,7 +155,27 @@ fetch('/api/crypto', {headers: H}).then(r => r.json()).then(d => {
     el('span', {class: 'yr'}, e.year), el('span', {class: 'tt'}, e.title), el('p', {}, e.text))));
   $('lrn').replaceChildren(...d.learn.map(l => el('a', {href: safeUrl(l.url), target: '_blank', rel: 'noopener noreferrer'},
     el('b', {}, l.name), el('span', {}, l.what), el('span', {class: 'host'}, new URL(l.url).hostname + ' ↗'))));
+  rsaRender(d.rsa, d.rules);
 }).catch(() => { $('sys').replaceChildren(el('div', {class: 'sub'}, 'Lost connection to DeezAI.')); });
+const LV = {strong: 'safe', weak: 'vul', broken: 'bad'};
+function rsaRender(rsa, rules) {
+  if (rsa) $('rsaKeys').replaceChildren(...(rsa.keys.length ? rsa.keys.map(k => el('div', {class: 'item'}, el('div', {}, el('b', {}, k.name), ' ', el('code', {}, k.fingerprint), el('div', {class: 'm'}, k.why)),
+    el('span', {class: 'chip ' + (LV[k.level] || 'unk')}, `${k.bits}-bit · ${k.label}`))) : [document.createTextNode('None yet.')]));
+  if (rules) { $('rulesVer').textContent = `Rules version ${rules.version} (${rules.source}). Minimum for new RSA keys: ${rules.rsa_min_bits} bits.`;
+    $('recs').replaceChildren(...rules.recommended.map(r => el('tr', {}, el('td', {}, r.use), el('td', {}, el('b', {}, r.choice)), el('td', {}, r.why))));
+    $('deps').textContent = 'Avoid: ' + rules.deprecated.join(' · '); }
+}
+const PH = Object.assign({'Content-Type': 'application/json'}, H);
+$('rsaCheck').onclick = () => fetch('/api/rsa/check', {method: 'POST', headers: PH, body: JSON.stringify({pem: $('rsaPem').value})}).then(r => r.json()).then(r => {
+  $('rsaOut').replaceChildren(r.ok ? el('span', {}, el('span', {class: 'chip ' + (LV[r.level] || 'unk')}, `${r.bits}-bit · ${r.label}`), ' ', r.why, el('br'), el('code', {}, r.fingerprint)) : el('span', {class: 'chip bad'}, r.error)); });
+function gen(bits) { $('rsaGen').textContent = `Making an RSA-${bits} key… (a few seconds)`;
+  fetch('/api/rsa/generate', {method: 'POST', headers: PH, body: JSON.stringify({bits, name: $('rsaName').value})}).then(r => r.json()).then(r => {
+    if (!r.ok) { $('rsaGen').replaceChildren(el('span', {class: 'chip bad'}, r.error)); return; }
+    $('rsaGen').replaceChildren(el('span', {class: 'chip safe'}, `RSA-${r.bits} made`), ' Fingerprint ', el('code', {}, r.fingerprint),
+      el('pre', {style: 'white-space:pre-wrap;font-size:11.5px;background:var(--line2);padding:8px;border-radius:8px;margin-top:6px'}, r.public_pem),
+      el('span', {class: 'sub'}, r.encrypted ? 'Private key encrypted with your passphrase.' : 'Private key saved owner-only but not passphrase-encrypted (use the command line with DEEZAI_RSA_PASSPHRASE for that).'));
+    fetch('/api/rsa/keys', {headers: H}).then(x => x.json()).then(x => rsaRender(x)); }); }
+$('rsa3072').onclick = () => gen(3072); $('rsa4096').onclick = () => gen(4096);
 
 // tabs follow the section in view
 const tabs = [...document.querySelectorAll('.tabs a')];

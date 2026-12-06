@@ -16,6 +16,8 @@ KINDS = {
     "bluetooth": "Listen for nearby Bluetooth devices (once)",
     "serial": "Listen to a USB / serial device (once)",
     "online": "Online lookups",
+    "rsa-key": "RSA key pair made on this computer",
+    "feeds": "Feed list changed (news, Inoreader, CTF)",
     "unifi": "Read-only UniFi API key saved",
     "hub": "Household device paired",
     "server": "Watch a server",

@@ -136,6 +136,12 @@ def main():
     ap.add_argument("--serial", action="store_true", help="list devices connected by USB/serial cable (pip install pyserial)")
     ap.add_argument("--ai-content", metavar="PATH", help="check a file or folder for evidence of AI-made content (labels, AI tool traces); read-only")
     ap.add_argument("--ai-text", action="store_true", help="check text from the keyboard or a pipe for traces of AI chats")
+    ap.add_argument("--rsa-gen", type=int, choices=[3072, 4096], metavar="BITS", help="make an RSA key pair (3072 or 4096 bits) in <logdir>/keys; set DEEZAI_RSA_PASSPHRASE to encrypt it")
+    ap.add_argument("--rsa-name", default="deezai", help="with --rsa-gen: name for the key files")
+    ap.add_argument("--rsa-sign", nargs=2, metavar=("FILE", "PRIVATE_KEY"), help="sign FILE with an RSA private key (RSA-PSS, SHA-256) -> FILE.rsasig")
+    ap.add_argument("--rsa-verify", nargs=3, metavar=("FILE", "SIG", "PUBLIC_KEY"), help="check an RSA-PSS signature")
+    ap.add_argument("--rsa-check", metavar="PUBLIC_KEY", help="how strong is this RSA public key (PEM file)?")
+    ap.add_argument("--update-rules", action="store_true", help="fetch the signed rules update now (crypto rules, AI-content phrases, feeds); needs --online")
     ap.add_argument("--notify", action="store_true", help="calm desktop notifications for 'Needs a look' only (max one per 10 minutes, quiet 22:00-07:00)")
     ap.add_argument("--install-service", action="store_true", help="start DeezAI in the background when you sign in (dashboard on this computer, notifications on)")
     ap.add_argument("--uninstall-service", action="store_true", help="stop starting DeezAI in the background")
@@ -280,6 +286,33 @@ def main():
     if a.encrypt_data or os.path.exists(os.path.join(core.LOG_DIR, "datakey.bin")):
         setup_encryption(a.encrypt_existing)
     core.REPORT_DIR = a.reportdir
+    from . import rules_update
+    rules_update.startup()                         # cached signed rules first; a background check only if online
+    if a.update_rules:
+        r = rules_update.check_now(force=True)
+        print(f"{r['message']} In use: {r['version']} ({r['source']})." + (f" Note: {r['error']}" if r.get("error") else ""))
+        return
+    if a.rsa_gen or a.rsa_sign or a.rsa_verify or a.rsa_check:
+        from . import rsakeys
+        try:
+            if a.rsa_gen:
+                r = rsakeys.generate(a.rsa_gen, a.rsa_name)
+                print(f"RSA-{r['bits']} key pair made ({r['label']}).\n  Private key: {r['private_key_file']} (owner-only"
+                      f"{', encrypted' if r['encrypted'] else ', NOT encrypted: set DEEZAI_RSA_PASSPHRASE to encrypt'})\n"
+                      f"  Public key:  {r['public_key_file']}\n  Fingerprint: {r['fingerprint']}")
+            elif a.rsa_sign:
+                print("Signed:", rsakeys.sign_file(a.rsa_sign[0], a.rsa_sign[1]))
+            elif a.rsa_verify:
+                ok = rsakeys.verify_file(*a.rsa_verify)
+                print("Signature is VALID." if ok else "Signature is NOT valid (or the key is too weak).")
+                sys.exit(0 if ok else 1)
+            else:
+                with open(a.rsa_check, encoding="utf-8", errors="replace") as fh:
+                    r = rsakeys.check_public(fh.read())
+                print(f"{r['bits']}-bit RSA, {r['label']}: {r['why']}\n  Fingerprint: {r['fingerprint']}" if r["ok"] else f"Not checked: {r['error']}")
+        except (OSError, ValueError) as e:
+            sys.exit(f"RSA: {e}")
+        return
     if a.ai_content or a.ai_text:
         from . import aicontent
         if a.ai_content:
