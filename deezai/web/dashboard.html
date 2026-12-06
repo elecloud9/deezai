@@ -180,21 +180,17 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 #dial .hole.cloud{border-style:dashed;background:rgba(20,40,90,.85)}
 #dial.min .face2,#dial.min .dgrip,#dial.min .dhead{display:none}
 /* shrunk dial: a golden-ratio spiral orb with a + to open it again; drag it anywhere */
-#dial .dmini{display:none;position:relative;width:68px;height:68px;padding:0;border:0;border-radius:50%;cursor:grab;
-  background:radial-gradient(circle at 38% 32%,#1d3a40 0,#0B0F14 72%);box-shadow:0 0 0 2px rgba(63,180,194,.55),0 6px 18px rgba(0,0,0,.35),0 0 18px rgba(63,180,194,.25)}
+#dial .dmini{display:none;position:relative;width:68px;height:68px;padding:0;border:0;border-radius:50%;cursor:pointer;background:none;
+  box-shadow:0 0 0 2px rgba(63,180,194,.55),0 6px 18px rgba(0,0,0,.35),0 0 18px rgba(63,180,194,.25);transition:transform .2s,box-shadow .2s}
+#dial .dmini:hover{transform:scale(1.06);box-shadow:0 0 0 2px #3FB4C2,0 6px 18px rgba(0,0,0,.35),0 0 24px rgba(63,180,194,.45)}
 #dial.min{width:auto}#dial.min .dmini{display:block}
 #dial.drag .dmini{cursor:grabbing}
-#dial .dmini svg{position:absolute;inset:0;width:100%;height:100%}
-#dial .dmini .gs{transform-origin:50% 50%;animation:gspin 28s linear infinite}
-#dial .dmini:hover .gs,#dial .dmini:focus-visible .gs{animation-duration:9s}
-#dial .dmini .plus{position:absolute;right:-3px;bottom:-3px;width:24px;height:24px;border-radius:50%;background:#FECC02;color:#00205B;
-  font:800 18px/24px Inter,system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
-#dial .dmini .plus:hover{transform:scale(1.12)}
+#dial .dmini img{width:100%;height:100%;border-radius:50%;display:block;pointer-events:none}
+#dial .dmini .plus{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#FECC02;color:#00205B;
+  font:800 17px/22px Inter,system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 #dial .dmini .cnt{position:absolute;left:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#16606B;color:#fff;font:700 11px/20px Inter,system-ui;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 #dial .dmini .cnt:empty{display:none}
 #dial .dmini:focus-visible{outline:3px solid #FECC02;outline-offset:3px}
-@keyframes gspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#dial .dmini .gs{animation:none}}
 #dial .legend{display:flex;justify-content:center;gap:10px;margin-top:6px;font:600 11px Inter,system-ui;color:var(--ink2)}
 #dial .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 #dial.min .legend{display:none}
@@ -598,7 +594,7 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div id="prog" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Check progress"><div class="pt"><span id="progT">Spot check</span><span id="progP">0%</span></div><div class="pl" id="progL"></div><div class="ptrack"><div class="pfill" id="progF"></div></div></div>
-<div id="dial" aria-label="AI on this device"><div class="dhead"><button class="dgrip" id="dialGrip" aria-label="AI on this device dial. Drag it, or use the arrow keys to move it. Home puts it back."><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>AI on this device</button><button class="dmin" id="dialMin" aria-label="Shrink the dial" aria-expanded="true" title="Shrink to the golden spiral">−</button></div><div class="face2" id="dialFace"><div class="rotor" id="dialRotor"></div><div class="hub2"><img id="dialOrb" alt=""><b id="dialN"></b></div><span class="stop" aria-hidden="true"></span></div><div class="legend" aria-hidden="true"><span><i style="background:#3FB4C2"></i>Active</span><span><i style="background:#8F94E0"></i>Sleeping</span><span><i style="background:#6FA8D6"></i>Stasis</span><span><i style="background:#9AA6A5"></i>Installed</span><span><i style="background:transparent;border:1.5px dashed #8FB4FF"></i>Cloud</span></div><button class="dmini" id="dialMini" type="button" aria-label="AI on this device, shrunk. Press + or Enter to open the dial; drag or use the arrow keys to move it." title="AI on this device · click + to open, drag to move"><svg viewBox="-17.5 -34.5 124 124" aria-hidden="true"><g class="gs"><g fill="none" stroke="rgba(63,180,194,.28)" stroke-width="1"><rect x="0" y="0" width="89" height="55"/><path d="M55 0V55M55 34H89M68 34V55M55 42H68M63 34V42M63 39H68M65 39V42M63 40H65"/></g><path d="M0 55A55 55 0 0 1 55 0A34 34 0 0 1 89 34A21 21 0 0 1 68 55A13 13 0 0 1 55 42A8 8 0 0 1 63 34A5 5 0 0 1 68 39A3 3 0 0 1 65 42A2 2 0 0 1 63 40A1 1 0 0 1 64 39" fill="none" stroke="#3FB4C2" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="39" r="3.2" fill="#FECC02"/></g></svg><span class="cnt" id="dialMiniN" aria-hidden="true"></span><span class="plus" aria-hidden="true">+</span></button></div>
+<div id="dial" aria-label="AI on this device"><div class="dhead"><button class="dgrip" id="dialGrip" aria-label="AI on this device dial. Drag it, or use the arrow keys to move it. Home puts it back."><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>AI on this device</button><button class="dmin" id="dialMin" aria-label="Shrink the dial" aria-expanded="true" title="Shrink to the DeezAI logo">−</button></div><div class="face2" id="dialFace"><div class="rotor" id="dialRotor"></div><div class="hub2"><img id="dialOrb" alt=""><b id="dialN"></b></div><span class="stop" aria-hidden="true"></span></div><div class="legend" aria-hidden="true"><span><i style="background:#3FB4C2"></i>Active</span><span><i style="background:#8F94E0"></i>Sleeping</span><span><i style="background:#6FA8D6"></i>Stasis</span><span><i style="background:#9AA6A5"></i>Installed</span><span><i style="background:transparent;border:1.5px dashed #8FB4FF"></i>Cloud</span></div><button class="dmini" id="dialMini" type="button" aria-label="AI on this device, shrunk. Click or press Enter to open the dial; drag or use the arrow keys to move it." title="AI on this device · click to open the dial, drag to move"><img id="dialMiniOrb" alt=""><span class="cnt" id="dialMiniN" aria-hidden="true"></span><span class="plus" aria-hidden="true">+</span></button></div>
 <div class="dock" id="dock" role="navigation" aria-label="Installed AI agents"></div>
 <div class="dockpop" id="dockpop" role="dialog" aria-label="Agent details" hidden></div>
 
@@ -1317,7 +1313,7 @@ try { if (localStorage.getItem('aiw-helper') === 'open') openHelper(); } catch (
 
 // ---- Rotary dial: drag anywhere, remembered ----
 (function () {
-  const d = $('dial'), orb = document.querySelector('.brand img'); if (orb) $('dialOrb').src = orb.src;
+  const d = $('dial'), orb = document.querySelector('.brand img'); if (orb) { $('dialOrb').src = orb.src; $('dialMiniOrb').src = orb.src; }
   const stopA = 128 * Math.PI / 180, st = d.querySelector('.stop');
   const place = () => { const S = d.querySelector('.face2').offsetWidth || 272, c = S / 2, r = S / 2 - 8;
     Object.assign(st.style, {left: (c + r * Math.sin(stopA)) + 'px', top: (c - r * Math.cos(stopA) - 3) + 'px', transform: `rotate(${128 + 90}deg)`}); };
