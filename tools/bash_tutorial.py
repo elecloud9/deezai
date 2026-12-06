@@ -436,6 +436,22 @@ STEPS = [
              ["cron did nothing", "dot in the cron.d file name, or VM was off", "rename without a dot; use the every-minute test"]]],
          ["tip", "Stuck? Paste the script and the error into VS Code chat in Ask mode with: Explain this Bash script line by line and tell me what is wrong, but don't fix it for me."],
      ]},
+    # ------------------------------------------------------------------ part D
+    {"id": "scale", "part": "D. Scale it up (Active Directory size)", "title": "From 6 users to a whole organisation",
+     "goal": "Build 40-60 people, 30+ groups and a department folder tree from two CSV files with one script.",
+     "body": [
+         ["p", "Typing useradd six times is fine. Typing it sixty times is how mistakes happen. Real admins keep the people in a spreadsheet and let a loop do the work: the Organisation builder below this tutorial makes the spreadsheet and the script for you."],
+         ["code", "The heart of build_org.sh", [
+             ["while IFS=, read -r user first last dept team title groups; do", "Read users.csv one line at a time. IFS=, splits each line at the commas into the seven variables."],
+             ["  [ \"$user\" = \"username\" ] && continue", "Skip the header line."],
+             ["  id \"$user\" &> /dev/null && continue", "Already exists? Skip, so the script can run twice safely."],
+             ["  useradd -m -s /bin/bash -c \"$first $last, $title\" -G \"${groups//;/,}\" \"$user\"", "Make the user with their full name and job, and put them in every group at once (; swapped for ,)."],
+             ["done < \"$USERS_CSV\"", "The < feeds the CSV file into the loop."],
+         ]],
+         ["table", ["Group kind", "Example", "Who is in it"], [["department", "g_fin", "everyone in Finance"], ["team", "g_fin_payroll", "just the payroll team"], ["role", "g_managers", "every manager"], ["resource", "r_shared_rw", "whoever may write to /org/shared"]]],
+         ["tip", "Always run with --dry-run first. It prints every command instead of running it, so you can check the plan."],
+         ["q", "Why does each department folder use chmod 2770 rather than 770?"],
+     ]},
 ]
 
 

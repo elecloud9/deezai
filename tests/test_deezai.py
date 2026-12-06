@@ -588,3 +588,28 @@ def test_proxmox_lab_guide():
     assert urls and all(u.startswith("https://") for u in urls)
     assert len(p["plans"]) == 3 and any("qdevice" in (c.get("cmd") or "") for c in p["cluster"])
     assert any(s["name"] == "Ceph" and s["nodes"] == "3+" for s in p["storage"])
+
+
+def test_org_models_build_valid_bash_and_csv(tmp_path):
+    import shutil, subprocess
+    from deezai import orgmodels
+    cat = orgmodels.catalogue()
+    assert len(cat["models"]) >= 5 and all(m["people"] >= 40 for m in cat["models"])
+    for m in cat["models"]:
+        for naming in orgmodels.NAMING:
+            r = orgmodels.build(m["id"], naming)
+            names = [u["username"] for u in r["users"]]
+            assert len(names) == len(set(names)) and all(len(n) <= 32 and n == n.lower() for n in names)
+            assert len(r["groups"]) >= 25 and all(len(g["name"]) <= 32 for g in r["groups"])
+            for line in r["users_csv"].splitlines():
+                assert line.count(",") == 6 and '"' not in line          # read by Bash with IFS=,
+            assert "usera" not in names
+    r = orgmodels.build("company")
+    assert orgmodels.build("company")["users"] == r["users"]               # same people every time
+    if shutil.which("bash"):
+        for name in ("build_sh", "teardown_sh"):
+            f = tmp_path / (name + ".sh"); f.write_text(r[name])
+            assert subprocess.run(["bash", "-n", str(f)]).returncode == 0
+    import pytest
+    with pytest.raises(ValueError):
+        orgmodels.build("nope")

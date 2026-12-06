@@ -431,6 +431,14 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/editors":
                 from . import editors
                 self._ok(json.dumps(editors.report()))
+            elif path == "/api/orgmodels":
+                from . import orgmodels
+                q = parse_qs(urlparse(self.path).query)
+                mid, nm = (q.get("id") or [""])[0][:20], (q.get("naming") or ["first.last"])[0][:12]
+                try:
+                    self._ok(json.dumps(orgmodels.build(mid, nm) if mid else orgmodels.catalogue()))
+                except ValueError:
+                    self._deny(404, "Unknown model")
             elif path == "/api/crypto":
                 from . import cryptocheck
                 self._ok(json.dumps(cryptocheck.report()))
