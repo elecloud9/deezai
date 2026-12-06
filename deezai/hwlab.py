@@ -235,7 +235,90 @@ ICS_LINKS = [
 ]
 
 
+# ---------------------------------------------------------------- build your own lab: Proxmox VE
+PROXMOX = {
+    "version": "Proxmox VE 9.3 (25 November 2026, Debian 13.8, OpenZFS 2.4). Proxmox VE 8 stopped getting security fixes in August 2026.",
+    "plans": [
+        {"title": "One computer", "when": "Start here. An old desktop or a mini PC is enough.",
+         "text": "Install Proxmox on it and run your VMs and containers from its web page. Back up to a USB disk or a NAS."},
+        {"title": "Two computers", "when": "A cluster, plus a tie-breaker.",
+         "text": "Two nodes need a third vote to stay in charge when one is off: a QDevice on a Raspberry Pi or any small Linux box. Move VMs between them; replicate ZFS for quick recovery."},
+        {"title": "Three or more", "when": "A real cluster with high availability.",
+         "text": "Three nodes keep quorum when one fails, so HA can restart its VMs on another node. With fast networking (10 GbE) and at least one spare SSD per node, Ceph gives you shared storage."},
+    ],
+    "hardware": [
+        "64-bit Intel or AMD CPU with virtualisation (VT-x / AMD-V) turned on in the BIOS; VT-d / AMD-Vi (IOMMU) too if you want to pass a GPU or network card to a VM.",
+        "Memory: 16 GB works, 32 GB or more is comfortable. ZFS uses spare memory as a cache.",
+        "Disks: a small SSD for Proxmox and a separate SSD/NVMe for VMs. For ZFS mirrors or Ceph, SSDs with power-loss protection last far longer.",
+        "Network: one port works; two is better (one for management and the cluster, one for VMs and storage). Ceph wants 10 GbE.",
+        "Same Proxmox version on every node; a small UPS so a power cut does not corrupt disks.",
+    ],
+    "steps": [
+        {"title": "Download and check", "text": "Get the Proxmox VE ISO from proxmox.com and check its SHA-256 against the download page.",
+         "links": [["Proxmox downloads", "https://www.proxmox.com/en/downloads"]]},
+        {"title": "Make a USB stick", "text": "Write the ISO with balenaEtcher or Ventoy (Rufus in DD mode also works).",
+         "links": [["balenaEtcher", "https://etcher.balena.io"], ["Ventoy", "https://www.ventoy.net"]]},
+        {"title": "Install", "text": "Boot from USB and follow the installer. Choose the final hostname and a fixed IP address now: they cannot be changed once the node is in a cluster. Pick ZFS (mirror) if you have two identical disks.",
+         "links": [["Installation guide", "https://pve.proxmox.com/wiki/Installation"]]},
+        {"title": "Open the web page", "text": "From another computer, go to https://<the IP>:8006 and sign in as root. Add a normal admin user with two-factor sign-in, and use that from now on.",
+         "links": [["User management and 2FA", "https://pve.proxmox.com/wiki/User_Management"]]},
+        {"title": "Updates without a subscription", "text": "Switch to the free no-subscription repository, then update. The subscription pop-up is only a reminder.",
+         "cmd": "apt update && apt full-upgrade", "links": [["Package repositories", "https://pve.proxmox.com/wiki/Package_Repositories"]]},
+        {"title": "Network", "text": "vmbr0 is a bridge that puts VMs on your network. Tick VLAN aware to keep lab VMs on their own VLANs.",
+         "links": [["Network configuration", "https://pve.proxmox.com/wiki/Network_Configuration"], ["Software-defined networking (SDN)", "https://pve.proxmox.com/pve-docs/chapter-pvesdn.html"]]},
+        {"title": "Storage", "text": "Add where VMs, ISOs and backups live (see the storage table). Upload ISOs into local storage.",
+         "links": [["Storage", "https://pve.proxmox.com/wiki/Storage"]]},
+        {"title": "First VM and container", "text": "Create a VM from an ISO, or a light LXC container from a template. Take a snapshot before you experiment.",
+         "links": [["Linux containers", "https://pve.proxmox.com/wiki/Linux_Container"], ["QEMU/KVM VMs", "https://pve.proxmox.com/wiki/Qemu/KVM_Virtual_Machines"]]},
+        {"title": "Backups", "text": "Schedule backups to another disk, a NAS, or a Proxmox Backup Server (deduplicated, can be another small box).",
+         "links": [["Backup and restore", "https://pve.proxmox.com/wiki/Backup_and_Restore"], ["Proxmox Backup Server", "https://www.proxmox.com/en/products/proxmox-backup-server/overview"]]},
+    ],
+    "storage": [
+        {"name": "LVM-thin (local-lvm)", "nodes": "1", "good": "Default, simple, fast, snapshots.", "watch": "Only on that node; no live migration without copying."},
+        {"name": "ZFS", "nodes": "1+", "good": "Mirrors, checksums, snapshots, compression; replication between nodes every few minutes.", "watch": "Wants plenty of RAM and good SSDs."},
+        {"name": "NFS / SMB from a NAS", "nodes": "1+", "good": "Shared storage for migration and HA; easy backups.", "watch": "The NAS becomes a single point of failure; use a fast network."},
+        {"name": "Ceph", "nodes": "3+", "good": "Shared, self-healing storage built from the nodes' own disks.", "watch": "Needs 3+ nodes, 10 GbE or faster and at least one disk per node for it."},
+        {"name": "Proxmox Backup Server", "nodes": "any", "good": "Fast, deduplicated, encrypted backups and file-level restore.", "watch": "Keep it on a separate machine or disk."},
+    ],
+    "network": [
+        {"title": "Bridges", "text": "Each bridge (vmbr0, vmbr1…) is a virtual switch. Tie vmbr0 to your home network; make vmbr1 with no physical port for an isolated lab."},
+        {"title": "VLANs", "text": "With a VLAN-aware bridge and a managed switch, give each VM a VLAN tag: home, servers, lab, CTF."},
+        {"title": "Isolate risky VMs", "text": "Put CTF boxes, malware samples and vulnerable targets on an isolated bridge or VLAN behind a firewall VM (OPNsense), never on your home network."},
+        {"title": "Cluster network", "text": "Corosync (the cluster heartbeat) needs low latency: give it its own port or VLAN, away from storage and backups, and add a second link as a fallback."},
+        {"title": "Firewall", "text": "Turn on the Proxmox firewall at datacenter, node and VM level. Never expose port 8006 to the internet: use a VPN such as WireGuard."},
+    ],
+    "cluster": [
+        {"title": "Before you start", "text": "Same Proxmox version on every node, final hostnames and IPs, clocks in sync, and nodes that can reach each other on the cluster network."},
+        {"title": "Create on the first node", "cmd": "pvecm create homelab", "text": "Or Datacenter → Cluster → Create Cluster in the web page."},
+        {"title": "Join the others", "cmd": "pvecm add <IP of the first node>", "text": "Or Join Cluster using the join information from the first node. Join nodes with no VMs on them."},
+        {"title": "Check", "cmd": "pvecm status", "text": "Look for Quorate: Yes and one vote per node."},
+        {"title": "Two nodes? Add a QDevice", "cmd": "# on the Pi or small box\napt install corosync-qnetd\n# on every Proxmox node\napt install corosync-qdevice\n# on one node\npvecm qdevice setup <IP of the Pi>",
+         "text": "Gives the third vote so one node can keep running when the other is off."},
+        {"title": "High availability", "text": "Needs 3 votes and shared or replicated storage. Add VMs to HA and they restart on another node if theirs fails."},
+    ],
+    "cluster_links": [
+        ["Cluster manager (pvecm)", "https://pve.proxmox.com/wiki/Cluster_Manager"],
+        ["High availability", "https://pve.proxmox.com/wiki/High_Availability"],
+        ["Ceph on Proxmox", "https://pve.proxmox.com/wiki/Deploy_Hyper-Converged_Ceph_Cluster"],
+        ["ZFS on Linux", "https://pve.proxmox.com/wiki/ZFS_on_Linux"],
+        ["Storage replication", "https://pve.proxmox.com/wiki/Storage_Replication"],
+    ],
+    "ideas": [
+        {"name": "Firewall and VLAN lab", "text": "OPNsense as a router VM between an isolated lab VLAN and the internet.", "url": "https://opnsense.org/download/"},
+        {"name": "Home SOC", "text": "Wazuh collecting logs from your lab VMs, with alerts you can practise on.", "url": "https://documentation.wazuh.com/current/quickstart.html"},
+        {"name": "CTF and attack lab", "text": "Kali plus deliberately vulnerable VMs on an isolated bridge (see the CTF corner for ISOs).", "url": "https://www.kali.org/get-kali/#kali-virtual-machines"},
+        {"name": "Local AI box", "text": "Pass a GPU through to a VM or container for Ollama; size it with the calculator above.", "url": "https://pve.proxmox.com/wiki/PCI_Passthrough"},
+        {"name": "Network emulation", "text": "GNS3 or EVE-NG in a VM to go beyond Packet Tracer with real router images.", "url": "https://docs.gns3.com/docs/"},
+    ],
+    "links": [
+        ["Proxmox VE admin guide", "https://pve.proxmox.com/pve-docs/pve-admin-guide.html"],
+        ["Release notes and roadmap", "https://pve.proxmox.com/wiki/Roadmap"],
+        ["Firewall", "https://pve.proxmox.com/wiki/Firewall"],
+        ["Community forum", "https://forum.proxmox.com"],
+    ],
+}
+
 def report():
     return {"updated": UPDATED, "calc": CALC, "examples": rule_examples(), "silicon": SILICON, "ecosystems": ECOSYSTEMS,
             "cpu_vs_gpu": CPU_VS_GPU, "rules": RULES, "xr": XR, "xr_other": XR_OTHER, "xr_load": XR_LOAD, "xr_threats": XR_THREATS,
-            "boards": BOARDS, "rf_iot": RF_IOT, "ics": ICS, "ics_links": ICS_LINKS}
+            "boards": BOARDS, "rf_iot": RF_IOT, "ics": ICS, "ics_links": ICS_LINKS, "proxmox": PROXMOX}

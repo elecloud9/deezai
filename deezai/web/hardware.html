@@ -48,6 +48,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--quiet)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .note{font-size:13px;color:var(--quiet);line-height:1.5;margin-top:10px}
 .rule{border-left:4px solid var(--teal)}
+.plist{margin:0;padding-left:20px;font-size:14px;line-height:1.6;color:var(--ink2)}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px}.steps li{font-size:14px;line-height:1.55;color:var(--ink2)}.steps li b{color:var(--ink);font-size:15px}
+.steps pre,.ex pre{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--line2);font-size:12.5px;overflow-x:auto;white-space:pre-wrap}
+.ex .when{font-size:12.5px;font-weight:700;color:var(--teal);margin:-2px 0 6px}
 .xlink{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-radius:12px;background:var(--teal-t);margin-top:14px;font-size:14px;color:var(--ink2)}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 a.homebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px 12px 12px 4px;
@@ -66,7 +70,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="/stats">Computer statistics</a></div>
 </header>
 <p class="lead" style="margin:0">Headsets, AI chips, small boards and industrial controllers: what they can run, what they can see, and how to keep them safe. Nothing on this page scans or changes anything.</p>
-<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#ics">ICS &amp; PLCs</a></nav>
+<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#ics">ICS &amp; PLCs</a><a href="#lab">Proxmox lab</a></nav>
 
 <div class="group">A · Spatial computing</div>
 <section class="card" id="xr" aria-labelledby="h-xr">
@@ -142,6 +146,24 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <h3>Guidance</h3>
   <div class="ex" style="display:flex;gap:16px;flex-wrap:wrap" id="icsLinks"></div>
 </section>
+
+<div class="group">D · Build your own lab</div>
+<section class="card" id="lab" aria-labelledby="h-lab">
+  <div class="head"><h2 id="h-lab">Build your own lab with Proxmox VE</h2><a class="btn go s" href="https://www.proxmox.com/en/downloads" target="_blank" rel="noopener noreferrer">Download Proxmox VE ↗</a></div>
+  <p class="lead">Proxmox VE is a free, open-source hypervisor: install it on a spare computer and run many VMs and containers from a web page. With more computers you can join them into a cluster.</p>
+  <p class="sub" id="pxVer"></p>
+  <h3>Which lab fits what you have</h3><div class="grid" id="pxPlans"></div>
+  <h3 style="margin-top:22px">Hardware checklist</h3><ul class="plist" id="pxHw"></ul>
+  <h3 style="margin-top:22px">Build the hypervisor, step by step</h3><ol class="steps" id="pxSteps"></ol>
+  <h3 style="margin-top:22px">Storage</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Nodes</th><th>Good for</th><th>Watch out</th></tr></thead><tbody id="pxStore"></tbody></table></div>
+  <h3 style="margin-top:22px">Networking</h3><div class="grid" id="pxNet"></div>
+  <h3 style="margin-top:22px">A cluster, if you have enough computers</h3><ol class="steps" id="pxCluster"></ol>
+  <div class="ex" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px" id="pxClLinks"></div>
+  <h3 style="margin-top:22px">What to build on it</h3><div class="grid" id="pxIdeas"></div>
+  <h3 style="margin-top:22px">More from Proxmox</h3><div class="ex" style="display:flex;gap:16px;flex-wrap:wrap" id="pxLinks"></div>
+  <p class="note">Keep the Proxmox web page (port 8006) off the internet; reach it from outside over a VPN. Test risky VMs on an isolated network only.</p>
+</section>
 </div>
 
 <script>
@@ -199,6 +221,19 @@ function render() {
   $('iotList').replaceChildren(...D.rf_iot.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text), el('div', {class: 'links'}, ext(x.url)))));
   $('icsList').replaceChildren(...D.ics.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
   $('icsLinks').replaceChildren(...D.ics_links.map(x => ext(x.url, x.name + ' ↗')));
+  const P = D.proxmox;
+  $('pxVer').textContent = 'Current release: ' + P.version;
+  $('pxPlans').replaceChildren(...P.plans.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('div', {class: 'when'}, x.when), el('p', {}, x.text))));
+  $('pxHw').replaceChildren(...P.hardware.map(x => el('li', {}, x)));
+  const stepLi = x => el('li', {}, el('b', {}, x.title), el('div', {}, x.text), x.cmd ? el('pre', {}, x.cmd) : null,
+    x.links ? el('div', {class: 'links', style: 'margin-top:4px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px'}, ...x.links.map(([t, u]) => ext(u, t + ' ↗'))) : null);
+  $('pxSteps').replaceChildren(...P.steps.map(stepLi));
+  $('pxStore').replaceChildren(...P.storage.map(x => el('tr', {}, el('td', {}, el('b', {}, x.name)), el('td', {}, x.nodes), el('td', {}, x.good), el('td', {}, x.watch))));
+  $('pxNet').replaceChildren(...P.network.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
+  $('pxCluster').replaceChildren(...P.cluster.map(stepLi));
+  $('pxClLinks').replaceChildren(...P.cluster_links.map(([t, u]) => ext(u, t + ' ↗')));
+  $('pxIdeas').replaceChildren(...P.ideas.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text), el('div', {class: 'links'}, ext(x.url)))));
+  $('pxLinks').replaceChildren(...P.links.map(([t, u]) => ext(u, t + ' ↗')));
   // tiers
   const TIERS = [['all', 'All'], ['consumer', 'Consumer'], ['workstation', 'Workstation'], ['datacenter', 'Datacenter'], ['unified', 'Unified memory & CPU']];
   let tier = 'all';

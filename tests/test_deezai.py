@@ -579,3 +579,12 @@ def test_hardware_lab_reference_and_calculator():
         hwlab.estimate(8, "q3")
     with pytest.raises(ValueError):
         hwlab.estimate(0, "q4")
+
+
+def test_proxmox_lab_guide():
+    from deezai import hwlab
+    p = hwlab.report()["proxmox"]
+    urls = [u for s in p["steps"] for _, u in s.get("links", [])] + [u for _, u in p["cluster_links"] + p["links"]] + [i["url"] for i in p["ideas"]]
+    assert urls and all(u.startswith("https://") for u in urls)
+    assert len(p["plans"]) == 3 and any("qdevice" in (c.get("cmd") or "") for c in p["cluster"])
+    assert any(s["name"] == "Ceph" and s["nodes"] == "3+" for s in p["storage"])
