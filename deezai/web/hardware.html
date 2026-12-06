@@ -51,6 +51,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .plist{margin:0;padding-left:20px;font-size:14px;line-height:1.6;color:var(--ink2)}
 .steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px}.steps li{font-size:14px;line-height:1.55;color:var(--ink2)}.steps li b{color:var(--ink);font-size:15px}
 .steps pre,.ex pre{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--line2);font-size:12.5px;overflow-x:auto;white-space:pre-wrap}
+.topo{display:flex;flex-direction:column;align-items:center;gap:0}.topo .z{border:2px solid var(--c);border-radius:12px;padding:8px 14px;text-align:center;min-width:240px;background:color-mix(in srgb,var(--c) 8%,var(--panel))}
+.topo .z b{display:block;font-size:14px}.topo .z span{font-size:12.5px;color:var(--quiet)}.topo .ar{color:var(--quiet);font-size:16px;line-height:1.3}
+.topo .vl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;border-top:2px solid var(--line);padding-top:10px}
 .ex .when{font-size:12.5px;font-weight:700;color:var(--teal);margin:-2px 0 6px}
 .xlink{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-radius:12px;background:var(--teal-t);margin-top:14px;font-size:14px;color:var(--ink2)}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -70,7 +73,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="/stats">Computer statistics</a></div>
 </header>
 <p class="lead" style="margin:0">Headsets, AI chips, small boards and industrial controllers: what they can run, what they can see, and how to keep them safe. Nothing on this page scans or changes anything.</p>
-<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#ics">ICS &amp; PLCs</a><a href="#lab">Proxmox lab</a></nav>
+<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#ics">ICS &amp; PLCs</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a></nav>
 
 <div class="group">A · Spatial computing</div>
 <section class="card" id="xr" aria-labelledby="h-xr">
@@ -164,6 +167,20 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <h3 style="margin-top:22px">More from Proxmox</h3><div class="ex" style="display:flex;gap:16px;flex-wrap:wrap" id="pxLinks"></div>
   <p class="note">Keep the Proxmox web page (port 8006) off the internet; reach it from outside over a VPN. Test risky VMs on an isolated network only.</p>
 </section>
+
+<section class="card" id="fw" aria-labelledby="h-fw">
+  <div class="head"><h2 id="h-fw">Firewall lab: OPNsense and pfSense</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn go s" href="https://opnsense.org/download/" target="_blank" rel="noopener noreferrer">OPNsense ↗</a><a class="btn go s" href="https://www.pfsense.org/download/" target="_blank" rel="noopener noreferrer">pfSense CE ↗</a></div></div>
+  <p class="lead">Both are free firewalls you install as a VM. Put one between your lab and your home network and every lab packet goes through rules you wrote, with logs you can read. It is the single best way to keep a home lab safe and learn networking.</p>
+  <p class="sub" id="fwVer"></p>
+  <h3>OPNsense or pfSense?</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th></th><th>OPNsense</th><th>pfSense CE</th></tr></thead><tbody id="fwCmp"></tbody></table></div>
+  <h3 style="margin-top:22px">The lab network</h3>
+  <div class="topo" id="fwTopo"></div>
+  <h3 style="margin-top:22px">Build it in Proxmox</h3><ol class="steps" id="fwSteps"></ol>
+  <h3 style="margin-top:22px">Exercises</h3><ul class="plist" id="fwEx"></ul>
+  <h3 style="margin-top:22px">Guides</h3><div class="ex" style="display:flex;gap:16px;flex-wrap:wrap" id="fwLinks"></div>
+  <p class="note">Default passwords are public knowledge: change them before connecting anything else. Never put the firewall's web interface on its WAN side.</p>
+</section>
 </div>
 
 <script>
@@ -234,6 +251,17 @@ function render() {
   $('pxClLinks').replaceChildren(...P.cluster_links.map(([t, u]) => ext(u, t + ' ↗')));
   $('pxIdeas').replaceChildren(...P.ideas.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text), el('div', {class: 'links'}, ext(x.url)))));
   $('pxLinks').replaceChildren(...P.links.map(([t, u]) => ext(u, t + ' ↗')));
+  const F = D.firewall;
+  $('fwVer').textContent = 'Current: ' + F.versions;
+  $('fwCmp').replaceChildren(...F.compare.map(r => el('tr', {}, el('td', {}, el('b', {}, r[0])), el('td', {}, r[1]), el('td', {}, r[2]))));
+  const zc = ['#5A6867', '#006AA7', '#BA0C2F', '#16606B', '#22703F', '#B26B00', '#8A4471'];
+  const z = (x, i) => el('div', {class: 'z', style: '--c:' + zc[i]}, el('b', {}, x.zone), el('span', {}, x.net + ' · ' + x.note));
+  const T = F.topology;
+  $('fwTopo').replaceChildren(z(T[0], 0), el('div', {class: 'ar'}, '↓'), z(T[1], 1), el('div', {class: 'ar'}, '↓'), z(T[2], 2), el('div', {class: 'ar'}, '↓'),
+    el('div', {class: 'vl'}, ...T.slice(3).map((x, i) => z(x, i + 3))));
+  $('fwSteps').replaceChildren(...F.steps.map(stepLi));
+  $('fwEx').replaceChildren(...F.exercises.map(x => el('li', {}, x)));
+  $('fwLinks').replaceChildren(...F.links.map(([t, u]) => ext(u, t + ' ↗')));
   // tiers
   const TIERS = [['all', 'All'], ['consumer', 'Consumer'], ['workstation', 'Workstation'], ['datacenter', 'Datacenter'], ['unified', 'Unified memory & CPU']];
   let tier = 'all';

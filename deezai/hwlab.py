@@ -304,7 +304,7 @@ PROXMOX = {
         ["Storage replication", "https://pve.proxmox.com/wiki/Storage_Replication"],
     ],
     "ideas": [
-        {"name": "Firewall and VLAN lab", "text": "OPNsense as a router VM between an isolated lab VLAN and the internet.", "url": "https://opnsense.org/download/"},
+        {"name": "Firewall and VLAN lab", "text": "OPNsense or pfSense as a router VM between isolated lab VLANs and the internet: see the Firewall lab below.", "url": "https://opnsense.org/download/"},
         {"name": "Home SOC", "text": "Wazuh collecting logs from your lab VMs, with alerts you can practise on.", "url": "https://documentation.wazuh.com/current/quickstart.html"},
         {"name": "CTF and attack lab", "text": "Kali plus deliberately vulnerable VMs on an isolated bridge (see the CTF corner for ISOs).", "url": "https://www.kali.org/get-kali/#kali-virtual-machines"},
         {"name": "Local AI box", "text": "Pass a GPU through to a VM or container for Ollama; size it with the calculator above.", "url": "https://pve.proxmox.com/wiki/PCI_Passthrough"},
@@ -318,7 +318,59 @@ PROXMOX = {
     ],
 }
 
+# ---------------------------------------------------------------- firewall lab: OPNsense and pfSense
+FIREWALL = {
+    "versions": "OPNsense 26.7 (image of July 2026, updated through November 2026; 27.1 due January 2027) and pfSense CE 2.9.0 (August 2026).",
+    "compare": [
+        ["Based on", "FreeBSD", "FreeBSD"],
+        ["Made by", "Deciso (Netherlands), open source", "Netgate (USA); CE is the free community edition, Plus the commercial one"],
+        ["Updates", "Two big releases a year (January, July) and frequent small updates", "Fewer, larger CE releases"],
+        ["Look", "Modern web interface, built-in live log view and dashboards", "Classic, very widely documented interface"],
+        ["Intrusion detection", "Suricata built in (IDS, then IPS)", "Suricata or Snort as packages"],
+        ["VPN", "WireGuard, OpenVPN, IPsec", "WireGuard, OpenVPN, IPsec"],
+        ["Extras", "Plugins, including a Wazuh agent to send logs to your SOC", "Packages such as pfBlockerNG for block lists"],
+        ["Pick it if", "You want frequent updates and a tidy interface", "You follow a course, book or video that uses pfSense"],
+    ],
+    "topology": [
+        {"zone": "Internet", "net": "your home router", "note": "WAN side"},
+        {"zone": "WAN (vmbr0)", "net": "home network, DHCP", "note": "firewall's outside leg"},
+        {"zone": "Firewall VM", "net": "OPNsense or pfSense", "note": "routes, filters, logs"},
+        {"zone": "LAN (vmbr1)", "net": "10.10.10.0/24", "note": "admin PCs and the web interface"},
+        {"zone": "VLAN 20 servers", "net": "10.10.20.0/24", "note": "Wazuh, file server, AD"},
+        {"zone": "VLAN 30 lab / CTF", "net": "10.10.30.0/24", "note": "internet only, never your home"},
+        {"zone": "VLAN 40 isolated", "net": "10.10.40.0/24", "note": "malware and targets: no internet"},
+    ],
+    "steps": [
+        {"title": "Make an inside network in Proxmox", "text": "Create a bridge vmbr1 with no physical port and tick VLAN aware. Only VMs connect to it."},
+        {"title": "Download the installer", "text": "OPNsense: the dvd (ISO) image for amd64. pfSense CE: the Netgate installer. Check the SHA-256.",
+         "links": [["OPNsense download", "https://opnsense.org/download/"], ["pfSense CE download", "https://www.pfsense.org/download/"]]},
+        {"title": "Create the VM", "text": "2 vCPU, 2-4 GB RAM, 20 GB disk, two VirtIO network cards: net0 on vmbr0 (WAN), net1 on vmbr1 (LAN). Boot the ISO."},
+        {"title": "Install", "text": "OPNsense: log in as installer / opnsense and follow the menu. pfSense: follow the installer. Choose ZFS if offered."},
+        {"title": "Assign interfaces", "text": "At the console set WAN = vtnet0 (gets an address from home), LAN = vtnet1 with 10.10.10.1/24 and DHCP on."},
+        {"title": "First login", "text": "From a VM on vmbr1 open https://10.10.10.1. Defaults: OPNsense root / opnsense, pfSense admin / pfsense. Change the password straight away, then update the firmware."},
+        {"title": "VLANs", "text": "Add VLANs 20, 30 and 40 on the LAN card, give each an address (10.10.x.1/24) and DHCP. Tag lab VMs in Proxmox with the same VLAN number."},
+        {"title": "Rules", "text": "Make an alias RFC1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16). Lab VLAN: block to RFC1918, then allow to anything (internet only). Isolated VLAN: block all. Turn on logging for blocks."},
+        {"title": "Intrusion detection", "text": "Turn on Suricata on the WAN and lab interfaces in detect-only (IDS) mode first, read the alerts for a week, then switch chosen rules to block (IPS)."},
+        {"title": "VPN and logs", "text": "WireGuard for reaching the lab from outside (never open the web interface to the internet). Send logs to Wazuh with remote syslog or the OPNsense Wazuh agent plugin."},
+    ],
+    "exercises": [
+        "From a lab VM, ping 10.10.10.1 and a home device: the second should be blocked and logged.",
+        "Run nmap from the lab VLAN against the servers VLAN and find the blocks in the live log.",
+        "Add a DNS block list (OPNsense Unbound blocklists / pfBlockerNG) and watch ad and tracker lookups fail.",
+        "Trigger a Suricata test alert: curl http://testmynids.org/uid/index.html from a lab VM.",
+        "Back up the firewall configuration (an XML file), break something, then restore it.",
+    ],
+    "links": [
+        ["OPNsense documentation", "https://docs.opnsense.org/"],
+        ["OPNsense install guide", "https://docs.opnsense.org/manual/install.html"],
+        ["pfSense documentation", "https://docs.netgate.com/pfsense/en/latest/"],
+        ["pfSense on Proxmox", "https://docs.netgate.com/pfsense/en/latest/recipes/virtualize-proxmox-ve.html"],
+        ["OPNsense forum", "https://forum.opnsense.org/"],
+        ["Netgate forum", "https://forum.netgate.com/"],
+    ],
+}
+
 def report():
     return {"updated": UPDATED, "calc": CALC, "examples": rule_examples(), "silicon": SILICON, "ecosystems": ECOSYSTEMS,
             "cpu_vs_gpu": CPU_VS_GPU, "rules": RULES, "xr": XR, "xr_other": XR_OTHER, "xr_load": XR_LOAD, "xr_threats": XR_THREATS,
-            "boards": BOARDS, "rf_iot": RF_IOT, "ics": ICS, "ics_links": ICS_LINKS, "proxmox": PROXMOX}
+            "boards": BOARDS, "rf_iot": RF_IOT, "ics": ICS, "ics_links": ICS_LINKS, "proxmox": PROXMOX, "firewall": FIREWALL}

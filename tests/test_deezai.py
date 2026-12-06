@@ -613,3 +613,10 @@ def test_org_models_build_valid_bash_and_csv(tmp_path):
     import pytest
     with pytest.raises(ValueError):
         orgmodels.build("nope")
+
+
+def test_firewall_lab_guide():
+    from deezai import hwlab
+    f = hwlab.report()["firewall"]
+    assert all(u.startswith("https://") for _, u in f["links"]) and all(len(r) == 3 for r in f["compare"])
+    assert any("VLAN" in s["title"] for s in f["steps"]) and any("isolated" in t["zone"] for t in f["topology"])
