@@ -202,6 +202,7 @@ FR = [
         ("FR-167", "Hardware-to-AI limits calculator", "For a model size, quantisation, context and chip (or this computer's GPU from the read-only gauge), shows memory needed (weights, KV cache, runtime) against VRAM, whether it fits, tight or spills into system RAM, and a bandwidth-bound writing speed. Linked both ways with the AI tracker.", "Should", "Desktop", "Done"),
         ("FR-168", "ISO and VM download menus, saved links", "The CTF corner's Kali tab has an ISO downloads menu (Kali installer and live ISOs, Parrot, Ubuntu, Debian, Fedora, Windows 11) and a Virtual machines menu (Kali ready-made VMs, VirtualBox, VMware, Hyper-V, UTM, QEMU, Vagrant), official pages only, with SHA-256 check commands; My saved links keeps the person's own https download links with a kind and a note.", "Should", "Desktop", "Done"),
         ("FR-169", "Your CTFs: add from a link, find, auto-add, expire", "Add a CTF from a pasted link (TryHackMe rooms and Advent of Cyber recognised, CTFtime events, Hack The Box, any https page); find upcoming CTFs on CTFtime and, if switched on, add matching ones automatically every 6 hours (online lookups only); ended CTFs are removed unless kept; any CTF can fill in My tournament.", "Should", "Desktop", "Done"),
+        ("FR-170", "Virtual machines card", "A dashboard card with official links for VMware Workstation Pro and Fusion Pro (Broadcom Support Portal and account sign-up), Cisco Packet Tracer 9.0 and the older 8.2.2 (NetAcad Resource Hub) with where to make the free NetAcad account, and VirtualBox, Hyper-V and UTM.", "Could", "Desktop", "Done"),
     ]),
 ]
 
@@ -379,7 +380,7 @@ TRACE = [
     ("Computer health and memory safety", "FR-102 to FR-105", "stats.py, firmware.py, hardening.py, codetype.py, web/stats.html", "Covered; temperatures/BIOS need real hardware"),
     ("Cryptography and quantum", "FR-106 to FR-109", "cryptocheck.py, web/crypto.html", "Covered; FR-109 planned"),
     ("Hardware lab", "FR-166, FR-167", "hwlab.py, web/hardware.html, gpu.py", "Covered"),
-    ("CTF downloads and tracked CTFs", "FR-168, FR-169", "ctf.py, web/ctf.html", "Covered; live CTFtime fetch untested from the build sandbox"),
+    ("CTF downloads, tracked CTFs, VM card", "FR-168 to FR-170", "ctf.py, web/ctf.html, web/dashboard.html", "Covered; live CTFtime fetch untested from the build sandbox"),
     ("Editors, agent managers, servers", "FR-110 to FR-114", "editors.py, servers.py, signatures.py, web/code.html, web/stats.html", "Covered; cloud feeds untested from the build sandbox; FR-114 planned"),
     ("Notes and personal data", "FR-115 to FR-117", "notes.py, web/notes.html", "Covered"),
     ("Cube, CTF corner and awareness", "FR-118 to FR-165", "signin.py, web/signin.html, web/common.js, web/common.css, web/outputs.html, tally.py, ctf.py, cookies.py, perms.py, datawatch.py, analysis.py, cyberai.py, secmine.py, vpn.py, brains.py, chats.py, place.py, web/secmine.html, web/code.html, web/lab.html, sandbox.py, web/dashboard.html, web/ctf.html, docs/ctf/", "Covered"),
