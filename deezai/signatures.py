@@ -128,33 +128,6 @@ AI_DOMAINS = {
 }
 
 
-# Family AI audit: consumer AI services children commonly use.
-# category: assistant | companion (role-play / "friend" bots) | search | built-in (inside another app)
-# controls: where the provider's own parental controls live (check current details before relying on them)
-FAMILY_SERVICES = {
-    "ChatGPT (OpenAI)": {"cat": "assistant", "domains": ["chatgpt.com", "chat.openai.com", "api.openai.com", "ab.chatgpt.com"],
-                         "controls": "ChatGPT parental controls (link a parent account in ChatGPT settings)"},
-    "Google Gemini": {"cat": "assistant", "domains": ["gemini.google.com", "bard.google.com", "generativelanguage.googleapis.com"],
-                      "controls": "Google Family Link"},
-    "Microsoft Copilot": {"cat": "assistant", "domains": ["copilot.microsoft.com", "sydney.bing.com", "copilot.cloud.microsoft"],
-                          "controls": "Microsoft Family Safety"},
-    "Meta AI": {"cat": "assistant", "domains": ["meta.ai", "www.meta.ai"],
-                "controls": "Meta Family Center (also covers Meta AI inside Instagram, WhatsApp and Messenger)"},
-    "Claude (Anthropic)": {"cat": "assistant", "domains": ["claude.ai", "api.anthropic.com"], "controls": "Anthropic requires users to be 18+"},
-    "Perplexity": {"cat": "search", "domains": ["perplexity.ai", "www.perplexity.ai", "api.perplexity.ai"], "controls": "Account settings"},
-    "Grok (xAI)": {"cat": "assistant", "domains": ["grok.com", "api.x.ai"], "controls": "X / Grok account settings"},
-    "DeepSeek": {"cat": "assistant", "domains": ["chat.deepseek.com", "api.deepseek.com"], "controls": "No dedicated parental controls known"},
-    "Poe": {"cat": "assistant", "domains": ["poe.com"], "controls": "Account settings"},
-    "Character.AI": {"cat": "companion", "domains": ["character.ai", "beta.character.ai", "neo.character.ai"],
-                     "controls": "Character.AI Parental Insights"},
-    "Replika": {"cat": "companion", "domains": ["replika.com", "replika.ai", "my.replika.ai"], "controls": "Intended for adults"},
-    # Built-in AI that travels inside the main app's traffic: only the app's use can be seen
-    "WhatsApp (may include Meta AI)": {"cat": "built-in", "domains": ["web.whatsapp.com", "g.whatsapp.net"], "controls": "Meta Family Center"},
-    "Instagram (may include Meta AI)": {"cat": "built-in", "domains": ["www.instagram.com", "i.instagram.com"], "controls": "Meta Family Center / Instagram Teen Accounts"},
-    "Snapchat (may include My AI)": {"cat": "built-in", "domains": ["web.snapchat.com", "app.snapchat.com"], "controls": "Snapchat Family Center"},
-}
-
-
 # Ports commonly used by local AI servers / agent control channels
 AI_PORTS = {
     11434: "Ollama API", 1234: "LM Studio API", 8080: "llama.cpp / LocalAI (common)",

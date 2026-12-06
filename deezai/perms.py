@@ -22,12 +22,12 @@ KINDS = {
     "meter": "Usage meter",
     "security-lab": "Security lab passcode",
     "cookies": "Read browser cookie and site-permission lists (names only)",
-    "family": "Family AI audit (which AI services, for how long)",
+    "family": "Family AI audit (removed in December 2026)",
     "helper": "Helper's brain (built in, on this computer, or a cloud AI)",
     "download": "Download a small helper model (once)",
     "home-network": "This network is my home (network features allowed here)",
 }
-STANDING = {"home-network", "helper", "family", "router", "online", "unifi", "hub", "server", "meter", "security-lab"}   # stay on until withdrawn
+STANDING = {"home-network", "helper", "router", "online", "unifi", "hub", "server", "meter", "security-lab"}   # stay on until withdrawn
 MAX = 2000
 _lock = threading.Lock()
 

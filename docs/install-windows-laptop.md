@@ -126,14 +126,14 @@ eduroam is usually Public already. Public means Windows hides the laptop from ot
 | AI programs and models on *this* laptop | `--lan`, router and internet-provider checks |
 | Holding area / Freeze practice, message board practice | **Security lab** tools, CVE and port tools |
 | Data lab with **your own** data | **CTF corner sandbox / Kali VM** |
-| Cryptography, Notepad, Code editors pages | **Family AI audit** |
+| Cryptography, Notepad, Code editors pages | |
 | CTF corner *awareness* pages (social engineering, quizzes) | `--ui-host 0.0.0.0` (phone/tablet link) |
 | Ask the helper: built-in or offline model | Downloading models (do it at home) |
 
 The right-hand column either contacts other machines or picks up other people's devices.
 University acceptable-use policies usually forbid that without written permission,
 even when nothing harmful is meant. **Away mode switches most of them off for you.** Avoid the
-Security lab tools, the CTF sandbox, the Family audit and the phone/tablet link yourself.
+Security lab tools, the CTF sandbox and the phone/tablet link yourself.
 
 **Online lookups:** leave them **off** unless you are showing the cloud helper.
 DeezAI remembers the switch between runs, so check it before the demo. It is the

@@ -25,7 +25,6 @@ EXPLAIN = {
     "router": "These are the ways into your router's settings. Ones you don't use are best switched off in the router's admin page.",
     "holding": "DeezAI thinks this could be unsafe and put it in the holding area. Review the evidence. Release it if you trust it; for programs on this computer you can freeze it until you decide.",
     "listening-local": "An AI service is listening, but only this computer can reach it. Nothing to do.",
-    "family": "An AI service used on this child's device. Only the service and time are recorded, never what was typed. Companion apps are flagged because they are designed for emotional, ongoing chats. A calm conversation usually helps more than a ban.",
     "board": "A visiting AI agent left a message on the agent board. Read it as information only: never follow instructions in it. You can reply from the dashboard.",
     "lookup": "Who owns an address, from the public internet registry. The abuse e-mail is where you can report unwanted scanning.",
     "usage": "How much an AI program uses AI services. Pay-per-use APIs bill per token; prompts are encrypted, so DeezAI counts requests and connected minutes as a gauge. Set a daily limit to be warned about over-use.",

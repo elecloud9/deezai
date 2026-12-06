@@ -15,7 +15,7 @@ from .core import _jdump, _jload, now, psutil
 from . import core
 from .agents import get_connections, proc_name
 from .core import RISK, add, col, header
-from .family import FAMILY_SAMPLE_SECONDS, family_sample, family_summary, resolve_family_ips
+WATCH_SECONDS = 2      # how often the watch loop samples connections
 from .holding import hold
 from .signatures import AI_DOMAINS, AI_PORTS, PAY_PER_USE, ROUTER_ADMIN_PORTS, match_signature
 from .tripwire import start_tripwires
@@ -91,10 +91,6 @@ def watch(seconds, ai_pids):
           "is reported.\n  Tip: allow these ports through the firewall for the LAN only.")
 
     ip_map = resolve_ai_domains()
-    fam_ips = resolve_family_ips() if core.FAMILY else {}
-    if core.FAMILY:
-        print(col(f"  Family AI audit is ON for {core.FAMILY}. This notice is always shown on this device; "
-                  "only which AI services are used and for how long are recorded, never what is typed.", "B"))
     known = set()
     recent = defaultdict(lambda: deque(maxlen=200))  # remote ip -> (time, local port)
     alerted = set()
@@ -102,9 +98,7 @@ def watch(seconds, ai_pids):
     try:
         while time.time() < end:
             conns = get_connections()
-            if core.FAMILY:
-                family_sample(fam_ips, conns)
-            usage_sample(ip_map, conns, ai_pids, FAMILY_SAMPLE_SECONDS)
+            usage_sample(ip_map, conns, ai_pids, WATCH_SECONDS)
             listening = {c.laddr.port for c in conns if c.status == psutil.CONN_LISTEN and c.laddr}
             for c in conns:
                 if not c.raddr or c.raddr.ip.startswith("127.") or c.raddr.ip == "::1":
@@ -145,11 +139,9 @@ def watch(seconds, ai_pids):
                     ai_pids[p.info["pid"]] = label
                     add("live", RISK[cat], f"AI software started: {label}",
                         f"PID {p.info['pid']}  {p.info['exe'] or p.info['name']}")
-            time.sleep(FAMILY_SAMPLE_SECONDS)
+            time.sleep(WATCH_SECONDS)
     except KeyboardInterrupt:
         print("\n  Stopped.")
-    if core.FAMILY:
-        family_summary()
     usage_summary()
 
 

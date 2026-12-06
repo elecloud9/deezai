@@ -130,7 +130,6 @@ def main():
     ap.add_argument("--add-tool", metavar="MATCH|LABEL|KIND", help="add an AI tool to your own list, e.g. 'superagent|SuperAgent|autonomous-agent'")
     ap.add_argument("--signatures", action="store_true", help="show where the list of known AI tools comes from")
     ap.add_argument("--online", action="store_true", help="allow online lookups on request (ISP of an address, web pages for the helper)")
-    ap.add_argument("--family", metavar="CHILD_NAME", help="family AI audit for a child's device (visible to the child; no content recorded)")
     ap.add_argument("--once", action="store_true", help="one-time quick check: save a report, then remove the app")
     ap.add_argument("--lan", action="store_true", help="survey your local network and router (asks permission)")
     ap.add_argument("--serial", action="store_true", help="list devices connected by USB/serial cable (pip install pyserial)")
@@ -175,7 +174,6 @@ def main():
     core.harden_process()
 
     core.LOG_DIR = a.logdir
-    core.FAMILY = (a.family or "").strip()[:40] or None
     core.ONLINE = a.online
     if not a.online and core.LOG_DIR:          # the person's own last choice from the dashboard switch
         saved = core._jload(os.path.join(core.LOG_DIR, "online.json"), {})

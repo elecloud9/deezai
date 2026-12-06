@@ -40,8 +40,7 @@ The phone version of the function cube. Each function is a tile in a rectangular
 5. Nearby: last scan (asks permission first)
 6. AI hardware: NPU/GPU busy %
 7. Usage meter: minutes today
-8. Family audit (if set up)
-9. Security lab (locked icon; opens behind the passcode)
+8. Security lab (locked icon; opens behind the passcode)
 
 ## Accessibility
 - Each tile is a button with a label such as "AI agents, 2 sleeping, double-tap to flip". TalkBack reads the back's content after a flip.

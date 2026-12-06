@@ -384,7 +384,7 @@ USES = [
     ("Intrusion detection", "partly", "Tripwires and Fingerprints show who touched this computer.", "/#touched"),
     ("Network anomaly detection", "partly", "Unusual connection counts per AI program; network scan.", "#behaviour"),
     ("Insider threat detection", "idea", "Would need sign-in records for several people; see ideas.", "#ideas"),
-    ("User behaviour analytics (UBA)", "partly", "Family audit: which AI, how long, late-night use.", "/#family"),
+    ("User behaviour analytics (UBA)", "partly", "What's normal: usual agents, connections and hours, then what is new.", "/#normal"),
     ("Entity behaviour analytics (UEBA)", "built", "Each AI program's normal, and what is unlike it.", "#behaviour"),
     ("Fraud detection", "partly", "Scam signs (gift cards, safe accounts); outliers in your own bank CSV in the Data lab.", "/lab"),
     ("Botnet detection", "built", "Generated (DGA) domain names, the lecture's example.", "#domains"),
@@ -413,7 +413,7 @@ AI_RISKS = [
 
 IDEAS = [
     {"name": "Family Scam Shield", "uses": ["Phishing detection", "URL classification", "Domain reputation analysis", "User behaviour analytics (UBA)"],
-     "what": "A weekly plain-English note for a parent or grandparent: scam messages checked, risky links, and which AI apps the family used.", "effort": "small"},
+     "what": "A weekly plain-English note for a parent or grandparent: scam messages checked and risky links found on their own computer.", "effort": "small"},
     {"name": "AI Data Diary", "uses": ["Entity behaviour analytics (UEBA)", "Data exfiltration detection"],
      "what": "A daily digest of what each AI program read, wrote and talked to, with anything unlike its usual self at the top.", "effort": "small"},
     {"name": "Botnet Bouncer", "uses": ["Botnet detection", "Domain reputation analysis"],

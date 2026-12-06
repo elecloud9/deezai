@@ -11,7 +11,6 @@ import socket
 from . import core
 from .core import LEVEL_WORDS, LOG_FIELDS, RISK_ORDER, findings, now
 from .holding import load_holding
-from .signatures import FAMILY_SERVICES
 
 
 # --------------------------------------------------------------------------
@@ -55,8 +54,6 @@ def verdict(events):
     if not sec:
         return "NOTHING UNUSUAL", "No high-risk AI activity, exposure or probing was recorded."
     parts = []
-    if sec.get("family"):
-        parts.append(f"{sec['family']} companion/role-play AI service(s) used on a child's device - worth a conversation")
     if sec.get("holding"):
         parts.append(f"{sec['holding']} item(s) put in the holding area as possibly unsafe - review them")
     if sec.get("probing"):
@@ -210,27 +207,6 @@ def write_spreadsheet(path, events):
           [[e["time"], e["section"], W(e["risk"]), e["title"], e["detail"]] for e in events
            if e["section"] in ("network", "listening", "lan", "router")],
           [20, 11, 9, 60, 90], risk_col=2)
-
-    # --- Family AI Audit ---
-    fam_tot = {}
-    for e in events:
-        if e["section"] == "family" and e["title"].startswith("Family audit total: "):
-            svc = e["title"][len("Family audit total: "):]
-            kv = dict(x.split("=", 1) for x in e["detail"].split("; ") if "=" in x)
-            t = fam_tot.setdefault((kv.get("child", ""), svc), {"min": 0.0, "late": 0.0, "first": kv.get("first", ""),
-                                                                 "last": kv.get("last", ""), "cat": kv.get("category", "")})
-            t["min"] += float(kv.get("minutes", 0) or 0)
-            t["late"] += float(kv.get("late_minutes", 0) or 0)
-            t["first"] = min(t["first"], kv.get("first", t["first"]))
-            t["last"] = max(t["last"], kv.get("last", t["last"]))
-    if fam_tot:
-        fa = wb.create_sheet("Family AI Audit")
-        table(fa, ["Child", "AI service", "Type", "Minutes seen", "Late-night minutes (22:00-06:00)", "First seen",
-                   "Last seen", "Parental controls", "Talked about it? (Y/N)"],
-              [[c, svc, t["cat"], round(t["min"], 1), round(t["late"], 1), t["first"], t["last"],
-                FAMILY_SERVICES.get(svc, {}).get("controls", ""), ""]
-               for (c, svc), t in sorted(fam_tot.items(), key=lambda kv: -kv[1]["min"])],
-              [14, 30, 12, 13, 18, 20, 20, 55, 18])
 
     # --- Free vs Paid AI ---
     use = {}

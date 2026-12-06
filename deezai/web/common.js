@@ -26,7 +26,7 @@
   const SECURE = /^\/api\/(sec\/|secmine\/|ctf\/)/;          // results stay in this tab only, like the Security lab passcode
   const CATS = [[/^\/api\/spot/, 'Spot checks'], [/^\/api\/check$/, 'Full checks'], [/^\/api\/datalab\//, 'Data lab'], [/^\/api\/secmine\//, 'Security analytics'],
     [/^\/api\/(scan-network|scan-nearby|ports|router|isp|unifi|vpn|containers)/, 'Network'], [/^\/api\/ctf\//, 'CTF corner'], [/^\/api\/sec\/cve/, 'Security lab'],
-    [/^\/api\/(ask|brain-pull|brain-backup)/, 'Helper'], [/^\/api\/(airplane|online|notice|family|practice|meter-toggle|budget)/, 'Settings']];
+    [/^\/api\/(ask|brain-pull|brain-backup)/, 'Helper'], [/^\/api\/(airplane|online|notice|practice|meter-toggle|budget)/, 'Settings']];
   DZ.CATS = ['Spot checks', 'Full checks', 'Data lab', 'Security analytics', 'Security lab', 'Network', 'CTF corner', 'Checks', 'Helper', 'Settings', 'Screenshots'];
   const cat = p => (CATS.find(([re]) => re.test(p)) || [0, 'Checks'])[1];
   const ls = {get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },

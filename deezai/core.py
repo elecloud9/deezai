@@ -35,7 +35,6 @@ except ImportError:
         sys.exit("psutil is required:  pip install psutil   (or try the one-time mode:  python deezai.py --once)")
 
 
-FAMILY = None          # child's name when the family audit is on
 
 
 RISK = {"screen-capture": "HIGH", "autonomous-agent": "HIGH", "recon": "HIGH",

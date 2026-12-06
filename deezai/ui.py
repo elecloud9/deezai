@@ -112,27 +112,6 @@ def _refresh(aw, full=False):
             _step("full", 5, 5, "Stopped")
 
 
-_FAMILY_THREAD = []
-
-
-def _family_loop(aw):
-    ips = aw.resolve_family_ips()
-    last_total = time.time()
-    while True:
-        if not core.FAMILY:                        # switched off from the dashboard: idle until switched on
-            time.sleep(2)
-            continue
-        try:
-            aw.family_sample(ips, aw.get_connections())
-            if time.time() - last_total > 600:       # write running totals every 10 minutes
-                aw.family_summary()
-                aw.FAMILY_USE.clear()
-                last_total = time.time()
-        except Exception as e:
-            print("family audit error:", e)
-        time.sleep(aw.FAMILY_SAMPLE_SECONDS)
-
-
 def _usage_loop(aw):
     ips = aw.resolve_ai_domains()
     n = 0
@@ -186,11 +165,6 @@ def _summary(aw):
             "whoiswho": {"updated": aw.load_whoiswho().get("updated"), "count": len(aw.load_whoiswho().get("models", {}))},
             "learn": aw.LEARN_LINKS,
             "usage": aw.usage_rows(),
-            "family": {"child": core.FAMILY, "live": {k: {"minutes": round(v["samples"] * aw.FAMILY_SAMPLE_SECONDS / 60, 1),
-                                                        "late": v["late"] > 0, "last": v["last"],
-                                                        "cat": aw.FAMILY_SERVICES[k]["cat"],
-                                                        "controls": aw.FAMILY_SERVICES[k]["controls"]}
-                                                    for k, v in aw.FAMILY_USE.items()}} if core.FAMILY else None,
             "board": sorted(({"token": k, **v} for k, v in aw.load_board().items()),
                             key=lambda t: t["messages"][-1]["time"] if t["messages"] else t["started"], reverse=True)[:20],
             "holding": sorted(aw.load_holding().values(), key=lambda e: e["last"], reverse=True),
@@ -229,9 +203,6 @@ def serve(aw, host="127.0.0.1", port=8765):
     threading.Thread(target=_dw.loop, daemon=True).start()      # what AI programs take (folder kinds, never file names)
     from . import servers as _servers
     threading.Thread(target=_servers.loop, daemon=True).start()
-    if core.FAMILY:
-        _FAMILY_THREAD.append(threading.Thread(target=_family_loop, args=(aw,), daemon=True))
-        _FAMILY_THREAD[0].start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
                                 ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"),
@@ -1153,28 +1124,6 @@ def serve(aw, host="127.0.0.1", port=8765):
                     self._ok('{"ok":true,"message":"A practice message is on the board. Try replying."}')
                 else:
                     self._ok('{"ok":false}')
-            elif path == "/api/family":
-                from . import perms
-                if b.get("on"):
-                    child = re.sub(r"[^\w .'-]", "", str(b.get("child") or ""))[:40].strip()
-                    if not child or b.get("agree") is not True:
-                        self._ok('{"ok":false,"message":"Give a name and confirm the family member knows."}')
-                        return
-                    core.FAMILY = child
-                    aw.FAMILY_USE.clear()
-                    if not _FAMILY_THREAD:
-                        _FAMILY_THREAD.append(threading.Thread(target=_family_loop, args=(aw,), daemon=True))
-                        _FAMILY_THREAD[0].start()
-                    perms.log("family", True, child, "switched on from the dashboard; the device shows a banner while it is on")
-                    aw.add("family", "INFO", "Family AI audit switched on", f"for {child}")
-                else:
-                    if core.FAMILY:
-                        aw.family_summary()
-                        perms.log("family", False, core.FAMILY, "switched off from the dashboard")
-                        aw.add("family", "INFO", "Family AI audit switched off", core.FAMILY)
-                    core.FAMILY = None
-                    aw.FAMILY_USE.clear()
-                self._ok(json.dumps({"ok": True, "child": core.FAMILY}))
             elif path == "/api/notice":
                 core.AGENT_NOTICE = bool(b.get("on"))
                 self._ok('{"ok":true}')
