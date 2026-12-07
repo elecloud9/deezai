@@ -406,6 +406,7 @@ nav[aria-label=Main] .brand{justify-content:center}
     <div class="pagesubs" aria-label="VMs, containers and cloud sections"><a href="/cloud#proxmox">Proxmox lab &amp; clustering</a><a href="/cloud#containers">Containers (Docker)</a><a href="/cloud#c-agent">AI agent in a box (OpenClaw)</a><a href="/cloud#cloud">Cloud computing</a></div>
     <a href="/hosting" class="pagelink">Host &amp; accounts ↗</a>
     <a href="/trust" class="pagelink">Is DeezAI safe? ↗</a>
+    <a href="/trust#update" class="pagelink" id="newver" hidden>New version available ↗</a>
     <a href="/code" class="pagelink">Code editors &amp; agent managers ↗</a>
     <a href="/notes" class="pagelink">Notepad &amp; safe paste ↗</a>
     <a href="/ctf" class="pagelink" id="ctflink">CTF corner &amp; cyber awareness ↗</a>
@@ -1010,6 +1011,8 @@ function netRender(p) {
 let netPoll = null;
 function netWatch() { clearInterval(netPoll); netPoll = setInterval(() => fetch('/api/net-progress', {headers: H}).then(r => r.json()).then(p => { netRender(p); if (p.network && !p.running && p.phase === 'Done') clearInterval(netPoll); }).catch(() => {}), 400); }
 fetch('/api/net-progress', {headers: H}).then(r => r.json()).then(p => { netRender(p); if (p.running) netWatch(); }).catch(() => {});
+// Only shows the last check's answer; checking itself is a button on the Is DeezAI safe? page.
+fetch('/api/version', {headers: H}).then(r => r.json()).then(v => { const a = document.getElementById('newver'); if (a && v.newer) { a.textContent = 'New version ' + v.latest + ' available ↗'; a.hidden = false; } }).catch(() => {});
 let pending = null;
 function ask(kind) {
   pending = kind; $('pok').checked = false; $('pyes').disabled = true;

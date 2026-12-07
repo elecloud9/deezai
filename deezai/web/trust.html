@@ -19,6 +19,7 @@ h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}.sub{font-size:13px;
 .lead{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 14px;max-width:62em}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
 .btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
+.btn.p{background:#16606B;border-color:#16606B;color:#fff}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
 .tabs a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);text-decoration:none;font-size:14px;font-weight:600}
 .tabs a.on{background:var(--teal);border-color:var(--teal);color:#fff}[data-theme=dark] .tabs a.on{color:#06242A}
@@ -66,6 +67,11 @@ details summary{cursor:pointer;font-weight:600;margin-top:10px}
 </header>
 <p class="lead" style="margin:0">DeezAI asks you to trust it with a lot: it looks at your programs, your network and your AI. So it checks itself the same way, and shows you the evidence here. Nothing on this page is sent anywhere.</p>
 <div class="verdict" id="verdict" role="status">Checking DeezAI…</div>
+
+<section class="card" id="update" aria-labelledby="h-u"><h2 id="h-u">Your version</h2>
+  <p class="lead">DeezAI never updates itself. Press Check to ask GitHub for the newest release (needs Online lookups; only the release number comes back). To update, close DeezAI, download the new file from the release page, put it where the old one was, and start it again. Your <code>deezai_data</code> folder stays as it is.</p>
+  <div class="item"><div><b id="vNow">Version …</b><div class="m" id="vMsg" role="status" aria-live="polite"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="vCheck" type="button">Check for a new version</button><a class="btn" id="vPage" href="https://github.com/elecloud9/deezai/releases/latest" target="_blank" rel="noopener noreferrer">Releases page ↗</a></div></div></section>
 
 <section class="card" aria-labelledby="h-p"><h2 id="h-p">What DeezAI promises, and the proof</h2><div id="proms"></div></section>
 
@@ -137,7 +143,18 @@ function load() {
     $('deps').textContent = `Python ${d.python}. Building blocks: ` + Object.entries(d.deps || {}).map(([k, v]) => `${k} ${v || '(not installed)'}`).join(', ') + '.';
   }).catch(() => { $('verdict').className = 'verdict bad'; $('verdict').textContent = 'Lost connection to DeezAI.'; });
 }
-$('again').onclick = load; load();
+function showVer(v) {
+  $('vNow').textContent = 'This is DeezAI ' + v.current;
+  const msg = v.error ? v.error : !v.latest ? 'Not checked yet.' : v.newer ? `Version ${v.latest} is out (checked ${v.checked}). Open the release page to download it.` : `You have the newest version (checked ${v.checked}).`;
+  $('vMsg').textContent = msg;
+  if (v.newer && v.notes_url) $('vPage').href = v.notes_url;
+  $('vPage').className = 'btn' + (v.newer ? ' p' : '');
+}
+function loadVer() { fetch('/api/version', {headers: H}).then(r => r.json()).then(showVer).catch(() => {}); }
+$('vCheck').onclick = () => { $('vMsg').textContent = 'Asking GitHub…';
+  fetch('/api/version/check', {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, H), body: '{}'}).then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(showVer).catch(s => { $('vMsg').textContent = s === 403 ? 'A view-only account cannot check for updates.' : 'Could not check just now.'; }); };
+$('again').onclick = () => { load(); loadVer(); }; load(); loadVer();
 </script>
 </body>
 </html>

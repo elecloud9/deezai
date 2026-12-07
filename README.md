@@ -124,7 +124,9 @@ Just want a one-time check? `python deezai.py --once` checks once, saves a repor
 
 Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program. DeezAI works without it but may miss some.
 
-**Updating:** `git checkout main`, `git pull`, then restart DeezAI (it reads its pages when it starts).
+**Updating:** DeezAI never updates itself. To see if there is a new version, open **Is DeezAI safe?** and press **Check for a new version** (this needs Online lookups; only the release number comes back). If there is one, the dashboard shows "New version … available".
+- `DeezAI.exe` / `DeezAI`: close DeezAI, download the new file from the [latest release](https://github.com/elecloud9/deezai/releases/latest), put it where the old one was, and start it again. Your `deezai_data` folder stays as it is.
+- From git: `git checkout main`, `git pull`, then restart DeezAI (it reads its pages when it starts).
 
 ---
 
