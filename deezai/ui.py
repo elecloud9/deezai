@@ -865,6 +865,17 @@ def serve(aw, host="127.0.0.1", port=8765):
                     lim = 0
                 aw.set_budget(str(b.get("agent", ""))[:120], max(0, min(lim, 1_000_000)))
                 self._ok('{"ok":true}')
+            elif path == "/api/orgmodels/try":          # the Bash tutorial, run in a throwaway container (never on this computer)
+                from . import orgmodels, sandbox
+                try:
+                    m = orgmodels.build(str(b.get("id") or "company")[:20], str(b.get("naming") or "first.last")[:12], int(b.get("extra") or 0))
+                    script = sandbox.bashlab_script(m, str(b.get("scenario") or "build")[:20], [str(x) for x in (b.get("changes") or [])][:60])
+                except (ValueError, TypeError):
+                    self._ok('{"ran":false,"error":"Unknown organisation or scenario."}')
+                    return
+                r = sandbox.run_bashlab(script)
+                aw.add("security", "INFO", "Bash lab run", f"model={m['id']}; scenario={b.get('scenario')}; exit={r.get('exit')}; {r.get('error', '')}"[:300])
+                self._ok(json.dumps(r))
             elif path == "/api/crypto/keycheck":        # public keys only; the text is parsed in memory and not kept
                 from . import cryptocheck
                 self._ok(json.dumps(cryptocheck.keycheck(b.get("key"))))

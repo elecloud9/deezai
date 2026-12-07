@@ -98,6 +98,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 .omcmd{background:var(--line2);border-radius:10px;padding:10px 12px;font-size:12.5px;overflow-x:auto;white-space:pre}
 .newtag{margin-left:6px;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:#22703F;color:#fff}
 .omgrow[aria-pressed=true]{background:var(--teal,#16606B);color:#fff;border-color:var(--teal,#16606B)}
+.labout{max-height:520px;overflow:auto;white-space:pre-wrap}.labout b{color:#3FB4C2}
 </style>
 </head>
 <body>
@@ -239,6 +240,17 @@ sudo ./manage_org.sh report                            # head count, leavers, dr
 sudo ./manage_org.sh audit                             # who has admin, VPN and manager rights
 sudo ./manage_org.sh who &lt;username&gt;                   # one person, their groups and password state
 sudo tail /var/log/build_org.log                       # JOINER, MOVER, LEAVER lines with times</pre>
+  <h3 id="trylab">Try it in the Sandbox (no VM needed)</h3>
+  <p class="sub" style="margin:0 0 8px">Runs the scripts for the organisation above inside a throwaway Linux container: no network, “root” only inside the container, deleted when it finishes. Your computer's own users and files are never touched. Needs Docker or Podman and the lab image, built once:</p>
+  <pre class="omcmd">docker build -t deezai-bashlab -f docs/ctf/Dockerfile.bashlab docs/ctf</pre>
+  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="sub">What to run<select id="labSc" class="omsel">
+    <option value="build">Build the organisation, then look at groups, folders and the log</option>
+    <option value="joiners">Joiners, a mover and a leaver, then the report</option>
+    <option value="lockdown">Lock it down: password policy, logon hours, no remote, delegation, cron</option>
+    <option value="backup">Back up, test restore, delete a person and a department, restore</option>
+    <option value="changes">Your list of changes (from 2. above)</option></select></label>
+    <button class="btn" id="labGo" type="button">▶ Run in the Sandbox</button><span class="sub" id="labMsg" aria-live="polite"></span></div>
+  <pre class="omcmd labout" id="labOut" hidden></pre>
   <h3>4. Lock it down, back it up, automate it</h3>
   <div class="adgrid">
     <div class="adbox"><b>Access restrictions</b><span>restrict-hours (pam_time = AD Logon Hours), deny-remote (pam_access = Log On To), expire (account end date), password-policy (Default Domain Policy: 90 days, 12+ characters, lockout after 5), delegate (service desk can reset passwords through sudo, never root)</span></div>
@@ -494,6 +506,17 @@ $('maAdd').onclick = () => { const c = $('maCmd').value, F = MA_F[c] || [], vals
   MA.push(['sudo ./manage_org.sh $DRY ' + c, ...vals.map(shq)].join(' ')); $('maMsg').textContent = 'Added: ' + c; maShow(); };
 $('maClear').onclick = () => { MA = []; maShow(); };
 $('maDl').onclick = () => omDownload('changes.sh', '#!/bin/bash\n# changes.sh - made on the DeezAI Code editors page (Part E). Practice VM only.\n# Dry run first:  sudo DRY=--dry-run ./changes.sh\nset -u\nDRY="${DRY:-}"\n' + (MA.length ? MA.join('\n') : '# (no changes yet)') + '\n');
+$('labGo').onclick = async () => { if (!OM) return;
+  const sc = $('labSc').value; $('labGo').disabled = true; $('labMsg').textContent = 'Running in the Sandbox… (up to 90 s)'; $('labOut').hidden = true;
+  try {
+    const r = await (await fetch('/api/orgmodels/try', {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, H),
+      body: JSON.stringify({id: OMID, naming: $('omName').value || 'first.last', extra: OMX, scenario: sc, changes: MA})})).json();
+    if (!r.ran) { $('labMsg').textContent = r.error || 'Not run.'; return; }
+    $('labMsg').textContent = r.timed_out ? 'Stopped at the time limit.' : `Finished (exit ${r.exit}). The container has been deleted.`;
+    $('labOut').replaceChildren(...((r.stdout || '') + (r.stderr ? '\n' + r.stderr : '')).split('\n').map(l => l.startsWith('###') ? el('b', {}, l + '\n') : l + '\n'));
+    $('labOut').hidden = false;
+  } catch (e) { $('labMsg').textContent = 'Lost connection to DeezAI.'; }
+  finally { $('labGo').disabled = false; } };
 function maInit() { if (!OM) return;
   $('maTasks').replaceChildren(...OM.tasks.map(t => el('tr', {}, el('td', {}, el('code', {}, t.cmd)), el('td', {}, el('code', {}, t.args)), el('td', {}, t.ad), el('td', {}, t.what))));
   if (!$('maCmd').options.length) { $('maCmd').replaceChildren(...Object.keys(MA_F).map(k => el('option', {value: k}, k))); $('maCmd').onchange = maFields; }

@@ -643,6 +643,23 @@ def test_org_admin_joiners_agdlp_and_manage_script(tmp_path):
         assert out.returncode == 0 and "test-restore" in out.stdout and "schedule" in out.stdout
 
 
+def test_bash_lab_scripts_only_run_our_commands(tmp_path):
+    import os, shutil, subprocess
+    from deezai import orgmodels, sandbox
+    m = orgmodels.build("company", "first.last", 5)
+    good, bad = sandbox.bashlab_changes(["sudo ./manage_org.sh $DRY add-dept 'legal' 'Legal'", "sudo ./manage_org.sh $DRY add-user 'Ada' 'O'\\''Neil' 'it' 'Service desk' 'Analyst'",
+                                         "echo hi", "sudo ./manage_org.sh $DRY promote 'x'; echo injected'", "sudo ./manage_org.sh $DRY who x && id"])
+    assert len(good) == 2 and len(bad) == 3
+    for sc in sandbox.SCENARIOS:
+        script = sandbox.bashlab_script(m, sc, ["echo hi; id", "sudo ./manage_org.sh $DRY report"])
+        assert "echo hi; id" not in script                    # rejected lines are only shown, base64-encoded
+        if shutil.which("bash") and os.name != "nt":
+            f = tmp_path / f"{sc}.sh"; f.write_text(script)
+            assert subprocess.run(["bash", "-n", str(f)]).returncode == 0
+    with pytest.raises(ValueError):
+        sandbox.bashlab_script(m, "everything")
+
+
 def test_firewall_lab_guide():
     from deezai import hwlab
     f = hwlab.report()["firewall"]

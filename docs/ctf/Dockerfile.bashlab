@@ -1,0 +1,11 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# DeezAI Bash lab image: a plain Debian with the tools the Active Directory tutorial scripts use.
+# Build once (the only step that uses the internet):
+#   docker build -t deezai-bashlab -f docs/ctf/Dockerfile.bashlab docs/ctf
+# DeezAI runs it with no network, root inside the container only, a few file and user capabilities,
+# 512 MB and 90 seconds, and deletes the container afterwards. Nothing touches your computer's users.
+FROM docker.io/library/debian:13-slim
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        passwd login openssl acl sudo procps tree gawk libpam-modules libpam-pwquality \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /lab
