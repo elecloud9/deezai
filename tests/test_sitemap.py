@@ -46,3 +46,9 @@ def test_security_lab_text_only_when_unlocked():
     assert all(h["url"].split("#")[0] not in appindex.LAB for h in locked)
     unlocked = appindex.search("wazuh soc tiers dashboards", 5, lab=True)
     assert any(h["url"].startswith("/ctf") for h in unlocked)
+
+
+def test_typos_still_find_the_page():
+    from deezai import appindex
+    assert appindex.search("how do i scripy a user group and users", 1)[0]["url"].startswith("/code")
+    assert appindex._fix("firewal", appindex.index()["df"]) == "firewall"

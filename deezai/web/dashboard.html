@@ -144,7 +144,7 @@ main{padding-bottom:140px!important}
 #helper.float{position:fixed;right:20px;bottom:150px;width:min(400px,calc(100vw - 40px));height:min(560px,calc(100vh - 140px));z-index:62;margin:0;box-shadow:0 14px 44px rgba(0,0,0,.22)}
 #helper.float .chat{flex:1;max-height:none;min-height:0}
 body.only-helper #dzDock,body.only-helper #dzLive{display:none!important}#helper.full{position:fixed;top:calc(var(--dz-labs-h,64px) + 14px);bottom:14px;left:50%;transform:translateX(-50%);width:min(1100px,calc(100vw - 28px));height:auto;min-height:320px;margin:0;z-index:30;display:flex!important}#helper.full .chat{flex:1;max-height:none;min-height:0}#helper.full .hclose{display:inline-flex}#helper.full .dz-pop{display:none}
-#helper .hclose{margin-left:auto}#helper.float .hclose,#helper.full .hclose{position:absolute;top:12px;right:12px;z-index:5;display:inline-flex!important;align-items:center;gap:6px;height:38px;padding:0 16px;border:0;border-radius:999px;background:#FECC02;color:#0B1416;font:800 14px Inter,system-ui,sans-serif;box-shadow:0 0 0 3px #FECC0255,0 4px 14px rgba(0,0,0,.35);cursor:pointer}#helper.float .hclose:hover,#helper.full .hclose:hover{background:#FFE066}#helper.float .hclose:focus-visible,#helper.full .hclose:focus-visible{outline:3px solid #fff;outline-offset:2px}#helper.float > .row:first-child,#helper.full > .row:first-child{padding-right:150px}#helper.float .dz-pop,#helper.full .dz-pop{display:none}
+#helper .hclose{margin-left:auto}#helper.float .hclose,#helper.full .hclose{position:absolute;top:12px;right:12px;z-index:5;display:inline-flex!important;align-items:center;gap:6px;height:38px;padding:0 16px;border:0!important;border-radius:999px;background:#FECC02!important;color:#0B1416!important;opacity:1!important;filter:none!important;font:800 14px Inter,system-ui,sans-serif;box-shadow:0 0 0 3px #FECC0255,0 4px 14px rgba(0,0,0,.35);cursor:pointer}#helper.float .hclose:hover,#helper.full .hclose:hover{background:#FFE066}#helper.float .hclose:focus-visible,#helper.full .hclose:focus-visible{outline:3px solid #fff;outline-offset:2px}#helper.float > .row:first-child,#helper.full > .row:first-child{padding-right:150px}#helper.float .dz-pop,#helper.full .dz-pop{display:none}
 #helper:not(.float) .hclose{display:none}
 .qa .hb{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.14)}
 .qa .hb[aria-expanded=true]{outline:3px solid var(--teal);outline-offset:2px}
@@ -1178,8 +1178,9 @@ $('blLoad').click();
 $('scanNet').onclick = () => ask('net'); $('scanBt').onclick = () => ask('bt');
 
 let CHAT = [], CHAT_ID = null;
-function say(who, text, by, links) {
+function say(who, text, by, links, quiet) {
   CHAT.push({who, text: String(text), by: by || '', t: new Date().toLocaleString()});
+  if (!quiet && window.DZ && DZ.chatAdd) DZ.chatAdd(who === 'me' ? {me: 1, text: String(text)} : {text: String(text), by: by || '', links: links || []});
   const c = $('chat');
   c.append(who === 'me' ? el('div', {class: 'me'}, text)
     : el('div', {class: 'bot'}, (() => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', 28); s.setAttribute('height', 28); s.setAttribute('aria-hidden', 'true'); s.style.flex = 'none'; const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#spiral'); s.append(u); return s; })(),
@@ -1208,7 +1209,7 @@ function helperLine(r) { const h = $('hsub'); if (!h || typeof BR === 'undefined
         usedBackup ? `Last answer came from the backup (${r.who.replace(' (backup)', '')}): the main helper did not answer.`
                    : `Last answer was built in: ${m.name} did not answer${r.note ? ' (' + String(r.note).split('. Built-in')[0] + ')' : ''}.`)); }
   h.replaceChildren(...parts); }
-$('hclear').onclick = () => { $('chat').replaceChildren(); $('ask').value = ''; $('ask').focus();
+$('hclear').onclick = () => { $('chat').replaceChildren(); $('ask').value = ''; $('ask').focus(); window.DZ && DZ.chatClear && DZ.chatClear();
   $('hmsg').textContent = CHAT_ID ? 'Cleared from the screen. The saved copy is still in Saved chats.' : (CHAT.length ? 'Cleared. It was not saved.' : '');
   CHAT = []; CHAT_ID = null; };
 $('hsave').onclick = async () => { if (!CHAT.length) { $('hmsg').textContent = 'Nothing to save yet.'; return; }
@@ -1226,7 +1227,7 @@ async function chatList() { const r = await (await fetch('/api/chats' + (K ? '?k
       await post('/api/chat-delete', {id: c.id}); if (CHAT_ID === c.id) CHAT_ID = null; chatList(); }}, 'Delete')))
     : [el('div', {class: 'sub'}, 'No saved chats yet. Press Save chat to keep one.')])); }
 async function chatOpen(id) { const c = await (await fetch('/api/chats?id=' + encodeURIComponent(id) + (K ? '&k=' + encodeURIComponent(K) : ''), {headers: H})).json();
-  if (!c || !c.msgs) return; $('chat').replaceChildren(); CHAT = []; c.msgs.forEach(m => say(m.who, m.text, m.by)); CHAT = c.msgs.slice(); CHAT_ID = c.id;
+  if (!c || !c.msgs) return; $('chat').replaceChildren(); CHAT = []; window.DZ && DZ.chatClear && DZ.chatClear(); c.msgs.forEach(m => say(m.who, m.text, m.by)); CHAT = c.msgs.slice(); CHAT_ID = c.id;
   $('hmsg').textContent = `Opened “${c.title}”. Saving again updates it.`; }
 $('hsaved').onclick = () => { const l = $('hlist'); l.hidden = !l.hidden; $('hsaved').setAttribute('aria-expanded', String(!l.hidden)); if (!l.hidden) chatList(); };
 // ---- Floating dock: installed + running agents ----
@@ -2051,7 +2052,13 @@ if (ONLY && document.getElementById(ONLY)) {
 function setView(v) { $('cubeView').hidden = v !== 'cube'; if (!ONLY) try { localStorage.setItem('aiw-view', v); } catch (e) {} if (v === 'cube') { buildCube(); loadAbacus(); } }
 $('cubeClassic').onclick = () => setView('classic');
 
-say('bot', 'Hi, I can explain anything on this page. Ask about an agent, a finding, or what "in stasis" means. With online lookups on, paste a web address and I will read it for you.');
+const HELLO = 'Hi, I can explain anything on this page or anywhere in DeezAI. Ask about an agent, a finding, or where something is. With online lookups on, paste a web address and I will read it for you.';
+function chatFromStore(m) { $('chat').replaceChildren(); CHAT = []; say('bot', HELLO, '', [], true);
+  (m || []).filter(x => !x.wait).forEach(x => say(x.me ? 'me' : 'bot', x.text, x.by, x.links, true)); }
+chatFromStore([]);
+// the same conversation as every other helper window (the shared script loads after this page's own)
+const chatInit = () => { if (!window.DZ || !DZ.chatLoad) return; chatFromStore(DZ.chatLoad()); DZ.onChat(chatFromStore); };
+document.readyState === 'loading' ? addEventListener('DOMContentLoaded', chatInit) : setTimeout(chatInit, 0);
 $('toCube').onclick = () => setView('cube');
 let _v = 'cube'; try { _v = localStorage.getItem('aiw-view') || 'cube'; } catch (e) {}
 setView(ONLY ? 'classic' : _v);

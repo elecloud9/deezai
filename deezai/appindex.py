@@ -151,10 +151,32 @@ def index():
         return _INDEX
 
 
+def _near(a, b):
+    """True if b is one typo away from a (one letter wrong, missing, extra or swapped)."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return a == b
+    if len(a) == len(b):
+        diff = [i for i in range(len(a)) if a[i] != b[i]]
+        return len(diff) == 1 or (len(diff) == 2 and diff[1] == diff[0] + 1 and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]])
+    s, t = (a, b) if len(a) < len(b) else (b, a)
+    i = 0
+    while i < len(s) and s[i] == t[i]:
+        i += 1
+    return s[i:] == t[i + 1:]
+
+
+def _fix(w, df):
+    """A word DeezAI never uses is probably a typo ("scripy"): use the commonest word one typo away."""
+    if w in df or len(w) < 5 or not w.isalpha():
+        return w
+    near = [v for v in df if v[:1] == w[:1] and _near(w, v)]
+    return max(near, key=lambda v: df[v]) if near else w
+
+
 def search(q, n=5, here="", lab=False):
     """Best matching passages from DeezAI's own pages and guides (BM25)."""
     ix = index()
-    qw = set(_words(q))
+    qw = {_fix(w, ix["df"]) for w in _words(q)}
     qw |= {w[:-1] for w in qw if w.endswith("s") and len(w) > 4}
     if not qw:
         return []
