@@ -65,6 +65,6 @@ def test_mistral_key_steps_are_findable():
         assert k["steps"] and k["who"] and k["doc"].startswith("https://") and k["warn"]
         assert all(u.startswith("https://") for _, _, u in k["steps"] if u)
         if p["where"] == "cloud":
-            assert any("DeezAI" in d for _, d, _ in k["steps"])              # ends with where to paste it
+            assert "DeezAI" in k["steps"][-1][0]                                # ends with where to paste it
     assert appindex.search("mistral api key new key copy", 1)[0]["url"] == "/#brain"
     assert "Mistral" in sitemap.answer("where do I get a mistral api key")
