@@ -165,7 +165,7 @@ a menu of its sections; the page you are on lights up.
 | **What it takes** | Which kinds of folder AI programs read, and how much (never file names) |
 | **Usage meter, free and paid AI** | Minutes each AI was in use; which bill per use, with daily limits |
 | **What's normal** | Learns your usual agents, connections and hours for 7 days, then flags what's new |
-| **Helper** | Plain-English answers from a free AI model on this computer: Helper's brain sets it up with one button (install Ollama, then Download and set up). Built-in answers otherwise. Paid cloud AIs are hidden for now |
+| **Helper** | Plain-English answers from a free AI model on this computer: Helper's brain sets it up with one button (install Ollama, then Download and set up). Built-in answers otherwise. Claude, Gemini, ChatGPT and Grok with your own key are under More options › Cloud AI |
 | **Search, Function cube** | **Ctrl+K** finds anything; every tool on a cube you can turn |
 | **Cookies and site permissions, permissions log** | Which sites may use camera, microphone or location; every permission you gave DeezAI |
 | **Is DeezAI safe?** (`/trust`) | DeezAI reads its own code for risky calls, lists every program it runs and network part it has, and checks its files against the signed release list |

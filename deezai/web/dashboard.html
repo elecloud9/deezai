@@ -589,6 +589,9 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
         <div id="brSimple"></div>
         <details id="brMore" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">More options (other models, LM Studio, backup, specialists)</summary>
         <div id="brList" class="brgrid" role="radiogroup" aria-label="Helper type" style="margin-top:10px"></div>
+        <details id="brCloud" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Cloud AI with your own key (Claude, Gemini, ChatGPT, Grok)</summary>
+          <p class="sub" style="margin:6px 0">Only if you already have an account. Each one needs your own API key, Online lookups on, and your agreement to what is sent. Some are paid per use.</p>
+          <div id="brCloudList" class="brgrid" role="radiogroup" aria-label="Cloud helper"></div></details>
         <div id="brForm" style="margin-top:14px;display:grid;gap:10px;max-width:760px"></div>
         <div class="row" style="margin-top:12px;gap:8px"><button class="btn p" id="brSave">Save</button><button class="btn" id="brTest">Test it</button><span class="sub" id="brMsg" role="status" aria-live="polite"></span></div>
         <div id="brBackup" class="brbackup"></div>
@@ -1810,7 +1813,7 @@ document.querySelectorAll('#navlinks a').forEach((a, i) => a.style.setProperty('
 let BR = null, BR_PICK = null;
 async function loadBrain() { BR = await (await fetch('/api/brain' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json(); BR_PICK = BR_PICK || BR.provider; brainRender(); backupRender(); helperLine(); simpleRender(); }
 // ---- the simple way: one status, one button. Free only for now: paid cloud helpers are hidden (they stay in the code). ----
-const FREE_ONLY = true;
+
 let SIMPLE_T = null;
 function simpleRender() {
   const box = $('brSimple'); if (!box) return;
@@ -1830,6 +1833,18 @@ function simpleRender() {
     const t = await post('/api/brain-test', {}); await loadBrain();
     $('brSimple').querySelector('[role=status]').textContent = t.ok ? `✓ ${t.who} answered: “${(t.answer || '').slice(0, 120)}”` : '✗ ' + (t.note || 'No answer') + (t.fix ? ' ' + t.fix : '');
   };
+  const cp = (BR.providers || {})[BR.provider];
+  if (cp && cp.where === 'cloud') {             // a cloud helper the person chose under More options
+    const why = !(BR.has_key || {})[BR.provider] ? `no API key is saved for ${cp.name}` : !BR.online ? 'Online lookups are off (the switch at the top)' : !BR.consent ? `the box agreeing to what is sent to ${cp.name} is not ticked` : '';
+    const open = () => { $('brMore').open = true; $('brCloud').open = true; BR_PICK = BR.provider; brainRender(); $('brForm').scrollIntoView({behavior: 'smooth', block: 'center'}); };
+    box.replaceChildren(card(why ? 'todo' : 'ok', el('b', {style: 'font-size:17px'}, why ? `Your helper is ${cp.name}, but ${why}` : `✓ Your helper is ${cp.name}${BR.model ? ' · ' + BR.model : ''} (cloud, your own key)`),
+      el('div', {class: 'sub'}, why ? 'Until that is fixed, ' + ((BR.backup || {}).provider ? 'your backup helper answers.' : 'built-in answers are used.') : 'Your questions and finding titles go to ' + cp.name + ' while Online lookups is on.' + ((BR.backup || {}).provider ? ' Your backup answers if it cannot.' : '')),
+      el('div', {class: 'row', style: 'gap:8px;flex-wrap:wrap'}, why ? el('button', {class: 'btn p s', onclick: open}, 'Fix it') : el('button', {class: 'btn s', onclick: async () => { msg.textContent = 'Asking…'; const t = await post('/api/brain-test', {});
+          msg.textContent = t.ok ? `✓ Working: “${(t.answer || '').slice(0, 120)}”` : '✗ ' + (t.note || 'No answer') + (t.fix ? ' ' + t.fix : ''); }}, 'Test it'),
+        el('button', {class: 'btn s', onclick: open}, 'Change settings'),
+        running && (lm || []).length ? el('button', {class: 'btn s', onclick: () => finish(BR.ollama_using || (lm || [])[0])}, 'Use the free model on this computer instead') : '')));
+    return;
+  }
   if (!running) {
     const ua = navigator.userAgent, win = /Windows/.test(ua), mac = /Mac/.test(ua);
     box.replaceChildren(card('todo', el('b', {style: 'font-size:17px'}, 'Set up the free helper: 2 steps, about 10 minutes'),
@@ -1919,7 +1934,11 @@ function apRender() { const P = AP.profiles, G = AP.groups, on = AP.on;
 }
 function brainRender() { const P = BR.providers;
   $('brNow').textContent = 'Now: ' + P[BR.provider].name + (BR.model && BR.provider !== 'builtin' ? ' · ' + BR.model : '');
-  $('brList').replaceChildren(...Object.entries(P).filter(([id, p]) => !FREE_ONLY || p.where !== 'cloud' || id === BR.provider).map(([id, p]) => el('button', {class: 'brcard', role: 'radio', 'aria-checked': String(id === BR_PICK), onclick: () => { BR_PICK = id; brainRender(); }},
+  const card = ([id, p]) => el('button', {class: 'brcard', role: 'radio', 'aria-checked': String(id === BR_PICK), onclick: () => { BR_PICK = id; brainRender(); }},
+    el('span', {class: 'where ' + p.where}, p.where === 'cloud' ? 'CLOUD' : 'ON THIS PC'), el('b', {}, p.name), el('span', {}, p.about));
+  $('brCloudList').replaceChildren(...Object.entries(P).filter(([, p]) => p.where === 'cloud').map(card));       // kept out of the way until opened
+  if (P[BR_PICK] && P[BR_PICK].where === 'cloud') { $('brCloud').open = true; $('brMore').open = true; }
+  $('brList').replaceChildren(...Object.entries(P).filter(([, p]) => p.where !== 'cloud').map(([id, p]) => el('button', {class: 'brcard', role: 'radio', 'aria-checked': String(id === BR_PICK), onclick: () => { BR_PICK = id; brainRender(); }},
     el('span', {class: 'where ' + p.where}, p.where === 'cloud' ? 'CLOUD' : 'ON THIS PC'), el('b', {}, p.name), el('span', {}, p.about))));
   const p = P[BR_PICK], same = BR_PICK === BR.provider, f = [];
   if (BR_PICK !== 'builtin') {
