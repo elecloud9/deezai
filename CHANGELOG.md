@@ -2,6 +2,11 @@
 
 All notable changes to DeezAI. Dates are UK time.
 
+## Unreleased
+
+### Changed
+- CI: one check named `test` that passes only when all four test runs pass, for branch protection.
+
 ## 1.0.0 (7 December 2026): first public release
 
 First public release, free for personal, study and research use under the PolyForm Noncommercial License 1.0.0.
