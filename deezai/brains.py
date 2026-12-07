@@ -59,6 +59,7 @@ def public():
     s.pop("_keys")
     return {**s, "providers": PROVIDERS, "sent": SENT, "online": core.ONLINE, "small_models": SMALL_MODELS, "pull": PULL,
             "ollama_app": OLLAMA_APP, "disk": disk(), "ollama_check": ollama_check(),
+            "specialists": {k: v for k, v in specialists().items() if k != "_built"},
             "ollama_using": ollama_model(s["model"], s["url"] if s["provider"] == "ollama" else None) if s["provider"] == "ollama" else ""}
 
 
@@ -349,10 +350,97 @@ def _pull_run(name):
 SYSTEM = "You are DeezAI's helper. Explain calmly and plainly to a non-technical person. Never suggest anything harmful."
 
 
-def ask(prompt, system=SYSTEM):
-    """Returns (answer or None, who answered, error or None). The backup helper answers if the main one cannot."""
+def specialists():
+    """DeezAI's three specialist helpers: whether they are switched on, which are built in Ollama, and from what."""
+    from . import slmguide
+    d = core._jload(_path("helper_specialists.json"), {}) if core.LOG_DIR else {}
+    d = d if isinstance(d, dict) else {}
+    try:
+        have = [m["name"] for m in _get(ollama_url() + "/api/tags").get("models", [])]
+    except Exception:
+        have = None
+    built = d.get("built") if isinstance(d.get("built"), dict) else {}
+    out = []
+    for area, sp in slmguide.SPECIALISTS.items():
+        b = built.get(area) or {}
+        there = have is not None and (sp["name"] in have or sp["name"] + ":latest" in have)
+        out.append({"area": area, "name": sp["name"], "title": sp["title"], "built": there, "base": b.get("base", ""), "when": b.get("when", "")})
+    return {"on": bool(d.get("on")), "ollama": have is not None, "list": out,
+            "bases": [m for m in (have or []) if not m.startswith("deezai-")], "_built": built}
+
+
+def build_specialists(base):
+    """Ask Ollama on this computer to make the three specialists from a model already downloaded. Only on the person's click."""
+    from . import slmguide, perms
+    sp = specialists()
+    if not sp["ollama"]:
+        return {"ok": False, "message": "Ollama is not running on this computer. Start it, then try again."}
+    if base not in sp["bases"]:
+        return {"ok": False, "message": "Pick one of the models already downloaded in Ollama."}
+    done, errs = [], []
+    for area in slmguide.SPECIALISTS:
+        try:
+            _post(ollama_url() + "/api/create", slmguide.create_body(area, base), {})
+            done.append(area)
+        except Exception as e:
+            errs.append(f"{slmguide.SPECIALISTS[area]['name']}: {_err_detail(e)}")
+    d = core._jload(_path("helper_specialists.json"), {}) or {}
+    built = d.get("built") if isinstance(d.get("built"), dict) else {}
+    for area in done:
+        built[area] = {"base": base, "when": time.strftime("%Y-%m-%d %H:%M")}
+    d.update(built=built, on=True if done else bool(d.get("on")))
+    core._jdump(_path("helper_specialists.json"), d)
+    perms.log("download", True, "DeezAI specialists", f"built in Ollama from {base}: {', '.join(done) or 'none'}")
+    return {"ok": not errs, "built": done, "message": ("Built " + ", ".join(slmguide.SPECIALISTS[a]["name"] for a in done) + f" from {base}. They are switched on."
+                                                       if done and not errs else "; ".join(errs) or "Nothing was built.")}
+
+
+def set_specialists(on):
+    d = core._jload(_path("helper_specialists.json"), {}) or {}
+    d["on"] = bool(on)
+    core._jdump(_path("helper_specialists.json"), d)
+    return {"ok": True}
+
+
+def remove_specialists():
+    from . import slmguide
+    gone = []
+    for sp in slmguide.SPECIALISTS.values():
+        try:
+            req = urllib.request.Request(_web_only(ollama_url() + "/api/delete"), data=json.dumps({"model": sp["name"]}).encode(),
+                                         headers={"Content-Type": "application/json"}, method="DELETE")
+            with _open(req, 30):
+                gone.append(sp["name"])
+        except Exception:
+            pass
+    core._jdump(_path("helper_specialists.json"), {"on": False, "built": {}})
+    return {"ok": True, "removed": gone}
+
+
+def _specialist_for(page):
+    """The specialist model for this page, if they are on, built, and the helper uses Ollama."""
+    if not page:
+        return None
     s = settings()
-    ans, who, note = _ask_one(s, s["provider"], s["model"], s["consent"], prompt, system)
+    if s["provider"] != "ollama":
+        return None
+    sp = specialists()
+    if not sp["on"]:
+        return None
+    from . import slmguide
+    area = slmguide.area_for(page)
+    hit = next((x for x in sp["list"] if x["area"] == area and x["built"]), None)
+    return hit["name"] if hit else None
+
+
+def ask(prompt, system=SYSTEM, page=None):
+    """Returns (answer or None, who answered, error or None). The backup helper answers if the main one cannot.
+    With the specialists switched on, the helper on each page is the specialist for that area."""
+    s = settings()
+    spec = _specialist_for(page)
+    ans, who, note = _ask_one(s, s["provider"], spec or s["model"], s["consent"], prompt, system)
+    if spec and ans is None:                                  # a specialist that fails falls back to the ordinary helper model
+        ans, who, note = _ask_one(s, s["provider"], s["model"], s["consent"], prompt, system)
     b = s.get("backup") or {}
     bp = b.get("provider")
     useful = bp and bp != "builtin" and (bp != s["provider"] or (b.get("model") or "") != (s["model"] or ""))

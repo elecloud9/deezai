@@ -441,6 +441,23 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                     self._deny(403, "Extensions only")
                     return
                 self._ok(json.dumps({"token": token}))
+            elif path == "/api/brain-specialist-file":
+                from . import slmguide
+                qs = parse_qs(urlparse(self.path).query)
+                area = (qs.get("area") or ["dashboard"])[0]
+                kind = (qs.get("kind") or ["modelfile"])[0]
+                base = re.sub(r"[^A-Za-z0-9_.:/-]", "", (qs.get("base") or ["gemma3:1b"])[0])[:80] or "gemma3:1b"
+                if area not in slmguide.SPECIALISTS:
+                    self._ok(json.dumps({"ok": False}))
+                    return
+                body = (slmguide.dataset(area) if kind == "dataset" else slmguide.modelfile(area, base)).encode("utf-8")
+                name = f"deezai-{area}-" + ("training.jsonl" if kind == "dataset" else "Modelfile.txt")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
             elif path == "/api/appsearch":
                 from . import appindex
                 q = (parse_qs(urlparse(self.path).query).get("q") or [""])[0][:200]
@@ -1211,6 +1228,17 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
             elif path == "/api/brain-pull":
                 from . import brains
                 self._ok(json.dumps(brains.pull(str(b.get("model", ""))[:40])))
+            elif path == "/api/brain-specialists":
+                from . import brains
+                act = b.get("action")
+                if act == "build":
+                    self._ok(json.dumps(brains.build_specialists(str(b.get("base", ""))[:80])))
+                elif act in ("on", "off"):
+                    self._ok(json.dumps(brains.set_specialists(act == "on")))
+                elif act == "remove":
+                    self._ok(json.dumps(brains.remove_specialists()))
+                else:
+                    self._ok(json.dumps({"ok": False, "message": "Unknown action."}))
             elif path == "/api/ack":
                 from . import acks
                 who = (self._sess or {}).get("user", "") if isinstance(self._sess, dict) else ""
@@ -1277,7 +1305,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                              if page else "")
                           + f"Question: {q}")
                 from . import brains
-                ans, who, note = brains.ask(prompt)
+                ans, who, note = brains.ask(prompt, page=_here or "/")
                 local = ans is not None
                 if not local:
                     ans = (f"Page: {page['title']}. Start of the page: {page['text'][:400]}... "

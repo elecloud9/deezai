@@ -78,7 +78,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="/stats">Computer statistics</a></div>
 </header>
 <p class="lead" style="margin:0">Headsets, AI chips, small boards and industrial controllers: what they can run, what they can see, and how to keep them safe. Nothing on this page scans or changes anything.</p>
-<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#nodered">Node-RED</a><a href="#ics">ICS &amp; PLCs</a><a href="#iothack">How IoT &amp; ICS get hacked</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a><a href="#hak5">Pentest hardware</a></nav>
+<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#slm">Small models &amp; guard rails</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#nodered">Node-RED</a><a href="#ics">ICS &amp; PLCs</a><a href="#iothack">How IoT &amp; ICS get hacked</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a><a href="#hak5">Pentest hardware</a></nav>
 
 <div class="group">A · Spatial computing</div>
 <section class="card" id="xr" aria-labelledby="h-xr">
@@ -133,6 +133,24 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <h3 style="margin-top:22px">Memory needed, worked examples (4k context)</h3>
   <div style="overflow-x:auto"><table><thead><tr><th>Model</th><th class="n">4-bit</th><th class="n">FP16</th></tr></thead><tbody id="exRows"></tbody></table></div>
   <div class="xlink"><span>See which AI models run on this computer, and what is training here:</span><a class="btn go s" href="/#tracker">View AI Model &amp; Compute Limits →</a></div>
+</section>
+
+<section class="card" id="slm" aria-labelledby="h-slm">
+  <h2 id="h-slm">Small models: guard rails, and how to teach them</h2>
+  <p class="lead">Small AI models (1B to 4B) run on an ordinary laptop with no internet, but they make more mistakes, above all inventing names that sound right. These are the ways to make them more reliable, cheapest first. <span class="sub" id="slmUpd"></span></p>
+  <h3>Why small models make mistakes</h3><div class="grid" id="slmWhy"></div>
+  <h3 style="margin-top:22px">Ten guard rails, and what DeezAI's helper does</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Guard rail</th><th>How</th><th>In DeezAI</th></tr></thead><tbody id="slmRails"></tbody></table></div>
+  <h3 style="margin-top:22px">Ways to teach a small model, least effort first</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Step</th><th>Effort</th><th>Needs</th><th>What it does</th></tr></thead><tbody id="slmLadder"></tbody></table></div>
+  <h3 style="margin-top:22px">Guard models and frameworks</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Who</th><th>Size</th><th>Good at</th><th>Note</th></tr></thead><tbody id="slmGuards"></tbody></table></div>
+  <h3 style="margin-top:22px">DeezAI's specialist helpers</h3>
+  <p class="sub">Three helpers, each with its own brief, calm settings and six worked examples from DeezAI's pages. DeezAI builds them in Ollama on your computer from a small model you downloaded (for example Google's Gemma 3 1B) when you press Build in Helper's brain. Then the Security lab pages use the Security helper, the Hardware lab the Hardware helper, and everything else the Dashboard helper. This changes the brief and examples, not the model's weights; for a real fine-tune, download a specialist's starter training file below, grow it to a few hundred checked examples and follow the LoRA step above.</p>
+  <div class="grid" id="slmSpec"></div>
+  <h3 style="margin-top:22px">Common mistakes when teaching models</h3><ul class="steps" id="slmPit"></ul>
+  <div class="xlink">Choose or build the helpers: <a href="/#brain">Helper's brain</a> · Which models fit your computer: <a href="#calc">AI limits calculator</a> · Attacks on AI apps: <a href="/security">OWASP Top 10 for LLMs (Security lab)</a></div>
+  <h3 style="margin-top:18px">Read more</h3><div class="ex" style="display:flex;gap:16px;flex-wrap:wrap" id="slmLinks"></div>
 </section>
 
 <div class="group">C · Microcontrollers, boards, IoT and industrial</div>
@@ -287,6 +305,20 @@ function render() {
   $('iotList').replaceChildren(...D.rf_iot.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text), el('div', {class: 'links'}, ext(x.url)))));
   $('icsList').replaceChildren(...D.ics.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
   $('icsLinks').replaceChildren(...D.ics_links.map(x => ext(x.url, x.name + ' ↗')));
+  const SL = D.slm;
+  $('slmUpd').textContent = 'Checked ' + SL.updated + '.';
+  $('slmWhy').replaceChildren(...SL.why.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
+  $('slmRails').replaceChildren(...SL.rails.map(x => el('tr', {}, el('td', {}, el('b', {}, x.title)), el('td', {}, x.how), el('td', {}, x.deezai))));
+  $('slmLadder').replaceChildren(...SL.ladder.map(x => el('tr', {}, el('td', {}, el('b', {}, x.step)), el('td', {}, x.effort), el('td', {}, x.needs), el('td', {}, x.what))));
+  $('slmGuards').replaceChildren(...SL.guards.map(x => el('tr', {}, el('td', {}, el('b', {}, x.name)), el('td', {}, x.who), el('td', {}, x.size), el('td', {}, x.good), el('td', {}, x.note))));
+  const dl = (area, kind, label) => el('a', {class: 'btn s', href: '/api/brain-specialist-file?area=' + area + '&kind=' + kind + '&t=' + encodeURIComponent(TOKEN) + (K ? '&k=' + encodeURIComponent(K) : ''), download: ''}, label);
+  $('slmSpec').replaceChildren(...SL.specialists.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title, ' · ', el('code', {}, x.name)),
+    el('p', {}, 'Used on: ' + x.pages.join(', ')),
+    el('details', {style: 'margin-top:6px'}, el('summary', {}, 'Its brief and examples'), el('p', {style: 'margin-top:6px'}, x.brief),
+      el('ul', {}, ...x.examples.map(([q, a]) => el('li', {}, el('b', {}, q), ' ', a)))),
+    el('div', {class: 'links', style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'}, dl(x.area, 'modelfile', 'Modelfile'), dl(x.area, 'dataset', 'Starter training file (.jsonl)')))));
+  $('slmPit').replaceChildren(...SL.pitfalls.map(t => el('li', {}, t)));
+  $('slmLinks').replaceChildren(...SL.links.map(([t, u]) => ext(u, t + ' ↗')));
   const NR = D.nodered;
   $('nrVer').textContent = 'Current: ' + NR.version + '.';
   $('nrW5').replaceChildren(...NR.w5.map(r => el('tr', {}, el('td', {style: 'width:90px'}, el('b', {}, r.q)), el('td', {}, r.a))));

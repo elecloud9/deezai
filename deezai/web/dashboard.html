@@ -1894,7 +1894,7 @@ function backupRender() { const P = BR.providers, b = BR.backup || {}, lm = BR.l
     return el('div', {class: 'sm'}, el('b', {}, m.name), el('span', {class: 'sub'}, m.size + ' · ' + m.about),
       have ? el('span', {class: 'sub', style: 'color:#1F7A5C;font-weight:600'}, '✓ On this computer')
            : el('button', {class: 'btn s', onclick: e => pullAsk(m, e.target)}, 'Download…')); }));
-  $('brBackup').replaceChildren(quickStart(), el('h3', {}, 'Backup helper'),
+  $('brBackup').replaceChildren(quickStart(), specialistsBox(), el('h3', {}, 'Backup helper'),
     el('p', {class: 'sub', style: 'margin:0 0 8px'}, 'Answers automatically when the main helper is busy, offline, out of credit or refuses the key. A small model on this computer is the safest backup: free, private, and works without the internet.'),
     el('div', {class: 'sub', style: 'margin-bottom:6px'}, now),
     el('div', {class: 'row', style: 'gap:8px;flex-wrap:wrap'}, sel, save, el('span', {class: 'sub', id: 'bkMsg', role: 'status'})), consent,
@@ -1905,6 +1905,24 @@ function backupRender() { const P = BR.providers, b = BR.backup || {}, lm = BR.l
       : 'Ollama is running. Pick one; it downloads from ollama.com into Ollama, and is set as your backup if you have none.'),
     sm, el('div', {id: 'pullBox', class: 'sub', style: 'margin-top:8px'}));
   showConsent(); if (BR.pull && !BR.pull.finished) pullWatch(); }
+// ---- DeezAI specialists: a Dashboard, Security lab and Hardware lab helper built in Ollama from a downloaded small model ----
+function specialistsBox() {
+  const sp = BR.specialists || {list: [], bases: []}, built = sp.list.filter(x => x.built), m = el('span', {class: 'sub', role: 'status'});
+  const base = el('select', {'aria-label': 'Build from'}, ...(sp.bases.length ? sp.bases : ['(no model downloaded yet)']).map(b => { const o = el('option', {value: b}, b); if (b === (BR.ollama_using || BR.model)) o.selected = true; return o; }));
+  const act = async (body, wait) => { m.textContent = wait || 'Working…'; const r = await post('/api/brain-specialists', body); m.textContent = r.message || (r.ok ? 'Done.' : 'Did not work.'); await loadBrain(); };
+  return el('details', {class: 'sm', style: 'margin:0 0 14px;border:2px solid #6D28D9;border-radius:12px;padding:10px 14px', ...(built.length ? {} : {open: ''})},
+    el('summary', {style: 'cursor:pointer;font-weight:700;font-size:15px'}, `DeezAI specialists (${built.length} of 3 built${built.length ? ', ' + (sp.on ? 'on' : 'off') : ''})`),
+    el('p', {class: 'sub', style: 'margin:6px 0'}, 'Three helpers, each with its own brief, calm settings (temperature 0.2) and six worked examples from DeezAI: Dashboard, Security lab and Hardware lab. Built in Ollama on this computer from a model you already downloaded; nothing is downloaded and nothing leaves the computer. They make fewer mistakes in their own area, but a 1B model can still be wrong.'),
+    el('table', {class: 'sub', style: 'border-collapse:collapse;margin:4px 0'}, ...sp.list.map(x => el('tr', {},
+      el('td', {style: 'padding:3px 10px 3px 0'}, el('b', {}, x.title)), el('td', {style: 'padding:3px 10px 3px 0'}, el('code', {}, x.name)),
+      el('td', {style: `padding:3px 0;font-weight:600;color:${x.built ? '#1F7A5C' : 'var(--quiet)'}`}, x.built ? `✓ built${x.base ? ' from ' + x.base : ''}` : 'not built')))),
+    !sp.ollama ? el('div', {class: 'sub', style: 'color:#8A5300;font-weight:600'}, 'Ollama is not running: do the offline helper steps above first.')
+    : el('div', {class: 'row', style: 'gap:8px;flex-wrap:wrap;align-items:center'}, el('label', {class: 'sub'}, 'Build from ', base),
+        el('button', {class: 'btn p s', ...(sp.bases.length ? {} : {disabled: ''}), onclick: () => act({action: 'build', base: base.value}, 'Building the three specialists… (a few seconds)')}, built.length ? 'Rebuild' : 'Build the three specialists'),
+        built.length ? el('label', {class: 'sub', style: 'display:flex;gap:6px;align-items:center'}, el('input', {type: 'checkbox', ...(sp.on ? {checked: ''} : {}), onchange: e => act({action: e.target.checked ? 'on' : 'off'})}), 'Use them on their pages') : '',
+        built.length ? el('button', {class: 'btn s', onclick: () => { if (confirm('Remove the three DeezAI specialists from Ollama? The model you built them from stays.')) act({action: 'remove'}); }}, 'Remove') : ''),
+    m, el('div', {class: 'sub', style: 'margin-top:6px'}, 'How they work, guard rails, and how to fine-tune one properly: ', el('a', {href: '/hardware' + (K ? '?k=' + encodeURIComponent(K) : '') + '#slm'}, 'Hardware lab › Small models & guard rails')));
+}
 // ---- offline helper in five steps: one clear path, with a live tick on each step ----
 function quickStart() {
   const lm = (BR.local_models || {}).ollama, running = lm != null, sm = BR.small_models || [];

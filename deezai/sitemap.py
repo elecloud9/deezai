@@ -54,6 +54,7 @@ SITE = [
     ("Proxmox lab and clustering", "/hardware#lab", f"{H} › Proxmox lab & clustering", "Build a lab: nodes, storage, networking, pvecm, QDevice, HA", "proxmox cluster pvecm qdevice ha hypervisor lab"),
     ("Firewall lab (OPNsense, pfSense)", "/hardware#fw", f"{H} › Firewall lab (also under {S})",
      "The firewall list: OPNsense and pfSense compared, VLANs, Suricata IDS/IPS, WireGuard, logs to Wazuh", "firewall firewalls opnsense pfsense vlan suricata ids ips wireguard"),
+    ("Small models: guard rails and teaching", "/hardware#slm", f"{H} › Small models & guard rails", "Why small AI models make mistakes, ten guard rails, how to teach and fine-tune them, guard models, DeezAI's specialist helpers", "small model guard rails guardrails hallucination fine-tune finetune lora train teach specialist modelfile llama guard shieldgemma granite guardian unsloth"),
     ("Pentest hardware field guide", "/hardware#hak5", f"{H} › Pentest hardware field guide", "Know USB, network and Wi-Fi attack gadgets when you see them", "pentest hak5 gadget usb wifi pineapple field guide"),
 ]
 
