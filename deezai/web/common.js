@@ -380,6 +380,7 @@
         menu.hidden = !open; more.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('a').focus(); };
       bar.append(mk('div', {class: 'dz-lgrp'}, main, more, menu));
     });
+    bar.append(onlineSwitch());
     bar.classList.toggle('dz-has-on', LABS.some(L => L.on(PAGE)));
     document.addEventListener('click', () => { bar.querySelectorAll('.dz-lmenu').forEach(m => m.hidden = true); bar.querySelectorAll('.dz-lmore').forEach(b => b.setAttribute('aria-expanded', 'false')); });
     bar.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.click(); });
@@ -389,6 +390,42 @@
     setH(); if (window.ResizeObserver) new ResizeObserver(setH).observe(bar); else addEventListener('resize', setH);
   }
 
+
+  /* ---------------- Online lookups: one switch, in the top bar on every page ---------------- */
+  // Off = nothing leaves this computer. On = free lookups, and only when you press a button or ask.
+  const ONLINE_USES = ['the internet provider and country of an address', 'CVE security news', 'Hugging Face model names',
+    'a web page you paste into the helper', 'a cloud AI helper, if you chose one and saved its key'];
+  function onlineSwitch() {
+    const HDR = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': '__AIW_TOKEN__'}, KEY ? {'X-Key': KEY} : {});
+    const label = mk('span', {}, 'Online: …');
+    const btn = mk('button', {type: 'button', id: 'dzOnline', role: 'switch', 'aria-checked': 'false', class: 'dz-online',
+      title: 'Online lookups. Off means nothing leaves this computer.'}, mk('i', {'aria-hidden': 'true'}), label);
+    const pop = mk('div', {class: 'dz-onpop', hidden: '', role: 'dialog', 'aria-label': 'Online lookups'});
+    const wrap = mk('div', {class: 'dz-ongrp'}, btn, pop);
+    let on = false, can = true;
+    const show = v => { on = !!v; btn.classList.toggle('is-on', on); btn.setAttribute('aria-checked', String(on));
+      label.textContent = on ? 'Online lookups: On' : 'Online lookups: Off'; DZ.online = on;
+      document.dispatchEvent(new CustomEvent('dz-online', {detail: on})); };
+    const set = async v => { try { const r = await fetch(withK('/api/online'), {method: 'POST', headers: HDR, body: JSON.stringify({on: v})});
+        if (!r.ok) { DZ.toast && DZ.toast('Only an owner or user account can change online lookups.'); return; } show(v);
+        DZ.toast && DZ.toast(v ? 'Online lookups on: free services only, and only when you press a button or ask.' : 'Online lookups off: nothing leaves this computer.');
+      } catch (e) {} pop.hidden = true; };
+    btn.onclick = e => { e.stopPropagation(); if (!can) { DZ.toast && DZ.toast('View-only account: online lookups can be changed by an owner or user.'); return; }
+      if (on) { set(false); return; }
+      pop.replaceChildren(mk('b', {}, 'Turn online lookups on?'),
+        mk('div', {}, 'DeezAI may then use free services, only when you press a button or ask, for:'),
+        mk('ul', {}, ...ONLINE_USES.map(u => mk('li', {}, u))),
+        mk('div', {class: 'dz-onq'}, 'Never sent: your files, notes, vault, keys or passwords. Turn it off again here at any time.'),
+        mk('div', {class: 'dz-onrow'}, mk('button', {type: 'button', class: 'dz-onyes', onclick: () => set(true)}, 'Turn on'),
+          mk('button', {type: 'button', onclick: () => { pop.hidden = true; }}, 'Not now')));
+      pop.hidden = false; pop.querySelector('.dz-onyes').focus(); };
+    pop.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', () => { pop.hidden = true; });
+    pop.addEventListener('keydown', e => { if (e.key === 'Escape') { pop.hidden = true; btn.focus(); } });
+    DZ.setOnlineShown = show;                       // the dashboard's own checkbox keeps this in step
+    fetch(withK('/api/me'), {headers: HDR}).then(r => r.json()).then(me => { can = me.role !== 'viewer'; show(me.online); if (!can) btn.classList.add('ro'); }).catch(() => {});
+    return wrap;
+  }
   /* ---------------- speckles: the dashboard's texture, in each tab's own colour ---------------- */
   function speckle(color, w, h, n, seed) {
     let x = seed * 9301 + 49297;

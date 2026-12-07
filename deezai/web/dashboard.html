@@ -551,7 +551,7 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
         <div class="row" style="justify-content:space-between;padding-top:12px;border-top:1px solid var(--line2);margin-top:10px">
           <label for="online" style="font-size:14px">Online lookups (ISP of an address, web pages for the helper)</label><input id="online" type="checkbox" style="width:22px;height:22px;accent-color:#16606B">
         </div>
-        <div class="sub" style="margin-top:4px">Free services only, and only when you press a button or ask. Off means nothing leaves this computer.</div>
+        <div class="sub" style="margin-top:4px">Free services only, and only when you press a button or ask. Off means nothing leaves this computer. Also in the bar at the top of every page.</div>
       </section>
     </div>
 
@@ -947,7 +947,8 @@ function load() { return fetch('/api/state', {headers: H}).then(r => r.json()).t
 
 $('check').onclick = () => { progress('full'); post('/api/check').then(() => setTimeout(load, 2500)); };
 $('notice').onchange = e => post('/api/notice', {on: e.target.checked});
-$('online').onchange = async e => { await post('/api/online', {on: e.target.checked}); BR_PICK = null; loadBrain(); };
+$('online').onchange = async e => { await post('/api/online', {on: e.target.checked}); DZ.setOnlineShown && DZ.setOnlineShown(e.target.checked); BR_PICK = null; loadBrain(); };
+document.addEventListener('dz-online', e => { if ($('online').checked !== e.detail) { $('online').checked = e.detail; BR_PICK = null; loadBrain(); } });
 function whoOwns(ip, box) {
   box.replaceChildren(el('div', {class: 'sub'}, 'Looking up…'));
   post('/api/isp', {ip}).then(r => box.replaceChildren(el('div', {class: 'sub', style: 'margin-top:6px;line-height:1.5;color:var(--ink2)'},

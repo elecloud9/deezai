@@ -148,3 +148,18 @@ body.dz-win .dz-winbtn{display:none!important}
 #dzHelp .dzh-foot{display:flex;justify-content:space-between;align-items:center}
 @media print{#dzHelp,#dzHelpBtn{display:none!important}}
 #dzHelp .dzh-close{background:#FECC02!important;color:#0B1416!important;border:0!important;border-radius:999px!important;padding:6px 14px!important;font-weight:800!important;box-shadow:0 0 0 3px #FECC0255}#dzHelp .dzh-close:hover{background:#FFE066!important}#dzHelp .dzh-close:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Online lookups switch in the top bar */
+#dzLabs .dz-ongrp{position:relative;flex:none}
+#dzLabs .dz-online{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:10px;border:1.5px solid #5B6B78;background:#1B2430;color:#DCE6EE;font:700 14px "Schibsted Grotesk",Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#dzLabs .dz-online i{position:relative;width:34px;height:18px;border-radius:999px;background:#4A5662;flex:none;transition:background .15s}
+#dzLabs .dz-online i::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+#dzLabs .dz-online.is-on{border-color:#0A6CFF;background:#0B2A55;color:#fff;box-shadow:0 0 0 3px #0A6CFF44}
+#dzLabs .dz-online.is-on i{background:#0A6CFF}#dzLabs .dz-online.is-on i::after{left:18px}
+#dzLabs .dz-online.ro{opacity:.75;cursor:default}
+#dzLabs .dz-online:focus-visible{outline:3px solid #FECC02;outline-offset:2px}
+#dzLabs .dz-onpop{position:absolute;right:0;top:calc(100% + 8px);z-index:80;width:min(340px,90vw);padding:14px;border-radius:12px;background:#0F1E22;color:#E6F2F3;border:1px solid #0A6CFF88;box-shadow:0 14px 40px rgba(0,0,0,.45);font:400 13.5px/1.5 Inter,system-ui,sans-serif}
+#dzLabs .dz-onpop b{font-size:15px}#dzLabs .dz-onpop ul{margin:6px 0;padding-left:18px}#dzLabs .dz-onq{color:#A9C9CD;font-size:12.5px}
+#dzLabs .dz-onrow{display:flex;gap:8px;margin-top:10px}#dzLabs .dz-onrow button{font:600 13.5px Inter,system-ui;border-radius:8px;padding:6px 12px;border:1px solid #3FB4C255;background:#16303A;color:#E6F2F3;cursor:pointer}
+#dzLabs .dz-onrow .dz-onyes{background:#0A6CFF;border-color:#0A6CFF;color:#fff}
+@media(max-width:760px){#dzLabs .dz-ongrp{flex:1 1 100%}#dzLabs .dz-online{width:100%;justify-content:center}}

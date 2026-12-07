@@ -450,7 +450,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 self._ok(json.dumps({"history": acks.history(), "review_days": list(acks.REVIEW_DAYS)}))
             elif path == "/api/me":
                 me = dict(getattr(self, "_sess", None) or {})
-                me.update({"hosted": proxied, "public_url": public_url or "", "network": key is not None, "local": self._local()})
+                me.update({"hosted": proxied, "public_url": public_url or "", "network": key is not None, "local": self._local(), "online": core.ONLINE})
                 self._ok(json.dumps(me))
             elif path == "/api/accounts":
                 from . import signin
