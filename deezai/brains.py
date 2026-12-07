@@ -303,6 +303,31 @@ def _err_detail(e):
 
 
 RETRY_WAIT = 2
+MODEL_SWAP = {}            # provider -> (the model asked for, the one used instead), shown to the person
+
+
+def _openai_pick(base, hdr, avoid):
+    """For Mistral, OpenAI and Grok: a chat model this key can use, preferring small and fast ones."""
+    try:
+        req = urllib.request.Request(base + "/models", headers=hdr)
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # nosec B310 - fixed https address
+            ms = json.loads(r.read(2_000_000)).get("data", [])
+    except Exception:
+        return None
+    chat = []
+    for m in ms:
+        mid = str(m.get("id", ""))
+        caps = m.get("capabilities") or {}
+        if not mid or mid == avoid or (caps and caps.get("completion_chat") is False):
+            continue
+        if re.search(r"embed|moderation|ocr|tts|whisper|audio|image|dall|transcri|realtime|search|codestral-embed", mid):
+            continue
+        chat.append(mid)
+    for want in (r"small.*latest", r"small", r"mini", r"medium.*latest", r"medium", r"latest", r"."):
+        hit = sorted(x for x in chat if re.search(want, x))
+        if hit:
+            return hit[0]
+    return None
 
 
 def _gemini_pick(hdr, avoid=None, lite=False):
@@ -583,7 +608,13 @@ def test_main():
     ans, who, note = _ask_one(s, s["provider"], s["model"], s["consent"],
                               "Reply with one short friendly sentence saying you are ready to help with DeezAI.", SYSTEM)
     note = (note or "").replace(" Built-in answer instead.", "")
-    return {"ok": ans is not None, "answer": ans, "who": who, "note": note, "fix": fix_for(note) if note else "",
+    swap = MODEL_SWAP.pop(s["provider"], None)
+    if ans is not None and swap and swap[0] == s["model"]:       # the chosen model name no longer works: keep the one that did
+        d = core._jload(_path("helper_brain.json"), {}) or {}
+        d["model"] = swap[1]
+        core._jdump(_path("helper_brain.json"), d)
+        note = f"{swap[0]} is not available to this key, so DeezAI switched the model name to {swap[1]}."
+    return {"ok": ans is not None, "answer": ans, "who": who, "note": note, "fix": fix_for(note) if note and ans is None else "",
             "seconds": round(time.time() - t0, 1), "backup": bool((s.get("backup") or {}).get("provider"))}
 
 
@@ -670,7 +701,16 @@ def _ask_one(s, pid, model, consent, prompt, system):
             body = {"messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
             if model:
                 body["model"] = model
-            d = _post(base + "/chat/completions", body, hdr)
+            try:
+                d = _post(base + "/chat/completions", body, hdr)
+            except urllib.error.HTTPError as e:
+                # a retired or misspelt model name: ask the provider which chat models this key can use, and use one
+                if pid == "lmstudio" or e.code not in (400, 404) or not (alt := _openai_pick(base, hdr, model)):
+                    raise
+                body["model"] = alt
+                d = _post(base + "/chat/completions", body, hdr)
+                who = f"{p['name']} · {alt}"
+                MODEL_SWAP[pid] = (model, alt)
             ans = d["choices"][0]["message"]["content"]
         elif pid == "claude":
             d = _post("https://api.anthropic.com/v1/messages", {"model": model, "max_tokens": 700, "system": system,

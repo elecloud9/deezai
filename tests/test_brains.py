@@ -1,4 +1,5 @@
 # Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+import json
 import os
 import sys
 import tempfile
@@ -212,3 +213,32 @@ def test_pasted_keys_are_cleaned_and_test_shows_the_real_reason(monkeypatch):
 def test_network_block_is_not_called_a_bad_key():
     assert "internet" in brains.fix_for("Could not reach Mistral (Tunnel connection failed: 403 Forbidden)")
     assert "Copy the key again" in brains.fix_for("Mistral did not answer: the API key was refused (Unauthorized)")
+
+
+def test_retired_model_name_switches_to_one_the_key_can_use(monkeypatch):
+    import io
+    import urllib.error
+    asked = []
+
+    def post(url, body, headers, limit=0, timeout=None):
+        asked.append(body.get("model"))
+        if body.get("model") == "mistral-small-latest":
+            raise urllib.error.HTTPError(url, 400, "Bad Request", {}, io.BytesIO(b'{"message": "Invalid model: mistral-small-latest"}'))
+        return {"choices": [{"message": {"content": "Ready."}}]}
+
+    class R(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+    models = {"data": [{"id": "mistral-embed", "capabilities": {"completion_chat": False}},
+                       {"id": "mistral-medium-2508", "capabilities": {"completion_chat": True}},
+                       {"id": "mistral-small-2506", "capabilities": {"completion_chat": True}}]}
+    monkeypatch.setattr(brains, "_post", post)
+    monkeypatch.setattr(brains.urllib.request, "urlopen", lambda req, timeout=0: R(json.dumps(models).encode()))
+    monkeypatch.setattr(brains.core, "ONLINE", True)
+    assert brains.save({"provider": "mistral", "model": "mistral-small-latest", "consent": True, "key": "k"})["ok"]
+    r = brains.test_main()
+    assert r["ok"] and asked == ["mistral-small-latest", "mistral-small-2506"] and "switched" in r["note"]
+    assert brains.settings()["model"] == "mistral-small-2506"               # kept for next time
