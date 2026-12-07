@@ -371,6 +371,7 @@ FIREWALL = {
 }
 
 def report():
-    return {"updated": UPDATED, "calc": CALC, "examples": rule_examples(), "silicon": SILICON, "ecosystems": ECOSYSTEMS,
+    from . import hak5kit
+    return {"hak5": hak5kit.report("hardware"), "updated": UPDATED, "calc": CALC, "examples": rule_examples(), "silicon": SILICON, "ecosystems": ECOSYSTEMS,
             "cpu_vs_gpu": CPU_VS_GPU, "rules": RULES, "xr": XR, "xr_other": XR_OTHER, "xr_load": XR_LOAD, "xr_threats": XR_THREATS,
             "boards": BOARDS, "rf_iot": RF_IOT, "ics": ICS, "ics_links": ICS_LINKS, "proxmox": PROXMOX, "firewall": FIREWALL}

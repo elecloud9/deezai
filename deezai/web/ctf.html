@@ -73,6 +73,10 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 .team p{margin:4px 0;font-size:13.5px;line-height:1.5}.team .l{color:var(--quiet);font-weight:600}
 .phase{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 14px}.phase span{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px}.phase i{color:var(--quiet);font-style:normal}
 .tl2{list-style:none;margin:0;padding:0}.tl2 li{padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.tl2 a{font-weight:700}
+.hk h3{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.hk .star{color:#FECC02}.hk .att{font-size:12.5px;color:var(--amb);margin:6px 0}
+.hk .w{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13.5px;margin:6px 0}.hk .w b{color:var(--quiet);font-weight:600}
+.hk .def{margin:6px 0 0;padding:8px 10px 8px 26px;background:#132428;border-radius:8px;font-size:13.5px}.hk .lks{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px}
+.hkf{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}.hkf[aria-pressed=true]{background:#123238;border-color:var(--teal);color:var(--teal)}
 .dash{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:linear-gradient(180deg,#0E1A1D,#0B1416)}
 .dash h3{margin:0;font-size:16px}.dash .who{font-size:13px;color:var(--quiet);margin:2px 0 10px}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#0B1214}
@@ -111,6 +115,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
     <button role="tab" data-p="file" aria-selected="false">File inspector</button>
     <button role="tab" data-p="sbx" aria-selected="false">Sandbox</button>
     <button role="tab" data-p="soc" aria-selected="false">Red, blue &amp; SOC</button>
+    <button role="tab" data-p="hak5" aria-selected="false">Hak5 kit &amp; payloads</button>
     <button role="tab" data-p="kali" aria-selected="false">Kali, ISOs &amp; VMs</button>
     <button role="tab" data-p="mine" aria-selected="false">My tournament</button>
   </div>
@@ -218,6 +223,20 @@ strings -n 6 /chal/* | grep -iE 'flag|ctf' | head</textarea>
       <div class="card" style="grid-column:1/-1"><h2>Build these dashboards in your own lab</h2><ol class="bsteps" id="socBuild"></ol></div>
       <div class="card"><h2>Frameworks</h2><div id="socFw"></div></div>
       <div class="card"><h2>Practise and learn</h2><div id="socLearn"></div></div>
+    </div>
+  </section>
+
+  <!-- HAK5 KIT & PAYLOADS -->
+  <section role="tabpanel" id="p-hak5" hidden>
+    <div class="grid">
+      <div class="card" style="grid-column:1/-1"><h2>Hak5 kit and payloads: how they work and how to defend</h2>
+        <p style="margin:0 0 10px;font-size:14px">Every item on the Hak5 shop menu, explained for defenders: who uses it, what it does, why, where and when it turns up, how it works, the MITRE ATT&amp;CK technique it maps to, and how to spot and stop it. What each device looks like is in the <a id="hkHw" href="/hardware#hak5">Hardware lab</a>.</p>
+        <div class="warn" id="hkRules"></div>
+        <h3>How the families fit together</h3><div class="phase" id="hkFlow"></div>
+        <p class="sub" id="hkUpd" style="margin-top:10px"></p></div>
+      <div class="card" style="grid-column:1/-1"><div class="row" id="hkF" role="group" aria-label="Filter by Hak5 menu" style="margin-bottom:6px"></div>
+        <p class="sub" id="hkBlurb" style="margin:4px 0 0"></p><div class="tgrid" id="hkList"></div></div>
+      <div class="card" style="grid-column:1/-1"><h2>Ten defences that cover most of the range</h2><div class="tgrid" id="hkDef"></div></div>
     </div>
   </section>
 
@@ -367,7 +386,7 @@ async function boot() {
     Network: 'Traffic captures and services on the game network.'};
   $('cats').replaceChildren(el('table', {}, ...G.cats.map(c => el('tr', {}, el('td', {}, el('b', {}, c)), el('td', {}, CAT_ABOUT[c] || '')))));
   $('learn').replaceChildren(...G.learn.filter(l => !l.aware).map(l => el('div', {style: 'margin:6px 0'}, el('a', {href: safeUrl(l.url), target: '_blank', rel: 'noopener noreferrer'}, l.name), el('div', {class: 'sub'}, l.why))));
-  people(); kali(); mine(); socTab();
+  people(); kali(); mine(); socTab(); hak5Tab();
   let t = 'start'; try { t = sessionStorage.getItem('deezai-ctf-tab') || 'start'; } catch (e) {}
   const hs = location.hash.slice(1); if (hs && $('p-' + hs)) t = hs;
   tab(t);
@@ -410,6 +429,29 @@ function socTab() { const S = G.soc; if (!S) return;
     b.links ? el('div', {style: 'margin-top:4px;display:flex;gap:12px;flex-wrap:wrap'}, ...b.links.map(([t, u]) => el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, t + ' ↗'))) : null)));
   $('socFw').replaceChildren(...S.frameworks.map(([n, w, u]) => el('div', {style: 'margin:6px 0'}, el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, n), el('div', {class: 'sub'}, w))));
   $('socLearn').replaceChildren(...S.learn.map(([n, u]) => el('div', {style: 'margin:6px 0'}, el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, n + ' ↗'))));
+}
+/* ---------- Hak5 kit & payloads ---------- */
+const HK_COL = {wifi: '#FECC02', hotplug: '#F0857A', implants: '#B79CFF', software: '#3FB4C2', kits: '#9DB0B0', payloads: '#7FD1A8'};
+let hkMenu = 'all';
+function hak5Tab() { const X = G.hak5; if (!X) return;
+  if (K) $('hkHw').href = '/hardware?k=' + encodeURIComponent(K) + '#hak5';
+  $('hkRules').textContent = X.rules;
+  $('hkFlow').replaceChildren(...X.flow.flatMap((f, i) => [i ? el('i', {}, '→') : null, el('span', {title: f.text}, el('b', {}, f.step), ': ', f.family)]).filter(Boolean));
+  $('hkUpd').textContent = 'From the official Hak5 shop and documentation, checked ' + X.updated + '. Reference only: DeezAI never runs or builds payloads.';
+  const menus = X.menus.filter(m => X.items.some(x => x.menu === m.id || x.also === m.id));
+  const btn = (id, name) => el('button', {type: 'button', class: 'hkf', 'aria-pressed': String(hkMenu === id), onclick: () => { hkMenu = id; hak5Tab(); }}, name);
+  $('hkF').replaceChildren(btn('all', 'All (' + X.items.length + ')'), ...menus.map(m => btn(m.id, m.name)));
+  const m = X.menus.find(x => x.id === hkMenu); $('hkBlurb').textContent = m ? m.blurb : '';
+  const W = [['Who', 'who'], ['What', 'what'], ['Why', 'why'], ['Where', 'where'], ['When', 'when']];
+  const a = (u, t) => el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, t);
+  $('hkList').replaceChildren(...X.items.filter(x => hkMenu === 'all' || x.menu === hkMenu || x.also === hkMenu).map(x => el('div', {class: 'team hk', style: '--c:' + (HK_COL[x.menu] || '#3FB4C2')},
+    el('h3', {}, x.star ? el('span', {class: 'star', title: 'Featured on the Hak5 menu'}, '★') : null, x.name, el('span', {class: 'tag t-q'}, x.kind)),
+    el('p', {}, el('span', {class: 'l'}, 'How it works: '), x.how),
+    el('div', {class: 'w'}, ...W.filter(([, k]) => x[k]).flatMap(([t, k]) => [el('b', {}, t), el('span', {}, x[k])])),
+    x.attack ? el('div', {class: 'att'}, 'ATT&CK: ' + x.attack) : null,
+    x.spot.length ? el('div', {}, el('span', {class: 'l'}, 'How to spot it and defend'), el('ul', {class: 'def'}, ...x.spot.map(t => el('li', {}, t)))) : null,
+    el('div', {class: 'lks'}, a(x.url, 'Official page ↗'), x.docs ? a(x.docs, 'Docs ↗') : null))));
+  $('hkDef').replaceChildren(...X.defences.map(d => el('div', {class: 'team', style: '--c:#7FD1A8'}, el('h3', {}, d.title), el('p', {}, d.text))));
 }
 /* ---------- people ---------- */
 function people() {

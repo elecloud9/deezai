@@ -57,6 +57,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ex .when{font-size:12.5px;font-weight:700;color:var(--teal);margin:-2px 0 6px}
 .xlink{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-radius:12px;background:var(--teal-t);margin-top:14px;font-size:14px;color:var(--ink2)}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.kit h3{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.kit .star{color:#B88700}[data-theme=dark] .kit .star{color:#FECC02}
+.kit .meta{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.kit .k{background:var(--blue-t);color:var(--blue)}.kit .pr{background:var(--line2);color:var(--ink2)}
+.kit .lk{font-size:13.5px;line-height:1.55;color:var(--ink2);margin:0 0 6px}.kit .lk b{color:var(--ink)}
+.kit details{margin-top:8px;border-top:1px solid var(--line2);padding-top:6px}.kit summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--teal)}
+.kit .both{font-size:12.5px;margin-top:8px}
 a.homebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px 12px 12px 4px;
   font:700 14px Inter,system-ui,sans-serif;text-decoration:none;color:#4A2A10;border:1px solid #D9A25E;
   background:linear-gradient(135deg,#F7E3C6,#EBC58E 60%,#DFA86C);box-shadow:0 2px 8px #C98A3A44,0 0 12px #E8B06A2E;transition:box-shadow .2s,transform .2s}
@@ -73,7 +78,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="/stats">Computer statistics</a></div>
 </header>
 <p class="lead" style="margin:0">Headsets, AI chips, small boards and industrial controllers: what they can run, what they can see, and how to keep them safe. Nothing on this page scans or changes anything.</p>
-<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#ics">ICS &amp; PLCs</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a></nav>
+<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#ics">ICS &amp; PLCs</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a><a href="#hak5">Hak5 field kit</a></nav>
 
 <div class="group">A · Spatial computing</div>
 <section class="card" id="xr" aria-labelledby="h-xr">
@@ -180,6 +185,18 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <h3 style="margin-top:22px">Exercises</h3><ul class="plist" id="fwEx"></ul>
   <h3 style="margin-top:22px">Guides</h3><div class="ex" style="display:flex;gap:16px;flex-wrap:wrap" id="fwLinks"></div>
   <p class="note">Default passwords are public knowledge: change them before connecting anything else. Never put the firewall's web interface on its WAN side.</p>
+</section>
+
+<section class="card" id="hak5" aria-labelledby="h-hak5">
+  <div class="head"><h2 id="h-hak5">Hak5 field kit: what the devices are and what they look like</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn go s" href="/ctf#hak5" title="How each one works and how to defend, in the Security lab (passcode)">How they work &amp; how to defend →</a><a class="btn go s" href="https://shop.hak5.org/" target="_blank" rel="noopener noreferrer">Hak5 shop ↗</a></div></div>
+  <p class="lead">Hak5 makes the best-known penetration-testing gadgets, and most of them are built to look like something ordinary: a USB stick, a cable, a hub, a pager. Knowing what they look like and where they sit is the first defence. This section covers every item on the Hak5 shop menu; the Security lab has how each one works, who uses it and how to spot and stop it.</p>
+  <p class="sub" id="hkUpd"></p>
+  <div class="filters" id="hkF" role="group" aria-label="Filter by Hak5 menu"></div>
+  <p class="sub" id="hkBlurb" style="margin:-4px 0 10px"></p>
+  <div class="grid" id="hkList"></div>
+  <h3 style="margin-top:22px">What to look for, and where</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Where it sits</th><th>Looks like</th><th>Devices</th><th>Tell-tale sign</th></tr></thead><tbody id="hkDesk"></tbody></table></div>
+  <p class="note" id="hkRules"></p>
 </section>
 </div>
 
@@ -318,7 +335,30 @@ $('myGpu').addEventListener('click', () => {
   }).catch(() => { $('myGpuNote').textContent = 'Lost connection to DeezAI.'; });
 });
 
-fetch('/api/hardware', {headers: H}).then(r => r.json()).then(d => { D = d; render(); if (location.hash) { const s = $(location.hash.slice(1)); if (s) s.scrollIntoView(); } })
+// --- Hak5 field kit ---
+let hkMenu = 'all';
+function hak5() { const K5 = D.hak5; if (!K5) return;
+  $('hkUpd').textContent = `Every item on the ${new URL(K5.source).hostname} menu, checked ${K5.updated}. Prices in US dollars as listed then; many were sold out. Links go to official Hak5 and O.MG pages.`;
+  const menus = K5.menus.filter(m => K5.items.some(x => x.menu === m.id || x.also === m.id));
+  const btn = (id, name) => el('button', {type: 'button', class: hkMenu === id ? 'on' : null, 'aria-pressed': String(hkMenu === id), onclick: () => { hkMenu = id; hak5(); }}, name);
+  $('hkF').replaceChildren(btn('all', 'All (' + K5.items.length + ')'), ...menus.map(m => btn(m.id, m.name)));
+  const m = K5.menus.find(x => x.id === hkMenu); $('hkBlurb').textContent = m ? m.blurb : '';
+  const W = [['Who', 'who'], ['What', 'what'], ['Why', 'why'], ['Where', 'where'], ['When', 'when'], ['How', 'how']];
+  $('hkList').replaceChildren(...K5.items.filter(x => hkMenu === 'all' || x.menu === hkMenu || x.also === hkMenu).map(x => el('div', {class: 'ex kit', id: 'hk-' + x.id},
+    el('h3', {}, x.star ? el('span', {class: 'star', title: 'Featured on the Hak5 menu'}, '★') : null, x.name),
+    el('div', {class: 'meta'}, el('span', {class: 'chip k'}, x.kind), el('span', {class: 'chip pr'}, x.price)),
+    el('p', {class: 'lk'}, el('b', {}, 'Looks like: '), x.looks),
+    el('p', {}, x.what),
+    x.specs ? el('dl', {}, el('dt', {}, 'Specs'), el('dd', {}, x.specs)) : null,
+    W.some(([, k]) => x[k]) ? el('details', {}, el('summary', {}, 'Who, what, why, where, when and how'),
+      el('dl', {}, ...W.filter(([, k]) => x[k]).flatMap(([t, k]) => [el('dt', {}, t), el('dd', {}, x[k])]))) : null,
+    x.spot.length ? el('div', {class: 'both'}, el('a', {href: (K ? '/ctf?k=' + encodeURIComponent(K) : '/ctf') + '#hak5'}, 'How to spot and defend against it →')) : null,
+    el('div', {class: 'links'}, ext(x.url, 'Official page ↗'), x.docs ? ext(x.docs, 'Docs ↗') : null))));
+  $('hkDesk').replaceChildren(...K5.desk.map(r => el('tr', {}, el('td', {}, el('b', {}, r.place)), el('td', {}, r.looks_like), el('td', {}, r.items), el('td', {}, r.tell))));
+  $('hkRules').textContent = K5.rules;
+}
+
+fetch('/api/hardware', {headers: H}).then(r => r.json()).then(d => { D = d; render(); hak5(); if (location.hash) { const s = $(location.hash.slice(1)); if (s) s.scrollIntoView(); } })
   .catch(() => { $('xrList').replaceChildren(el('div', {class: 'sub'}, 'Lost connection to DeezAI.')); });
 
 const tabs = [...document.querySelectorAll('.tabs a')];

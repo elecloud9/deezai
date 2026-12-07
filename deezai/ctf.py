@@ -523,6 +523,6 @@ QUIZ = [  # fictional brands and people only
 
 
 def guide():
-    from . import socguide
-    return {"soc": socguide.report(), "isos": ISOS, "vms": VMS, "verify": VERIFY, "link_kinds": list(LINK_KINDS), "kali": KALI, "learn": LEARN, "formats": FORMATS, "cats": CATS, "statuses": STATUSES,
+    from . import hak5kit, socguide
+    return {"soc": socguide.report(), "hak5": hak5kit.report("security"), "isos": ISOS, "vms": VMS, "verify": VERIFY, "link_kinds": list(LINK_KINDS), "kali": KALI, "learn": LEARN, "formats": FORMATS, "cats": CATS, "statuses": STATUSES,
             "social": SOCIAL, "human": HUMAN_ERROR, "report": REPORT_UK, "quiz": QUIZ}

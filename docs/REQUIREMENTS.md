@@ -194,6 +194,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-173 | Firewall lab | OPNsense and pfSense compared, a lab network drawing with VLANs, build steps as a Proxmox VM, rules, Suricata IDS/IPS, WireGuard, logs to Wazuh, and exercises. | Could | Desktop | Done |
 | FR-174 | Red, blue and SOC guide with example dashboards | CTF corner tab explaining penetration testing, red, blue and purple teams, SOC tiers and DFIR, their tools and frameworks, and three drawn dashboards (SOC overview, AI threats, local AI speed and quantisation) with how to build them. | Could | Desktop | Done |
 | FR-175 | Is DeezAI safe? self-check | A /trust page and --self-check that read DeezAI's own code (no eval, exec, pickle, os.system, shell=True or dynamic imports; programs and network parts listed with their switches), compare every file with a signed release manifest, and show the CI checks (tests, self-audit, bandit, pip-audit, SHA256SUMS) and how to verify by hand. | Must | Desktop | Done |
+| FR-176 | Hak5 field kit | Every item on the Hak5 shop menu (WiFi Pineapple, hotplug, implants, software and workbench, kits, payloads) described from official pages: the Hardware lab shows what each device is, looks like and its specs with a where-to-look table; the Security lab tab (passcode) explains who, what, why, where, when and how, the ATT&CK technique, how to spot and defend, and ten common defences. Reference only; nothing is run. | Could | Desktop | Done |
 
 ### A.2 Non-functional requirements
 
@@ -372,7 +373,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | Security, privacy and power-user | FR-62 to FR-81 | fingerprint(), route(), usage_sample(), security.html, vault.py, secure_store.py, extension/, mini.html, serial_listen() | Mostly covered; live online checks and extension untested here |
 | Computer health and memory safety | FR-102 to FR-105 | stats.py, firmware.py, hardening.py, codetype.py, web/stats.html | Covered; temperatures/BIOS need real hardware |
 | Cryptography and quantum | FR-106 to FR-109 | cryptocheck.py, web/crypto.html | Covered; FR-109 planned |
-| Hardware lab | FR-166, FR-167, FR-171 | hwlab.py, web/hardware.html, gpu.py | Covered |
+| Hardware lab | FR-166, FR-167, FR-171, FR-176 | hwlab.py, hak5kit.py, web/hardware.html, gpu.py | Covered |
 | CTF downloads, tracked CTFs, VM card | FR-168 to FR-170 | ctf.py, web/ctf.html, web/dashboard.html | Covered; live CTFtime fetch untested from the build sandbox |
 | Editors, agent managers, servers | FR-110 to FR-114 | editors.py, servers.py, signatures.py, web/code.html, web/stats.html | Covered; cloud feeds untested from the build sandbox; FR-114 planned |
 | Notes and personal data | FR-115 to FR-117 | notes.py, web/notes.html | Covered |

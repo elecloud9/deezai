@@ -636,6 +636,32 @@ def test_soc_guide_and_dashboards():
     assert rows[("32B", "FP16")][card]["fit"] == "spills"                                # does not fit in 24 GB
 
 
+def test_hak5_field_kit_covers_the_shop_menu():
+    from urllib.parse import urlparse
+    from deezai import ctf, hak5kit, hwlab
+    menus = {m["id"] for m in hak5kit.MENUS}
+    ids = [x["id"] for x in hak5kit.ITEMS]
+    assert len(ids) == len(set(ids)) and len(ids) >= 30
+    for x in hak5kit.ITEMS:
+        assert x["menu"] in menus and x.get("also", "") in menus | {""} and x["lab"] in ("hardware", "security", "both")
+        assert x["name"] and x["looks"] and x["what"] and x["price"]
+        for u in filter(None, (x["url"], x["docs"])):
+            host = urlparse(u).hostname
+            assert u.startswith("https://") and any(host == d or host.endswith("." + d) for d in ("hak5.org", "o.mg.lol", "payloadhub.com", "github.com", "youtube.com")), u
+        if x["kind"] == "Device":               # every attack device explains itself and how to defend against it
+            assert x["lab"] == "both" and x["how"] and x["attack"].startswith("T1") and len(x["spot"]) >= 1
+    every_menu_item = ["pager", "pager-case", "theme-studio", "mk7", "enterprise", "ducky", "bunny", "sjdisplay", "sharkjack", "omgplug", "plunderbug",
+                       "omgcable", "turtlehub", "squirrel", "keycroc", "screencrab", "c2", "studio-pro", "course", "mcd", "unblocker", "omgadapter",
+                       "crashkit", "fieldkits", "omgkit", "merch", "ebooks", "payloadhub", "studio", "awards", "series"]
+    assert set(every_menu_item) <= set(ids)
+    hw, sec = hwlab.report()["hak5"], ctf.guide()["hak5"]
+    assert {x["id"] for x in hw["items"]} == {x["id"] for x in hak5kit.ITEMS if x["lab"] != "security"}
+    assert {x["id"] for x in sec["items"]} == {x["id"] for x in hak5kit.ITEMS if x["lab"] != "hardware"}
+    assert hw["desk"] and "desk" not in sec and len(sec["defences"]) == 10 and "Computer Misuse Act" in sec["rules"]
+    with pytest.raises(ValueError):
+        hak5kit.items("everything")
+
+
 def test_selfcheck_finds_planted_code_and_tampering():
     from deezai import selfcheck
     real = selfcheck._files()
