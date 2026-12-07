@@ -210,6 +210,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-189 | Light/dark and bar side on every page | The Activity bar on every page has a light/dark button (one setting for all pages and tabs; the Security lab stays dark and says so) and a ⇄ button that moves the bar between bottom left and bottom right (remembered, clear of the helper orb). | Should | All | Done |
 | FR-190 | Agent notes | AGENTS.md (with CLAUDE.md for Claude Code) tells AI coding agents the rules, layout, style and checks before they change DeezAI. Changes are made by agents on their own branch; every pull request must say which agent made it and which agent notes version it read (an automatic check), and AGENTS.md, CLAUDE.md, LICENSE and .github/ need the owner's review (CODEOWNERS). The README has a note for people. | Should | All | Done |
 | FR-191 | Double-click start on Windows | Start DeezAI.bat opens the dashboard: it uses DeezAI.exe beside it or in Downloads, otherwise finds or installs Python 3.11+ (winget) and sets DeezAI up on first run. The install notes lead with it. | Should | Desktop | Done |
+| FR-195 | Five releases at most | When a release is published, the build keeps the newest 5 releases and deletes older ones with their tags, so people only see versions that are still looked after. Drafts are left alone; every version's code stays in the git history. | Should | All | Done |
 
 ### A.2 Non-functional requirements
 

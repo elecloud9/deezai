@@ -11,6 +11,7 @@ All notable changes to DeezAI. Dates are UK time.
 - Release notes links (licence, install guide, how-to) gave 404 on the GitHub Releases page because they were relative; they are now full links.
 
 ### Changed
+- Releases: only the newest 5 are kept. Publishing a release deletes older releases and their tags (drafts are left alone).
 - Install notes (README, `docs/install-deezai.html`, `docs/install-windows-laptop.md`) lead with the double-click start on Windows, and say what to do if `DeezAI.exe` shows only a text report.
 - CI: one check named `test` that passes only when all four test runs pass, for branch protection.
 

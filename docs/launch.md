@@ -56,6 +56,10 @@ Title: *DeezAI 1.0: first public release*. Paste the text of [release-notes/v1.0
 then **Publish release**. About 15 minutes later the Windows and Linux builds and their checksums appear on the release
 by themselves (Actions tab shows progress).
 
+Only the newest 5 releases are kept: when a release is published, the build deletes any older ones and their tags
+(drafts are left alone, and the code for every version stays in the git history). For later versions, use the
+next number (`v1.1.0`, `v1.2.0`, ...) and add `docs/release-notes/<tag>.md` first.
+
 ## 9. Check it as a stranger
 Open the repository in a private browser window (signed out). Check the README reads well, the licence shows as
 *Other* with the PolyForm text, and **Code → Download ZIP** works. Try the install guide on a spare computer if you can.
