@@ -5,6 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- Check for a new version (Is DeezAI safe? page), only when you press it and Online lookups is on; the dashboard then shows "New version available". DeezAI still never updates or downloads anything itself.
 - `Start DeezAI.bat`: double-click start on Windows. Uses `DeezAI.exe` if it is beside it or in Downloads, otherwise installs Python if needed and sets DeezAI up on first run; always opens the dashboard.
 
 ### Fixed

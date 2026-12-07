@@ -497,6 +497,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
             elif path == "/api/cloud":
                 from . import servers
                 self._ok(json.dumps(servers.cloud()))
+            elif path == "/api/version":
+                from . import online
+                self._ok(json.dumps(online.last_version_check()))
             elif path == "/api/notes":
                 from . import notes
                 self._ok(json.dumps(notes.listing()))
@@ -1119,6 +1122,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                     self.send_error(401, "Locked")
                     return
                 self._ok(json.dumps(aw.cve_watch()))
+            elif path == "/api/version/check":
+                from . import online
+                self._ok(json.dumps(online.check_version()))
             elif path == "/api/whoiswho":
                 r = aw.update_whoiswho()
                 STATE["models"] = aw.local_models()
