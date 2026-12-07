@@ -5,12 +5,16 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- Airplane mode button in the Activity bar on every page (with `GET /api/airplane` for its state); bigger screenshot camera.
 - `Start DeezAI.bat`: double-click start on Windows. Uses `DeezAI.exe` if it is beside it or in Downloads, otherwise installs Python if needed and sets DeezAI up on first run; always opens the dashboard.
 
 ### Fixed
 - Release notes links (licence, install guide, how-to) gave 404 on the GitHub Releases page because they were relative; they are now full links.
 
 ### Changed
+- The lab bar stays at the top while you scroll, with thinner tabs and a bright menu arrow; menus stand out. Sticky tabs and side menus sit under it.
+- Dashboard side menu: no Dashboard or Security lab links (they are in the lab bar), words centred, light blue speckles. Verdict counts centred; Acknowledged shows as a light red radar-style ACK. The dial legend follows the dial's curve.
+- Security lab menu: In this lab, Learn and practise and Your data in three shades of eggshell; the Dashboard button at the bottom is gone (it is in the lab bar).
 - Install notes (README, `docs/install-deezai.html`, `docs/install-windows-laptop.md`) lead with the double-click start on Windows, and say what to do if `DeezAI.exe` shows only a text report.
 - CI: one check named `test` that passes only when all four test runs pass, for branch protection.
 

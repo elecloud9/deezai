@@ -619,6 +619,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 r = tally.today()
                 r["needs"] = _summary(aw)["counts"].get("Needs a look", 0)
                 self._ok(json.dumps(r))
+            elif path == "/api/airplane":
+                from . import place
+                self._ok(json.dumps(place.airplane_status()))
             elif path == "/api/state":
                 self._ok(json.dumps(_summary(aw)))
             elif path in ("/api/report-options", "/api/report-count", "/api/report-custom"):

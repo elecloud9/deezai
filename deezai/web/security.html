@@ -82,6 +82,13 @@ a.homebtn svg{flex:none;color:#8A4418}
 a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;box-shadow:0 4px 12px #C98A3A66,0 0 16px #E8B06A55;text-decoration:none}
 [data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24);box-shadow:0 2px 8px #00000055,0 0 10px #C98A3A33}
 [data-theme=dark] a.homebtn svg{color:#E9BE86}
+
+/* ---- layout polish (Dec 2026): three shades of eggshell for the three menu groups ---- */
+.side .eg1 h3,.side .eg1 nav a{color:#F4EEDF!important}
+.side .eg2 h3,.side .eg2 nav a{color:#E9DFC9!important}
+.side .eg3 h3,.side .eg3 nav a{color:#DED0B2!important}
+.side .eg1 h3,.side .eg2 h3,.side .eg3 h3{opacity:.95}
+.side nav a.on{color:#fff!important}
 </style>
 </head>
 <body>
@@ -101,18 +108,18 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div class="brand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3FB4C2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Security lab</div>
   <div class="box" aria-live="polite"><div class="row2"><span>Locks itself in</span><b id="sideLeft">…</b></div><div class="meter" aria-hidden="true"><i id="sideMeter" style="width:100%"></i></div>
     <button class="btn s" id="sideLock" style="width:100%;margin-top:8px">Lock now</button></div>
-  <div><h3>In this lab</h3><nav id="sideNav">
+  <div class="eg1"><h3>In this lab</h3><nav id="sideNav">
     <a href="#s-agents">Security tools running</a><a href="#secmine">Security analytics</a><a href="#cyberai">Cybersecurity AI</a><a href="#vault">Key and password vault</a><a href="#snippets">Code snippets</a>
     <a href="#s-cve">CVE watch</a><a href="#s-probes">Probes and agent traffic</a><a href="#s-owasp">OWASP LLM Top 10</a><a href="#s-links">Agencies and standards</a></nav></div>
-  <div><h3>Learn and practise</h3><nav class="g2">
+  <div class="eg2"><h3>Learn and practise</h3><nav class="g2">
     <a class="kk" href="/ctf#start">CTF corner</a><a class="kk" href="/ctf#people">People &amp; scams</a><a class="kk" href="/ctf#tools">Decoders and hashes</a>
     <a class="kk" href="/ctf#file">File inspector</a><a class="kk" href="/ctf#sbx">Sandbox</a><a class="kk" href="/ctf#kali">Kali Linux &amp; VMs</a></nav></div>
-  <div><h3>Your data</h3><nav class="g3">
+  <div class="eg3"><h3>Your data</h3><nav class="g3">
     <a class="kk" href="/lab">Data lab</a><a class="kk" href="/lab#whattake">Data lab: what AI programs take</a><a class="kk" href="/#permlog">Permissions log</a><a class="kk" href="/#cookies">Cookies &amp; site permissions</a>
     <a class="kk" href="/router">Router, provider &amp; VPN</a><a class="kk" href="/secmine">Security analytics</a><a class="kk" href="/notes">Safe paste</a></nav></div>
   <div class="box"><div class="row2"><span>Online lookups</span><b id="sideOnline">…</b></div><div class="row2"><span>Security tools running</span><b id="sideTools">…</b></div><div class="row2"><span>CVE list checked</span><b id="sideCve">…</b></div></div>
   <button class="hack" id="hackBtn">Think you've been hacked?</button>
-  <a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a>
+  
 </aside>
 <div class="wrap">
   <header>
