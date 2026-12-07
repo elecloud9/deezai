@@ -37,7 +37,7 @@ def test_gemini_retired_model_falls_back_and_errors_are_explained():
     core.ONLINE = True
     calls = []
 
-    def fake_post(url, body, headers, limit=0):
+    def fake_post(url, body, headers, limit=0, timeout=None):
         calls.append(url)
         if "gemini-old" in url:
             raise urllib.error.HTTPError(url, 404, "nf", {}, io.BytesIO(b'{"error":{"message":"not found"}}'))
@@ -87,7 +87,7 @@ def test_backup_answers_when_main_fails_and_only_listed_models_download():
     assert brains.settings()["backup"]["model"] == "qwen2.5:0.5b"
     core.ONLINE = False                      # main (cloud) cannot be asked; backup on this computer can
     real = brains._post
-    brains._post = lambda url, body, headers, limit=0: {"response": "Local hello."}
+    brains._post = lambda url, body, headers, limit=0, timeout=None: {"response": "Local hello."}
     try:
         ans, who, note = brains.ask("hi")
         assert ans == "Local hello." and "(backup)" in who and "Online lookups are off" in note
@@ -161,7 +161,7 @@ def test_ollama_uses_a_downloaded_model_when_the_chosen_one_is_missing(monkeypat
     seen = {}
     monkeypatch.setattr(brains, "_get", lambda url, timeout=3: {"models": [{"name": "qwen2.5:0.5b"}, {"name": "gemma3:1b"}]})
 
-    def fake_post(url, body, headers, limit=2_000_000):
+    def fake_post(url, body, headers, limit=2_000_000, timeout=None):
         seen["model"] = body["model"]
         return {"response": "ready"}
     monkeypatch.setattr(brains, "_post", fake_post)

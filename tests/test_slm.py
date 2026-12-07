@@ -24,3 +24,24 @@ def test_specialists_are_well_formed_and_routed_by_page():
 
 def test_guide_is_findable():
     assert appindex.search("how do I fine-tune a small model with lora", 1)[0]["url"] == "/hardware#slm"
+
+
+def test_cisco_security_model_builds_only_the_security_helper(monkeypatch, tmp_path):
+    from deezai import brains, core
+    core.LOG_DIR = str(tmp_path)
+    have = ["gemma3:1b", brains.SECURITY_8B["name"]]
+    made = {}
+    monkeypatch.setattr(brains, "_get", lambda url, timeout=3: {"models": [{"name": m} for m in have]})
+
+    def fake_post(url, body, headers, limit=2_000_000, timeout=None):
+        if url.endswith("/api/create"):
+            made[body["model"]] = body["from"]
+            have.append(body["model"] + ":latest")
+        return {"response": "ok"}
+    monkeypatch.setattr(brains, "_post", fake_post)
+    assert brains.SECURITY_8B["name"] not in brains.specialists()["bases"]          # never offered as an everyday base
+    assert brains.build_specialists(brains.SECURITY_8B["name"], ["security"])["ok"]
+    assert made == {"deezai-security": brains.SECURITY_8B["name"]}
+    r = brains.build_specialists("gemma3:1b")                                     # a Rebuild keeps Security on Cisco's model
+    assert r["ok"] and made["deezai-security"] == brains.SECURITY_8B["name"] and made["deezai-hardware"] == "gemma3:1b"
+    assert brains.pull("hf.co/someone/else:Q4") ["ok"] is False                   # only the listed models can be pulled

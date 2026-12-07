@@ -47,7 +47,7 @@ LADDER = [
     {"step": "An evaluation set", "effort": "An hour", "needs": "A text file", "what": "30 to 50 real questions with the answer you expect. Run them after every change and count the mistakes. Without this you are guessing."},
     {"step": "LoRA fine-tune", "effort": "An afternoon", "needs": "A GPU (a free Colab T4 is enough for 1B)", "what": "Train a small add-on (adapter) on a few hundred to a few thousand question-and-answer pairs, export to GGUF and import into Ollama. Teaches style, format and vocabulary; facts still come best from grounding."},
     {"step": "Distil from a bigger model", "effort": "A day", "needs": "A large model and a person to review", "what": "Have a larger model write question-and-answer pairs from your pages, check them by hand, then fine-tune the small one on the good ones."},
-    {"step": "Start from a domain model", "effort": "Download", "needs": "16 GB of memory for 8B models", "what": "Models trained on one field from the start, for example Cisco's Foundation-sec-8B for cyber security, then grounded and briefed as above."},
+    {"step": "Start from a domain model", "effort": "Download", "needs": "16 GB of memory for 8B models", "what": "Models trained on one field from the start, then grounded and briefed as above. DeezAI offers one: Cisco's Foundation-sec-8B-Instruct for the Security helper (Helper's brain › DeezAI specialists)."},
 ]
 
 GUARDS = [

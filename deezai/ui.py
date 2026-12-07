@@ -1227,12 +1227,14 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 self._ok(json.dumps(brains.save_backup(b)))
             elif path == "/api/brain-pull":
                 from . import brains
-                self._ok(json.dumps(brains.pull(str(b.get("model", ""))[:40])))
+                self._ok(json.dumps(brains.pull(str(b.get("model", ""))[:120])))
             elif path == "/api/brain-specialists":
                 from . import brains
                 act = b.get("action")
                 if act == "build":
                     self._ok(json.dumps(brains.build_specialists(str(b.get("base", ""))[:80])))
+                elif act == "build-security":           # the Security helper from Cisco's Foundation-sec-8B, once it is downloaded
+                    self._ok(json.dumps(brains.build_specialists(brains.SECURITY_8B["name"], ["security"])))
                 elif act in ("on", "off"):
                     self._ok(json.dumps(brains.set_specialists(act == "on")))
                 elif act == "remove":

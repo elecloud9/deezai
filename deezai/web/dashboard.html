@@ -1905,6 +1905,23 @@ function backupRender() { const P = BR.providers, b = BR.backup || {}, lm = BR.l
       : 'Ollama is running. Pick one; it downloads from ollama.com into Ollama, and is set as your backup if you have none.'),
     sm, el('div', {id: 'pullBox', class: 'sub', style: 'margin-top:8px'}));
   showConsent(); if (BR.pull && !BR.pull.finished) pullWatch(); }
+// ---- the stronger, optional Security helper: Cisco's Foundation-sec-8B ----
+function sec8b(sp) {
+  const x = sp.security_8b; if (!x || !sp.ollama) return '';
+  const secB = (sp.list.find(y => y.area === 'security') || {}), uses = secB.built && secB.base === x.name;
+  const ram = sp.ram_gb ? `This computer has ${sp.ram_gb} GB of memory` : 'DeezAI could not read this computer\'s memory';
+  const msg = el('div', {class: 'sub', role: 'status'});
+  const body = [el('b', {}, 'Stronger Security helper: ' + x.short), el('div', {class: 'sub'}, x.about),
+    el('div', {class: 'sub'}, `From ${x.who}. ${x.size} to download; needs ${x.ram} of memory. `, el('a', {href: x.card, target: '_blank', rel: 'noopener noreferrer'}, 'Model card and licence ↗'))];
+  if (uses) body.push(el('div', {style: 'font-weight:600;color:#1F7A5C'}, '✓ The Security helper uses ' + x.short + '. The first answer can take a minute while it loads.'));
+  else if (x.have) body.push(el('button', {class: 'btn p s', onclick: async () => { msg.textContent = 'Building the Security helper from ' + x.short + '…';
+      const r = await post('/api/brain-specialists', {action: 'build-security'}); msg.textContent = r.message; await loadBrain(); }}, 'Build the Security helper from it'));
+  else body.push(el('div', {class: 'sub', style: `font-weight:600;color:${x.ram_ok ? '#1F7A5C' : '#B3261E'}`}, ram + (x.ram_ok ? ': enough.' : ': less than 16 GB, so it will be very slow or fail. Stay with the small Security helper.')),
+    el('button', {class: 'btn s', onclick: async () => {
+      if (!confirm(`Download ${x.short} (${x.size}) from Hugging Face into Ollama on this computer?` + (x.ram_ok ? '' : '\n\nThis computer has less than 16 GB of memory: it may not run.'))) return;
+      const r = await post('/api/brain-pull', {model: x.name}); if (!r.ok) { msg.textContent = r.message; return; } msg.textContent = 'Downloading: progress is shown under "Download a small model" below.'; pullWatch(x.name); }}, `Download it (${x.size})…`));
+  return el('div', {style: 'display:grid;gap:4px;margin-top:10px;padding:10px;border-radius:10px;border:1px solid #B3121E66;background:#B3121E0D'}, ...body, msg);
+}
 // ---- DeezAI specialists: a Dashboard, Security lab and Hardware lab helper built in Ollama from a downloaded small model ----
 function specialistsBox() {
   const sp = BR.specialists || {list: [], bases: []}, built = sp.list.filter(x => x.built), m = el('span', {class: 'sub', role: 'status'});
@@ -1915,13 +1932,14 @@ function specialistsBox() {
     el('p', {class: 'sub', style: 'margin:6px 0'}, 'Three helpers, each with its own brief, calm settings (temperature 0.2) and six worked examples from DeezAI: Dashboard, Security lab and Hardware lab. Built in Ollama on this computer from a model you already downloaded; nothing is downloaded and nothing leaves the computer. They make fewer mistakes in their own area, but a 1B model can still be wrong.'),
     el('table', {class: 'sub', style: 'border-collapse:collapse;margin:4px 0'}, ...sp.list.map(x => el('tr', {},
       el('td', {style: 'padding:3px 10px 3px 0'}, el('b', {}, x.title)), el('td', {style: 'padding:3px 10px 3px 0'}, el('code', {}, x.name)),
-      el('td', {style: `padding:3px 0;font-weight:600;color:${x.built ? '#1F7A5C' : 'var(--quiet)'}`}, x.built ? `✓ built${x.base ? ' from ' + x.base : ''}` : 'not built')))),
+      el('td', {style: `padding:3px 0;font-weight:600;color:${x.built ? '#1F7A5C' : 'var(--quiet)'}`}, x.built ? `✓ built${x.base ? ' from ' + (sp.security_8b && x.base === sp.security_8b.name ? sp.security_8b.short : x.base) : ''}` : 'not built')))),
     !sp.ollama ? el('div', {class: 'sub', style: 'color:#8A5300;font-weight:600'}, 'Ollama is not running: do the offline helper steps above first.')
     : el('div', {class: 'row', style: 'gap:8px;flex-wrap:wrap;align-items:center'}, el('label', {class: 'sub'}, 'Build from ', base),
         el('button', {class: 'btn p s', ...(sp.bases.length ? {} : {disabled: ''}), onclick: () => act({action: 'build', base: base.value}, 'Building the three specialists… (a few seconds)')}, built.length ? 'Rebuild' : 'Build the three specialists'),
         built.length ? el('label', {class: 'sub', style: 'display:flex;gap:6px;align-items:center'}, el('input', {type: 'checkbox', ...(sp.on ? {checked: ''} : {}), onchange: e => act({action: e.target.checked ? 'on' : 'off'})}), 'Use them on their pages') : '',
         built.length ? el('button', {class: 'btn s', onclick: () => { if (confirm('Remove the three DeezAI specialists from Ollama? The model you built them from stays.')) act({action: 'remove'}); }}, 'Remove') : ''),
-    m, el('div', {class: 'sub', style: 'margin-top:6px'}, 'How they work, guard rails, and how to fine-tune one properly: ', el('a', {href: '/hardware' + (K ? '?k=' + encodeURIComponent(K) : '') + '#slm'}, 'Hardware lab › Small models & guard rails')));
+    m, sec8b(sp),
+    el('div', {class: 'sub', style: 'margin-top:6px'}, 'How they work, guard rails, and how to fine-tune one properly: ', el('a', {href: '/hardware' + (K ? '?k=' + encodeURIComponent(K) : '') + '#slm'}, 'Hardware lab › Small models & guard rails')));
 }
 // ---- offline helper in five steps: one clear path, with a live tick on each step ----
 function quickStart() {
@@ -2026,6 +2044,9 @@ function pullWatch(name) { clearInterval(PULL_T); const bar = el('progress', {ma
     txt.textContent = `${r.model}: ${r.status || '…'}${r.total ? ` · ${pct}% of ${(r.total / 1e6).toFixed(0)} MB` : ''}`;
     if (r.finished) { clearInterval(PULL_T); bar.remove();
       if (r.error) { txt.textContent = `${r.model} did not download: ${r.error}`; return; }
+      if (BR.specialists && BR.specialists.security_8b && r.model === BR.specialists.security_8b.name) {      // the big security model becomes the Security helper, not the everyday one
+        $('pullBox').textContent = 'Downloaded. Building the Security helper from it…'; const b = await post('/api/brain-specialists', {action: 'build-security'});
+        await loadBrain(); $('pullBox').textContent = b.message; return; }
       if (!BR.backup || !BR.backup.provider || BR.backup.provider === 'builtin') await post('/api/brain-backup', {provider: 'ollama', model: r.model});
       await loadBrain();
       if (BR.provider === 'ollama' && !((BR.local_models || {}).ollama || []).some(x => x === BR.model || x === BR.model + ':latest'))

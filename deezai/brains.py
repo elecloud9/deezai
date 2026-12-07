@@ -114,9 +114,9 @@ def _open(req, timeout):
     return urllib.request.urlopen(req, timeout=timeout)  # nosec B310 - scheme checked by _web_only
 
 
-def _post(url, body, headers, limit=2_000_000):
+def _post(url, body, headers, limit=2_000_000, timeout=None):
     req = urllib.request.Request(_web_only(url), data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **headers})
-    with _open(req, TIMEOUT) as r:
+    with _open(req, timeout or TIMEOUT) as r:
         return json.loads(r.read(limit))
 
 
@@ -226,6 +226,15 @@ def _gemini_pick(hdr, avoid=None, lite=False):
 
 
 # Small models that run on most computers, for a free offline backup (sizes are the download, roughly).
+# The stronger, optional Security helper: Cisco Foundation AI's cyber-security model, instruction-tuned, 4-bit.
+# Cisco publishes the full model; this 4-bit GGUF copy of it is the one Ollama can download directly.
+SECURITY_8B = {"name": "hf.co/mradermacher/Foundation-Sec-8B-Instruct-GGUF:Q4_K_M", "short": "Foundation-sec-8B-Instruct",
+               "who": "Cisco Foundation AI (built on Meta's Llama 3.1 8B); 4-bit GGUF copy by mradermacher on Hugging Face",
+               "size": "about 4.9 GB", "bytes": 4_921_000_000, "ram": "16 GB", "ram_gb": 15,
+               "about": "Trained on cyber-security text from the start, then tuned to follow instructions. Better at CVEs, "
+                        "MITRE ATT&CK, alerts and threat reports than a general 1B model; slower, and needs a 16 GB computer.",
+               "card": "https://huggingface.co/fdtn-ai/Foundation-Sec-8B-Instruct"}
+
 SMALL_MODELS = [
     {"name": "qwen2.5:0.5b", "size": "about 400 MB", "bytes": 400_000_000, "ram": "2 GB", "about": "Tiny and quick. Fine for short explanations; weaker on detail."},
     {"name": "gemma3:1b", "size": "about 800 MB", "bytes": 815_000_000, "ram": "4 GB", "about": "Google's small open model. A good balance for older laptops."},
@@ -303,7 +312,7 @@ def ollama_url():
 
 def pull(name):
     """Start downloading one of SMALL_MODELS into Ollama on this computer. Only on the person's click."""
-    if name not in {m["name"] for m in SMALL_MODELS}:
+    if name not in {m["name"] for m in SMALL_MODELS} | {SECURITY_8B["name"]}:
         return {"ok": False, "message": "Only the listed small models can be downloaded from here."}
     if not PULL["finished"]:
         return {"ok": False, "message": f"Already downloading {PULL['model']}."}
@@ -312,7 +321,7 @@ def pull(name):
     except Exception:
         return {"ok": False, "message": "Ollama is not running on this computer. Install it from ollama.com, start it, then try again.",
                 "need_ollama": True}
-    m = next(x for x in SMALL_MODELS if x["name"] == name)
+    m = next((x for x in SMALL_MODELS if x["name"] == name), SECURITY_8B)
     free = disk().get("free")
     if free is not None and free < m["bytes"] + 1_000_000_000:
         return {"ok": False, "message": f"Not enough room: {name} needs {m['size']} plus 1 GB spare, and the drive has "
@@ -365,33 +374,43 @@ def specialists():
         b = built.get(area) or {}
         there = have is not None and (sp["name"] in have or sp["name"] + ":latest" in have)
         out.append({"area": area, "name": sp["name"], "title": sp["title"], "built": there, "base": b.get("base", ""), "when": b.get("when", "")})
-    return {"on": bool(d.get("on")), "ollama": have is not None, "list": out,
-            "bases": [m for m in (have or []) if not m.startswith("deezai-")], "_built": built}
+    try:
+        ram = round(core.psutil.virtual_memory().total / 1e9, 1)
+    except Exception:
+        ram = None
+    sec = dict(SECURITY_8B, have=bool(have) and SECURITY_8B["name"] in have, ram_ok=ram is None or ram >= SECURITY_8B["ram_gb"])
+    return {"on": bool(d.get("on")), "ollama": have is not None, "list": out, "ram_gb": ram, "security_8b": sec,
+            "bases": [m for m in (have or []) if not m.startswith("deezai-") and m != SECURITY_8B["name"]], "_built": built}
 
 
-def build_specialists(base):
+def build_specialists(base, areas=None):
     """Ask Ollama on this computer to make the three specialists from a model already downloaded. Only on the person's click."""
     from . import slmguide, perms
     sp = specialists()
     if not sp["ollama"]:
         return {"ok": False, "message": "Ollama is not running on this computer. Start it, then try again."}
-    if base not in sp["bases"]:
+    if base not in sp["bases"] and not (base == SECURITY_8B["name"] and sp["security_8b"]["have"]):
         return {"ok": False, "message": "Pick one of the models already downloaded in Ollama."}
     done, errs = [], []
-    for area in slmguide.SPECIALISTS:
+    use = {}
+    for area in (areas or list(slmguide.SPECIALISTS)):
+        # a Rebuild keeps the Security helper on Cisco's model when that is downloaded
+        use[area] = SECURITY_8B["name"] if (area == "security" and not areas and sp["security_8b"]["have"]) else base
+    for area, frm in use.items():
         try:
-            _post(ollama_url() + "/api/create", slmguide.create_body(area, base), {})
+            _post(ollama_url() + "/api/create", slmguide.create_body(area, frm), {}, timeout=300)
             done.append(area)
         except Exception as e:
             errs.append(f"{slmguide.SPECIALISTS[area]['name']}: {_err_detail(e)}")
     d = core._jload(_path("helper_specialists.json"), {}) or {}
     built = d.get("built") if isinstance(d.get("built"), dict) else {}
     for area in done:
-        built[area] = {"base": base, "when": time.strftime("%Y-%m-%d %H:%M")}
+        built[area] = {"base": use[area], "when": time.strftime("%Y-%m-%d %H:%M")}
     d.update(built=built, on=True if done else bool(d.get("on")))
     core._jdump(_path("helper_specialists.json"), d)
     perms.log("download", True, "DeezAI specialists", f"built in Ollama from {base}: {', '.join(done) or 'none'}")
-    return {"ok": not errs, "built": done, "message": ("Built " + ", ".join(slmguide.SPECIALISTS[a]["name"] for a in done) + f" from {base}. They are switched on."
+    nice = lambda m: SECURITY_8B["short"] if m == SECURITY_8B["name"] else m
+    return {"ok": not errs, "built": done, "message": ("Built " + ", ".join(f'{slmguide.SPECIALISTS[a]["name"]} from {nice(use[a])}' for a in done) + ". They are switched on."
                                                        if done and not errs else "; ".join(errs) or "Nothing was built.")}
 
 
@@ -470,7 +489,8 @@ def _ask_one(s, pid, model, consent, prompt, system):
     who = f"{p['name']} · {model}" if model else p["name"]
     try:
         if pid == "ollama":
-            d = _post(url.rstrip("/") + "/api/generate", {"model": model or "llama3.2", "prompt": system + "\n\n" + prompt, "stream": False}, {})
+            d = _post(url.rstrip("/") + "/api/generate", {"model": model or "llama3.2", "prompt": system + "\n\n" + prompt, "stream": False}, {},
+                      timeout=180)                    # a model on this computer may need time to load, above all an 8B one without a graphics card
             ans = d.get("response", "")
         elif pid in ("lmstudio", "openai", "grok", "mistral"):
             base = {"lmstudio": url.rstrip("/") + "/v1", "openai": "https://api.openai.com/v1", "grok": "https://api.x.ai/v1",
