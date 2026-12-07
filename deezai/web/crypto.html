@@ -48,6 +48,9 @@ a.homebtn svg{flex:none;color:#8A4418}
 a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;box-shadow:0 4px 12px #C98A3A66,0 0 16px #E8B06A55;text-decoration:none}
 [data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24);box-shadow:0 2px 8px #00000055,0 0 10px #C98A3A33}
 [data-theme=dark] a.homebtn svg{color:#E9BE86}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.filters button{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer}.filters button.on{background:var(--teal-t,#E4F0F1);border-color:var(--teal,#16606B);color:var(--teal,#16606B)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
 </style>
 </head>
 <body>
@@ -56,7 +59,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div><div class="sub" id="upd">Cryptography</div><h1>Cryptography and quantum computing</h1></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="/stats">Statistics</a></div>
 </header>
-<nav class="tabs" aria-label="On this page"><a href="#ready" class="on">Your computer</a><a href="#deezai">How DeezAI protects you</a><a href="#why">Why quantum matters</a><a href="#standards">New standards</a><a href="#history">First to latest</a><a href="#learn">Learn for free</a></nav>
+<nav class="tabs" aria-label="On this page"><a href="#ready" class="on">Your computer</a><a href="#deezai">How DeezAI protects you</a><a href="#why">Why quantum matters</a><a href="#keys">Key sizes &amp; RSA-4096</a><a href="#standards">New standards</a><a href="#history">First to latest</a><a href="#learn">Learn for free</a></nav>
 
 <section class="card" id="ready" aria-labelledby="h-ready">
   <h2 id="h-ready">Is this computer ready for quantum computers?</h2>
@@ -80,6 +83,26 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
     <div class="ex"><h3>Not today</h3><p>No quantum computer can break real-world encryption yet. Experts expect it to need thousands of error-corrected (logical) qubits.</p></div>
     <div class="ex"><h3>What you can do</h3><p>Keep your system, browser and SSH updated, turn on drive encryption, and use long passphrases. Most of the switch happens in software updates.</p></div>
   </div>
+</section>
+
+<section class="card" id="keys" aria-labelledby="h-keys">
+  <h2 id="h-keys">Encryption standards: key sizes, RSA-4096 and moving from 256 to 384</h2>
+  <p class="lead">A key's length is not its strength: RSA-2048 gives about 112 bits of security, RSA-3072 128, RSA-4096 about 140, while a 256-bit elliptic curve (P-256) already gives 128 and P-384 gives 192. The usual "256 to 384" upgrade means P-256 to <b>P-384</b> and SHA-256 to <b>SHA-384</b>, which, with AES-256 and RSA 3072 or 4096, is what the NSA's CNSA suite asks for. None of the RSA or elliptic-curve sizes survive a large quantum computer, so they all have an end date.</p>
+  <div class="filters" id="ksF" role="group" aria-label="Filter by kind"></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Algorithm</th><th class="n">Security bits</th><th>Quantum</th><th>NIST status</th><th>CNSA</th><th>Notes</th></tr></thead><tbody id="ksRows"></tbody></table></div>
+  <h3 style="margin-top:22px">The rule books</h3><div class="grid" id="suites"></div>
+  <h3 style="margin-top:22px">Check a key or certificate</h3>
+  <p class="sub" style="margin:0 0 8px">Paste a <b>public</b> key (an OpenSSH .pub line or a PEM public key) or a PEM certificate. DeezAI reads it on this computer and keeps nothing. Never paste a private key; it is refused.</p>
+  <textarea id="kcIn" rows="5" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px;font:12.5px ui-monospace,Menlo,Consolas,monospace" placeholder="ssh-ed25519 AAAA… you@laptop   or   -----BEGIN PUBLIC KEY-----"></textarea>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn" id="kcGo" type="button">Check this key</button><span class="sub">Your own SSH key is usually in ~/.ssh/id_ed25519.pub or id_rsa.pub</span></div>
+  <div id="kcOut" aria-live="polite" style="margin-top:10px"></div>
+  <pre style="margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--line2);font-size:12.5px;overflow-x:auto">ssh-keygen -t ed25519                    # modern default: small, fast, 128-bit
+ssh-keygen -t rsa -b 4096                # RSA-4096 where a system only takes RSA
+ssh-keygen -t ecdsa -b 384               # P-384, the CNSA 1.0 curve
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out key.pem
+openssl dgst -sha384 file.iso            # SHA-384 checksum instead of SHA-256
+openssl genpkey -algorithm ML-DSA-87     # post-quantum signature key (OpenSSL 3.5+)</pre>
+  <h3 style="margin-top:18px">Sources</h3><div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px" id="stdLinks"></div>
 </section>
 
 <section class="card" id="standards" aria-labelledby="h-std">
@@ -127,11 +150,36 @@ fetch('/api/crypto', {headers: H}).then(r => r.json()).then(d => {
     return el('div', {class: 'item'}, el('div', {}, el('b', {}, x.what), el('div', {class: 'm'}, el('code', {}, x.alg), ' · ', x.kind), el('div', {class: 'm'}, x.why)), el('span', {class: 'chip ' + c}, w)); }));
   $('std').replaceChildren(...d.standards.map(s => el('tr', {}, el('td', {}, el('a', {href: safeUrl(s.url), target: '_blank', rel: 'noopener noreferrer'}, s.id)),
     el('td', {}, s.name), el('td', {}, s.use), el('td', {}, el('span', {class: 'chip ' + (/^Final/.test(s.status) ? 'safe' : 'unk')}, s.status)))));
+  KS = d.keysizes; ksDraw();
+  $('suites').replaceChildren(...d.suites.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.items), el('p', {style: 'margin-top:6px;color:var(--quiet)'}, x.note))));
+  $('stdLinks').replaceChildren(...d.std_links.map(l => el('a', {href: safeUrl(l.url), target: '_blank', rel: 'noopener noreferrer'}, l.name + ' ↗')));
   $('tl').replaceChildren(...d.timeline.map((e, i) => el('div', {class: 'ev' + (i === 0 ? ' first' : '') + (i === d.timeline.length - 1 ? ' last' : '')},
     el('span', {class: 'yr'}, e.year), el('span', {class: 'tt'}, e.title), el('p', {}, e.text))));
   $('lrn').replaceChildren(...d.learn.map(l => el('a', {href: safeUrl(l.url), target: '_blank', rel: 'noopener noreferrer'},
     el('b', {}, l.name), el('span', {}, l.what), el('span', {class: 'host'}, new URL(l.url).hostname + ' ↗'))));
-}).catch(() => { $('sys').replaceChildren(el('div', {class: 'sub'}, 'Lost connection to DeezAI.')); });
+}).catch(e => { console.error(e); $('sys').replaceChildren(el('div', {class: 'sub'}, 'Lost connection to DeezAI.')); });
+
+// key sizes table and checker
+let KS = [], KSF = 'all';
+const VC = {bad: 'bad', ok: 'vul', good: 'safe', best: 'safe'}, QC = {broken: 'bad', weakened: 'vul', safe: 'safe'};
+function ksDraw() {
+  const fams = ['all', ...new Set(KS.map(k => k.family))];
+  $('ksF').replaceChildren(...fams.map(f => el('button', {type: 'button', class: KSF === f ? 'on' : null, 'aria-pressed': String(KSF === f), onclick: () => { KSF = f; ksDraw(); }}, f === 'all' ? 'All' : f)));
+  $('ksRows').replaceChildren(...KS.filter(k => KSF === 'all' || k.family === KSF).map(k => el('tr', {}, el('td', {}, el('b', {}, k.name)), el('td', {class: 'n'}, String(k.bits)),
+    el('td', {}, el('span', {class: 'chip ' + (QC[k.quantum] || 'unk')}, k.quantum)), el('td', {}, el('span', {class: 'chip ' + (VC[k.verdict] || 'unk')}, k.nist)), el('td', {}, k.cnsa), el('td', {}, k.note)))); }
+$('kcGo').onclick = async () => {
+  const key = $('kcIn').value; $('kcOut').replaceChildren(el('div', {class: 'sub'}, 'Checking…'));
+  try {
+    const r = await (await fetch('/api/crypto/keycheck', {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, H), body: JSON.stringify({key})})).json();
+    if (/PRIVATE KEY/i.test(key)) $('kcIn').value = '';
+    if (!r.ok) { $('kcOut').replaceChildren(el('div', {class: 'ex'}, el('p', {}, el('span', {class: 'chip bad'}, 'Not checked'), ' ', r.error))); return; }
+    const rows = [['Type', r.type], ['Security', r.bits + '-bit (classical)'], ['Quantum', r.quantum], ['NIST', r.nist], ['CNSA 1.0', r.cnsa1 ? 'Meets it' : 'No']];
+    if (r.cert) rows.push(['Certificate', r.cert.subject], ['Issued by', r.cert.issuer], ['Expires', r.cert.expires], ['Signed with', r.cert.hash + (r.cert.hash_ok ? '' : ' (weak: replace)')]);
+    $('kcOut').replaceChildren(el('div', {class: 'ex'}, el('h3', {}, r.type, ' ', el('span', {class: 'chip ' + (VC[r.verdict] || 'unk')}, r.verdict === 'bad' ? 'Replace' : r.verdict === 'ok' ? 'OK for now' : 'Strong today')),
+      el('dl', {style: 'display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;margin:8px 0'}, ...rows.flatMap(([a, b]) => [el('dt', {style: 'color:var(--quiet)'}, a), el('dd', {style: 'margin:0'}, b)])),
+      el('p', {}, r.advice)));
+  } catch (e) { $('kcOut').replaceChildren(el('div', {class: 'sub'}, 'Lost connection to DeezAI.')); }
+};
 
 // tabs follow the section in view
 const tabs = [...document.querySelectorAll('.tabs a')];

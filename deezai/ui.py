@@ -865,6 +865,9 @@ def serve(aw, host="127.0.0.1", port=8765):
                     lim = 0
                 aw.set_budget(str(b.get("agent", ""))[:120], max(0, min(lim, 1_000_000)))
                 self._ok('{"ok":true}')
+            elif path == "/api/crypto/keycheck":        # public keys only; the text is parsed in memory and not kept
+                from . import cryptocheck
+                self._ok(json.dumps(cryptocheck.keycheck(b.get("key"))))
             elif path in ("/api/secmine/domains", "/api/secmine/url", "/api/secmine/email"):
                 if not aw.sec_ok(self.headers.get("X-Sec")):
                     self.send_error(401, "Locked")

@@ -681,6 +681,25 @@ def test_pentest_hardware_field_guide():
         hak5kit.items("everything")
 
 
+def test_crypto_key_sizes_and_public_key_check():
+    from cryptography.hazmat.primitives import serialization as S
+    from cryptography.hazmat.primitives.asymmetric import ec, rsa
+    from deezai import cryptocheck
+    r = cryptocheck.report.__wrapped__() if hasattr(cryptocheck.report, "__wrapped__") else None
+    names = {k["name"]: k for k in cryptocheck.KEYSIZES}
+    assert names["RSA-4096"]["bits"] == 140 and names["P-384 (secp384r1)"]["bits"] == 192 and "CNSA" in names["SHA-384"]["cnsa"]
+    assert all(k["quantum"] == "broken" for k in cryptocheck.KEYSIZES if k["family"] in ("RSA", "Elliptic curve"))
+    k = rsa.generate_private_key(65537, 4096)
+    out = cryptocheck.keycheck(k.public_key().public_bytes(S.Encoding.OpenSSH, S.PublicFormat.OpenSSH).decode() + " me@pc")
+    assert out["ok"] and out["type"] == "RSA-4096" and out["cnsa1"] and out["verdict"] == "good"
+    p = ec.generate_private_key(ec.SECP384R1()).public_key().public_bytes(S.Encoding.PEM, S.PublicFormat.SubjectPublicKeyInfo).decode()
+    assert cryptocheck.keycheck(p)["type"] == "P-384"
+    priv = k.private_bytes(S.Encoding.PEM, S.PrivateFormat.PKCS8, S.NoEncryption()).decode()
+    bad = cryptocheck.keycheck(priv)
+    assert not bad["ok"] and "PRIVATE" in bad["error"] and "type" not in bad
+    assert not cryptocheck.keycheck("not a key")["ok"]
+
+
 def test_selfcheck_finds_planted_code_and_tampering():
     from deezai import selfcheck
     real = selfcheck._files()
