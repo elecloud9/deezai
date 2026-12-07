@@ -523,7 +523,7 @@
     const chat = mk('div', {class: 'dzh-chat', 'aria-live': 'polite'});
     const bubble = m => m.me ? mk('div', {class: 'dzh-me'}, m.text)
       : mk('div', {class: 'dzh-bot'}, m.text, (m.links || []).length ? mk('div', {class: 'dzh-links'}, ...m.links.map(l => mk('button', {type: 'button', onclick: () => go(l.url)}, 'Go to ' + l.title + ' ›'))) : null,
-          m.by ? mk('small', {}, /^Built in/.test(m.by) ? 'Built-in answer' : m.by === 'DeezAI map' ? "From DeezAI's map of its pages" : 'Answered by ' + m.by) : null);
+          m.by ? mk('small', {}, /^Built in/.test(m.by) ? 'Built-in answer' : m.by === 'DeezAI map' ? "From DeezAI's map of its pages" : m.by === 'DeezAI settings' ? "From DeezAI's settings" : 'Answered by ' + m.by) : null);
     let msgs = load();
     const draw = () => { chat.replaceChildren(...(msgs.length ? msgs.map(bubble) : [mk('div', {class: 'dzh-bot'}, `Ask me about ${PAGES[PAGE] || 'this page'} or anything in DeezAI, e.g. "where is the firewall lab?" or "what is Suricata?"`)])); chat.scrollTop = chat.scrollHeight; };
     const who = mk('div', {class: 'dzh-who'}, 'Helper: …');

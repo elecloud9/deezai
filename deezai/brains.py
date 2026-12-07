@@ -549,6 +549,41 @@ def _specialist_for(page):
     return hit["name"] if hit else None
 
 
+def _not_ready(s, pid, consent):
+    """Why a helper cannot be asked right now, without asking it; None if nothing stops it."""
+    p = PROVIDERS.get(pid) or PROVIDERS["builtin"]
+    if pid == "builtin":
+        return "built-in answers only"
+    if p["where"] == "cloud":
+        if not core.ONLINE:
+            return "Online lookups are off"
+        if not consent:
+            return f"you have not agreed to send questions to {p['name']}"
+        if not s["_keys"].get(pid):
+            return f"no API key is saved for {p['name']}"
+    return None
+
+
+def who_answers(page=None):
+    """Which AI will really answer on this page, and why: used to answer "who are you?" from the settings, not from a guess."""
+    s = settings()
+    spec = _specialist_for(page)
+    main_p = PROVIDERS.get(s["provider"]) or PROVIDERS["builtin"]
+    model = spec or s["model"]
+    if s["provider"] == "ollama":
+        model = ollama_model(model, s["url"])
+    main = {"name": main_p["name"] + (f" · {model}" if model and s["provider"] != "builtin" else ""), "where": main_p["where"]}
+    why = _not_ready(s, s["provider"], s["consent"])
+    if not why:
+        return {"answering": main, "main": main, "why": None, "backup": False}
+    b = s.get("backup") or {}
+    bp = PROVIDERS.get(b.get("provider") or "")
+    if bp and b.get("provider") != "builtin" and not _not_ready(s, b["provider"], b.get("consent", False)):
+        bm = ollama_model(b.get("model", ""), None) if b["provider"] == "ollama" else b.get("model", "")
+        return {"answering": {"name": bp["name"] + (f" · {bm}" if bm else ""), "where": bp["where"]}, "main": main, "why": why, "backup": True}
+    return {"answering": {"name": "DeezAI's built-in answers", "where": "local"}, "main": main, "why": why, "backup": False}
+
+
 def ask(prompt, system=SYSTEM, page=None):
     """Returns (answer or None, who answered, error or None). The backup helper answers if the main one cannot.
     With the specialists switched on, the helper on each page is the specialist for that area."""
@@ -584,6 +619,7 @@ def _ask_one(s, pid, model, consent, prompt, system):
     if pid == "ollama":
         model = ollama_model(model, url)
     who = f"{p['name']} · {model}" if model else p["name"]
+    prompt = prompt.replace("{DZ_WHO}", f"{who}, {'running on this computer' if p['where'] == 'local' else 'a cloud AI'}")
     try:
         if pid == "ollama":
             d = _post(url.rstrip("/") + "/api/generate", {"model": model or "llama3.2", "prompt": system + "\n\n" + prompt, "stream": False}, {},

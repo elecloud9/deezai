@@ -170,3 +170,23 @@ def test_ollama_uses_a_downloaded_model_when_the_chosen_one_is_missing(monkeypat
     assert ans == "ready" and seen["model"] == "gemma3:1b" and "gemma3:1b" in who
     assert brains.ollama_model("qwen2.5:0.5b") == "qwen2.5:0.5b"            # a downloaded choice is kept
     assert brains.public()["ollama_using"] == "gemma3:1b"
+
+
+def test_helper_knows_who_it_is(monkeypatch):
+    """A small model guessed it was Claude: identity now comes from the settings, and each model is told its real name."""
+    seen = {}
+    monkeypatch.setattr(brains, "_get", lambda url, timeout=3: {"models": [{"name": "gemma3:1b"}]})
+
+    def fake_post(url, body, headers, limit=0, timeout=None):
+        seen["prompt"] = body.get("prompt", "")
+        return {"response": "ok"}
+    monkeypatch.setattr(brains, "_post", fake_post)
+    monkeypatch.setattr(brains.core, "ONLINE", True)
+    assert brains.save({"provider": "mistral", "model": "mistral-small-latest", "consent": True})["ok"]     # cloud, but no key saved
+    assert brains.save_backup({"provider": "ollama", "model": "gemma3:1b"})["ok"]
+    w = brains.who_answers("/")
+    assert "no API key" in w["why"] and "Mistral" in w["main"]["name"]
+    assert w["backup"] and "gemma3:1b" in w["answering"]["name"]
+    ans, who, note = brains.ask("Model: {DZ_WHO}. Question: hi")
+    assert ans == "ok" and "(backup)" in who                  # the backup answered, and was told its own name, not Mistral's
+    assert "gemma3:1b" in seen["prompt"] and "Mistral" not in seen["prompt"].split("Question")[0]

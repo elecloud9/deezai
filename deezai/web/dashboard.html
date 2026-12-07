@@ -1187,7 +1187,7 @@ function say(who, text, by, links, quiet) {
     : el('div', {class: 'bot'}, (() => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', 28); s.setAttribute('height', 28); s.setAttribute('aria-hidden', 'true'); s.style.flex = 'none'; const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#spiral'); s.append(u); return s; })(),
         el('div', {}, text, (links || []).length ? el('span', {class: 'golinks'}, ...links.map(l => el('a', {class: 'btn s', href: (() => { const [p, h] = l.url.split('#'); return p + (K ? '?k=' + encodeURIComponent(K) : '') + (h ? '#' + h : ''); })(),
             onclick: e => { if (l.url.startsWith('/#') && !ONLY) { e.preventDefault(); goSection(l.url.slice(2)); } }}, 'Go to ' + l.title + ' ›'))) : '',
-          by ? el('span', {class: 'by'}, (/^Built in/.test(by) ? 'Built-in answer' : by === 'DeezAI map' ? 'From DeezAI\'s map of its pages' : 'Answered by ' + by)) : '')));
+          by ? el('span', {class: 'by'}, (/^Built in/.test(by) ? 'Built-in answer' : by === 'DeezAI map' ? 'From DeezAI\'s map of its pages' : by === 'DeezAI settings' ? 'From DeezAI\'s settings' : 'Answered by ' + by)) : '')));
   c.scrollTop = c.scrollHeight;
 }
 $('askf').onsubmit = e => { e.preventDefault(); const q = $('ask').value.trim(); if (!q) return; $('ask').value = ''; say('me', q);
@@ -1204,8 +1204,15 @@ function helperLine(r) { const h = $('hsub'); if (!h || typeof BR === 'undefined
   const parts = [el('b', {}, 'Helper: '), m.name, el('span', {style: 'opacity:.75'}, ` (${m.where})`)];
   if (b) parts.push(el('span', {style: 'opacity:.75'}, ' · backup: ' + b.name));
   parts.push(' · ', el('a', {href: '#brain', onclick: e => { e.preventDefault(); openBrain(); }}, 'Change'));
+  if (!ONLY) parts.push(' · ', el('a', {href: '/?only=helper' + (K ? '&k=' + encodeURIComponent(K) : ''), target: '_blank', rel: 'opener', title: 'Open the helper in its own full window; the conversation comes with it'}, 'Full window ↗'));
+  const P = BR.providers || {}, mp = P[BR.provider] || {};
+  if (mp.where === 'cloud') {                      // say plainly why a cloud helper will not be asked, before anyone asks
+    const why = !(BR.has_key || {})[BR.provider] ? `No API key saved for ${mp.name} yet` : !BR.online ? 'Online lookups are off' : !BR.consent ? `You have not agreed to send questions to ${mp.name}` : '';
+    if (why) parts.push(el('div', {style: 'margin-top:2px;color:var(--amber,#8A5300);font-weight:600'}, why + ', so ' + (BR.backup && BR.backup.provider && BR.backup.provider !== 'builtin' ? 'the backup answers' : 'built-in answers are used') + '. ',
+      el('a', {href: '#brain', onclick: e => { e.preventDefault(); openBrain(); }}, 'Fix it in Helper\'s brain')));
+  }
   if (swapped) parts.push(el('div', {style: 'opacity:.8'}, `${BR.model || 'The chosen model'} is not downloaded, so DeezAI uses ${BR.ollama_using}. Press Change to pick another.`));
-  if (r && r.who !== 'DeezAI map') { const usedBackup = /\(backup\)/.test(r.who || ''), builtin = !r.local_model;
+  if (r && r.who !== 'DeezAI map' && r.who !== 'DeezAI settings') { const usedBackup = /\(backup\)/.test(r.who || ''), builtin = !r.local_model;
     if (usedBackup || (builtin && BR.provider !== 'builtin'))
       parts.push(el('div', {style: 'margin-top:2px;color:var(--amber,#8A5300);font-weight:600'},
         usedBackup ? `Last answer came from the backup (${r.who.replace(' (backup)', '')}): the main helper did not answer.`

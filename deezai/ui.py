@@ -1285,7 +1285,18 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 _here = str(b.get("page") or "")[:40]
                 _lab = aw.sec_ok(self.headers.get("X-Sec"))
                 _s = _b.settings()
-                _who = _b.PROVIDERS[_s["provider"]]["name"]
+                if not page and re.search(r"\b(who|what)\s+(are|r)\s+(you|u)\b|\bwhich\s+(ai|model|llm)\b|\byour\s+name\b|\bwho\s+am\s+i\s+(talking|speaking)\b|"
+                                          r"\bare\s+you\s+(claude|chatgpt|gpt|gemini|mistral|grok|llama|gemma|ollama|an?\s+ai)\b", q.lower()):
+                    w = _b.who_answers(_here or "/")         # answered from the settings: a small model cannot be trusted to know its own name
+                    a, m = w["answering"], w["main"]
+                    where = "on this computer" if a["where"] == "local" else "a cloud AI"
+                    ans = f"I'm DeezAI's helper. Right now I'm answering with {a['name']} ({where})."
+                    if w["why"]:
+                        ans += f" Your main helper is {m['name']}, but {w['why']}, so " + ("the backup is answering." if w["backup"] else "you are getting DeezAI's built-in answers.")
+                    ans += " You can change this in Helper's brain."
+                    self._ok(json.dumps({"answer": ans, "local_model": False, "who": "DeezAI settings", "note": None,
+                                         "links": [{"title": "Helper's brain", "url": "/#brain"}]}))
+                    return
                 where_ans = None if page else _site.answer(q)
                 if where_ans:                     # "where is ..." is answered from DeezAI's own map: exact, instant, no guessing
                     links = _site.find(q, 3)
@@ -1294,9 +1305,8 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                     return
                 _top = _ix.search(q, 1, _here, _lab)
                 _about_app = bool(_top and _top[0]["score"] >= 5) and not re.search(r"\b(finding|findings|agent|agents|alert|probe|tripwire|holding|frozen|freeze)\b", q.lower())
-                prompt = ("You are DeezAI's helper, answering inside the DeezAI app"
-                          + (f" using {_who} on this computer" if _b.PROVIDERS[_s["provider"]]["where"] == "local" else f" using {_who}, a cloud AI")
-                          + ". Answer only the question, in 2 to 5 short sentences, for a non-technical person. Do not introduce yourself "
+                prompt = ("You are DeezAI's helper, answering inside the DeezAI app. The AI model you are running on is {DZ_WHO}; "
+                          "never claim to be any other AI. Answer only the question, in 2 to 5 short sentences, for a non-technical person. Do not introduce yourself "
                           "and do not list AI products. Use only the facts below. Never make up menus, buttons, sections or steps: only use "
                           "names that appear below, and say which DeezAI page to open. If the facts do not answer it, say you are not sure "
                           "and suggest the search (Ctrl+K). Only say which AI you are if asked. Never suggest anything harmful.\n"
