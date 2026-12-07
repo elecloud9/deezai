@@ -455,6 +455,49 @@
   }
 
 
+
+  /* ---------------- five hidden playlists, just for fun ---------------- */
+  const EGGS = [
+    {id: '1d1DQAE953tq9RSJ2b0o43', hint: 'Old-school cheat code'},
+    {id: '4GNig9GzMzsh5ItuWJI9ej', hint: 'You typed the magic word'},
+    {id: '6kXw1XMAm9uupkxdfRgDrg', hint: 'You asked the helper nicely'},
+    {id: '7jcdKw7AkkmQSRQoVXkzEf', hint: 'Elite numbers'},
+    {id: '0zCLGJJJEpFPdtKnH9tmSP', hint: 'Lights off, music on'}];
+  DZ.egg = n => {
+    const e = EGGS[n]; if (!e) return;
+    let found = []; try { found = JSON.parse(localStorage.getItem('deezai-eggs') || '[]'); } catch (x) {}
+    if (!found.includes(n)) { found.push(n); try { localStorage.setItem('deezai-eggs', JSON.stringify(found)); } catch (x) {} }
+    document.getElementById('dzEgg') && document.getElementById('dzEgg').remove();
+    const box = mk('div', {id: 'dzEgg', role: 'dialog', 'aria-label': 'Hidden playlist found'},
+      mk('div', {class: 'dzegg-disc', 'aria-hidden': 'true'}),
+      mk('div', {}, mk('b', {}, `🎶 Hidden playlist ${n + 1} of 5`), mk('div', {}, e.hint + '.'),
+        mk('div', {class: 'dzegg-n'}, `${found.length} of 5 found` + (found.length === 5 ? ' — all of them! 🏆' : '')),
+        mk('div', {class: 'dzegg-row'}, mk('a', {href: 'https://open.spotify.com/playlist/' + e.id, target: '_blank', rel: 'noopener noreferrer'}, 'Play it on Spotify ↗'),
+          mk('button', {type: 'button', onclick: () => box.remove()}, 'Close'))));
+    document.body.append(box); setTimeout(() => box.isConnected && box.remove(), 20000);
+  };
+  function eggs() {
+    if (MINI) return;
+    const typing = t => t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
+    // 1: the old cheat code  ↑ ↑ ↓ ↓ ← → ← → B A
+    const KON = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']; let ki = 0;
+    // 2: type the app's name anywhere that is not a text box
+    let word = '';
+    addEventListener('keydown', e => {
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      ki = k === KON[ki] ? ki + 1 : (k === KON[0] ? 1 : 0); if (ki === KON.length) { ki = 0; DZ.egg(0); }
+      if (typing(e.target) || e.key.length !== 1) return;
+      word = (word + k).slice(-6); if (word === 'deezai') { word = ''; DZ.egg(1); }
+    });
+    // 4: 1337 in any number or text box
+    addEventListener('input', e => { if (typing(e.target) && String(e.target.value).trim() === '1337') DZ.egg(3); });
+    // 5: flip dark mode on and off three times in ten seconds
+    let flips = [];
+    new MutationObserver(() => { const now = Date.now(); flips = flips.filter(t => now - t < 10000).concat(now); if (flips.length >= 6) { flips = []; DZ.egg(4); } })
+      .observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  }
+  // 3: ask any helper to play some music
+  DZ.eggAsk = q => /\b(play (me )?(some )?(music|a song|a tune)|drop the beat|dj mode)\b/i.test(q || '') ? (DZ.egg(2), true) : false;
   /* ---------------- one helper conversation, shared by every helper window and tab ---------------- */
   // Kept in this browser (localStorage) so the full window, the dashboard and every lab page show the same chat.
   // Cleared by Clear in any helper, and when you sign out.
@@ -486,6 +529,7 @@
     const who = mk('div', {class: 'dzh-who'}, 'Helper: …');
     const input = mk('input', {type: 'text', placeholder: 'Ask about this page or anything in DeezAI', 'aria-label': 'Ask the helper', autocomplete: 'off'});
     const form = mk('form', {class: 'dzh-form', onsubmit: async e => { e.preventDefault(); const q = input.value.trim(); if (!q) return; input.value = '';
+      if (DZ.eggAsk(q)) { msgs.push({me: 1, text: q}); msgs.push({text: '🎶 You found a hidden playlist. Look at the corner of the screen.', by: 'DeezAI map'}); keep(msgs); draw(); return; }
       msgs.push({me: 1, text: q}); msgs.push({text: 'Thinking…', wait: 1}); draw();
       let r; try { r = await (await fetch(withK('/api/ask'), {method: 'POST', headers: HDR, body: JSON.stringify({q, page: PAGE})})).json(); } catch (x) { r = {answer: 'DeezAI did not answer. Is it still running?'}; }
       msgs = msgs.filter(m => !m.wait); msgs.push({text: r.answer || r.message || 'No answer.', by: r.who || 'Built in', links: r.links || []}); keep(msgs); draw(); }},
@@ -515,7 +559,7 @@
     scan(document.body);
     deep(); new MutationObserver(deep).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     document.body.classList.add('dz-p-' + (PAGE.replace(/\W/g, '') || 'dash'));
-    labBar(); barSpeckles(); labTabs(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); folds(); helperEverywhere();
+    labBar(); barSpeckles(); labTabs(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); folds(); helperEverywhere(); eggs();
     if (KEY) document.querySelectorAll('a[href^="/"]:not([href*="k="])').forEach(a => { if (!a.classList.contains('dz-nok')) a.setAttribute('href', withK(a.getAttribute('href').split('#')[0]) + (a.getAttribute('href').includes('#') ? '#' + a.getAttribute('href').split('#')[1] : '')); });
   }
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();

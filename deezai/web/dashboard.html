@@ -1190,6 +1190,7 @@ function say(who, text, by, links, quiet) {
   c.scrollTop = c.scrollHeight;
 }
 $('askf').onsubmit = e => { e.preventDefault(); const q = $('ask').value.trim(); if (!q) return; $('ask').value = ''; say('me', q);
+  if (window.DZ && DZ.eggAsk && DZ.eggAsk(q)) { say('bot', '🎶 You found a hidden playlist. Look at the corner of the screen.', 'DeezAI map'); return; }
   post('/api/ask', {q}).then(r => { say('bot', r.answer, r.who || 'Built in', r.links); helperLine(r); }); };
 // which helper is answering: shown in the helper window at all times, with a link to change it
 function helperName(pid, model) { const P = (typeof BR !== 'undefined' && BR && BR.providers) || {}, p = P[pid] || {};
