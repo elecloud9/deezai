@@ -246,3 +246,32 @@ def test_retired_model_name_switches_to_one_the_key_can_use(monkeypatch):
 
 def test_no_plan_error_says_choose_a_plan():
     assert "API Plan" in brains.fix_for("Mistral did not answer: error 402 (You need a subscription to access this API.)")
+
+
+def test_free_plan_402_tries_models_the_plan_includes(monkeypatch):
+    import io
+    import urllib.error
+    asked = []
+    free = {"ministral-8b-latest"}
+
+    def post(url, body, headers, limit=0, timeout=None):
+        asked.append(body.get("model"))
+        if body.get("model") not in free:
+            raise urllib.error.HTTPError(url, 402, "Payment Required", {}, io.BytesIO(b'{"message": "You need a subscription to access this API."}'))
+        return {"choices": [{"message": {"content": "Ready."}}]}
+
+    class R(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+    models = {"data": [{"id": m, "capabilities": {"completion_chat": True}} for m in
+                       ("mistral-small-2506", "ministral-8b-latest", "mistral-large-latest")]}
+    monkeypatch.setattr(brains, "_post", post)
+    monkeypatch.setattr(brains.urllib.request, "urlopen", lambda req, timeout=0: R(json.dumps(models).encode()))
+    monkeypatch.setattr(brains.core, "ONLINE", True)
+    assert brains.save({"provider": "mistral", "model": "mistral-small-latest", "consent": True, "key": "k"})["ok"]
+    r = brains.test_main()
+    assert r["ok"] and asked[-1] == "ministral-8b-latest" and len(asked) <= 5
+    assert brains.settings()["model"] == "ministral-8b-latest"

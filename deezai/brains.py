@@ -307,7 +307,7 @@ RETRY_WAIT = 2
 MODEL_SWAP = {}            # provider -> (the model asked for, the one used instead), shown to the person
 
 
-def _openai_pick(base, hdr, avoid):
+def _openai_pick(base, hdr, avoid=()):
     """For Mistral, OpenAI and Grok: a chat model this key can use, preferring small and fast ones."""
     try:
         req = urllib.request.Request(base + "/models", headers=hdr)
@@ -319,12 +319,12 @@ def _openai_pick(base, hdr, avoid):
     for m in ms:
         mid = str(m.get("id", ""))
         caps = m.get("capabilities") or {}
-        if not mid or mid == avoid or (caps and caps.get("completion_chat") is False):
+        if not mid or mid in (avoid if isinstance(avoid, (set, list, tuple)) else {avoid}) or (caps and caps.get("completion_chat") is False):
             continue
         if re.search(r"embed|moderation|ocr|tts|whisper|audio|image|dall|transcri|realtime|search|codestral-embed", mid):
             continue
         chat.append(mid)
-    for want in (r"small.*latest", r"small", r"mini", r"medium.*latest", r"medium", r"latest", r"."):
+    for want in (r"small.*latest", r"ministral.*latest", r"small", r"ministral|mini", r"nemo", r"medium.*latest", r"medium", r"latest", r"."):
         hit = sorted(x for x in chat if re.search(want, x))
         if hit:
             return hit[0]
@@ -617,7 +617,7 @@ def test_main():
         d = core._jload(_path("helper_brain.json"), {}) or {}
         d["model"] = swap[1]
         core._jdump(_path("helper_brain.json"), d)
-        note = f"{swap[0]} is not available to this key, so DeezAI switched the model name to {swap[1]}."
+        note = f"{swap[0]} is not available to this key or plan, so DeezAI switched the model name to {swap[1]}."
     return {"ok": ans is not None, "answer": ans, "who": who, "note": note, "fix": fix_for(note) if note and ans is None else "",
             "seconds": round(time.time() - t0, 1), "backup": bool((s.get("backup") or {}).get("provider"))}
 
@@ -708,11 +708,26 @@ def _ask_one(s, pid, model, consent, prompt, system):
             try:
                 d = _post(base + "/chat/completions", body, hdr)
             except urllib.error.HTTPError as e:
-                # a retired or misspelt model name: ask the provider which chat models this key can use, and use one
-                if pid == "lmstudio" or e.code not in (400, 404) or not (alt := _openai_pick(base, hdr, model)):
+                # a retired or misspelt model name (400/404), or one the free plan does not include (402):
+                # ask the provider which chat models this key can see, and try a few, smallest first
+                if pid == "lmstudio" or e.code not in (400, 402, 404):
                     raise
-                body["model"] = alt
-                d = _post(base + "/chat/completions", body, hdr)
+                tried, d, last = {model}, None, e
+                for _ in range(4 if e.code == 402 else 1):
+                    alt = _openai_pick(base, hdr, tried)
+                    if not alt:
+                        break
+                    tried.add(alt)
+                    body["model"] = alt
+                    try:
+                        d = _post(base + "/chat/completions", body, hdr)
+                        break
+                    except urllib.error.HTTPError as e2:
+                        last = e2
+                        if e2.code not in (400, 402, 404):
+                            raise
+                if d is None:
+                    raise last
                 who = f"{p['name']} · {alt}"
                 MODEL_SWAP[pid] = (model, alt)
             ans = d["choices"][0]["message"]["content"]
