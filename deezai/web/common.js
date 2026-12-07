@@ -354,12 +354,44 @@
     btns.forEach((b, i) => { const c = SPECTRUM[Math.min(i, SPECTRUM.length - 1)]; b.classList.add('dz-plum'); b.style.setProperty('--dz-c', c); b.style.setProperty('--dz-ink', i >= 4 ? '#3A1230' : '#fff'); });
   }
 
+  /* ---------------- the lab bar: Dashboard, Security lab and Hardware lab on every page ---------------- */
+  const LABS = [
+    {id: 'dash', name: 'Dashboard', href: '/', on: p => p === '/', items: [['Dashboard', '/'], ['Outputs', '/outputs'], ['Data lab', '/lab'], ['Computer statistics', '/stats'],
+      ['Code editors & Bash (Active Directory)', '/code#orgs'], ['Router, provider & VPN', '/router'], ['Cryptography & encryption standards', '/crypto'], ['Is DeezAI safe?', '/trust']]},
+    {id: 'sec', name: 'Security lab', href: '/security', on: p => ['/security', '/secmine', '/ctf'].includes(p), items: [['Security lab', '/security'], ['Security analytics', '/secmine'],
+      ['CTF corner', '/ctf#start'], ['Red, blue & SOC (Wazuh dashboards)', '/ctf#soc'], ['Pentest hardware: how it works & defences', '/ctf#hak5'], ['Kali, ISOs & VMs', '/ctf#kali'],
+      ['Firewall lab (OPNsense, pfSense, Suricata, Wazuh)', '/hardware#fw'], ['IoT & ICS: how they get hacked', '/hardware#iothack']]},
+    {id: 'hw', name: 'Hardware lab', href: '/hardware', on: p => p === '/hardware', items: [['XR headsets', '/hardware#xr'], ['Compute silicon & AI limits', '/hardware#silicon'],
+      ['AI limits calculator', '/hardware#calc'], ['Pi, Pico & HATs', '/hardware#boards'], ['RF & everyday IoT', '/hardware#iot'], ['IoT & ICS: who, what, why, how they get hacked', '/hardware#iothack'],
+      ['ICS, SCADA & PLCs', '/hardware#ics'], ['Proxmox lab & clustering', '/hardware#lab'], ['Firewall lab', '/hardware#fw'], ['Pentest hardware field guide', '/hardware#hak5']]}];
+  const ICON = {
+    dash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
+    sec: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11"/></svg>',
+    hw: '<span class="dz-ram" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'};
+  function labBar() {
+    if (MINI || PAGE === '/signin' || document.getElementById('dzLabs') || document.body.classList.contains('dz-win')) return;
+    const bar = mk('nav', {id: 'dzLabs', 'aria-label': 'DeezAI labs'});
+    LABS.forEach(L => {
+      const menu = mk('div', {class: 'dz-lmenu', role: 'menu', hidden: ''}, ...L.items.map(([t, u]) => mk('a', {href: withK(u.split('#')[0]) + (u.includes('#') ? '#' + u.split('#')[1] : ''), role: 'menuitem', class: 'dz-nok'}, t)));
+      const main = mk('a', {href: withK(L.href), class: 'dz-lab dz-' + L.id + (L.on(PAGE) ? ' on' : ''), 'aria-current': L.on(PAGE) ? 'page' : null});
+      main.innerHTML = ICON[L.id] + '<span></span>'; main.lastChild.textContent = L.name; main.classList.add('dz-nok');
+      const more = mk('button', {type: 'button', class: 'dz-lmore dz-' + L.id, 'aria-expanded': 'false', 'aria-label': L.name + ' menu', title: L.name + ': every section'}, '▾');
+      more.onclick = e => { e.stopPropagation(); const open = menu.hidden; bar.querySelectorAll('.dz-lmenu').forEach(m => m.hidden = true); bar.querySelectorAll('.dz-lmore').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        menu.hidden = !open; more.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('a').focus(); };
+      bar.append(mk('div', {class: 'dz-lgrp'}, main, more, menu));
+    });
+    bar.append(mk('span', {class: 'dz-lhere'}, PAGES[PAGE] || ''));
+    document.addEventListener('click', () => { bar.querySelectorAll('.dz-lmenu').forEach(m => m.hidden = true); bar.querySelectorAll('.dz-lmore').forEach(b => b.setAttribute('aria-expanded', 'false')); });
+    bar.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.click(); });
+    document.body.prepend(bar);
+  }
+
   function start() {
     mo.observe(document.body, {subtree: true, childList: true, characterData: true});
     scan(document.body);
     deep(); new MutationObserver(deep).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     document.body.classList.add('dz-p-' + (PAGE.replace(/\W/g, '') || 'dash'));
-    spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); folds();
+    labBar(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); folds();
     if (KEY) document.querySelectorAll('a[href^="/"]:not([href*="k="])').forEach(a => { if (!a.classList.contains('dz-nok')) a.setAttribute('href', withK(a.getAttribute('href').split('#')[0]) + (a.getAttribute('href').includes('#') ? '#' + a.getAttribute('href').split('#')[1] : '')); });
   }
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();

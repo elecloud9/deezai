@@ -436,7 +436,8 @@ def serve(aw, host="127.0.0.1", port=8765):
                 q = parse_qs(urlparse(self.path).query)
                 mid, nm = (q.get("id") or [""])[0][:20], (q.get("naming") or ["first.last"])[0][:12]
                 try:
-                    self._ok(json.dumps(orgmodels.build(mid, nm) if mid else orgmodels.catalogue()))
+                    extra = int((q.get("extra") or ["0"])[0][:4])
+                    self._ok(json.dumps(orgmodels.build(mid, nm, extra) if mid else orgmodels.catalogue()))
                 except ValueError:
                     self._deny(404, "Unknown model")
             elif path == "/api/crypto":

@@ -351,6 +351,8 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
 #fnDlg .db{padding:16px}
 #fnDlg .db > section,#fnDlg .db > .card{margin:0}
 @media (prefers-reduced-motion: reduce){.cube{transition:none}}
+.pagesubs{display:flex;flex-direction:column;gap:1px;margin:-2px 0 6px 14px;border-left:2px solid var(--line);padding-left:8px}
+.pagesubs a{font-size:12.5px;color:var(--ink2);text-decoration:none;padding:3px 4px;border-radius:6px}.pagesubs a:hover,.pagesubs a:focus-visible{background:color-mix(in srgb,var(--line) 60%,transparent);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -370,10 +372,12 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
     <a href="/stats" class="pagelink">Computer statistics ↗</a>
     <a href="/crypto" class="pagelink">Cryptography &amp; quantum ↗</a>
     <a href="/hardware" class="pagelink">Hardware lab ↗</a>
+    <div class="pagesubs" aria-label="Hardware lab sections"><a href="/hardware#lab">Proxmox lab &amp; clustering</a><a href="/hardware#fw">Firewall lab</a><a href="/hardware#iothack">IoT &amp; ICS hacking</a><a href="/hardware#ics">ICS &amp; PLCs</a><a href="/hardware#hak5">Pentest hardware</a></div>
     <a href="/trust" class="pagelink">Is DeezAI safe? ↗</a>
     <a href="/code" class="pagelink">Code editors &amp; agent managers ↗</a>
     <a href="/notes" class="pagelink">Notepad &amp; safe paste ↗</a>
     <a href="/ctf" class="pagelink" id="ctflink">CTF corner &amp; cyber awareness ↗</a>
+    <div class="pagesubs" aria-label="CTF corner sections"><a href="/ctf#soc">Red, blue &amp; SOC (Wazuh)</a><a href="/ctf#hak5">Pentest hardware &amp; defences</a><a href="/ctf#kali">Kali &amp; VMs</a></div>
     <a href="/router" class="pagelink">Router, internet provider &amp; VPN ↗</a>
     <a href="/security" id="seclink" class="seclink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6z"/><path d="M9.5 12.5l1.8 1.8 3.4-3.6"/></svg><span>SECURITY LAB</span><small id="secCount" hidden></small></a>
     <div class="foot" id="foot">Everything stays on this computer</div>
@@ -1664,7 +1668,13 @@ const PAGES_IDX = [
   ['Kali Linux and VMs', '/ctf#kali', 'Install Kali, Vagrant explained'], ['Data lab', '/lab', 'Analyse data: examples, clusters, regression, trees, kNN, unusual rows, compare models'], ['Data lab: what AI programs take', '/lab#whattake', 'Disk, connections and folder kinds per AI program'],
   ['Computer statistics', '/stats', 'CPU, GPU, memory, temperatures, BIOS, buffer overflow'], ['Server watch and cloud status', '/stats', 'Your servers, AWS, Azure'],
   ['Cryptography and quantum', '/crypto', 'Post-quantum readiness, timeline'], ['Code editors', '/code', 'VS Code, learning with the agent'], ['Notepad and safe paste', '/notes', 'Notes, cover personal data'],
-  ['Router, internet provider and VPN', '/router', 'Router check, UniFi, VPN and DNS'], ['VPN and DNS check', '/router', 'Is a VPN on, DNS leaks']];
+  ['Router, internet provider and VPN', '/router', 'Router check, UniFi, VPN and DNS'], ['VPN and DNS check', '/router', 'Is a VPN on, DNS leaks'],
+  ['Hardware lab', '/hardware', 'XR, compute silicon, boards, IoT, ICS, labs'], ['Proxmox lab and clustering', '/hardware#lab', 'Hypervisor, storage, networking, pvecm cluster, QDevice, HA'],
+  ['Firewall lab', '/hardware#fw', 'OPNsense, pfSense, VLANs, Suricata, WireGuard, logs to Wazuh'], ['Wazuh and SOC dashboards', '/ctf#soc', 'Red, blue and purple teams, SOC tiers, build dashboards'],
+  ['IoT and ICS hacking', '/hardware#iothack', 'Who, what, why, where, when and how IoT and PLCs get attacked, and the defences'],
+  ['ICS, SCADA and PLCs', '/hardware#ics', 'Industrial controllers and hardening'], ['Pentest hardware field guide', '/hardware#hak5', 'Know USB, network and Wi-Fi attack gadgets when you see them'],
+  ['Pentest hardware: how it works and defences', '/ctf#hak5', 'Security lab view'], ['Active Directory with Bash', '/code#orgs', 'Organisation builder, joiners, movers and leavers'],
+  ['Encryption standards', '/crypto', 'RSA-4096, AES-256, SHA-384, P-384, post-quantum']];
 let SR = [], SRI = 0;
 const norm = t => (t || '').replace(/\s+/g, ' ').trim();
 function srIndex() {

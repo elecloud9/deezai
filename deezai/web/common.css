@@ -78,3 +78,27 @@ body.dz-win .dz-winbtn{display:none!important}
 .dz-gotit{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:8px;border:1px solid #ffffff2a;background:#2A1A47;color:#86EFAC;font:700 14px Inter,system-ui;cursor:pointer}
 .dz-gotit:hover,.dz-gotit:focus-visible{background:#3B2366;outline:2px solid #86EFAC}
 .dz-allread{height:30px;border-radius:9px;border:1px solid #ffffff22;background:transparent;color:#C4B5FD;font:600 12.5px Inter,system-ui;cursor:pointer}
+/* the lab bar: Dashboard, Security lab and Hardware lab at the top of every page */
+#dzLabs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 16px;background:linear-gradient(90deg,#0B0F14,#1A1F2B 55%,#12301F);border-bottom:1px solid #000;position:relative;z-index:40;font:600 14px "Schibsted Grotesk",Inter,system-ui,sans-serif}
+.dz-lgrp{position:relative;display:flex}
+.dz-lab{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:11px 0 0 11px;text-decoration:none!important;transition:transform .15s,box-shadow .15s}
+.dz-lmore{height:38px;width:30px;border-radius:0 11px 11px 0;border:0;border-left:1px solid #0003;cursor:pointer;font-size:13px}
+.dz-lab:hover,.dz-lab:focus-visible{transform:translateY(-1px);outline:none}
+.dz-lab.on{box-shadow:0 0 0 2px #fff,0 0 14px #fff6}
+/* dashboard: honey */
+.dz-dash{color:#4A2A10;background:linear-gradient(135deg,#F7E3C6,#EBC58E 60%,#DFA86C)}.dz-dash svg{color:#8A4418}.dz-lmore.dz-dash{color:#4A2A10}
+/* security lab: obsidian with crimson */
+.dz-sec{color:#FFE3E5;background:linear-gradient(135deg,#0B0F14,#2A0B10 60%,#B3121E);border:1px solid #B3121E}.dz-sec svg{color:#FF5A66}.dz-lmore.dz-sec{border:1px solid #B3121E;border-left:0}
+.dz-lab.dz-sec{box-shadow:0 0 10px #B3121E66}
+/* hardware lab: a RAM stick, green board, black chips and gold contacts */
+.dz-hw{position:relative;color:#EFFFF3;background:linear-gradient(180deg,#1E7A3C,#0F5A28);border:1px solid #0A3D1B;padding-bottom:6px;
+  box-shadow:inset 0 -6px 0 -1px #0A3D1B}
+.dz-hw::after{content:'';position:absolute;left:10px;right:10px;bottom:2px;height:4px;border-radius:1px;background:repeating-linear-gradient(90deg,#F2C94C 0 3px,transparent 3px 5px)}
+.dz-lab.dz-hw{box-shadow:0 0 10px #2BB55A55}.dz-lab.dz-hw.on{box-shadow:0 0 0 2px #fff,0 0 14px #fff6}
+.dz-lmore.dz-hw{background:linear-gradient(180deg,#1E7A3C,#0F5A28);color:#EFFFF3;border:1px solid #0A3D1B;border-left:0}
+.dz-ram{display:inline-flex;gap:3px}.dz-ram i{display:block;width:6px;height:11px;border-radius:1px;background:#111;box-shadow:inset 0 0 0 1px #333}
+.dz-lmenu{position:absolute;top:44px;left:0;min-width:300px;display:flex;flex-direction:column;padding:6px;border-radius:12px;background:#11161D;border:1px solid #2C3440;box-shadow:0 12px 30px #0008;z-index:50}
+.dz-lmenu a{padding:8px 10px;border-radius:8px;color:#E6EEEE;text-decoration:none;font-weight:500}.dz-lmenu a:hover,.dz-lmenu a:focus-visible{background:#22303A;outline:none}
+.dz-lhere{margin-left:auto;color:#C8D3D3;font-weight:500;font-size:13px}
+@media (max-width:640px){.dz-lab span{display:none}.dz-lhere{display:none}}
+@media print{#dzLabs{display:none}}

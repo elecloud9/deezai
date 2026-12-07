@@ -96,6 +96,8 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 .omt code{font-size:12px}.kchip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;background:var(--c)}
 .kbtn{padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font:600 12.5px inherit;cursor:pointer}.kbtn[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
 .omcmd{background:var(--line2);border-radius:10px;padding:10px 12px;font-size:12.5px;overflow-x:auto;white-space:pre}
+.newtag{margin-left:6px;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:#22703F;color:#fff}
+.omgrow[aria-pressed=true]{background:var(--teal,#16606B);color:#fff;border-color:var(--teal,#16606B)}
 </style>
 </head>
 <body>
@@ -166,7 +168,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
     <div class="adbox"><b>OU (organisational unit)</b><span>a department: a group g_dept and a folder /org/dept</span></div>
     <div class="adbox"><b>User account (sAMAccountName)</b><span>useradd, with the name rule you pick below</span></div>
     <div class="adbox"><b>Global (role) group</b><span>g_ groups: department, team, managers, IT admins</span></div>
-    <div class="adbox"><b>Domain local (resource) group</b><span>r_ groups that are given rights on a folder (AGDLP)</span></div>
+    <div class="adbox"><b>Domain local (resource) group</b><span>r_dept_read and r_dept_modify: the only groups given rights on a folder (AGDLP)</span></div><div class="adbox"><b>Group nesting</b><span>member_of in groups.csv: Linux groups cannot hold groups, so the script copies members up the chain</span></div><div class="adbox"><b>Application groups</b><span>app_ groups, one per system (CRM, payroll, SIEM…)</span></div>
     <div class="adbox"><b>NTFS permissions</b><span>chown, chmod 2770 and ACLs (setfacl)</span></div>
     <div class="adbox"><b>Group Policy: who is admin</b><span>the sudo group</span></div>
     <div class="adbox"><b>“Must change password at next logon”</b><span>chage -d 0</span></div>
@@ -174,6 +176,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <h3>1. Choose an organisation</h3>
   <div class="models" id="omList" role="radiogroup" aria-label="Organisation models"></div>
   <div class="row" style="gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap"><label class="sub" for="omName">Username rule</label><select id="omName" class="omsel"></select><span class="sub" id="omSum"></span></div>
+  <div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><span class="sub">Grow it like a real directory: add new starters (joiners)</span><button class="btn s omgrow" data-n="0" type="button">Original</button><button class="btn s omgrow" data-n="10" type="button">+10</button><button class="btn s omgrow" data-n="25" type="button">+25</button><button class="btn s omgrow" data-n="50" type="button">+50</button><button class="btn s omgrow" data-n="100" type="button">+100</button><span class="sub" id="omGrowNote"></span></div>
   <h3>2. The org chart</h3>
   <div class="ochart" id="omChart"></div>
   <h3>3. The groups</h3>
@@ -183,7 +186,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <input id="omFind" class="omsel" placeholder="Search names, departments, groups…" aria-label="Search people" style="width:min(100%,360px)">
   <div style="overflow-x:auto;max-height:380px;margin-top:8px"><table class="omt"><thead><tr><th>Username</th><th>Name</th><th>Department / team</th><th>Job</th><th>Groups</th></tr></thead><tbody id="omUsers"></tbody></table></div>
   <h3>5. Download and run (practice VM only)</h3>
-  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="dlUsers">users.csv</button><button class="btn" id="dlGroups">groups.csv</button><button class="btn" id="dlBuild">build_org.sh</button><button class="btn" id="dlTear">teardown_org.sh</button></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="dlUsers">users.csv</button><button class="btn" id="dlGroups">groups.csv</button><button class="btn" id="dlBuild">build_org.sh</button><button class="btn" id="dlTear">teardown_org.sh</button><button class="btn" id="dlManage">manage_org.sh</button><button class="btn" id="dlNew" hidden>new_users.csv</button></div>
   <pre class="omcmd">sudo apt install acl                              # for the manager read access (setfacl)
 chmod +x build_org.sh teardown_org.sh
 bash -n build_org.sh                              # no output = no typing mistakes
@@ -200,7 +203,7 @@ sudo ./teardown_org.sh users.csv groups.csv       # remove it all again</pre>
     <div class="adbox"><b>${groups//;/,}</b><span>swap every ; for , inside a variable</span></div>
     <div class="adbox"><b>openssl rand -base64 12</b><span>a different random first password for each person, kept in a root-only file</span></div>
     <div class="adbox"><b>chmod 2770</b><span>the 2 (setgid) makes new files inside keep the folder’s group</span></div>
-    <div class="adbox"><b>setfacl -m g:g_managers:rx</b><span>an extra group gets access without changing the owner (like adding a group in NTFS)</span></div>
+    <div class="adbox"><b>setfacl -m g:r_fin_read:rX</b><span>a resource group gets access without changing the owner (like adding a group to NTFS permissions); d: makes it the default for new files</span></div>
   </div>
   <h3>7. Prove it works</h3>
   <pre class="omcmd">U=$(sed -n 3p users.csv | cut -d, -f1)          # someone from the CSV
@@ -209,6 +212,60 @@ sudo runuser -u "$U" -- ls /org/&lt;their department&gt;   # allowed
 sudo runuser -u "$U" -- ls /org/fin                 # denied unless they are in finance
 sudo runuser -u "$U" -- touch /org/shared/test.txt  # denied: staff can only read shared</pre>
   <p class="sub">The names are made up and picked at random from a fixed list, so they are the same every time. Do not reuse the first passwords anywhere.</p>
+</section>
+
+<section class="card" id="orgadmin" aria-labelledby="h-orgadmin" data-dz-nofold>
+  <h2 id="h-orgadmin">Part E. Run it day to day: joiners, movers, leavers and groups</h2>
+  <p class="lead">An Active Directory is never finished. Every week people join, change team, get promoted and leave, and new teams, departments and systems need groups. <code>manage_org.sh</code> does each of those jobs on the organisation you built in Part D, logs it, and keeps users.csv and groups.csv true as it goes. Every command takes <code>--dry-run</code> first.</p>
+  <h3>1. What an AD admin would type, and the Bash version</h3>
+  <div style="overflow-x:auto;max-height:420px"><table class="omt"><thead><tr><th>manage_org.sh</th><th>Arguments</th><th>Active Directory (PowerShell)</th><th>What it does</th></tr></thead><tbody id="maTasks"></tbody></table></div>
+  <h3>2. Build a list of changes</h3>
+  <p class="sub" style="margin:0 0 8px">Pick a job, fill it in, add it to the list. Names and teams come from the organisation chosen in Part D, including any new starters.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end" id="maForm">
+    <label class="sub">Job<select id="maCmd" class="omsel"></select></label>
+    <span id="maFields" class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end"></span>
+    <button class="btn" id="maAdd" type="button">Add to the list</button>
+  </div>
+  <p class="sub" id="maMsg" aria-live="polite"></p>
+  <pre class="omcmd" id="maOut"># your changes appear here</pre>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="maDl" type="button">changes.sh</button><button class="btn" id="maClear" type="button">Clear the list</button><button class="btn" id="dlManage2" type="button">manage_org.sh</button></div>
+  <h3>3. Run and check (practice VM, or the Sandbox below)</h3>
+  <pre class="omcmd">chmod +x manage_org.sh changes.sh
+sudo ./manage_org.sh help                              # every command
+sudo ./manage_org.sh add-users new_users.csv           # the joiners from the Grow buttons
+sudo DRY=--dry-run ./changes.sh                        # see what your list would do
+sudo ./changes.sh                                      # do it
+sudo ./manage_org.sh report                            # head count, leavers, drift between CSV and system
+sudo ./manage_org.sh audit                             # who has admin, VPN and manager rights
+sudo ./manage_org.sh who &lt;username&gt;                   # one person, their groups and password state
+sudo tail /var/log/build_org.log                       # JOINER, MOVER, LEAVER lines with times</pre>
+  <h3>4. Lock it down, back it up, automate it</h3>
+  <div class="adgrid">
+    <div class="adbox"><b>Access restrictions</b><span>restrict-hours (pam_time = AD Logon Hours), deny-remote (pam_access = Log On To), expire (account end date), password-policy (Default Domain Policy: 90 days, 12+ characters, lockout after 5), delegate (service desk can reset passwords through sudo, never root)</span></div>
+    <div class="adbox"><b>Backup</b><span>accounts with password hashes, groups and members, /org and home folders with ACLs, the rules and CSVs, a SHA-256 checksum, root-only, 14 kept</span></div>
+    <div class="adbox"><b>Test restore</b><span>a backup you never restored is a hope, not a backup: test-restore unpacks into a scratch folder and checks 8 things, live system untouched</span></div>
+    <div class="adbox"><b>Restore</b><span>refuses a damaged backup, takes a safety backup first, then puts accounts, memberships, files, ACLs and rules back</span></div>
+    <div class="adbox"><b>cron</b><span>install + schedule: nesting and rules 01:00, backup 01:30, test restore Sundays 03:00, report weekdays 07:00, audit Mondays 07:15</span></div>
+  </div>
+  <pre class="omcmd">sudo ./manage_org.sh install                      # script to /usr/local/sbin, CSVs to /etc/deezai-org
+sudo manage_org.sh password-policy
+sudo manage_org.sh restrict-hours g_stu Wk0800-1700   # students: school hours only
+sudo manage_org.sh deny-remote g_stu                  # and only at a school computer
+sudo manage_org.sh delegate g_it_servicedesk          # the service desk can reset passwords
+sudo manage_org.sh backup &amp;&amp; sudo manage_org.sh test-restore
+sudo manage_org.sh schedule &amp;&amp; cat /etc/cron.d/deezai-org
+sudo manage_org.sh restrictions                       # everything in force</pre>
+  <h3>5. New Bash ideas in manage_org.sh</h3>
+  <div class="adgrid">
+    <div class="adbox"><b>case "$CMD" in … esac</b><span>one script, many sub-commands, like git or systemctl</span></div>
+    <div class="adbox"><b>awk -F, '$1==k'</b><span>find and rewrite one row of a CSV by its first column</span></div>
+    <div class="adbox"><b>todo=("$g"); todo+=("$p")</b><span>a Bash array used as a queue to walk nested groups</span></div>
+    <div class="adbox"><b>usermod -L, chage -E 0</b><span>lock and expire: the Linux “Disable account”</span></div>
+    <div class="adbox"><b>gpasswd -d user group</b><span>take one person out of one group</span></div>
+    <div class="adbox"><b>useradd -r -s /usr/sbin/nologin</b><span>a service account nobody can log in as</span></div>
+    <div class="adbox"><b>tar -czf …</b><span>archive a leaver's home before it is deleted</span></div>
+    <div class="adbox"><b>[[ "$1" =~ ^[a-z_]… ]]</b><span>check a name with a regular expression before using it</span></div>
+  </div>
 </section>
 
 <section class="card" aria-labelledby="h-web">
@@ -356,17 +413,19 @@ fetch('/api/editors', {headers: H}).then(r => r.json()).then(d => {
 /* ---------- Part D: organisation builder ---------- */
 const OM_COL = ['#16606B', '#006AA7', '#8A4471', '#B26B00', '#22703F', '#4A4F8C', '#BA0C2F', '#00205B', '#7A5C00', '#3B6E8F'];
 const KIND_COL = {organisation: '#00205B', role: '#8A4471', access: '#4A4F8C', resource: '#B26B00', department: '#16606B', team: '#006AA7'};
-let OM = null, OMID = 'company', OMK = 'all';
+let OM = null, OMID = 'company', OMK = 'all', OMX = 0;
 try { OMID = localStorage.getItem('aiw-orgmodel') || 'company'; } catch (e) {}
 function omDownload(name, text) { const a = el('a', {href: URL.createObjectURL(new Blob([text], {type: 'text/plain'})), download: name}); document.body.append(a); a.click(); a.remove(); }
 function omGroups() { $('omGroups').replaceChildren(...OM.groups.filter(g => OMK === 'all' || g.kind === OMK).map(g => el('tr', {},
   el('td', {}, el('code', {}, g.name)), el('td', {}, el('span', {class: 'kchip', style: '--c:' + KIND_COL[g.kind]}, g.kind)), el('td', {}, g.about), el('td', {}, String(g.count))))); }
 function omUsers() { const q = $('omFind').value.trim().toLowerCase();
   const rows = OM.users.filter(u => !q || [u.username, u.first, u.last, u.dept, u.team, u.title, ...u.groups].join(' ').toLowerCase().includes(q));
-  $('omUsers').replaceChildren(...rows.map(u => el('tr', {}, el('td', {}, el('code', {}, u.username)), el('td', {}, `${u.first} ${u.last}`, u.manager ? ' ★' : ''),
+  $('omUsers').replaceChildren(...rows.map(u => el('tr', {}, el('td', {}, el('code', {}, u.username)), el('td', {}, `${u.first} ${u.last}`, u.manager ? ' ★' : '', u.new ? el('span', {class: 'newtag'}, 'NEW') : null),
     el('td', {}, `${u.dept} / ${u.team}`), el('td', {}, u.title), el('td', {}, el('code', {}, u.groups.join(' ')))))); }
 async function omLoad() {
-  OM = await (await fetch(`/api/orgmodels?id=${encodeURIComponent(OMID)}&naming=${encodeURIComponent($('omName').value || 'first.last')}`, {headers: H})).json();
+  OM = await (await fetch(`/api/orgmodels?id=${encodeURIComponent(OMID)}&naming=${encodeURIComponent($('omName').value || 'first.last')}&extra=${OMX}`, {headers: H})).json();
+  document.querySelectorAll('.omgrow').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === OMX)));
+  $('dlNew').hidden = !OM.joiners; $('omGrowNote').textContent = OM.joiners ? `${OM.joiners} new starters added (marked NEW below). Download new_users.csv and import them with manage_org.sh add-users.` : '';
   document.querySelectorAll('#omList .model').forEach(b => b.setAttribute('aria-checked', String(b.dataset.id === OMID)));
   $('omSum').textContent = `${OM.org}: ${OM.users.length} people, ${OM.chart.length} departments, ${OM.groups.length} groups`;
   $('omChart').replaceChildren(el('div', {class: 'root'}, OM.icon + ' ' + OM.org), el('div', {class: 'stem'}),
@@ -376,7 +435,7 @@ async function omLoad() {
         ...d.teams.map(t => el('div', {class: 'team'}, el('span', {}, t.team), el('span', {}, '👤 ' + t.count)))); })));
   const kinds = ['all', ...new Set(OM.groups.map(g => g.kind))];
   $('omKinds').replaceChildren(...kinds.map(k => el('button', {class: 'kbtn', type: 'button', 'aria-pressed': String(k === OMK), onclick: () => { OMK = k; omLoadKinds(); omGroups(); }}, k === 'all' ? 'All' : k)));
-  omGroups(); omUsers();
+  omGroups(); omUsers(); maInit();
 }
 function omLoadKinds() { document.querySelectorAll('#omKinds .kbtn').forEach(b => b.setAttribute('aria-pressed', String((b.textContent === 'All' ? 'all' : b.textContent) === OMK))); }
 fetch('/api/orgmodels', {headers: H}).then(r => r.json()).then(c => {
@@ -393,6 +452,52 @@ $('dlUsers').onclick = () => OM && omDownload('users.csv', OM.users_csv);
 $('dlGroups').onclick = () => OM && omDownload('groups.csv', OM.groups_csv);
 $('dlBuild').onclick = () => OM && omDownload('build_org.sh', OM.build_sh);
 $('dlTear').onclick = () => OM && omDownload('teardown_org.sh', OM.teardown_sh);
+$('dlManage').onclick = $('dlManage2').onclick = () => OM && omDownload('manage_org.sh', OM.manage_sh);
+$('dlNew').onclick = () => OM && OM.new_users_csv && omDownload('new_users.csv', OM.new_users_csv);
+document.querySelectorAll('.omgrow').forEach(b => b.onclick = () => { OMX = +b.dataset.n; omLoad(); });
+/* ---------- Part E: day-to-day changes ---------- */
+let MA = [];
+const shq = v => "'" + String(v).replace(/'/g, "'\\''") + "'";
+const MA_F = {   // fields per job: [id, label, kind]
+  'add-user': [['first', 'First name', 't'], ['last', 'Last name', 't'], ['dept', 'Department', 'dept'], ['team', 'Team', 'team'], ['title', 'Job title', 't']],
+  'move': [['user', 'Person', 'user'], ['dept', 'New department', 'dept'], ['team', 'New team', 'team'], ['title', 'New title (optional)', 't?']],
+  'promote': [['user', 'Person', 'user']], 'leave': [['user', 'Person', 'user']], 'return': [['user', 'Person', 'user']],
+  'reset-password': [['user', 'Person', 'user']], 'unlock': [['user', 'Person', 'user']], 'who': [['user', 'Person', 'user']],
+  'add-dept': [['code', 'Code (letters)', 't'], ['name', 'Department name', 't']],
+  'add-team': [['dept', 'Department', 'dept'], ['team', 'New team name', 't']],
+  'add-group': [['name', 'Group name', 't'], ['kind', 'Kind', 'kind'], ['about', 'What it is for', 't'], ['parents', 'Nest in (optional, a;b)', 't?']],
+  'add-member': [['group', 'Group', 'group'], ['user', 'Person', 'user']], 'remove-member': [['group', 'Group', 'group'], ['user', 'Person', 'user']],
+  'nest': [['child', 'Group (child)', 'group'], ['parent', 'Inside (parent)', 'group']],
+  'add-service': [['name', 'Name (svc_…)', 't'], ['about', 'What it runs', 't']], 'sync-nesting': [], 'report': [], 'audit': [],
+  'restrict-hours': [['group', 'Group', 'group'], ['times', 'Times (e.g. Wk0800-1800 or clear)', 't']], 'deny-remote': [['group', 'Group', 'group']], 'allow-remote': [['group', 'Group', 'group']],
+  'expire': [['user', 'Person', 'user'], ['date', 'End date (YYYY-MM-DD or never)', 't']], 'password-policy': [], 'delegate': [['group', 'Group (e.g. a service desk team)', 'group']],
+  'undelegate': [['group', 'Group', 'group']], 'restrictions': [], 'install': [], 'backup': [], 'test-restore': [], 'backups': [], 'schedule': [], 'unschedule': [], 'refresh-restrictions': []};
+function maFields() { const c = $('maCmd').value, F = MA_F[c] || [];
+  $('maFields').replaceChildren(...F.map(([id, lab, k]) => { let inp;
+    if (k === 'dept') inp = el('select', {id: 'ma_' + id, class: 'omsel', onchange: maTeams}, ...OM.chart.map(d => el('option', {value: d.code}, d.dept)));
+    else if (k === 'team') inp = el('select', {id: 'ma_' + id, class: 'omsel'});
+    else if (k === 'user') { inp = el('input', {id: 'ma_' + id, class: 'omsel', list: 'maUsers', placeholder: 'username'}); }
+    else if (k === 'group') inp = el('input', {id: 'ma_' + id, class: 'omsel', list: 'maGroups', placeholder: 'group'});
+    else if (k === 'kind') inp = el('select', {id: 'ma_' + id, class: 'omsel'}, ...['role', 'access', 'application', 'resource', 'team', 'department', 'organisation'].map(x => el('option', {}, x)));
+    else inp = el('input', {id: 'ma_' + id, class: 'omsel'});
+    return el('label', {class: 'sub'}, lab, inp); }),
+    el('datalist', {id: 'maUsers'}, ...OM.users.map(u => el('option', {value: u.username}, `${u.first} ${u.last}`))),
+    el('datalist', {id: 'maGroups'}, ...OM.groups.map(g => el('option', {value: g.name}))));
+  maTeams(); }
+function maTeams() { const d = $('ma_dept'), t = $('ma_team'); if (!d || !t || t.tagName !== 'SELECT') return;
+  const node = OM.chart.find(x => x.code === d.value); t.replaceChildren(...(node ? node.teams : []).map(x => el('option', {value: x.team}, x.team))); }
+function maShow() { $('maOut').textContent = MA.length ? MA.join('\n') : '# your changes appear here'; }
+$('maAdd').onclick = () => { const c = $('maCmd').value, F = MA_F[c] || [], vals = [];
+  for (const [id, lab, k] of F) { const v = ($('ma_' + id).value || '').trim();
+    if (!v && !k.endsWith('?')) { $('maMsg').textContent = lab + ' is needed.'; return; }
+    if (v) vals.push(id === 'code' || id === 'name' && c !== 'add-dept' ? v.toLowerCase() : v); }
+  MA.push(['sudo ./manage_org.sh $DRY ' + c, ...vals.map(shq)].join(' ')); $('maMsg').textContent = 'Added: ' + c; maShow(); };
+$('maClear').onclick = () => { MA = []; maShow(); };
+$('maDl').onclick = () => omDownload('changes.sh', '#!/bin/bash\n# changes.sh - made on the DeezAI Code editors page (Part E). Practice VM only.\n# Dry run first:  sudo DRY=--dry-run ./changes.sh\nset -u\nDRY="${DRY:-}"\n' + (MA.length ? MA.join('\n') : '# (no changes yet)') + '\n');
+function maInit() { if (!OM) return;
+  $('maTasks').replaceChildren(...OM.tasks.map(t => el('tr', {}, el('td', {}, el('code', {}, t.cmd)), el('td', {}, el('code', {}, t.args)), el('td', {}, t.ad), el('td', {}, t.what))));
+  if (!$('maCmd').options.length) { $('maCmd').replaceChildren(...Object.keys(MA_F).map(k => el('option', {value: k}, k))); $('maCmd').onchange = maFields; }
+  maFields(); }
 </script>
 </body>
 </html>

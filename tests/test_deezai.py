@@ -616,6 +616,33 @@ def test_org_models_build_valid_bash_and_csv(tmp_path):
         orgmodels.build("nope")
 
 
+def test_org_admin_joiners_agdlp_and_manage_script(tmp_path):
+    import os, shutil, subprocess
+    from deezai import orgmodels
+    r = orgmodels.build("company", "first.last", 25)
+    base = orgmodels.build("company")
+    assert r["joiners"] == 25 and len(r["users"]) == len(base["users"]) + 25
+    assert [u["username"] for u in r["users"][:len(base["users"])]] == [u["username"] for u in base["users"]]   # originals never change
+    assert r["new_users_csv"].count("\n") == 26 and not base["new_users_csv"]
+    fin = next(u for u in base["users"] if u["dept_code"] == "fin" and not u["manager"])
+    assert "r_fin_modify" in fin["groups"] and "app_payroll" in fin["groups"]          # nested groups expanded
+    mgr = next(u for u in base["users"] if u["manager"])
+    assert all(f"r_{c}_read" in mgr["groups"] for c in ("fin", "hr", "it"))
+    for line in base["groups_csv"].splitlines():
+        assert line.count(",") == 3
+    cmds = {t["cmd"] for t in base["tasks"]}
+    assert {"add-user", "move", "leave", "restrict-hours", "deny-remote", "password-policy", "delegate", "backup", "test-restore", "restore", "schedule"} <= cmds
+    for c in cmds:
+        assert f"  {c})" in base["manage_sh"] or f"|{c})" in base["manage_sh"] or f"  {c}|" in base["manage_sh"], c
+    with pytest.raises(ValueError):
+        orgmodels.build("company", extra=orgmodels.MAX_EXTRA + 1)
+    if shutil.which("bash") and os.name != "nt":
+        f = tmp_path / "manage_org.sh"; f.write_text(base["manage_sh"])
+        assert subprocess.run(["bash", "-n", str(f)]).returncode == 0
+        out = subprocess.run(["bash", str(f), "help"], capture_output=True, text=True)
+        assert out.returncode == 0 and "test-restore" in out.stdout and "schedule" in out.stdout
+
+
 def test_firewall_lab_guide():
     from deezai import hwlab
     f = hwlab.report()["firewall"]
