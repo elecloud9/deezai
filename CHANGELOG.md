@@ -4,6 +4,10 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+## 1.1.0 (7 December 2026)
+
+Release notes: [docs/release-notes/v1.1.0.md](docs/release-notes/v1.1.0.md).
+
 ### Added
 - Airplane mode button in the Activity bar on every page (with `GET /api/airplane` for its state); bigger screenshot camera.
 - VMs, containers & cloud page (`/cloud`), with tabs for virtual machines and ISOs, a hands-on containers (Docker and Podman) tutorial with an "AI agent in a box" section that tries OpenClaw safely and a cloud computing tutorial (a private cloud on Proxmox, IaaS/PaaS/SaaS, public cloud safely). Every VM program, ISO download and the Proxmox lab are now in one place; the CTF corner and Hardware lab link to it, and Kali stays in the CTF corner.

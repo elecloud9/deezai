@@ -21,4 +21,4 @@ from .online import *  # noqa: F401,F403
 from .reports import *  # noqa: F401,F403
 from .security import *  # noqa: F401,F403
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
