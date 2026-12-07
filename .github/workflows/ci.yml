@@ -159,3 +159,17 @@ jobs:
           body_path: release-body.md
           files: out/*
           fail_on_unmatched_files: false
+      - name: Keep only the newest 5 releases (the owner's rule)
+        # Older releases and their tags are deleted so people only see versions that are still looked after.
+        # Drafts are left alone. The code for every version stays in the git history.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: 5
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 100 --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[env.KEEP | tonumber:] | .[].tagName' |
+          while read -r tag; do
+            [ -n "$tag" ] || continue
+            echo "Removing old release $tag"
+            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+          done
