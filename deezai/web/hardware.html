@@ -78,7 +78,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="/stats">Computer statistics</a></div>
 </header>
 <p class="lead" style="margin:0">Headsets, AI chips, small boards and industrial controllers: what they can run, what they can see, and how to keep them safe. Nothing on this page scans or changes anything.</p>
-<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#ics">ICS &amp; PLCs</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a><a href="#hak5">Hak5 field kit</a></nav>
+<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#ics">ICS &amp; PLCs</a><a href="#iothack">How IoT &amp; ICS get hacked</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a><a href="#hak5">Pentest hardware</a></nav>
 
 <div class="group">A · Spatial computing</div>
 <section class="card" id="xr" aria-labelledby="h-xr">
@@ -155,6 +155,23 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div class="ex" style="display:flex;gap:16px;flex-wrap:wrap" id="icsLinks"></div>
 </section>
 
+<section class="card" id="iothack" aria-labelledby="h-iothack">
+  <h2 id="h-iothack">How IoT and ICS get hacked: who, what, why, where, when and how</h2>
+  <p class="lead">Smart home gadgets (IoT) and the controllers that run water, heating, power and factories (ICS / OT) are attacked in surprisingly similar ways: default passwords, old firmware, things left on the internet and flat networks. The difference is what happens next: a hijacked camera joins a botnet; a hijacked PLC can stop a city's heating.</p>
+  <div style="overflow-x:auto"><table><thead><tr><th></th><th>Smart home and office IoT</th><th>Industrial control (ICS / OT, PLCs)</th></tr></thead><tbody id="ihW5"></tbody></table></div>
+  <h3 style="margin-top:22px">How IoT gets hacked</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Way in</th><th>How it works</th><th>Real example</th><th>How to defend</th></tr></thead><tbody id="ihIot"></tbody></table></div>
+  <h3 style="margin-top:22px">How ICS and PLCs get hacked</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Way in</th><th>How it works</th><th>Real example</th><th>How to defend</th></tr></thead><tbody id="ihIcs"></tbody></table></div>
+  <h3 style="margin-top:22px">The shape of an industrial attack</h3>
+  <div class="grid" id="ihChain"></div>
+  <h3 style="margin-top:22px">Check your own home in ten minutes</h3>
+  <ol class="steps" id="ihHome"></ol>
+  <div class="xlink">Put IoT on its own network: <a href="#fw">Firewall lab VLANs</a> · Practise safely: <a href="#lab">Proxmox lab</a> · Detection dashboards: <a href="/ctf#soc">Red, blue &amp; SOC</a></div>
+  <h3 style="margin-top:22px">Read more</h3><div class="ex" style="display:flex;gap:16px;flex-wrap:wrap" id="ihLinks"></div>
+  <p class="note">Awareness only: test nothing you do not own. Scanning or logging in to other people's devices or controllers is a crime under the Computer Misuse Act 1990.</p>
+</section>
+
 <div class="group">D · Build your own lab</div>
 <section class="card" id="lab" aria-labelledby="h-lab">
   <div class="head"><h2 id="h-lab">Build your own lab with Proxmox VE</h2><a class="btn go s" href="https://www.proxmox.com/en/downloads" target="_blank" rel="noopener noreferrer">Download Proxmox VE ↗</a></div>
@@ -188,10 +205,10 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 </section>
 
 <section class="card" id="hak5" aria-labelledby="h-hak5">
-  <div class="head"><h2 id="h-hak5">Hak5 field kit: what the devices are and what they look like</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn go s" href="/ctf#hak5" title="How each one works and how to defend, in the Security lab (passcode)">How they work &amp; how to defend →</a><a class="btn go s" href="https://shop.hak5.org/" target="_blank" rel="noopener noreferrer">Hak5 shop ↗</a></div></div>
-  <p class="lead">Hak5 makes the best-known penetration-testing gadgets, and most of them are built to look like something ordinary: a USB stick, a cable, a hub, a pager. Knowing what they look like and where they sit is the first defence. This section covers every item on the Hak5 shop menu; the Security lab has how each one works, who uses it and how to spot and stop it.</p>
+  <div class="head"><h2 id="h-hak5">Pentest hardware field guide: know it when you see it</h2><a class="btn go s" href="/ctf#hak5" title="How each one works and how to defend, in the CTF corner (Security lab passcode)">How they work &amp; how to defend →</a></div>
+  <p class="lead">Penetration testers (and attackers) carry small gadgets built to look like something ordinary: a USB stick, a charging cable, a hub, a pager. Most commercial ones come from Hak5 and O.MG; cheaper copies and home-made versions work the same way. Knowing what they look like and where they sit is the first defence.</p>
   <p class="sub" id="hkUpd"></p>
-  <div class="filters" id="hkF" role="group" aria-label="Filter by Hak5 menu"></div>
+  <div class="filters" id="hkF" role="group" aria-label="Filter by kind of device"></div>
   <p class="sub" id="hkBlurb" style="margin:-4px 0 10px"></p>
   <div class="grid" id="hkList"></div>
   <h3 style="margin-top:22px">What to look for, and where</h3>
@@ -255,6 +272,13 @@ function render() {
   $('iotList').replaceChildren(...D.rf_iot.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text), el('div', {class: 'links'}, ext(x.url)))));
   $('icsList').replaceChildren(...D.ics.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
   $('icsLinks').replaceChildren(...D.ics_links.map(x => ext(x.url, x.name + ' ↗')));
+  const IH = D.iot_hack;
+  $('ihW5').replaceChildren(...IH.w5.map(r => el('tr', {}, el('td', {}, el('b', {}, r.q)), el('td', {}, r.iot), el('td', {}, r.ics))));
+  const pathRow = r => el('tr', {}, el('td', {}, el('b', {}, r.path)), el('td', {}, r.how), el('td', {}, r.example), el('td', {}, r.defend));
+  $('ihIot').replaceChildren(...IH.iot_paths.map(pathRow)); $('ihIcs').replaceChildren(...IH.ics_paths.map(pathRow));
+  $('ihChain').replaceChildren(...IH.chain.map(c => el('div', {class: 'ex rule'}, el('h3', {}, c.stage), el('p', {}, c.text))));
+  $('ihHome').replaceChildren(...IH.home_check.map(t => el('li', {}, t)));
+  $('ihLinks').replaceChildren(...IH.links.map(x => ext(x.url, x.name + ' ↗')));
   const P = D.proxmox;
   $('pxVer').textContent = 'Current release: ' + P.version;
   $('pxPlans').replaceChildren(...P.plans.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('div', {class: 'when'}, x.when), el('p', {}, x.text))));
@@ -335,25 +359,21 @@ $('myGpu').addEventListener('click', () => {
   }).catch(() => { $('myGpuNote').textContent = 'Lost connection to DeezAI.'; });
 });
 
-// --- Hak5 field kit ---
+// --- pentest hardware field guide ---
 let hkMenu = 'all';
 function hak5() { const K5 = D.hak5; if (!K5) return;
-  $('hkUpd').textContent = `Every item on the ${new URL(K5.source).hostname} menu, checked ${K5.updated}. Prices in US dollars as listed then; many were sold out. Links go to official Hak5 and O.MG pages.`;
-  const menus = K5.menus.filter(m => K5.items.some(x => x.menu === m.id || x.also === m.id));
+  $('hkUpd').textContent = `From the makers' published specifications, checked ${K5.updated}. Reference only.`;
+  const fams = K5.families.filter(m => K5.items.some(x => x.family === m.id));
   const btn = (id, name) => el('button', {type: 'button', class: hkMenu === id ? 'on' : null, 'aria-pressed': String(hkMenu === id), onclick: () => { hkMenu = id; hak5(); }}, name);
-  $('hkF').replaceChildren(btn('all', 'All (' + K5.items.length + ')'), ...menus.map(m => btn(m.id, m.name)));
-  const m = K5.menus.find(x => x.id === hkMenu); $('hkBlurb').textContent = m ? m.blurb : '';
+  $('hkF').replaceChildren(btn('all', 'All (' + K5.items.length + ')'), ...fams.map(m => btn(m.id, m.name)));
+  const m = K5.families.find(x => x.id === hkMenu); $('hkBlurb').textContent = m ? m.blurb : '';
   const W = [['Who', 'who'], ['What', 'what'], ['Why', 'why'], ['Where', 'where'], ['When', 'when'], ['How', 'how']];
-  $('hkList').replaceChildren(...K5.items.filter(x => hkMenu === 'all' || x.menu === hkMenu || x.also === hkMenu).map(x => el('div', {class: 'ex kit', id: 'hk-' + x.id},
-    el('h3', {}, x.star ? el('span', {class: 'star', title: 'Featured on the Hak5 menu'}, '★') : null, x.name),
-    el('div', {class: 'meta'}, el('span', {class: 'chip k'}, x.kind), el('span', {class: 'chip pr'}, x.price)),
-    el('p', {class: 'lk'}, el('b', {}, 'Looks like: '), x.looks),
-    el('p', {}, x.what),
+  $('hkList').replaceChildren(...K5.items.filter(x => hkMenu === 'all' || x.family === hkMenu).map(x => el('div', {class: 'ex kit', id: 'hk-' + x.id},
+    el('h3', {}, x.name), el('div', {class: 'meta'}, el('span', {class: 'chip k'}, x.kind), el('span', {class: 'chip pr'}, x.maker)),
+    el('p', {class: 'lk'}, el('b', {}, 'Looks like: '), x.looks), el('p', {}, x.what),
     x.specs ? el('dl', {}, el('dt', {}, 'Specs'), el('dd', {}, x.specs)) : null,
-    W.some(([, k]) => x[k]) ? el('details', {}, el('summary', {}, 'Who, what, why, where, when and how'),
-      el('dl', {}, ...W.filter(([, k]) => x[k]).flatMap(([t, k]) => [el('dt', {}, t), el('dd', {}, x[k])]))) : null,
-    x.spot.length ? el('div', {class: 'both'}, el('a', {href: (K ? '/ctf?k=' + encodeURIComponent(K) : '/ctf') + '#hak5'}, 'How to spot and defend against it →')) : null,
-    el('div', {class: 'links'}, ext(x.url, 'Official page ↗'), x.docs ? ext(x.docs, 'Docs ↗') : null))));
+    el('details', {}, el('summary', {}, 'Who, what, why, where, when and how'), el('dl', {}, ...W.filter(([, k]) => x[k]).flatMap(([t, k]) => [el('dt', {}, t), el('dd', {}, x[k])]))),
+    x.spot.length ? el('div', {class: 'both'}, el('a', {href: (K ? '/ctf?k=' + encodeURIComponent(K) : '/ctf') + '#hak5'}, 'How to spot and defend against it →')) : null)));
   $('hkDesk').replaceChildren(...K5.desk.map(r => el('tr', {}, el('td', {}, el('b', {}, r.place)), el('td', {}, r.looks_like), el('td', {}, r.items), el('td', {}, r.tell))));
   $('hkRules').textContent = K5.rules;
 }

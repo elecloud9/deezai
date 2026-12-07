@@ -235,6 +235,87 @@ ICS_LINKS = [
 ]
 
 
+# ---------------------------------------------------------------- IoT and ICS: how they get hacked (awareness)
+IOT_HACK = {
+    "w5": [
+        {"q": "Who", "iot": "Botnet builders (Mirai and its many copies), criminals selling DDoS or proxies, stalkers and nosy neighbours, curious teenagers with a search engine for devices.",
+         "ics": "Nation-state teams (Stuxnet, Industroyer, Triton, FrostyGoop), state-backed hacktivists (CyberAv3ngers), ransomware gangs that hit the office side, and insiders."},
+        {"q": "What", "iot": "Cameras, doorbells, baby monitors, smart plugs and bulbs, TVs, routers, NAS boxes, printers, car apps, smart locks, fitness trackers.",
+         "ics": "PLCs, HMIs (the operator screens), SCADA servers, safety systems, building management, remote terminal units in water, power, heating and factories."},
+        {"q": "Why", "iot": "Free computing power for DDoS and crypto-mining, a residential IP to hide behind, spying through cameras and microphones, a first step into the home or office network.",
+         "ics": "Sabotage and pressure in conflicts, publicity for hacktivists, ransom, and pre-positioning: getting in quietly now to act later."},
+        {"q": "Where", "iot": "Anything reachable from the internet (UPnP opened a port, port forwarding, cloud accounts), the home Wi-Fi, and Bluetooth range.",
+         "ics": "Controllers left on the internet, remote-access tools for engineers and suppliers, routers at small sites, and the office (IT) network that is joined to the plant (OT)."},
+        {"q": "When", "iot": "Within minutes of a new device going online: scanners sweep the whole internet all day. Again within days of every published flaw, on devices nobody updates.",
+         "ics": "Often months after first getting in (Lviv: access in 2023, attack in January 2024), timed for the most harm, such as mid-winter or a national event."},
+        {"q": "How", "iot": "Default or reused passwords, old firmware with known flaws, open services (Telnet, UPnP, web admin), weak cloud and app accounts, and a flat home network where one device reaches all.",
+         "ics": "The same basics, plus protocols with no passwords at all (Modbus, older DNP3 and S7), so whoever can reach the controller can command it."},
+    ],
+    "iot_paths": [
+        {"path": "Default and reused passwords", "how": "Bots try lists of factory passwords on every device they find (Telnet, SSH, web admin).",
+         "example": "Mirai (2016) took over hundreds of thousands of cameras and routers this way and knocked big websites offline.", "defend": "Change every password; UK PSTI law has banned universal default passwords on new devices since April 2024."},
+        {"path": "Out-of-date firmware", "how": "A published flaw in a camera or router stays open for years on devices that never update.",
+         "example": "Router and NAS botnets reuse months-old flaws listed in CISA's Known Exploited Vulnerabilities catalogue.", "defend": "Turn on auto-update; replace devices that are out of support (check the support period PSTI makes makers publish)."},
+        {"path": "UPnP and port forwarding", "how": "A device asks the router to open a port, so its admin page or video stream is on the internet.",
+         "example": "Device search engines index millions of exposed cameras and admin pages.", "defend": "Turn UPnP off on the router; use the maker's app or a VPN instead of port forwarding."},
+        {"path": "Cloud and app accounts", "how": "Stolen or reused passwords for the camera or doorbell app give a live view without touching the device.",
+         "example": "Credential-stuffing on smart camera accounts has let strangers watch and talk through home cameras.", "defend": "Unique password plus two-step sign-in on every device account; check the list of shared users."},
+        {"path": "The flat home network", "how": "One weak device on the same Wi-Fi can reach laptops, NAS shares and the router.",
+         "example": "A casino's network was reportedly entered through an internet-connected fish-tank thermometer.", "defend": "Put IoT on a guest or IoT network or VLAN (see the Firewall lab), block it from your computers."},
+        {"path": "Radio: Wi-Fi, Bluetooth, sub-GHz", "how": "Weak pairing, replayable car and gate fob codes, and old Bluetooth stacks can be attacked from nearby.",
+         "example": "Replay and relay attacks on keyless cars and garage remotes.", "defend": "Rolling-code remotes, Faraday pouches for car keys, Bluetooth off when not used, firmware updates."},
+        {"path": "Hardware ports", "how": "UART, JTAG or a removable flash chip on the board can give a root shell or the firmware to anyone holding the device.",
+         "example": "Researchers routinely pull Wi-Fi passwords from second-hand devices.", "defend": "Factory-reset before you sell or bin a device; buy makers that encrypt storage and lock debug ports."},
+        {"path": "Supply chain and apps", "how": "Cheap devices with pre-installed malware, or companion apps that over-collect data.",
+         "example": "Budget Android TV boxes sold with botnet malware already on them (the BadBox reports).", "defend": "Buy from known makers and shops; check app permissions; watch what the device talks to (DeezAI Network view)."},
+    ],
+    "ics_paths": [
+        {"path": "Controllers on the internet with default passwords", "how": "Scanners find PLCs and HMIs by their ports, then log in with the maker's default.",
+         "example": "CyberAv3ngers (Nov 2023 to Jan 2024) defaced internet-facing Unitronics PLCs still on the default password 1111, including at a Pennsylvania water authority, which switched to manual control.",
+         "defend": "Never put a controller on the internet; change every default; update to firmware that forces a new password."},
+        {"path": "Protocols with no sign-in", "how": "Modbus and other old protocols accept any command from anyone who can reach them.",
+         "example": "FrostyGoop (Jan 2024) sent Modbus commands to heating controllers in Lviv, Ukraine: over 600 apartment buildings lost heating for about two days in sub-zero weather.",
+         "defend": "Firewall zones and conduits so only the engineering station can reach controllers; deep-packet inspection that allows only expected commands; secure protocol versions where the kit supports them."},
+        {"path": "From the office (IT) into the plant (OT)", "how": "Phishing or ransomware on the office side, then a jump into a flat network that reaches SCADA.",
+         "example": "Colonial Pipeline (2021): ransomware on IT systems, and the pipeline was shut down as a precaution.", "defend": "Purdue-model separation with a DMZ; separate accounts and passwords for OT; offline backups of PLC programs."},
+        {"path": "Remote access for engineers and suppliers", "how": "Always-on remote desktop or VPN into the plant, often shared passwords and no MFA.",
+         "example": "Many water and energy advisories name exposed remote access as the way in.", "defend": "Jump host with MFA, access switched on only when needed, every session logged and recorded."},
+        {"path": "Edge routers at small sites", "how": "Unpatched routers at substations, pumping stations and boiler houses are taken over to reach the controllers behind them.",
+         "example": "The Lviv attackers first got in through a vulnerable internet-facing router, according to the investigators.", "defend": "Patch and harden edge devices; alert on new routes and unexpected admin logins."},
+        {"path": "Removable media and laptops", "how": "Infected USB sticks or engineering laptops carry malware past an air gap.",
+         "example": "Stuxnet (found 2010) crossed into Iran's Natanz enrichment plant and changed centrifuge speeds while showing operators normal readings.",
+         "defend": "Scan-and-sanitise kiosks for USB, dedicated engineering laptops, application allow-listing."},
+        {"path": "Safety systems", "how": "Attackers reprogram the safety instrumented system that is meant to stop a disaster.",
+         "example": "Triton / Trisis (2017) targeted the safety controllers at a petrochemical plant in Saudi Arabia and tripped it into shutdown.", "defend": "Physical key switch in RUN, never PROGRAM, separate safety network, alerts on any safety-controller change."},
+        {"path": "Grid control software", "how": "Malware that speaks power-grid protocols opens breakers directly.",
+         "example": "Ukraine 2015 (remote control of operator screens) and 2016 (Industroyer) caused power cuts.", "defend": "Network monitoring that knows normal grid commands, manual fallback drills, segmentation of control centres."},
+    ],
+    "chain": [
+        {"stage": "1. Get into IT", "text": "Phishing, stolen VPN password, exposed remote access or an edge router."},
+        {"stage": "2. Find the way to OT", "text": "Map the network, find the engineering workstation, historian or a dual-homed server."},
+        {"stage": "3. Learn the process", "text": "Steal PLC programs and diagrams, watch for weeks: what is normal, what would hurt."},
+        {"stage": "4. Act", "text": "Send commands, change set-points or firmware, blind the operator screens, hit safety systems."},
+        {"stage": "5. Defenders' chances", "text": "Every stage leaves traces: MFA and patching stop stage 1, segmentation stops 2, monitoring catches 3, key switches and safety design limit 4."},
+    ],
+    "home_check": [
+        "List every connected device in the house (DeezAI Nearby devices and Household help) and who looks after each one.",
+        "Change any default password; turn on two-step sign-in for each device's app account.",
+        "Turn on auto-update; retire devices the maker no longer supports.",
+        "Router: turn UPnP off, remove port forwards you do not need, update its firmware, change its admin password.",
+        "Put cameras, plugs and TVs on a guest or IoT network so they cannot reach your laptops.",
+        "Look up your own public IP address on a device search engine to see what the internet sees (only your own address).",
+        "Factory-reset devices before selling or recycling them.",
+    ],
+    "links": [
+        {"name": "NCSC: smart devices in the home", "url": "https://www.ncsc.gov.uk/guidance/smart-devices-in-the-home"},
+        {"name": "UK PSTI regime (product security)", "url": "https://www.gov.uk/government/publications/the-uk-product-security-and-telecommunications-infrastructure-product-security-regime"},
+        {"name": "CISA: Unitronics PLC advisory AA23-335A", "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a"},
+        {"name": "Dragos: FrostyGoop", "url": "https://hub.dragos.com/hubfs/Reports/Dragos-FrostyGoop-ICS-Malware-Intel-Brief-0724_.pdf"},
+        {"name": "MITRE ATT&CK for ICS", "url": "https://attack.mitre.org/matrices/ics/"},
+        {"name": "CISA Known Exploited Vulnerabilities", "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"},
+    ],
+}
+
 # ---------------------------------------------------------------- build your own lab: Proxmox VE
 PROXMOX = {
     "version": "Proxmox VE 9.3 (25 November 2026, Debian 13.8, OpenZFS 2.4). Proxmox VE 8 stopped getting security fixes in August 2026.",
@@ -374,4 +455,4 @@ def report():
     from . import hak5kit
     return {"hak5": hak5kit.report("hardware"), "updated": UPDATED, "calc": CALC, "examples": rule_examples(), "silicon": SILICON, "ecosystems": ECOSYSTEMS,
             "cpu_vs_gpu": CPU_VS_GPU, "rules": RULES, "xr": XR, "xr_other": XR_OTHER, "xr_load": XR_LOAD, "xr_threats": XR_THREATS,
-            "boards": BOARDS, "rf_iot": RF_IOT, "ics": ICS, "ics_links": ICS_LINKS, "proxmox": PROXMOX, "firewall": FIREWALL}
+            "boards": BOARDS, "rf_iot": RF_IOT, "ics": ICS, "ics_links": ICS_LINKS, "iot_hack": IOT_HACK, "proxmox": PROXMOX, "firewall": FIREWALL}
