@@ -219,13 +219,34 @@
   DZ.dockSide = right => { document.body.classList.toggle('dz-dock-right', !!right);
     try { localStorage.setItem('deezai-dock-side', right ? 'right' : 'left'); } catch (e) {}
     const b = $c('dzSide'); if (b) { b.title = right ? 'Move this bar to the left' : 'Move this bar to the right'; b.setAttribute('aria-label', b.title); } };
+  /* Airplane mode on every page: one press turns it on (with the profile chosen on the dashboard) or off. */
+  function airButton() {
+    const HDR = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': '__AIW_TOKEN__'}, KEY ? {'X-Key': KEY} : {});
+    const b = mk('button', {type: 'button', id: 'dzAir', 'aria-pressed': 'false'}, '✈');
+    let st = null;
+    const show = a => { st = a; const on = !!(a && a.on);
+      const name = a && a.profiles && a.profiles[a.profile] ? a.profiles[a.profile].name : '';
+      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on));
+      b.title = on ? `Airplane mode is on (${name}). Press to turn it off.` : `Airplane mode is off. Press to turn it on${name ? ' (' + name + ')' : ''}. Choose what it switches off on the dashboard.`;
+      b.setAttribute('aria-label', on ? 'Airplane mode: turn off' : 'Airplane mode: turn on'); };
+    b.onclick = async () => { try {
+        const r = await fetch(withK('/api/airplane'), {method: 'POST', headers: HDR, body: JSON.stringify({on: !(st && st.on)})}); const j = await r.json();
+        if (!r.ok || j.ok === false) { DZ.toast && DZ.toast(j.message || 'Airplane mode can only be changed on this computer by an owner or user.'); return; }
+        show(j.airplane); DZ.toast && DZ.toast(j.airplane.on ? '✈ Airplane mode on: ' + (j.airplane.off || []).map(g => j.airplane.groups[g].name).join(', ') + ' switched off.' : 'Airplane mode off.');
+        document.dispatchEvent(new CustomEvent('dz-airplane', {detail: j.airplane}));
+      } catch (e) {} };
+    DZ.setAirplaneShown = show;
+    fetch(withK('/api/airplane'), {headers: HDR}).then(r => r.json()).then(show).catch(() => show(null));
+    return b;
+  }
   function buildDock() {
     if (MINI || PAGE === '/outputs') return;
     dock = mk('div', {id: 'dzDock', role: 'region', 'aria-label': 'Activity and screenshots'},
       mk('button', {type: 'button', id: 'dzAct', 'aria-expanded': 'false', title: 'Activity: everything you started, with live progress (Alt+Shift+O opens Outputs)',
         onclick: () => { if (openList) DZ.seen(shown); openList = !openList; $c('dzAct').setAttribute('aria-expanded', String(openList)); live(); }}, '⚡ Activity ', mk('span', {id: 'dzCount', class: 'dz-count'})),
       mk('button', {type: 'button', title: 'Outputs window: every result you ran, with a side menu', onclick: () => DZ.openOutputs()}, 'Outputs ↗'),
-      mk('button', {type: 'button', title: 'Screenshot of this page or another window (Alt+Shift+P)', 'aria-label': 'Take a screenshot', onclick: () => DZ.snap()}, '📷'),
+      mk('button', {type: 'button', id: 'dzSnap', title: 'Screenshot of this page or another window (Alt+Shift+P)', 'aria-label': 'Take a screenshot', onclick: () => DZ.snap()}, '📷'),
+      airButton(),
       mk('button', {type: 'button', id: 'dzTheme', onclick: () => DZ.toggleTheme()}),
       mk('button', {type: 'button', id: 'dzSide', onclick: () => DZ.dockSide(!document.body.classList.contains('dz-dock-right'))}, '⇄'),
       mk('button', {type: 'button', title: 'Sign out of DeezAI in this browser', 'aria-label': 'Sign out', onclick: () => DZ.signOut()}, '⏻'));
