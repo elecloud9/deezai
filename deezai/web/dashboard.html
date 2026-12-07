@@ -1835,7 +1835,7 @@ function backupRender() { const P = BR.providers, b = BR.backup || {}, lm = BR.l
     return el('div', {class: 'sm'}, el('b', {}, m.name), el('span', {class: 'sub'}, m.size + ' · ' + m.about),
       have ? el('span', {class: 'sub', style: 'color:#1F7A5C;font-weight:600'}, '✓ On this computer')
            : el('button', {class: 'btn s', onclick: e => pullAsk(m, e.target)}, 'Download…')); }));
-  $('brBackup').replaceChildren(el('h3', {}, 'Backup helper'),
+  $('brBackup').replaceChildren(quickStart(), el('h3', {}, 'Backup helper'),
     el('p', {class: 'sub', style: 'margin:0 0 8px'}, 'Answers automatically when the main helper is busy, offline, out of credit or refuses the key. A small model on this computer is the safest backup: free, private, and works without the internet.'),
     el('div', {class: 'sub', style: 'margin-bottom:6px'}, now),
     el('div', {class: 'row', style: 'gap:8px;flex-wrap:wrap'}, sel, save, el('span', {class: 'sub', id: 'bkMsg', role: 'status'})), consent,
@@ -1846,6 +1846,60 @@ function backupRender() { const P = BR.providers, b = BR.backup || {}, lm = BR.l
       : 'Ollama is running. Pick one; it downloads from ollama.com into Ollama, and is set as your backup if you have none.'),
     sm, el('div', {id: 'pullBox', class: 'sub', style: 'margin-top:8px'}));
   showConsent(); if (BR.pull && !BR.pull.finished) pullWatch(); }
+// ---- offline helper in five steps: one clear path, with a live tick on each step ----
+function quickStart() {
+  const lm = (BR.local_models || {}).ollama, running = lm != null, sm = BR.small_models || [];
+  const have = m => (lm || []).some(x => x === m.name || x === m.name + ':latest');
+  const got = sm.filter(have), dm = navigator.deviceMemory || 0;
+  const rec = sm.find(m => m.name === (dm && dm <= 2 ? 'qwen2.5:0.5b' : 'gemma3:1b')) || sm[0];
+  const mine = got.find(m => m.name === BR.model) || got[0];
+  const isMain = BR.provider === 'ollama' && got.some(m => m.name === BR.model);
+  const done = [running, running, got.length > 0, isMain, !!quickStart.tested];
+  const ua = navigator.userAgent, os = /Windows/.test(ua) ? 'win' : /Mac/.test(ua) ? 'mac' : 'lin';
+  const code = t => el('pre', {style: 'margin:4px 0;padding:8px 10px;border-radius:8px;background:#0B1416;color:#E6F2F3;font:12.5px ui-monospace,monospace;white-space:pre-wrap'}, t);
+  const link = el('a', {href: 'https://ollama.com/download', target: '_blank', rel: 'noopener noreferrer'}, 'ollama.com/download ↗');
+  const install = {
+    win: [el('div', {}, 'Go to ', link, ', press ', el('b', {}, 'Download for Windows'), ', and run ', el('b', {}, 'OllamaSetup.exe'), ' (Next, Install). No account is needed. Or, in PowerShell:'), code('winget install -e --id Ollama.Ollama')],
+    mac: [el('div', {}, 'Go to ', link, ', press ', el('b', {}, 'Download for macOS'), ', open the download and drag ', el('b', {}, 'Ollama'), ' into Applications. Open it once from Applications. No account is needed.')],
+    lin: [el('div', {}, 'Open a Terminal and run Ollama\'s installer (it asks for your password and starts Ollama for you):'), code('curl -fsSL https://ollama.com/install.sh | sh')]}[os];
+  const msg = el('div', {class: 'sub', id: 'qsMsg', role: 'status', style: 'margin-top:4px;font-weight:600'}, quickStart.note || '');
+  const say = t => { quickStart.note = t; msg.textContent = t; const m2 = document.getElementById('qsMsg'); if (m2) m2.textContent = t; };
+  const step = (i, title, body) => el('li', {style: `display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;padding:8px 0;${i ? 'border-top:1px solid var(--line2,#E3E8E8)' : ''}`},
+    el('span', {'aria-hidden': 'true', style: `width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px Inter,system-ui;color:#fff;background:${done[i] ? '#1F7A5C' : '#16606B'}`}, done[i] ? '✓' : String(i + 1)),
+    el('div', {}, el('b', {}, title + (done[i] ? ' (done)' : '')), el('div', {class: 'sub', style: 'display:grid;gap:4px;margin-top:2px'}, ...body)));
+  const check = el('button', {class: 'btn s', onclick: async () => { say('Checking…'); await loadBrain(); say((BR.ollama_check || {}).message || ''); }}, 'Check again');
+  const dl = (m, label) => el('button', {class: 'btn s' + (label ? ' p' : ''), onclick: e => pullAsk(m, e.target)}, (label || 'Download ' + m.name));
+  return el('details', {class: 'sm', style: 'margin:0 0 14px;border:2px solid #16606B;border-radius:12px;padding:10px 14px', ...(done.slice(0, 4).every(Boolean) && !(quickStart.note && !quickStart.tested) ? {} : {open: ''})},
+    el('summary', {style: 'cursor:pointer;font-weight:700;font-size:15px'}, `Offline helper in 5 steps (${done.filter(Boolean).length} of 5 done)`),
+    el('p', {class: 'sub', style: 'margin:6px 0 0'}, 'A small AI model on this computer: free, private, and works with no internet. You only need the internet for steps 1 and 3. Takes about 10 minutes.'),
+    el('ol', {style: 'list-style:none;margin:6px 0 0;padding:0'},
+      step(0, 'Install Ollama', running ? [el('div', {}, 'Ollama is installed and running on this computer.')]
+        : [...install, el('div', {}, `It needs about ${BR.ollama_app.size} of drive space; "Install the offline model · drive space" below shows what you have.`)]),
+      step(1, 'Ignore the busy parts of Ollama', [
+        el('div', {}, 'Ollama opens its own chat window, with a model list, a sign-in and settings. ', el('b', {}, 'You need none of it. '), 'Do not sign in, and do not pick a model there; DeezAI does that in step 3.'),
+        el('div', {}, 'Close the window. Ollama keeps running quietly in the background (a llama icon ', os === 'mac' ? 'in the menu bar' : 'near the clock', ').'),
+        el('div', {}, 'Optional, for full privacy: in Ollama\'s ', el('b', {}, 'Settings'), ', turn ', el('b', {}, 'Cloud'), ' off and leave ', el('b', {}, 'Expose Ollama to the network'), ' off. Models whose names end in ', el('code', {}, 'cloud'), ' run on Ollama\'s servers, not on this computer.'),
+        el('div', {class: 'row', style: 'gap:8px;align-items:center'}, check, el('span', {style: `font-weight:600;color:${running ? '#1F7A5C' : '#8A5300'}`}, running ? 'DeezAI can see Ollama.' : ((BR.ollama_check || {}).message || 'DeezAI cannot see Ollama yet. Start it (Start menu or Applications), wait a few seconds, then press Check again.'))),
+        running ? '' : el('div', {}, 'Quick test: open ', el('a', {href: 'http://127.0.0.1:11434', target: '_blank', rel: 'noopener noreferrer'}, '127.0.0.1:11434 ↗'), ' in this browser. It should say "Ollama is running". If it does but DeezAI still cannot see it, DeezAI is running on a different computer (a virtual machine, WSL or a shared server).')]),
+      step(2, 'Download one small model', got.length ? [el('div', {}, 'On this computer: ', got.map(m => m.name).join(', '), '.')]
+        : !running ? [el('div', {}, 'Finish steps 1 and 2 first.')]
+        : [el('div', {}, el('b', {}, 'Recommended: '), `${rec.name} (${rec.size}, needs ${rec.ram} memory). ${rec.about}`),
+           el('div', {class: 'row', style: 'gap:6px;flex-wrap:wrap'}, dl(rec, `Download ${rec.name}`)),
+           el('div', {}, 'Or: ', ...sm.filter(m => m !== rec).flatMap((m, i) => [i ? ' · ' : '', el('span', {}, `${m.name} (${m.size}, ${m.ram})`)]), '. Use the list under "Download a small model" below for those.'),
+           el('div', {}, 'A progress bar appears below the list. You can keep using DeezAI while it downloads.')]),
+      step(3, 'Make it your helper', !got.length ? [el('div', {}, 'After step 3.')]
+        : isMain ? [el('div', {}, `${BR.model} answers your questions.`)]
+        : [el('div', {}, 'Right now the helper is ', el('b', {}, (BR.providers[BR.provider] || {}).name || BR.provider), BR.model ? ` (${BR.model})` : '', '.'),
+           el('div', {class: 'row', style: 'gap:6px;flex-wrap:wrap'}, ...got.map(m => el('button', {class: 'btn s' + (m === mine ? ' p' : ''), onclick: async () => {
+             const r = await post('/api/brain-save', {provider: 'ollama', model: m.name, url: 'http://127.0.0.1:11434'});
+             say(r.ok ? `${m.name} is now your helper. Now try it (step 5).` : r.message); if (r.ok) { BR_PICK = null; await loadBrain(); } }}, `Use ${m.name}`)))]),
+      step(4, 'Try it', [
+        el('div', {}, 'Asks the helper one short question. The first answer can take up to a minute while the model loads; after that it is quicker.'),
+        el('div', {class: 'row', style: 'gap:6px'}, el('button', {class: 'btn s', ...(isMain ? {} : {disabled: ''}), onclick: async () => { say('Asking… (the first answer can take up to a minute)');
+          const r = await post('/api/brain-test', {}); quickStart.tested = !!r.ok;
+          say(r.ok ? `${r.who} answered in ${r.seconds} s: “${(r.answer || '').slice(0, 160)}”` : (r.note || 'No answer.') + ' Check that Ollama is running (step 2).'); if (r.ok) backupRender(); }}, 'Ask a test question'))])),
+    msg);
+}
 const GB = n => n == null ? '?' : (n / 1e9).toFixed(n < 1e10 ? 1 : 0) + ' GB';
 function installGuide() { const d = BR.disk || {}, app = BR.ollama_app, sm = BR.small_models, installed = (BR.local_models || {}).ollama != null;
   const need = (installed ? 0 : app.bytes) + sm[0].bytes + 1e9, needAll = (installed ? 0 : app.bytes) + sm.reduce((a, m) => a + m.bytes, 0) + 1e9;

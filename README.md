@@ -290,7 +290,7 @@ Comments, ideas and problem reports are very welcome:
 
 ```bash
 python -m pip install pytest
-python -m pytest tests            # 75 tests
+python -m pytest tests            # 76 tests
 python deezai.py --self-check     # DeezAI checks its own code and files
 ```
 

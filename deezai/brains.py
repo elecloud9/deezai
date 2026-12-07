@@ -58,7 +58,7 @@ def public():
     s = settings()
     s.pop("_keys")
     return {**s, "providers": PROVIDERS, "sent": SENT, "online": core.ONLINE, "small_models": SMALL_MODELS, "pull": PULL,
-            "ollama_app": OLLAMA_APP, "disk": disk()}
+            "ollama_app": OLLAMA_APP, "disk": disk(), "ollama_check": ollama_check()}
 
 
 def save(b):
@@ -94,16 +94,68 @@ def _web_only(url):
     return url
 
 
-def _post(url, body, headers, limit=2_000_000):
+_LOOPBACK = ("127.0.0.1", "localhost", "::1", "[::1]")
+_DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # never send this computer's own addresses through a proxy
+
+
+def _is_loopback(url):
+    from urllib.parse import urlsplit
+    return (urlsplit(str(url)).hostname or "").lower() in _LOOPBACK
+
+
+def _open(req, timeout):
+    """Local model servers are reached directly: a system or university proxy must never handle 127.0.0.1."""
+    url = req.full_url if isinstance(req, urllib.request.Request) else req
     _web_only(url)
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **headers})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # nosec B310 - scheme checked by _web_only
+    if _is_loopback(url):
+        return _DIRECT.open(req, timeout=timeout)  # nosec B310 - scheme checked by _web_only
+    return urllib.request.urlopen(req, timeout=timeout)  # nosec B310 - scheme checked by _web_only
+
+
+def _post(url, body, headers, limit=2_000_000):
+    req = urllib.request.Request(_web_only(url), data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **headers})
+    with _open(req, TIMEOUT) as r:
         return json.loads(r.read(limit))
 
 
 def _get(url, timeout=3):
-    with urllib.request.urlopen(_web_only(url), timeout=timeout) as r:  # nosec B310 - scheme checked by _web_only
+    with _open(_web_only(url), timeout) as r:
         return json.loads(r.read(500_000))
+
+
+def ollama_check():
+    """Why DeezAI can or cannot see Ollama, in plain words. Only looks at this computer."""
+    import socket
+    from urllib.parse import urlsplit
+    u = urlsplit(ollama_url())
+    host, port = u.hostname or "127.0.0.1", u.port or 11434
+    try:
+        d = _get(ollama_url() + "/api/tags")
+        n = len(d.get("models", [])) if isinstance(d, dict) else 0
+        return {"state": "ok", "message": f"Ollama is answering at {host}:{port} with {n} model{'' if n == 1 else 's'}."}
+    except Exception as e:
+        err = f"{type(e).__name__}"
+    try:
+        with socket.create_connection((host, port), timeout=2):
+            listening = True
+    except OSError:
+        listening = False
+    names = set()
+    try:
+        for pr in core.psutil.process_iter(["name"]):
+            names.add((pr.info.get("name") or "").lower())
+    except Exception:
+        pass
+    proc = any(nm.startswith("ollama") for nm in names)
+    if listening:
+        return {"state": "not_ollama", "message": f"Something is listening at {host}:{port} but it did not answer like Ollama ({err}). "
+                "Close other model apps using that port, restart Ollama, then press Check again."}
+    if proc:
+        return {"state": "starting", "message": "The Ollama program is running but not answering yet. Wait 10 seconds and press Check again. "
+                "If it stays like this, quit Ollama from its icon by the clock and open it again."}
+    return {"state": "not_running", "message": f"Ollama is not running on this computer (nothing at {host}:{port}). "
+            "Open Ollama from the Start menu or Applications, then press Check again. If DeezAI runs in a virtual machine, WSL or a "
+            "shared server, install Ollama there instead: DeezAI only looks on the computer it runs on."}
 
 
 def local_models():
@@ -256,7 +308,7 @@ def _pull_run(name):
     try:
         req = urllib.request.Request(_web_only(ollama_url()) + "/api/pull", data=json.dumps({"model": name, "stream": True}).encode(),
                                      headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=3600) as r:  # nosec B310 - scheme checked by _web_only
+        with _open(req, 3600) as r:
             for line in r:
                 try:
                     ev = json.loads(line)

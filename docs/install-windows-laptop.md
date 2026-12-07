@@ -93,10 +93,20 @@ router. **Anywhere else it switches to Away mode by itself.** Nothing is sent an
 ## 3. Optional extras (also at home)
 
 **Offline helper model.** This works with no internet, and is good for a demo.
-1. Install Ollama from **https://ollama.com/download** and start it.
-2. In the dashboard: **Helper's brain → Backup helper → Download a small model**.
-   `qwen2.5:0.5b` (about 400 MB) is plenty.
-3. The card shows how much drive space you have before you download.
+The dashboard walks you through it with a tick on each step: **Helper's brain → Offline helper in 5 steps**.
+1. **Install Ollama:** **https://ollama.com/download** → *Download for Windows* → run `OllamaSetup.exe`
+   (or `winget install -e --id Ollama.Ollama`). No account is needed.
+2. **Ignore the busy parts of Ollama.** It opens a chat window with a model list and a sign-in: you need none
+   of it. Close the window; Ollama keeps running (llama icon by the clock). For full privacy, in Ollama's
+   **Settings** turn **Cloud** off and leave **Expose Ollama to the network** off.
+3. **Download one small model** from the DeezAI card: `gemma3:1b` (about 800 MB) is recommended;
+   `qwen2.5:0.5b` (about 400 MB) for 4 GB laptops. The card checks drive space first.
+4. **Make it your helper:** press **Use gemma3:1b**.
+5. **Try it:** press **Ask a test question**. The first answer can take up to a minute.
+
+If the card says Ollama is not running: open **http://127.0.0.1:11434** in the browser. It should say
+"Ollama is running". If it does, DeezAI is running somewhere else (a virtual machine, WSL or a shared link),
+and Ollama must be installed there.
 
 **Gemini or another cloud AI.** Paste its key in **Helper's brain**. Only needed if you want
 to show the cloud helper. It only works with **Online lookups** switched on.

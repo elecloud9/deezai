@@ -118,3 +118,40 @@ def test_dial_lists_cloud_ais_with_keys():
     names = {e["name"]: e for e in brains.in_use()}
     assert "Gemini (Google) (DeezAI helper)" in names and "Claude (Anthropic) (key saved)" in names
     assert all(e["kind"] == "cloud-helper" for e in names.values())
+
+
+def test_local_model_server_is_reached_without_a_proxy(monkeypatch):
+    """A system or university proxy must not make DeezAI think Ollama is not running."""
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            b = json.dumps({"models": [{"name": "gemma3:1b"}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+
+    srv = HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        for k in ("NO_PROXY", "no_proxy"):
+            monkeypatch.delenv(k, raising=False)
+        monkeypatch.setenv("HTTP_PROXY", "http://10.255.255.1:9")
+        monkeypatch.setenv("http_proxy", "http://10.255.255.1:9")
+        url = f"http://127.0.0.1:{srv.server_address[1]}"
+        assert brains._get(url + "/api/tags")["models"][0]["name"] == "gemma3:1b"
+        assert brains.save({"provider": "ollama", "model": "gemma3:1b", "url": url})["ok"]
+        chk = brains.ollama_check()
+        assert chk["state"] == "ok" and "1 model" in chk["message"]
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    chk = brains.ollama_check()                     # nothing listening any more
+    assert chk["state"] in ("not_running", "starting") and "Check again" in chk["message"]
+    assert "ollama_check" in brains.public()
