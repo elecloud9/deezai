@@ -1,0 +1,106 @@
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+# What DeezAI is and how to use it
+
+A short guide for colleagues, lecturers and testers who have been sent a link or a copy. About 15 minutes; no
+technical background needed.
+
+---
+
+## 1. What it is
+
+**DeezAI is an AI awareness app.** AI is now built into the computers we use every day: assistants, agents that act
+on their own, apps that can see the screen, models that run locally, and programs that quietly send data to cloud AI
+services. Most people cannot see any of this. DeezAI shows it, in plain English:
+
+- **What AI is on this device?** Programs, local model servers and the cloud AIs they talk to.
+- **What is it talking to?** Connections, by service and country, without reading any content.
+- **Is anything probing me?** Harmless "tripwires" note anything that knocks, and ask AI agents to identify themselves.
+- **What is it taking?** Which kinds of folders AI programs read, and how much.
+
+It runs on the computer it is installed on, keeps its findings there, and never blocks or attacks anything. The only
+action it takes is **Freeze**, which pauses an AI program on your own computer when you press it (and **Unfreeze**
+undoes it).
+
+**Around that core are the labs.** AI does not live on its own: it sits on chips, headsets, small boards, home and
+industrial networks, and it is attacked and defended like any other technology. The **Security lab** and **Hardware
+lab** are the author's personal investigations into that wider field (XR headsets, AI chips, Raspberry Pi and
+Node-RED, IoT and industrial control, firewalls and home labs, pentest hardware, encryption, Active Directory with
+Bash, capture-the-flag practice), shared so that others can learn from them and comment. They are reference and
+learning material, not professional advice, and nothing in them scans or changes anything.
+
+> DeezAI is an early-stage personal project. It is provided as is, for testing and feedback.
+
+---
+
+## 2. Getting in
+
+You will have one of two things:
+
+| You were sent | Do this |
+| --- | --- |
+| **A web link** (for example `https://deezai.…`) | Open it in Chrome, Edge, Firefox or Safari. Sign in with the username and PIN you were given. The first time, your browser may ask you to trust the site's certificate if it is on a private network: the person who sent the link will tell you. |
+| **The code** (GitHub access) | Follow [install-deezai.html](install-deezai.html) (Windows, macOS, Linux) or [install-windows-laptop.md](install-windows-laptop.md). Then `python deezai.py --ui` and create your own owner account. |
+
+**Your account has a role:**
+
+- **viewer**: look at everything, change nothing. Most reviewers get this.
+- **user**: use every feature; the Security lab only if the owner allows it.
+- **owner**: everything, and managing accounts.
+
+You can change your PIN from the sign-in page. Five wrong tries pause sign-in for 5 minutes.
+
+**Important when using a shared (hosted) copy:** DeezAI watches the computer it runs on. On a shared server, the
+Dashboard shows the *server's* AI, not your laptop's. To see your own computer, install your own copy. The labs and
+learning pages are the same either way.
+
+---
+
+## 3. A ten-minute tour
+
+The bar across the top of every page has three buttons: **Dashboard**, **Security lab** and **Hardware lab**. The one
+you are on lights up; each **▾** opens a menu of its sections. **Ctrl+K** searches everything.
+
+1. **Dashboard → Overview.** Today's findings sorted into **Needs a look**, **Worth knowing** and **For info**. Click
+   any finding for a plain-English explanation and what you could do.
+2. **Dashboard → AI on this device** and **AI agents.** Each agent is **Active**, **Sleeping** or **In stasis**.
+3. **Dashboard → Holding area → Practise Freeze safely.** Try the one action DeezAI can take, on a harmless test
+   program.
+4. **Dashboard → Is DeezAI safe?** DeezAI reads its own code and shows every program it runs and every network part it
+   has. A good place to start if you are sceptical.
+5. **Hardware lab → How IoT and ICS get hacked.** Who, what, why, where, when and how, with real incidents and a
+   ten-minute home check.
+6. **Hardware lab → Compute silicon.** Which AI models fit on which GPU or NPU, and how fast they write.
+7. **Hardware lab → Node-RED** and **Proxmox lab.** Build a dashboard on a Raspberry Pi; build a small home lab.
+8. **Security lab → CTF corner.** People and scams awareness, a locked-down Sandbox, pentest hardware and how to
+   spot it, Red/blue/SOC with Wazuh. (Viewers can read it; the Sandbox needs a user account.)
+9. **Code editors → Bash course.** From a first script to an Active Directory-style organisation: users, groups,
+   logon hours, backups and a tested restore, with **Try it in the Sandbox**.
+10. **Cryptography.** Key sizes in plain terms (RSA-4096, P-384, SHA-384, post-quantum ML-KEM and ML-DSA) and when the
+    standards retire the older ones. Paste a *public* key to check it (never a private key).
+
+---
+
+## 4. What DeezAI will and will not do
+
+| It will | It will not |
+| --- | --- |
+| Record program names, addresses and amounts | Read messages, web pages, files or keystrokes |
+| Keep findings on the computer it runs on | Send findings anywhere (online lookups are off until switched on) |
+| Ask before anything touches your network, and only on a remembered home network | Scan university, work or public networks |
+| Pause an AI program when *you* press Freeze | Block, delete or attack anything |
+| Explain attacks and defences so you can recognise them | Provide attack code, payloads or shopping links |
+
+---
+
+## 5. Giving feedback
+
+Your comments are the point of sharing it. Anything helps: what was confusing, what was wrong, what was missing,
+what you would use in teaching.
+
+- **Easiest:** reply to the email or Teams message you were sent.
+- **On GitHub** (if you have access): **Issues → New issue → Suggestion** or **Problem**. See
+  [CONTRIBUTING.md](../CONTRIBUTING.md).
+- Useful to include: which page, what you expected, what happened, your browser.
+- Please do not include personal data, passwords, keys, or screenshots that show them.
+
+Thank you for taking a look.

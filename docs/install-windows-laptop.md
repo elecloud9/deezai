@@ -7,6 +7,23 @@ without upsetting the network.
 **Do sections 1–3 at home.** They download Python, Git, DeezAI and its packages,
 and optionally an offline AI model of 1–4 GB.
 
+### What you need
+
+| | |
+| --- | --- |
+| **Laptop** | Windows 10 or 11, 64-bit. Any processor from the last ten years. |
+| **Memory (RAM)** | DeezAI uses about 100–150 MB. 4 GB in the laptop is enough; 8–16 GB if you also want an offline AI helper. |
+| **Disk** | About 100 MB for DeezAI and its packages, plus a few MB of findings a day. An offline AI model adds 1–4 GB. |
+| **Browser** | Edge or Chrome 111+, or Firefox 121+ (the dashboard opens in your normal browser). |
+| **Internet** | Only while installing (sections 1–3). After that DeezAI works with no internet; online lookups stay off until you switch them on. |
+| **Rights** | A normal account works. Running PowerShell **as Administrator** lets DeezAI see every program. |
+| **Optional** | Docker Desktop for the Sandbox and Bash lab; Ollama or LM Studio for an offline AI helper. |
+
+**No internet at all on this laptop?** On another computer with internet, run
+`py -m pip download -r requirements.txt -d wheels`, copy the DeezAI folder and the `wheels` folder across on a USB
+stick, then in section 4 use `python -m pip install --no-index --find-links wheels -r requirements.txt`.
+Both computers need the same Python version (for example 3.13) and Windows 64-bit.
+
 ---
 
 ## 1. Install (once, at home)
@@ -27,8 +44,9 @@ git --version
 ```
 You should see Python 3.11 or newer. "Not recognised" means: open a new window, or restart the laptop.
 
-**3. Download DeezAI.** The repository is private, so GitHub asks you to sign in the first time.
-Sign in as the owner account.
+**3. Download DeezAI.** While the repository is private, GitHub asks you to sign in the first time:
+use a GitHub account the owner has invited (Settings → Collaborators). Or download the ZIP from the green
+**Code** button and unzip it to `ai-watch` in your home folder.
 ```powershell
 cd $HOME
 git clone https://github.com/elecloud9/ai-watch.git

@@ -1,0 +1,29 @@
+name: Problem
+description: Something broken, wrong or confusing.
+title: "[Problem] "
+labels: ["problem", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not include personal data, passwords, keys or screenshots that show them. Security problems in DeezAI itself: contact the owner directly instead."
+  - type: input
+    id: page
+    attributes:
+      label: Which page or command?
+      placeholder: "e.g. Hardware lab > Node-RED, or python deezai.py --once"
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: {required: true}
+  - type: input
+    id: env
+    attributes:
+      label: Computer and browser
+      placeholder: "e.g. Windows 11, Edge 131; or the hosted link"
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Output of: git log --oneline -1 (if you installed it)"

@@ -1,0 +1,31 @@
+name: Suggestion
+description: An idea, a lab topic, a better explanation, or a change.
+title: "[Suggestion] "
+labels: ["suggestion", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks! Please do not include personal data, passwords, keys or screenshots that show them."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Dashboard (awareness), Security lab, Hardware lab, Code / Bash, Cryptography, Data lab, Hosting and accounts, Documentation, Other]
+    validations: {required: true}
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe the idea and who it would help.
+    validations: {required: true}
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: The problem it solves, or how you would use it (for example in teaching).
+  - type: dropdown
+    id: build
+    attributes:
+      label: Would you like to build it?
+      description: New functions are built on their own branch by an AI coding agent and reviewed by the owner (see CONTRIBUTING.md).
+      options: ["No, just suggesting", "Yes, with an AI coding agent on a branch"]
