@@ -144,7 +144,7 @@ main{padding-bottom:140px!important}
 #helper.float{position:fixed;right:20px;bottom:104px;width:min(400px,calc(100vw - 40px));height:min(560px,calc(100vh - 140px));z-index:62;margin:0;box-shadow:0 14px 44px rgba(0,0,0,.22)}
 #helper.float .chat{flex:1;max-height:none;min-height:0}
 body.only-helper #dzDock,body.only-helper #dzLive{display:none!important}#helper.full{position:fixed;top:calc(var(--dz-labs-h,64px) + 14px);bottom:14px;left:50%;transform:translateX(-50%);width:min(1100px,calc(100vw - 28px));height:auto;min-height:320px;margin:0;z-index:30;display:flex!important}#helper.full .chat{flex:1;max-height:none;min-height:0}#helper.full .hclose{display:inline-flex}#helper.full .dz-pop{display:none}
-#helper .hclose{margin-left:auto}
+#helper .hclose{margin-left:auto}#helper.float .hclose,#helper.full .hclose{position:absolute;top:12px;right:12px;z-index:5;display:inline-flex!important;align-items:center;gap:6px;height:38px;padding:0 16px;border:0;border-radius:999px;background:#FECC02;color:#0B1416;font:800 14px Inter,system-ui,sans-serif;box-shadow:0 0 0 3px #FECC0255,0 4px 14px rgba(0,0,0,.35);cursor:pointer}#helper.float .hclose:hover,#helper.full .hclose:hover{background:#FFE066}#helper.float .hclose:focus-visible,#helper.full .hclose:focus-visible{outline:3px solid #fff;outline-offset:2px}#helper.float > .row:first-child,#helper.full > .row:first-child{padding-right:150px}#helper.float .dz-pop,#helper.full .dz-pop{display:none}
 #helper:not(.float) .hclose{display:none}
 .qa .hb{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.14)}
 .qa .hb[aria-expanded=true]{outline:3px solid var(--teal);outline-offset:2px}
@@ -565,7 +565,7 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
         <div id="devices" style="margin-top:8px"></div>
       </section>
       <section class="card" id="helper" aria-label="Ask the helper" style="display:flex;flex-direction:column;gap:12px">
-        <div class="row"><svg width="44" height="44" aria-hidden="true"><use href="#spiral"/></svg><div><h2 style="margin:0">Ask the helper</h2><div class="sub" id="hsub">Runs on this computer</div></div><button class="btn s hclose" id="hclose" aria-label="Close the helper">Close</button></div>
+        <div class="row"><svg width="44" height="44" aria-hidden="true"><use href="#spiral"/></svg><div><h2 style="margin:0">Ask the helper</h2><div class="sub" id="hsub">Runs on this computer</div></div><button class="btn s hclose" id="hclose" aria-label="Close the helper">✕ Close</button></div>
         <div class="chat" id="chat" aria-live="polite"></div>
         <form class="row" id="askf" style="flex-wrap:nowrap"><label for="ask" class="vh">Ask a question</label><input id="ask" type="text" placeholder="Ask about any finding or agent" autocomplete="off"><button class="btn p">Ask</button></form>
         <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn s" id="hsave" title="Keep this conversation on this computer">Save chat</button><button type="button" class="btn s" id="hsaved" aria-expanded="false" aria-controls="hlist">Saved chats</button><button type="button" class="btn s" id="hdl" title="Download as a text file">Download .txt</button><button type="button" class="btn s" id="hclear" title="Clear the conversation and the question box">Clear</button><span class="sub" id="hmsg" role="status" aria-live="polite"></span></div>
@@ -2042,7 +2042,7 @@ if (ONLY && document.getElementById(ONLY)) {
     helperCard.classList.remove('float'); helperCard.classList.add('full'); helperCard.hidden = false; document.body.classList.add('only-helper');
     const fit = () => { const bars = [...document.querySelectorAll('#dzLabs,#dzWinBar')].map(x => x.getBoundingClientRect().bottom); helperCard.style.top = (Math.max(0, ...bars) + 12) + 'px'; };
     fit(); addEventListener('resize', fit); setTimeout(fit, 300); setTimeout(fit, 1200);
-    $('hclose').textContent = 'Close window'; $('hclose').onclick = () => window.close();
+    $('hclose').textContent = '✕ Close window'; $('hclose').onclick = () => { window.close(); setTimeout(() => { location.href = '/' + (K ? '?k=' + encodeURIComponent(K) : ''); }, 250); };   // a tab the browser will not close goes back to the dashboard
     helperCard.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopImmediatePropagation(); }, true);
     setTimeout(() => $('ask').focus(), 50);
   }

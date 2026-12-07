@@ -446,7 +446,7 @@
     const panel = mk('section', {id: 'dzHelp', role: 'dialog', 'aria-label': 'Ask the helper', hidden: ''},
       mk('div', {class: 'dzh-head'}, mk('b', {}, 'Ask the helper'),
         mk('a', {href: withK('/?only=helper'), target: '_blank', rel: 'opener', title: 'Open the helper in a full window'}, 'Full window ↗'),
-        mk('button', {type: 'button', 'aria-label': 'Close the helper', onclick: () => toggle(false)}, '✕')),
+        mk('button', {type: 'button', class: 'dzh-close', 'aria-label': 'Close the helper', onclick: () => toggle(false)}, '✕ Close')),
       who, chat, form,
       mk('div', {class: 'dzh-foot'}, mk('button', {type: 'button', onclick: () => { msgs = []; keep(msgs); draw(); }}, 'Clear'),
         mk('a', {href: withK('/#brain')}, "Change the helper's AI")));

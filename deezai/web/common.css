@@ -147,3 +147,4 @@ body.dz-win .dz-winbtn{display:none!important}
 #dzHelp .dzh-form button{background:#3FB4C2;color:#06262B;font-weight:700;border:0;padding:0 16px}
 #dzHelp .dzh-foot{display:flex;justify-content:space-between;align-items:center}
 @media print{#dzHelp,#dzHelpBtn{display:none!important}}
+#dzHelp .dzh-close{background:#FECC02!important;color:#0B1416!important;border:0!important;border-radius:999px!important;padding:6px 14px!important;font-weight:800!important;box-shadow:0 0 0 3px #FECC0255}#dzHelp .dzh-close:hover{background:#FFE066!important}#dzHelp .dzh-close:focus-visible{outline:3px solid #fff;outline-offset:2px}
