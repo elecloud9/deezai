@@ -585,11 +585,14 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
       </section>
       <section class="card ai" id="brain" aria-labelledby="brT" style="grid-column:1/-1">
         <div class="row" style="justify-content:space-between"><h2 id="brT" style="margin:0">Helper's brain</h2><span class="sub" id="brNow"></span></div>
-        <p class="sub" style="margin:6px 0 12px">Choose what answers in "Ask the helper": DeezAI's built-in explanations, a model on this computer, or a cloud AI with your own key.</p>
-        <div id="brList" class="brgrid" role="radiogroup" aria-label="Helper type"></div>
+        <p class="sub" style="margin:6px 0 12px">The helper's AI runs free on this computer: no account, no key, and nothing leaves it.</p>
+        <div id="brSimple"></div>
+        <details id="brMore" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">More options (other models, LM Studio, backup, specialists)</summary>
+        <div id="brList" class="brgrid" role="radiogroup" aria-label="Helper type" style="margin-top:10px"></div>
         <div id="brForm" style="margin-top:14px;display:grid;gap:10px;max-width:760px"></div>
         <div class="row" style="margin-top:12px;gap:8px"><button class="btn p" id="brSave">Save</button><button class="btn" id="brTest">Test it</button><span class="sub" id="brMsg" role="status" aria-live="polite"></span></div>
         <div id="brBackup" class="brbackup"></div>
+        </details>
       </section>
       <section class="card" id="permlog" aria-labelledby="plT">
         <div class="row" style="justify-content:space-between"><h2 id="plT" style="margin:0">Permissions log</h2><button class="btn s" id="plRefresh">Refresh</button></div>
@@ -1805,7 +1808,69 @@ document.querySelectorAll('#navlinks a').forEach((a, i) => a.style.setProperty('
 
 // ---- helper's brain ----
 let BR = null, BR_PICK = null;
-async function loadBrain() { BR = await (await fetch('/api/brain' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json(); BR_PICK = BR_PICK || BR.provider; brainRender(); backupRender(); helperLine(); }
+async function loadBrain() { BR = await (await fetch('/api/brain' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json(); BR_PICK = BR_PICK || BR.provider; brainRender(); backupRender(); helperLine(); simpleRender(); }
+// ---- the simple way: one status, one button. Free only for now: paid cloud helpers are hidden (they stay in the code). ----
+const FREE_ONLY = true;
+let SIMPLE_T = null;
+function simpleRender() {
+  const box = $('brSimple'); if (!box) return;
+  const lm = (BR.local_models || {}).ollama, running = lm != null, sm = BR.small_models || [];
+  const have = (lm || []).filter(n => sm.some(m => n === m.name || n === m.name + ':latest') || /^(gemma|llama|qwen|phi|mistral|ministral)/i.test(n));
+  const ram = (BR.specialists || {}).ram_gb, pick = sm.find(m => m.name === (ram && ram <= 6 ? 'qwen2.5:0.5b' : 'gemma3:1b')) || sm[0];
+  const onLocal = BR.provider === 'ollama' && have.some(n => n === BR.model || n === BR.model + ':latest' || n === BR.ollama_using);
+  const msg = el('div', {class: 'sub', role: 'status', 'aria-live': 'polite', style: 'font-weight:600'});
+  const big = (label, fn) => el('button', {class: 'btn p', style: 'font-size:16px;padding:12px 22px', onclick: fn}, label);
+  const card = (state, ...kids) => el('div', {style: `display:grid;gap:10px;padding:16px 18px;border-radius:14px;border:2px solid ${state === 'ok' ? '#1F7A5C' : '#16606B'};background:${state === 'ok' ? '#1F7A5C12' : '#16606B0D'}`}, ...kids, msg);
+  const finish = async model => {           // make it the helper, build the three specialists, test it: no choices to make
+    msg.textContent = 'Making it your helper…';
+    await post('/api/brain-save', {provider: 'ollama', model, url: 'http://127.0.0.1:11434'});
+    msg.textContent = 'Building the Dashboard, Security and Hardware helpers…';
+    await post('/api/brain-specialists', {action: 'build', base: model});
+    msg.textContent = 'Asking it a test question (the first answer can take up to a minute)…';
+    const t = await post('/api/brain-test', {}); await loadBrain();
+    $('brSimple').querySelector('[role=status]').textContent = t.ok ? `✓ ${t.who} answered: “${(t.answer || '').slice(0, 120)}”` : '✗ ' + (t.note || 'No answer') + (t.fix ? ' ' + t.fix : '');
+  };
+  if (!running) {
+    const ua = navigator.userAgent, win = /Windows/.test(ua), mac = /Mac/.test(ua);
+    box.replaceChildren(card('todo', el('b', {style: 'font-size:17px'}, 'Set up the free helper: 2 steps, about 10 minutes'),
+      el('div', {}, el('b', {}, '1. Install Ollama, '), 'the free program that runs AI models on this computer: ',
+        el('a', {href: 'https://ollama.com/download', target: '_blank', rel: 'noopener noreferrer'}, 'ollama.com/download ↗'),
+        win ? ' (Download for Windows, run OllamaSetup.exe).' : mac ? ' (Download for macOS, drag it to Applications, open it once).' : ' (run the install command shown there).'),
+      el('div', {class: 'sub'}, 'No account needed. If Ollama opens its own chat window, close it: DeezAI does the rest. Ollama keeps running quietly by the clock.'),
+      el('div', {}, el('b', {}, '2. Come back here '), 'and press the button.'),
+      el('div', {class: 'row', style: 'gap:10px;align-items:center'}, big('I have installed it', async () => { msg.textContent = 'Looking for Ollama…'; await loadBrain();
+        if ((BR.local_models || {}).ollama == null) $('brSimple').querySelector('[role=status]').textContent = (BR.ollama_check || {}).message || 'Ollama is not answering yet: open it from the Start menu or Applications, wait a few seconds, then press again.'; }))));
+    return;
+  }
+  if (onLocal) {
+    const sp = (BR.specialists || {}), built = (sp.list || []).filter(x => x.built).length;
+    box.replaceChildren(card('ok', el('b', {style: 'font-size:17px'}, `✓ Your helper is ${BR.ollama_using || BR.model}, free on this computer`),
+      el('div', {class: 'sub'}, built === 3 && sp.on ? 'With its Dashboard, Security lab and Hardware lab specialists. Nothing you ask leaves this computer.' : 'Nothing you ask leaves this computer.'),
+      el('div', {class: 'row', style: 'gap:8px;flex-wrap:wrap'},
+        el('button', {class: 'btn s', onclick: async () => { msg.textContent = 'Asking… (the first answer can take up to a minute)'; const t = await post('/api/brain-test', {});
+          msg.textContent = t.ok ? `✓ Working: “${(t.answer || '').slice(0, 120)}”` : '✗ ' + (t.note || 'No answer') + (t.fix ? ' ' + t.fix : ''); }}, 'Test it'),
+        built < 3 || !sp.on ? el('button', {class: 'btn s', onclick: () => finish(BR.ollama_using || BR.model)}, 'Add the specialists') : '',
+        el('button', {class: 'btn s', onclick: () => openHelper()}, 'Ask it something'))));
+    return;
+  }
+  if (have.length) {
+    const m = have.find(n => pick && (n === pick.name || n === pick.name + ':latest')) || have[0];
+    box.replaceChildren(card('todo', el('b', {style: 'font-size:17px'}, 'Almost there'), el('div', {}, `${m} is on this computer. One click makes it your helper.`),
+      el('div', {}, big(`Use ${m}`, () => finish(m)))));
+    return;
+  }
+  const bar = el('progress', {max: 100, value: 0, style: 'width:100%;height:14px', hidden: ''});
+  box.replaceChildren(card('todo', el('b', {style: 'font-size:17px'}, 'Ollama is running. Last step: download the free model'),
+    el('div', {}, `${pick.name}: ${pick.size} to download, needs ${pick.ram} of memory. ${pick.about}`),
+    el('div', {}, big(`Download and set up (${pick.size})`, async e => { e.target.disabled = true; msg.textContent = 'Starting the download…';
+      const r = await post('/api/brain-pull', {model: pick.name}); if (!r.ok) { msg.textContent = r.message; e.target.disabled = false; return; }
+      bar.hidden = false; clearInterval(SIMPLE_T);
+      SIMPLE_T = setInterval(async () => { const st = await (await fetch('/api/brain-pull' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json();
+        const pct = st.total ? Math.round(100 * st.done / st.total) : 0; bar.value = pct;
+        msg.textContent = `Downloading ${st.model}: ${pct}%` + (st.total ? ` of ${(st.total / 1e6).toFixed(0)} MB` : '') + '. You can keep using DeezAI.';
+        if (st.finished) { clearInterval(SIMPLE_T); bar.hidden = true; if (st.error) { msg.textContent = 'The download did not finish: ' + st.error; e.target.disabled = false; return; } await finish(pick.name); } }, 1000); })),
+    bar));
+}
 function placeRender(pl) { const b = $('placeBox'); if (!pl) { b.hidden = true; return; } b.hidden = false;
   if (!pl.place) { AP = pl.airplane || AP; const ap = pl.airplane, kids = [];
     if (ap && ap.active) kids.push(el('span', {class: 'pb air'}, '✈ Airplane mode · ' + ap.profiles[ap.active_profile].name));
@@ -1854,7 +1919,7 @@ function apRender() { const P = AP.profiles, G = AP.groups, on = AP.on;
 }
 function brainRender() { const P = BR.providers;
   $('brNow').textContent = 'Now: ' + P[BR.provider].name + (BR.model && BR.provider !== 'builtin' ? ' · ' + BR.model : '');
-  $('brList').replaceChildren(...Object.entries(P).map(([id, p]) => el('button', {class: 'brcard', role: 'radio', 'aria-checked': String(id === BR_PICK), onclick: () => { BR_PICK = id; brainRender(); }},
+  $('brList').replaceChildren(...Object.entries(P).filter(([id, p]) => !FREE_ONLY || p.where !== 'cloud' || id === BR.provider).map(([id, p]) => el('button', {class: 'brcard', role: 'radio', 'aria-checked': String(id === BR_PICK), onclick: () => { BR_PICK = id; brainRender(); }},
     el('span', {class: 'where ' + p.where}, p.where === 'cloud' ? 'CLOUD' : 'ON THIS PC'), el('b', {}, p.name), el('span', {}, p.about))));
   const p = P[BR_PICK], same = BR_PICK === BR.provider, f = [];
   if (BR_PICK !== 'builtin') {
