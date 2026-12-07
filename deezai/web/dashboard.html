@@ -208,7 +208,7 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 [data-theme=dark] .face svg{fill:color-mix(in srgb,var(--fc) 45%,#fff)}
 [data-theme=dark] .face .tile{border-color:color-mix(in srgb,var(--fc) 55%,transparent)}
 [data-theme=dark] .face .tile:hover,[data-theme=dark] .face .tile:focus-visible{background:color-mix(in srgb,var(--fc) 26%,var(--tbg))}
-#cubeView{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow:auto;padding:20px 16px 120px}
+#cubeView{position:fixed;inset:var(--dz-labs-h,0px) 0 0 0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow:auto;padding:20px 16px 120px}
 #cubeView .bar{width:100%;max-width:980px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 #cubeView h1{font-size:24px}
 .stage{display:grid;grid-template-columns:48px var(--S) 48px;grid-template-rows:48px var(--S) 48px;gap:22px;align-items:center;justify-items:center;margin:26px auto 10px}

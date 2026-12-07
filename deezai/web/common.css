@@ -79,7 +79,7 @@ body.dz-win .dz-winbtn{display:none!important}
 .dz-gotit:hover,.dz-gotit:focus-visible{background:#3B2366;outline:2px solid #86EFAC}
 .dz-allread{height:30px;border-radius:9px;border:1px solid #ffffff22;background:transparent;color:#C4B5FD;font:600 12.5px Inter,system-ui;cursor:pointer}
 /* the lab bar: Dashboard, Security lab and Hardware lab at the top of every page */
-#dzLabs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 16px;background:linear-gradient(90deg,#0B0F14,#1A1F2B 55%,#12301F);border-bottom:1px solid #000;position:relative;z-index:40;font:600 14px "Schibsted Grotesk",Inter,system-ui,sans-serif}
+#dzLabs{box-sizing:border-box;height:auto;min-height:0;max-height:none;width:auto;margin:0;inset:auto;float:none;overflow:visible;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 16px;background:linear-gradient(90deg,#0B0F14,#1A1F2B 55%,#12301F);border-bottom:1px solid #000;position:relative;z-index:60;font:600 14px "Schibsted Grotesk",Inter,system-ui,sans-serif}
 .dz-lgrp{position:relative;display:flex}
 .dz-lab{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:11px 0 0 11px;text-decoration:none!important;transition:transform .15s,box-shadow .15s}
 .dz-lmore{height:38px;width:30px;border-radius:0 11px 11px 0;border:0;border-left:1px solid #0003;cursor:pointer;font-size:13px}

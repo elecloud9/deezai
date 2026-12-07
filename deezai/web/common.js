@@ -370,7 +370,7 @@
     hw: '<span class="dz-ram" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'};
   function labBar() {
     if (MINI || PAGE === '/signin' || document.getElementById('dzLabs') || document.body.classList.contains('dz-win')) return;
-    const bar = mk('nav', {id: 'dzLabs', 'aria-label': 'DeezAI labs'});
+    const bar = mk('div', {id: 'dzLabs', role: 'navigation', 'aria-label': 'DeezAI labs'});
     LABS.forEach(L => {
       const menu = mk('div', {class: 'dz-lmenu', role: 'menu', hidden: ''}, ...L.items.map(([t, u]) => mk('a', {href: withK(u.split('#')[0]) + (u.includes('#') ? '#' + u.split('#')[1] : ''), role: 'menuitem', class: 'dz-nok'}, t)));
       const main = mk('a', {href: withK(L.href), class: 'dz-lab dz-' + L.id + (L.on(PAGE) ? ' on' : ''), 'aria-current': L.on(PAGE) ? 'page' : null});
@@ -384,6 +384,9 @@
     document.addEventListener('click', () => { bar.querySelectorAll('.dz-lmenu').forEach(m => m.hidden = true); bar.querySelectorAll('.dz-lmore').forEach(b => b.setAttribute('aria-expanded', 'false')); });
     bar.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.click(); });
     document.body.prepend(bar);
+    // full-screen views (the dashboard's cube) start below the bar: they read its height from --dz-labs-h
+    const setH = () => document.documentElement.style.setProperty('--dz-labs-h', bar.offsetHeight + 'px');
+    setH(); if (window.ResizeObserver) new ResizeObserver(setH).observe(bar); else addEventListener('resize', setH);
   }
 
   function start() {
