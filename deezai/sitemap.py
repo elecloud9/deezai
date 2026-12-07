@@ -1,0 +1,110 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+"""Where everything is in DeezAI: one list used by the search (Ctrl+K) and by the helper.
+
+Each entry: title, address, how to get there from the bar at the top, what it is, and extra words people might use.
+"""
+import re
+
+D, S, H = "Dashboard ▾", "Security lab ▾", "Hardware lab ▾"
+
+SITE = [
+    # Dashboard (the main page)
+    ("Verdict and today's findings", "/#verdictCard", "Dashboard, at the top", "Needs a look, Worth knowing, For info, Acknowledged", "findings alerts verdict acknowledge acknowledged"),
+    ("AI agents", "/#agents", "Dashboard, side menu › AI agents", "Every AI agent: Active, Sleeping or In stasis; Allow or Hold back", "agent agents allow hold"),
+    ("Holding area and Freeze", "/#holding", "Dashboard, side menu › Holding area", "Anything that looks unsafe, with its evidence; Freeze and Unfreeze", "freeze unfreeze unsafe suspicious quarantine"),
+    ("Agent message board and tripwires", "/#board", "Dashboard, side menu › Agent message board", "Tripwires and messages AI agents leave", "tripwire probe probing ports message"),
+    ("Free and paid AI", "/#paid", "Dashboard, side menu › Free and paid AI", "Which AI services bill per use, with daily limits", "cost bill paid free limit"),
+    ("Fingerprints: what AI programs take", "/#touched", "Dashboard, side menu › Fingerprints", "Which kinds of folders AI programs read", "files folders take read data"),
+    ("AI tracker", "/#tracker", "Dashboard, side menu › AI tracker", "What AI programs talk to", "connections tracker cloud talk"),
+    ("Virtual machines", "/#vms", "Dashboard, side menu › Virtual machines", "VM programs and Cisco's simulator", "vm virtualbox vmware hyper-v packet tracer"),
+    ("Household", "/#household", "Dashboard, side menu › Household", "Paired household devices", "family household pair"),
+    ("AI-made content", "/#aicontent", "Dashboard, side menu › AI-made content", "Is a picture or file AI-made?", "ai made image content label"),
+    ("Nearby devices", "/#nearby", "Dashboard, side menu › Nearby devices", "Bluetooth and home network devices (home only)", "bluetooth lan network scan devices"),
+    ("Ask the helper", "/#helper", "Dashboard, the Helper button", "Plain-English answers", "helper ask chat"),
+    ("Helper's brain (offline helper in 5 steps)", "/#brain", "Dashboard, side menu › Helper's brain", "Choose the helper's AI: built in, Ollama, LM Studio or a cloud AI; set up an offline model", "brain ollama model lm studio gemini claude openai backup offline"),
+    ("Cookies and site permissions", "/#cookies", "Dashboard, side menu › Cookies", "Cookies and which sites may use camera, microphone, location", "cookies camera microphone location"),
+    ("Permissions log", "/#permlog", "Dashboard, side menu › Permissions log", "Every permission you gave DeezAI", "permission log consent"),
+    ("Airplane mode", "/#airplane", "Dashboard, top bar", "School, university, work and exam rules: choose what is switched off", "airplane exam school university away"),
+    ("Outputs", "/outputs", f"{D} › Outputs", "Everything you ran: spot checks, analyses, screenshots", "outputs reports runs screenshots"),
+    ("Data lab", "/lab", f"{D} › Data lab", "Analyse data: clusters, regression, trees, unusual rows", "data analysis cluster regression"),
+    ("Computer statistics", "/stats", f"{D} › Computer statistics", "CPU, GPU, memory, temperatures, BIOS; server watch and cloud status", "cpu gpu memory temperature bios server aws azure"),
+    ("Code editors and Bash (Active Directory)", "/code#orgs", f"{D} › Code editors & Bash", "Editors with AI; Bash course to an AD-style organisation: users, groups, backup, cron", "bash code editor active directory ad users groups cron backup restore script vs code"),
+    ("Router, internet provider and VPN", "/router", f"{D} › Router, provider & VPN", "Router check, UniFi, VPN and DNS leaks", "router isp provider vpn dns unifi wifi"),
+    ("Cryptography and encryption standards", "/crypto", f"{D} › Cryptography & encryption standards", "Post-quantum, RSA-4096, P-384, SHA-384; check a public key", "crypto encryption rsa aes sha quantum key certificate"),
+    ("Host and accounts", "/hosting", f"{D} › Host & accounts", "Share DeezAI: accounts, roles, hosting on a Pi, VM or server", "host hosting accounts users roles share server"),
+    ("Is DeezAI safe?", "/trust", f"{D} › Is DeezAI safe?", "DeezAI checks its own code and files", "trust safe self check code"),
+    ("Notepad and safe paste", "/notes", "Dashboard, side menu › Notepad & safe paste", "Private notes; cover personal data before pasting", "notes notepad paste"),
+    # Security lab
+    ("Security lab", "/security", f"{S} › Security lab", "Security tools on this computer, CVE watch, OWASP for LLMs, key vault", "security tools antivirus defender cve vault owasp"),
+    ("Cybersecurity AI guide", "/security#cyberai", f"{S} › Security lab", "Cybersecurity AI tools and what is lawful", "cyber ai lawful tools"),
+    ("Security analytics", "/secmine", f"{S} › Security analytics", "Suspicious domains, links and emails; behaviour; alert priority", "phishing domain dga email links analytics"),
+    ("CTF corner", "/ctf#start", f"{S} › CTF corner", "Capture the flag: people and scams, toolbox, file inspector, Sandbox", "ctf capture flag sandbox scams decoder hash"),
+    ("Red, blue and SOC (Wazuh dashboards)", "/ctf#soc", f"{S} › Red, blue & SOC", "Teams, SOC tiers, Wazuh dashboards", "wazuh soc siem red blue purple team dashboards"),
+    ("Pentest hardware: how it works and defences", "/ctf#hak5", f"{S} › Pentest hardware", "Attack gadgets and the ten defences", "pentest hak5 rubber ducky usb defences"),
+    ("Kali, ISOs and VMs", "/ctf#kali", f"{S} › Kali, ISOs & VMs", "Install Kali; Vagrant", "kali linux iso vagrant"),
+    # Hardware lab
+    ("Hardware lab", "/hardware", "Hardware lab (green RAM-stick button at the top)", "XR, AI chips, boards, IoT, ICS, home labs", "hardware"),
+    ("XR headsets", "/hardware#xr", f"{H} › XR headsets", "What headsets' AI sees and hears; XR threats", "xr vr ar headset quest vision"),
+    ("Compute silicon and AI limits calculator", "/hardware#silicon", f"{H} › Compute silicon & AI limits", "GPU, CPU, NPU cards; which models fit", "gpu cpu npu silicon chip calculator vram"),
+    ("Raspberry Pi, Pico and HATs", "/hardware#boards", f"{H} › Pi, Pico & HATs", "Boards, add-ons and their security", "raspberry pi pico arduino hat board"),
+    ("Node-RED on a Raspberry Pi", "/hardware#nodered", f"{H} › Node-RED", "Install, flows, Dashboard 2.0, secure it, remote access, example flow", "node-red nodered flow dashboard"),
+    ("RF and everyday IoT", "/hardware#iot", f"{H} › RF & everyday IoT", "Smart home and radio devices", "iot rf smart home zigbee"),
+    ("How IoT and ICS get hacked", "/hardware#iothack", f"{H} › IoT & ICS hacking", "Who, what, why, where, when, how; incidents; home check", "iot ics hacked mirai stuxnet attack"),
+    ("ICS, SCADA and PLCs", "/hardware#ics", f"{H} › ICS, SCADA & PLCs", "Industrial controllers and hardening", "ics scada plc industrial"),
+    ("Proxmox lab and clustering", "/hardware#lab", f"{H} › Proxmox lab & clustering", "Build a lab: nodes, storage, networking, pvecm, QDevice, HA", "proxmox cluster pvecm qdevice ha hypervisor lab"),
+    ("Firewall lab (OPNsense, pfSense)", "/hardware#fw", f"{H} › Firewall lab (also under {S})",
+     "The firewall list: OPNsense and pfSense compared, VLANs, Suricata IDS/IPS, WireGuard, logs to Wazuh", "firewall firewalls opnsense pfsense vlan suricata ids ips wireguard"),
+    ("Pentest hardware field guide", "/hardware#hak5", f"{H} › Pentest hardware field guide", "Know USB, network and Wi-Fi attack gadgets when you see them", "pentest hak5 gadget usb wifi pineapple field guide"),
+]
+
+STOP = set("a an the is are was where what how do does can i my me to of in on for and or it this that find show open which deezai app page list see get go there".split())
+
+
+def _words(text):
+    return {w for w in re.findall(r"[a-z0-9][a-z0-9\-]+", str(text).lower()) if w not in STOP}
+
+
+def find(question, n=3):
+    """The DeezAI pages that best match a question, best first."""
+    q = _words(question)
+    q |= {w[:-1] for w in q if w.endswith("s") and len(w) > 4}           # firewalls -> firewall
+    if not q:
+        return []
+    scored = []
+    for title, url, how, about, words in SITE:
+        t, k, a = _words(title), _words(words), _words(about)
+        score = 3 * len(q & t) + 2 * len(q & k) + len(q & a)
+        if score:
+            scored.append((score, {"title": title, "url": url, "how": how, "about": about}))
+    scored.sort(key=lambda x: -x[0])
+    best = scored[0][0] if scored else 0
+    return [s for sc, s in scored[:n] if sc * 2 >= best]          # drop weak matches next to a strong one
+
+
+def asks_where(question):
+    return bool(re.search(r"\b(where|find|how do i (get|open|go)|which page|which menu|open the|go to|located)\b", str(question).lower()))
+
+
+def answer(question):
+    """A built-in answer to 'where is …' questions, or None."""
+    hits = find(question)
+    if not hits or not asks_where(question):
+        return None
+    first = hits[0]
+    text = f"{first['title']}: {first['how']}. {first['about']}."
+    if len(hits) > 1:
+        text += " Also: " + "; ".join(f"{h['title']} ({h['how']})" for h in hits[1:]) + "."
+    return text
+
+
+def for_prompt(question):
+    hits = find(question, 5)
+    if not hits:
+        return ""
+    return ("DeezAI pages that may answer this (use these exact names and menu paths if asked where something is):\n"
+            + "\n".join(f"- {h['title']}: {h['how']} ({h['url']}). {h['about']}" for h in hits) + "\n")
+
+
+def search_index():
+    """[title, address, description] for the dashboard search."""
+    return [[t, u, f"{a} · {h}"] for t, u, h, a, _ in SITE]

@@ -1,0 +1,40 @@
+# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from deezai import sitemap  # noqa: E402
+
+WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "deezai", "web")
+
+
+def test_helper_knows_where_things_are():
+    assert sitemap.answer("where is the firewall list on deezai").startswith("Firewall lab")
+    assert "Hardware lab" in sitemap.answer("where are the firewalls")
+    assert sitemap.find("where do I set up ollama", 1)[0]["url"] == "/#brain"
+    assert sitemap.find("how do I open the wazuh dashboards", 1)[0]["url"] == "/ctf#soc"
+    assert sitemap.answer("what is recall") is None                 # not a 'where' question
+    assert "Firewall lab" in sitemap.for_prompt("where is the firewall list")
+
+
+def test_every_site_address_exists():
+    for title, url, *_ in sitemap.SITE:
+        page, _, anchor = url.partition("#")
+        name = {"/": "dashboard"}.get(page, page.strip("/"))
+        html = open(os.path.join(WEB, name + ".html"), encoding="utf-8").read()
+        if anchor and anchor not in ("airplane",):            # #airplane opens a dialog from script
+            assert re.search(r'id="(p-)?%s"' % re.escape(anchor), html), f"{title}: #{anchor} not on {page}"
+
+
+def test_helper_can_find_anything_the_app_says():
+    from deezai import appindex
+    ix = appindex.index()
+    pages = {d["url"].split("#")[0] for d in ix["docs"]}
+    assert {"/", "/hardware", "/ctf", "/crypto", "/code", "/security", "/hosting"} <= pages     # every main page is in
+    assert appindex.search("opnsense or pfsense", 1)[0]["url"] == "/hardware#fw"           # lab guide data, not just titles
+    assert appindex.search("how many proxmox nodes for a cluster", 1)[0]["url"] == "/hardware#lab"
+    assert appindex.search("add a viewer account", 1)[0]["url"].startswith("/hosting")
+    assert "Firewall lab" in appindex.for_prompt("which firewall should I use")
+    joined = " ".join(d["text"] for d in ix["docs"])
+    assert "__AIW_TOKEN__" not in joined and "<script" not in joined                        # page code is never indexed

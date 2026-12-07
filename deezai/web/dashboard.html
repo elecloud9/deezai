@@ -74,7 +74,7 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .state .n{font-size:24px;font-weight:700;margin-left:auto}.ag{padding:10px 0;border-top:1px solid var(--line2);font-size:14px}.ag .m{font-size:12.5px;color:var(--quiet);margin-top:2px}
 .tag{display:inline-flex;height:26px;align-items:center;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;margin-top:6px}
 .chat{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto}.me{align-self:flex-end;max-width:80%;padding:10px 14px;border-radius:14px 14px 4px 14px;background:var(--teal);color:#fff;font-size:14px}
-.bot{display:flex;gap:8px;align-items:flex-end}.bot .by{display:block;margin-top:6px;font-size:11px;font-weight:600;color:#16606B;opacity:.85}[data-theme=dark] .bot .by{color:#7FD3DC}.bot div{max-width:90%;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#EEF3F3;font-size:14px;line-height:1.5}
+.bot{display:flex;gap:8px;align-items:flex-end}.bot .golinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bot .golinks a{text-decoration:none}.bot .by{display:block;margin-top:6px;font-size:11px;font-weight:600;color:#16606B;opacity:.85}[data-theme=dark] .bot .by{color:#7FD3DC}.bot div{max-width:90%;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#EEF3F3;font-size:14px;line-height:1.5}
 input[type=text]{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:10px;border:1px solid #C9D3D3;font:inherit;font-size:14px}
 .vh{position:absolute;left:-9999px}
 dialog{border:0;border-radius:16px;padding:24px;max-width:460px;box-shadow:0 10px 40px rgba(0,0,0,.2)}dialog::backdrop{background:rgba(20,30,30,.4)}
@@ -143,6 +143,7 @@ main{padding-bottom:140px!important}
 [data-theme=dark] #helper::after{opacity:.7}
 #helper.float{position:fixed;right:20px;bottom:104px;width:min(400px,calc(100vw - 40px));height:min(560px,calc(100vh - 140px));z-index:62;margin:0;box-shadow:0 14px 44px rgba(0,0,0,.22)}
 #helper.float .chat{flex:1;max-height:none;min-height:0}
+body.only-helper #dzDock,body.only-helper #dzLive{display:none!important}#helper.full{position:fixed;top:calc(var(--dz-labs-h,64px) + 14px);bottom:14px;left:50%;transform:translateX(-50%);width:min(1100px,calc(100vw - 28px));height:auto;min-height:320px;margin:0;z-index:30;display:flex!important}#helper.full .chat{flex:1;max-height:none;min-height:0}#helper.full .hclose{display:inline-flex}#helper.full .dz-pop{display:none}
 #helper .hclose{margin-left:auto}
 #helper:not(.float) .hclose{display:none}
 .qa .hb{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.14)}
@@ -1175,16 +1176,18 @@ $('blLoad').click();
 $('scanNet').onclick = () => ask('net'); $('scanBt').onclick = () => ask('bt');
 
 let CHAT = [], CHAT_ID = null;
-function say(who, text, by) {
+function say(who, text, by, links) {
   CHAT.push({who, text: String(text), by: by || '', t: new Date().toLocaleString()});
   const c = $('chat');
   c.append(who === 'me' ? el('div', {class: 'me'}, text)
     : el('div', {class: 'bot'}, (() => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', 28); s.setAttribute('height', 28); s.setAttribute('aria-hidden', 'true'); s.style.flex = 'none'; const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#spiral'); s.append(u); return s; })(),
-        el('div', {}, text, by ? el('span', {class: 'by'}, (/^Built in/.test(by) ? 'Built-in answer' : 'Answered by ' + by)) : '')));
+        el('div', {}, text, (links || []).length ? el('span', {class: 'golinks'}, ...links.map(l => el('a', {class: 'btn s', href: (() => { const [p, h] = l.url.split('#'); return p + (K ? '?k=' + encodeURIComponent(K) : '') + (h ? '#' + h : ''); })(),
+            onclick: e => { if (l.url.startsWith('/#') && !ONLY) { e.preventDefault(); goSection(l.url.slice(2)); } }}, 'Go to ' + l.title + ' ›'))) : '',
+          by ? el('span', {class: 'by'}, (/^Built in/.test(by) ? 'Built-in answer' : by === 'DeezAI map' ? 'From DeezAI\'s map of its pages' : 'Answered by ' + by)) : '')));
   c.scrollTop = c.scrollHeight;
 }
 $('askf').onsubmit = e => { e.preventDefault(); const q = $('ask').value.trim(); if (!q) return; $('ask').value = ''; say('me', q);
-  post('/api/ask', {q}).then(r => { say('bot', r.answer, r.who || 'Built in'); helperLine(r); }); };
+  post('/api/ask', {q}).then(r => { say('bot', r.answer, r.who || 'Built in', r.links); helperLine(r); }); };
 // which helper is answering: shown in the helper window at all times, with a link to change it
 function helperName(pid, model) { const P = (typeof BR !== 'undefined' && BR && BR.providers) || {}, p = P[pid] || {};
   if (!pid || pid === 'builtin') return {name: 'Built-in answers', where: 'no AI model, on this computer'};
@@ -1197,7 +1200,7 @@ function helperLine(r) { const h = $('hsub'); if (!h || typeof BR === 'undefined
   if (b) parts.push(el('span', {style: 'opacity:.75'}, ' · backup: ' + b.name));
   parts.push(' · ', el('a', {href: '#brain', onclick: e => { e.preventDefault(); openBrain(); }}, 'Change'));
   if (swapped) parts.push(el('div', {style: 'opacity:.8'}, `${BR.model || 'The chosen model'} is not downloaded, so DeezAI uses ${BR.ollama_using}. Press Change to pick another.`));
-  if (r) { const usedBackup = /\(backup\)/.test(r.who || ''), builtin = !r.local_model;
+  if (r && r.who !== 'DeezAI map') { const usedBackup = /\(backup\)/.test(r.who || ''), builtin = !r.local_model;
     if (usedBackup || (builtin && BR.provider !== 'builtin'))
       parts.push(el('div', {style: 'margin-top:2px;color:var(--amber,#8A5300);font-weight:600'},
         usedBackup ? `Last answer came from the backup (${r.who.replace(' (backup)', '')}): the main helper did not answer.`
@@ -1721,7 +1724,7 @@ const PAGES_IDX = [
   ['ICS, SCADA and PLCs', '/hardware#ics', 'Industrial controllers and hardening'], ['Pentest hardware field guide', '/hardware#hak5', 'Know USB, network and Wi-Fi attack gadgets when you see them'],
   ['Pentest hardware: how it works and defences', '/ctf#hak5', 'Security lab view'], ['Active Directory with Bash', '/code#orgs', 'Organisation builder, joiners, movers and leavers'],
   ['Host and accounts', '/hosting', 'Share DeezAI with other people: accounts, roles, hosting on a Pi, VM or server'],
-  ['Encryption standards', '/crypto', 'RSA-4096, AES-256, SHA-384, P-384, post-quantum']];
+  ['Encryption standards', '/crypto', 'RSA-4096, AES-256, SHA-384, P-384, post-quantum'], ...__DZ_SITEMAP__];
 let SR = [], SRI = 0;
 const norm = t => (t || '').replace(/\s+/g, ' ').trim();
 function srIndex() {
@@ -1758,6 +1761,15 @@ function srRender() { const q = $('srIn').value.trim(); const ql = q.toLowerCase
     idx.map(r => { const t = r.title.toLowerCase(), d = r.desc.toLowerCase(); const sc = t.startsWith(ql) ? 3 : t.includes(ql) ? 2 : ql.split(' ').every(w => (t + ' ' + d).includes(w)) ? 1 : 0; return [sc, r]; })
       .filter(x => x[0]).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 25);
   if (q) res = res.concat(srWords(q));
+  srDraw(res, q);
+  clearTimeout(srRender.t); if (q.length >= 3) srRender.t = setTimeout(async () => {      // words on every DeezAI page and lab guide
+    try { const r = await (await fetch('/api/appsearch?q=' + encodeURIComponent(q) + (K ? '&k=' + encodeURIComponent(K) : ''), {headers: H})).json();
+      if ($('srIn').value.trim() !== q) return;
+      const have = new Set(res.map(x => x.title));
+      srDraw(res.concat(r.hits.filter(h => !have.has(h.title)).map(h => ({kind: 'In DeezAI', title: h.title, desc: h.snippet,
+        go: () => { const [p, a] = h.url.split('#'); if (p === '/' && a) { goSection(a); return; } location.href = p + (K ? '?k=' + encodeURIComponent(K) : '') + (a ? '#' + a : ''); }}))), q);
+    } catch (e) {} }, 250); }
+function srDraw(res, q) {
   SR = res; SRI = 0;
   $('srList').replaceChildren(...(res.length ? res.map((r, i) => el('button', {role: 'option', 'aria-selected': String(i === 0), onclick: () => r.go(), onmousemove: () => srSel(i)},
     el('span', {class: 'k'}, r.kind), el('span', {}, el('div', {class: 't'}, ...mark(r.title, q)), r.desc ? el('div', {class: 'd'}, ...mark(r.desc.slice(0, 160), q)) : ''))) :
@@ -2025,6 +2037,14 @@ if (ONLY && document.getElementById(ONLY)) {
   while (n && n.tagName !== 'MAIN') { n.classList.add('only-keep'); [...n.parentElement.children].forEach(x => { if (x !== n) x.classList.add('only-hide'); }); n = n.parentElement; }
   document.getElementById(ONLY).hidden = false;
   document.title = 'DeezAI · ' + (document.getElementById(ONLY).getAttribute('aria-label') || ONLY);
+  if (ONLY === 'helper') {            // the helper on its own page: full window, not the small floating box
+    helperCard.classList.remove('float'); helperCard.classList.add('full'); helperCard.hidden = false; document.body.classList.add('only-helper');
+    const fit = () => { const bars = [...document.querySelectorAll('#dzLabs,#dzWinBar')].map(x => x.getBoundingClientRect().bottom); helperCard.style.top = (Math.max(0, ...bars) + 12) + 'px'; };
+    fit(); addEventListener('resize', fit); setTimeout(fit, 300); setTimeout(fit, 1200);
+    $('hclose').textContent = 'Close window'; $('hclose').onclick = () => window.close();
+    helperCard.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopImmediatePropagation(); }, true);
+    setTimeout(() => $('ask').focus(), 50);
+  }
 }
 function setView(v) { $('cubeView').hidden = v !== 'cube'; if (!ONLY) try { localStorage.setItem('aiw-view', v); } catch (e) {} if (v === 'cube') { buildCube(); loadAbacus(); } }
 $('cubeClassic').onclick = () => setView('classic');
