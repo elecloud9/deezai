@@ -33,7 +33,7 @@ def test_helper_can_find_anything_the_app_says():
     pages = {d["url"].split("#")[0] for d in ix["docs"]}
     assert {"/", "/hardware", "/ctf", "/crypto", "/code", "/security", "/hosting"} <= pages     # every main page is in
     assert appindex.search("opnsense or pfsense", 1)[0]["url"] == "/hardware#fw"           # lab guide data, not just titles
-    assert appindex.search("how many proxmox nodes for a cluster", 1)[0]["url"] == "/hardware#lab"
+    assert appindex.search("how many proxmox nodes for a cluster", 1)[0]["url"] == "/cloud#proxmox"
     assert appindex.search("add a viewer account", 1)[0]["url"].startswith("/hosting")
     assert "Firewall lab" in appindex.for_prompt("which firewall should I use")
     joined = " ".join(d["text"] for d in ix["docs"])

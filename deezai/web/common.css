@@ -187,3 +187,31 @@ body.dz-dock-right #dzLive{left:auto!important;right:96px}
 #dzDock #dzTheme{min-width:34px;justify-content:center;font-size:15px}
 #dzDock #dzSide{min-width:34px;justify-content:center}
 @media (max-width:900px){body.dz-dock-right #dzDock,body.dz-dock-right #dzLive{right:86px!important;left:auto!important}}
+
+/* ---- layout polish (Dec 2026) ---- */
+:root{--dz-blue-speckle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ccircle cx='39.9' cy='20.2' r='0.6' fill='%237DD3FC' fill-opacity='0.35'/%3E%3Ccircle cx='44.7' cy='9.6' r='1.5' fill='%2338BDF8' fill-opacity='0.35'/%3E%3Ccircle cx='12.8' cy='50.7' r='0.8' fill='%237DD3FC' fill-opacity='0.8'/%3E%3Ccircle cx='9.7' cy='67.5' r='0.8' fill='%2393C5FD' fill-opacity='0.35'/%3E%3Ccircle cx='68.8' cy='48.2' r='0.8' fill='%237DD3FC' fill-opacity='0.5'/%3E%3Ccircle cx='36.0' cy='19.4' r='0.6' fill='%2393C5FD' fill-opacity='0.65'/%3E%3Ccircle cx='66.9' cy='80.7' r='0.6' fill='%2393C5FD' fill-opacity='0.5'/%3E%3Ccircle cx='45.5' cy='65.4' r='0.6' fill='%2393C5FD' fill-opacity='0.35'/%3E%3Ccircle cx='73.6' cy='59.6' r='1.5' fill='%230EA5E9' fill-opacity='0.65'/%3E%3Ccircle cx='56.1' cy='108.3' r='1.0' fill='%23BAE6FD' fill-opacity='0.5'/%3E%3Ccircle cx='93.6' cy='82.7' r='0.8' fill='%237DD3FC' fill-opacity='0.65'/%3E%3Ccircle cx='62.9' cy='102.8' r='1.2' fill='%23BAE6FD' fill-opacity='0.35'/%3E%3Ccircle cx='16.5' cy='50.7' r='1.0' fill='%2338BDF8' fill-opacity='0.8'/%3E%3Ccircle cx='51.1' cy='112.7' r='0.6' fill='%2393C5FD' fill-opacity='0.65'/%3E%3Ccircle cx='41.8' cy='42.9' r='1.2' fill='%2393C5FD' fill-opacity='0.8'/%3E%3Ccircle cx='10.8' cy='13.7' r='1.0' fill='%230EA5E9' fill-opacity='0.35'/%3E%3Ccircle cx='9.9' cy='83.0' r='1.5' fill='%230EA5E9' fill-opacity='0.65'/%3E%3Ccircle cx='84.7' cy='104.1' r='1.0' fill='%237DD3FC' fill-opacity='0.8'/%3E%3Ccircle cx='43.5' cy='72.6' r='1.2' fill='%237DD3FC' fill-opacity='0.5'/%3E%3Ccircle cx='90.6' cy='17.7' r='0.8' fill='%230EA5E9' fill-opacity='0.8'/%3E%3Ccircle cx='107.5' cy='59.6' r='0.8' fill='%230EA5E9' fill-opacity='0.8'/%3E%3Ccircle cx='65.6' cy='103.7' r='1.2' fill='%2393C5FD' fill-opacity='0.65'/%3E%3Ccircle cx='83.5' cy='115.5' r='1.2' fill='%2338BDF8' fill-opacity='0.5'/%3E%3Ccircle cx='12.5' cy='20.2' r='0.8' fill='%237DD3FC' fill-opacity='0.8'/%3E%3Ccircle cx='97.7' cy='23.8' r='1.0' fill='%237DD3FC' fill-opacity='0.5'/%3E%3Ccircle cx='50.8' cy='45.1' r='1.5' fill='%23BAE6FD' fill-opacity='0.5'/%3E%3Ccircle cx='81.7' cy='61.8' r='1.5' fill='%237DD3FC' fill-opacity='0.8'/%3E%3Ccircle cx='105.5' cy='91.9' r='1.5' fill='%230EA5E9' fill-opacity='0.8'/%3E%3Ccircle cx='48.5' cy='14.8' r='1.2' fill='%237DD3FC' fill-opacity='0.5'/%3E%3Ccircle cx='10.7' cy='26.8' r='0.8' fill='%237DD3FC' fill-opacity='0.65'/%3E%3Ccircle cx='71.5' cy='14.7' r='1.5' fill='%2338BDF8' fill-opacity='0.35'/%3E%3Ccircle cx='111.2' cy='73.0' r='0.6' fill='%2338BDF8' fill-opacity='0.8'/%3E%3Ccircle cx='19.9' cy='31.8' r='1.0' fill='%2393C5FD' fill-opacity='0.65'/%3E%3Ccircle cx='57.1' cy='16.2' r='1.2' fill='%230EA5E9' fill-opacity='0.8'/%3E%3Ccircle cx='58.2' cy='12.8' r='0.6' fill='%23BAE6FD' fill-opacity='0.65'/%3E%3Ccircle cx='57.6' cy='81.9' r='1.5' fill='%237DD3FC' fill-opacity='0.5'/%3E%3Ccircle cx='111.4' cy='63.2' r='0.8' fill='%2393C5FD' fill-opacity='0.35'/%3E%3Ccircle cx='89.4' cy='37.0' r='0.6' fill='%23BAE6FD' fill-opacity='0.65'/%3E%3Ccircle cx='106.5' cy='43.5' r='0.8' fill='%2393C5FD' fill-opacity='0.65'/%3E%3Ccircle cx='75.6' cy='72.9' r='0.8' fill='%2338BDF8' fill-opacity='0.8'/%3E%3Ccircle cx='87.3' cy='28.8' r='1.5' fill='%230EA5E9' fill-opacity='0.65'/%3E%3Ccircle cx='86.3' cy='115.8' r='1.0' fill='%230EA5E9' fill-opacity='0.65'/%3E%3Ccircle cx='25.1' cy='72.0' r='1.0' fill='%230EA5E9' fill-opacity='0.65'/%3E%3Ccircle cx='111.9' cy='44.6' r='0.8' fill='%237DD3FC' fill-opacity='0.5'/%3E%3Ccircle cx='56.6' cy='41.5' r='1.2' fill='%2393C5FD' fill-opacity='0.35'/%3E%3Ccircle cx='57.7' cy='77.4' r='0.6' fill='%237DD3FC' fill-opacity='0.8'/%3E%3C/svg%3E")}
+/* the lab bar stays at the top while the page scrolls; everything sticky sits under it */
+#dzLabs{position:sticky!important;top:0;z-index:60;padding:5px 12px}
+html{scroll-padding-top:calc(var(--dz-labs-h,0px) + 10px)}
+.tabs{top:var(--dz-labs-h,0px)!important}
+.bt-nav{top:calc(var(--dz-labs-h,0px) + 12px)!important;max-height:calc(100vh - var(--dz-labs-h,0px) - 24px)!important}
+@media (min-width:701px){nav[aria-label=Main]{top:var(--dz-labs-h,0px)!important;height:calc(100vh - var(--dz-labs-h,0px))!important}}
+@media (min-width:901px){.side{top:var(--dz-labs-h,0px)!important;height:calc(100vh - var(--dz-labs-h,0px))!important}}
+/* thinner lab tabs */
+#dzLabs .dz-lab,#dzLabs .dz-lmore,#dzLabs .dz-online{height:34px}
+#dzLabs .dz-lab{font-size:14px;padding-bottom:0}
+#dzLabs .dz-hw{padding-bottom:4px}
+/* the menu arrow stands out: a bright badge on each lab's own colour */
+#dzLabs .dz-lmore{width:40px;font-size:0;display:grid;place-items:center}
+#dzLabs .dz-lmore::after{content:'\25BE';display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#FECC02;color:#1A1405;font-size:15px;font-weight:900;line-height:1;box-shadow:0 0 0 2px #0006,0 0 10px #FECC0299;transition:transform .15s}
+#dzLabs .dz-lmore:hover::after,#dzLabs .dz-lmore:focus-visible::after{transform:scale(1.12)}
+#dzLabs .dz-lmore[aria-expanded=true]::after{transform:rotate(180deg);background:#fff}
+#dzLabs .dz-lmore:focus-visible{outline:3px solid #FECC02;outline-offset:2px}
+.dz-lmenu{top:40px;border:2px solid #FECC02;box-shadow:0 18px 44px #000b,0 0 0 4px #FECC0230}
+.dz-lmenu a{font-weight:600;font-size:14.5px;border-left:3px solid transparent}
+.dz-lmenu a:hover,.dz-lmenu a:focus-visible{background:#26343F;border-left-color:#FECC02}
+/* Activity bar: airplane mode on every page, and a bigger camera */
+#dzDock #dzSnap{min-width:46px;font-size:21px;justify-content:center}
+#dzDock #dzAir{min-width:38px;justify-content:center;font-size:16px}
+#dzDock #dzAir.is-on{background:#F59E0B;color:#1A1405;border-color:#F59E0B;box-shadow:0 0 0 2px #F59E0B55}
+#dzLabs a.dz-lab.dz-dash{color:#4A2A10!important}#dzLabs a.dz-lab.dz-sec{color:#FFE3E5!important}#dzLabs a.dz-lab.dz-hw{color:#EFFFF3!important}
