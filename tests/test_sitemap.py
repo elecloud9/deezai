@@ -54,10 +54,10 @@ def test_typos_still_find_the_page():
     assert appindex._fix("firewal", appindex.index()["df"]) == "firewall"
 
 
-def test_mistral_key_steps_are_findable():
+def test_key_steps_are_findable():
     from deezai import appindex, brains
-    g = brains.KEY_GUIDES["mistral"]
-    assert len(g["steps"]) >= 5 and "only once" in " ".join(s[1] for s in g["steps"]) and "train" in g["warn"]
+    g = brains.KEY_GUIDES["openai"]
+    assert len(g["steps"]) >= 5 and "again" in " ".join(s[1] for s in g["steps"])
     for pid, p in brains.PROVIDERS.items():                                  # every helper has its own guide
         if pid == "builtin":
             continue
@@ -66,8 +66,8 @@ def test_mistral_key_steps_are_findable():
         assert all(u.startswith("https://") for _, _, u in k["steps"] if u)
         if p["where"] == "cloud":
             assert "DeezAI" in k["steps"][-1][0]                                # ends with where to paste it
-    assert appindex.search("mistral api key new key copy", 1)[0]["url"] == "/#brain"
-    assert "Mistral" in sitemap.answer("where do I get a mistral api key")
+    assert appindex.search("openai api key create new secret key", 1)[0]["url"] == "/#brain"
+    assert "Helper's brain" in sitemap.answer("where do I get an api key")
 
 
 def test_only_plain_identity_questions_skip_the_model():

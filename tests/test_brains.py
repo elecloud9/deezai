@@ -183,14 +183,14 @@ def test_helper_knows_who_it_is(monkeypatch):
         return {"response": "ok"}
     monkeypatch.setattr(brains, "_post", fake_post)
     monkeypatch.setattr(brains.core, "ONLINE", True)
-    assert brains.save({"provider": "mistral", "model": "mistral-small-latest", "consent": True})["ok"]     # cloud, but no key saved
+    assert brains.save({"provider": "openai", "model": "mistral-small-latest", "consent": True})["ok"]     # cloud, but no key saved
     assert brains.save_backup({"provider": "ollama", "model": "gemma3:1b"})["ok"]
     w = brains.who_answers("/")
-    assert "no API key" in w["why"] and "Mistral" in w["main"]["name"]
+    assert "no API key" in w["why"] and "OpenAI" in w["main"]["name"]
     assert w["backup"] and "gemma3:1b" in w["answering"]["name"]
     ans, who, note = brains.ask("Model: {DZ_WHO}. Question: hi")
     assert ans == "ok" and "(backup)" in who                  # the backup answered, and was told its own name, not Mistral's
-    assert "gemma3:1b" in seen["prompt"] and "Mistral" not in seen["prompt"].split("Question")[0]
+    assert "gemma3:1b" in seen["prompt"] and "OpenAI" not in seen["prompt"].split("Question")[0]
 
 
 def test_pasted_keys_are_cleaned_and_test_shows_the_real_reason(monkeypatch):
@@ -204,8 +204,8 @@ def test_pasted_keys_are_cleaned_and_test_shows_the_real_reason(monkeypatch):
         raise urllib.error.HTTPError(url, 401, "Unauthorized", {}, io.BytesIO(b'{"message": "Unauthorized"}'))
     monkeypatch.setattr(brains, "_post", refuse)
     monkeypatch.setattr(brains.core, "ONLINE", True)
-    assert brains.save({"provider": "mistral", "model": "mistral-small-latest", "consent": True, "key": "  k3y\n"})["ok"]
-    assert brains.settings()["_keys"]["mistral"] == "k3y"
+    assert brains.save({"provider": "openai", "model": "mistral-small-latest", "consent": True, "key": "  k3y\n"})["ok"]
+    assert brains.settings()["_keys"]["openai"] == "k3y"
     r = brains.test_main()                                   # Mistral alone: its refusal shows, not the backup's answer
     assert not r["ok"] and "refused" in r["note"] and "Copy the key again" in r["fix"]
 
@@ -238,14 +238,14 @@ def test_retired_model_name_switches_to_one_the_key_can_use(monkeypatch):
     monkeypatch.setattr(brains, "_post", post)
     monkeypatch.setattr(brains.urllib.request, "urlopen", lambda req, timeout=0: R(json.dumps(models).encode()))
     monkeypatch.setattr(brains.core, "ONLINE", True)
-    assert brains.save({"provider": "mistral", "model": "mistral-small-latest", "consent": True, "key": "k"})["ok"]
+    assert brains.save({"provider": "openai", "model": "mistral-small-latest", "consent": True, "key": "k"})["ok"]
     r = brains.test_main()
     assert r["ok"] and asked == ["mistral-small-latest", "mistral-small-2506"] and "switched" in r["note"]
     assert brains.settings()["model"] == "mistral-small-2506"               # kept for next time
 
 
 def test_no_plan_error_says_choose_a_plan():
-    assert "API Plan" in brains.fix_for("Mistral did not answer: error 402 (You need a subscription to access this API.)")
+    assert "Billing" in brains.fix_for("OpenAI did not answer: error 402 (You need a subscription to access this API.)")
 
 
 def test_free_plan_402_tries_models_the_plan_includes(monkeypatch):
@@ -271,7 +271,21 @@ def test_free_plan_402_tries_models_the_plan_includes(monkeypatch):
     monkeypatch.setattr(brains, "_post", post)
     monkeypatch.setattr(brains.urllib.request, "urlopen", lambda req, timeout=0: R(json.dumps(models).encode()))
     monkeypatch.setattr(brains.core, "ONLINE", True)
-    assert brains.save({"provider": "mistral", "model": "mistral-small-latest", "consent": True, "key": "k"})["ok"]
+    assert brains.save({"provider": "openai", "model": "mistral-small-latest", "consent": True, "key": "k"})["ok"]
     r = brains.test_main()
     assert r["ok"] and asked[-1] == "ministral-8b-latest" and len(asked) <= 5
     assert brains.settings()["model"] == "ministral-8b-latest"
+
+
+def test_old_mistral_settings_move_to_the_backup_and_its_key_is_deleted():
+    """Mistral was removed as a helper: anyone who chose it moves to their backup, and the saved key is wiped."""
+    from deezai import core
+    core._jdump(os.path.join(core.LOG_DIR, "helper_brain.json"),
+                {"provider": "mistral", "model": "mistral-small-latest", "consent": True, "backup": {"provider": "ollama", "model": "gemma3:1b"}})
+    core._jdump(os.path.join(core.LOG_DIR, "helper_keys.json"), {"mistral": "secret", "openai": "keep"})
+    s = brains.settings()
+    assert s["provider"] == "ollama" and s["model"] == "gemma3:1b"
+    assert "mistral" not in brains.PROVIDERS and "mistral" not in brains.KEY_GUIDES
+    keys = core._jload(os.path.join(core.LOG_DIR, "helper_keys.json"), {})
+    assert keys == {"openai": "keep"}
+    assert not brains.save({"provider": "mistral", "model": "x"})["ok"]
