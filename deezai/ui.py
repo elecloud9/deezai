@@ -190,10 +190,22 @@ def _allowed_hosts(host):
     return names
 
 
-def serve(aw, host="127.0.0.1", port=8765):
-    key = None if host in ("127.0.0.1", "localhost") else secrets.token_urlsafe(16)
+def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
+    """public_url: DeezAI is hosted behind a web server (Caddy, nginx) at that address. It then listens on this
+    computer only, treats every visitor as remote (no "this computer" shortcuts), accepts that host name, and marks
+    its cookie Secure for https. ui_key: a fixed network key instead of a new one each start."""
+    from . import signin as _si
+    urls = [u.strip() for u in (public_url or "").split(",") if u.strip()]   # first is the main address; more = other names or IPs
+    public_url = urls[0] if urls else None
+    proxied = bool(public_url)
+    if proxied:
+        host = "127.0.0.1"                         # only the web server in front can reach DeezAI
+        _si.SECURE_COOKIE = public_url.lower().startswith("https://")
+    key = None if host in ("127.0.0.1", "localhost") else (ui_key or secrets.token_urlsafe(16))
     token = secrets.token_urlsafe(32)          # per-run secret every /api call must carry
     hosts = _allowed_hosts(host)
+    for u in urls:
+        hosts.add((urlparse(u).hostname or "").lower())
     STATE["tripwires"] = aw.start_tripwires()
     threading.Thread(target=_background, args=(aw,), daemon=True).start()
     threading.Thread(target=_usage_loop, args=(aw,), daemon=True).start()
@@ -206,17 +218,19 @@ def serve(aw, host="127.0.0.1", port=8765):
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
                                 ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/trust", "trust.html"),
-                                ("/outputs", "outputs.html"))}
+                                ("/outputs", "outputs.html"), ("/hosting", "hosting.html"))}
     # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
     _common = ("<style>" + pkgutil.get_data("deezai", "web/common.css").decode("utf-8") + "</style>\n<script>"
                + pkgutil.get_data("deezai", "web/common.js").decode("utf-8") + "</script>\n</body>")
     pages = {p: h.replace("</body>", _common, 1) for p, h in pages.items()}
     pages["/signin"] = pkgutil.get_data("deezai", "web/signin.html").decode("utf-8")
     PUBLIC = {"/signin", "/signin/api", "/signin/check", "/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"}
+    VIEWER_OK = {"/api/sec/lock", "/api/crypto/keycheck"}   # the only changes a view-only account may send (plus signing in and out)
 
     class H(BaseHTTPRequestHandler):
         timeout = 15                    # slow or stalled clients are dropped
         server_version = "DeezAI"
+        _sess = None                    # the signed-in account for this request, set by _guard
         sys_version = ""
 
         def log_message(self, *a):
@@ -258,7 +272,7 @@ def serve(aw, host="127.0.0.1", port=8765):
             from . import hub
             hostname = (self.headers.get("Host") or "").strip().lower()
             hostname = hostname[1:hostname.find("]")] if hostname.startswith("[") else hostname.rsplit(":", 1)[0]
-            if hostname not in hosts or not hub.private_source(self.client_address[0]) or self.headers.get("Origin"):
+            if hostname not in hosts or not hub.private_source(self._addr()) or self.headers.get("Origin"):
                 self._json(403, {"error": "Refused."})
                 return
             try:
@@ -289,7 +303,7 @@ def serve(aw, host="127.0.0.1", port=8765):
             html = pages[path].replace("<script>", f'<script nonce="{nonce}">').replace("__AIW_TOKEN__", token)
             if path == "/signin":
                 from . import signin
-                mode = "login" if signin.is_set() else ("setup" if self.client_address[0] in ("127.0.0.1", "::1") else "remote-setup")
+                mode = "login" if signin.is_set() else ("setup" if self._local() else "remote-setup")
                 html = html.replace("__SIGNIN_MODE__", mode).replace("__AIW_TOKEN__", "")
             csp = (f"default-src 'self'; script-src 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; "
                    "img-src 'self' data:" + (" blob:" if path == "/notes" else "") + "; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
@@ -316,7 +330,8 @@ def serve(aw, host="127.0.0.1", port=8765):
             path = urlparse(self.path).path
             if path not in PUBLIC:                       # the dashboard sign-in: every page and call needs it
                 from . import signin
-                if not signin.ok(signin.cookie_from(self.headers.get("Cookie"))):
+                self._sess = signin.session(signin.cookie_from(self.headers.get("Cookie")))
+                if not self._sess:
                     if path.startswith("/api/"):
                         self._json(401, {"error": "Sign in to DeezAI first.", "signin": True})
                     else:
@@ -327,8 +342,12 @@ def serve(aw, host="127.0.0.1", port=8765):
                         self.send_header("Content-Length", "0")
                         self.end_headers()
                     return False
+            sess = getattr(self, "_sess", None)
+            if sess and sess["role"] == "viewer" and self.command != "GET" and path not in VIEWER_OK:
+                self._json(403, {"error": "This is a view-only account: it can look but not change anything.", "viewer": True})
+                return False
             from . import place as _plc
-            if self.client_address[0] not in ("127.0.0.1", "::1") and _plc.off("sharing"):
+            if not self._local() and _plc.off("sharing"):
                 self._deny(403, "Airplane mode: DeezAI is only open on its own computer right now.")
                 return False
             if path == "/api/token":
@@ -338,6 +357,16 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._deny(403, "Missing or wrong token")
                 return False
             return True
+
+        def _local(self):
+            """A visitor on this very computer. Never true when hosted behind a web server."""
+            return not proxied and self.client_address[0] in ("127.0.0.1", "::1")
+
+        def _addr(self):
+            """The visitor's address: behind our own web server, the first X-Forwarded-For entry."""
+            if proxied:
+                return (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()[:64] or "unknown"
+            return self.client_address[0]
 
         def _body(self):
             try:
@@ -353,7 +382,7 @@ def serve(aw, host="127.0.0.1", port=8765):
             from . import signin
             b = self._body()
             act, user, pin = str(b.get("action", "")), str(b.get("user", ""))[:60], str(b.get("pin", ""))[:128]
-            local = self.client_address[0] in ("127.0.0.1", "::1")
+            local = self._local()
             extra = None
             if act == "setup":
                 if not local:
@@ -363,7 +392,7 @@ def serve(aw, host="127.0.0.1", port=8765):
                     if r[0]:
                         extra = {"Set-Cookie": signin.set_cookie(signin.new_session())}
             elif act == "login":
-                tok, msg = signin.login(user, pin)
+                tok, msg = signin.login(user, pin, self._addr())
                 r = (bool(tok), msg)
                 if tok:
                     extra = {"Set-Cookie": signin.set_cookie(tok)}
@@ -403,6 +432,16 @@ def serve(aw, host="127.0.0.1", port=8765):
                     self._deny(403, "Extensions only")
                     return
                 self._ok(json.dumps({"token": token}))
+            elif path == "/api/me":
+                me = dict(getattr(self, "_sess", None) or {})
+                me.update({"hosted": proxied, "public_url": public_url or "", "network": key is not None, "local": self._local()})
+                self._ok(json.dumps(me))
+            elif path == "/api/accounts":
+                from . import signin
+                if (self._sess or {}).get("role") != "owner":
+                    self._json(403, {"error": "Only an owner can see the accounts."})
+                else:
+                    self._ok(json.dumps({"accounts": signin.accounts()}))
             elif path == "/api/sec/status":
                 self._ok(json.dumps({"set": aw.passcode_is_set(), "unlocked": aw.sec_ok(self.headers.get("X-Sec")),
                                      "seconds_left": aw.sec_left(self.headers.get("X-Sec"))}))
@@ -824,7 +863,7 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok(json.dumps(notes.delete(str(b.get("id") or "")[:32])))
             elif path == "/api/notes-open":
                 from . import notes
-                if self.client_address[0] not in ("127.0.0.1", "::1"):      # only from this computer, never from a phone on the network
+                if not self._local():      # only from this computer, never from a phone on the network
                     self._ok(json.dumps({"ok": False, "error": "Open the notepad on this computer to use its text editor."}))
                 else:
                     self._ok(json.dumps(notes.open_in_system_editor(str(b.get("id") or "")[:32])))
@@ -876,6 +915,25 @@ def serve(aw, host="127.0.0.1", port=8765):
                 r = sandbox.run_bashlab(script)
                 aw.add("security", "INFO", "Bash lab run", f"model={m['id']}; scenario={b.get('scenario')}; exit={r.get('exit')}; {r.get('error', '')}"[:300])
                 self._ok(json.dumps(r))
+            elif path == "/api/accounts":                # owner only: add, change, remove accounts
+                from . import signin
+                if (self._sess or {}).get("role") != "owner":
+                    self._json(403, {"ok": False, "message": "Only an owner can manage accounts."})
+                    return
+                act, u = str(b.get("action", "")), str(b.get("user", ""))[:60]
+                role = str(b["role"]) if b.get("role") is not None else None
+                lab = bool(b["lab"]) if b.get("lab") is not None else None
+                pin = str(b["pin"])[:128] if b.get("pin") else None
+                if act == "add":
+                    r = signin.add_account(u, pin or "", role or "user", bool(lab))
+                elif act == "update":
+                    r = signin.update_account(u, role, lab, pin)
+                elif act == "remove":
+                    r = (False, "You cannot remove your own account here.") if u.lower() == self._sess["user"].lower() else signin.remove_account(u)
+                else:
+                    r = (False, "Unknown request.")
+                aw.add("security", "INFO", "Account change", f"{self._sess['user']}: {act} {u}"[:200])
+                self._ok(json.dumps({"ok": r[0], "message": r[1], "accounts": signin.accounts()}))
             elif path == "/api/crypto/keycheck":        # public keys only; the text is parsed in memory and not kept
                 from . import cryptocheck
                 self._ok(json.dumps(cryptocheck.keycheck(b.get("key"))))
@@ -892,7 +950,7 @@ def serve(aw, host="127.0.0.1", port=8765):
                 else:
                     hosts = [str(h) for h in (b.get("hosts") or [])][:500]
                     if b.get("source") == "cookies":
-                        if self.client_address[0] not in ("127.0.0.1", "::1"):
+                        if not self._local():
                             self._ok('{"error":"Cookie sites can only be read on this computer."}')
                             return
                         from . import cookies, perms
@@ -924,7 +982,7 @@ def serve(aw, host="127.0.0.1", port=8765):
                      else ctf.delete_challenge(b.get("id")))
                 self._ok(json.dumps(r))
             elif path == "/api/cookies":
-                if self.client_address[0] not in ("127.0.0.1", "::1"):        # cookie lists are browsing history
+                if not self._local():        # cookie lists are browsing history
                     self._ok('{"error":"Cookie lists can only be opened on this computer, not over the network."}')
                     return
                 if b.get("permission") is not True:
@@ -935,6 +993,10 @@ def serve(aw, host="127.0.0.1", port=8765):
                 r = cookies.report()
                 tally.bump("system")
                 self._ok(json.dumps(r))
+            elif path in ("/api/sec/set", "/api/sec/unlock") and not (getattr(self, "_sess", None) or {}).get("lab"):
+                self._ok(json.dumps({"ok": False, "token": None, "message": "Your account is not allowed into the Security lab. Ask the owner."}))
+            elif path == "/api/sec/set" and (self._sess or {}).get("role") != "owner":
+                self._ok(json.dumps({"ok": False, "message": "Only an owner can set the Security lab passcode."}))
             elif path == "/api/sec/set":
                 ok, msg = aw.set_passcode(str(b.get("code", ""))[:200])
                 if ok:
@@ -949,7 +1011,7 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok('{"ok":true}')
             elif path.startswith("/api/vault/"):
                 # vault: this computer only, Security lab unlocked, then its own master password
-                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                if not self._local():
                     self.send_error(403, "The vault only works on this computer")
                     return
                 if not aw.sec_ok(self.headers.get("X-Sec")):
@@ -1106,7 +1168,7 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok(json.dumps({"reset": baseline.reset()}))
             elif path in ("/api/place-home", "/api/place-forget"):
                 from . import place
-                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                if not self._local():
                     self._ok('{"ok":false,"message":"Only on this computer itself."}')
                     return
                 r = place.remember_home() if path.endswith("home") else place.forget_homes()
@@ -1115,7 +1177,7 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self._ok(json.dumps({**r, **place.status()}))
             elif path == "/api/airplane":
                 from . import place
-                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                if not self._local():
                     self._ok('{"ok":false,"message":"Only on this computer itself."}')
                     return
                 r = place.set_airplane(on=b.get("on"), profile=b.get("profile"), custom=b.get("custom"), link_network=b.get("link_network"))
@@ -1189,6 +1251,10 @@ def serve(aw, host="127.0.0.1", port=8765):
                 self.send_error(404)
 
     url = f"http://{'127.0.0.1' if host in ('0.0.0.0', '127.0.0.1') else host}:{port}/" + (f"?k={key}" if key else "")  # nosec B104 - only builds the address to print
+    if proxied:
+        print(f"\nDeezAI is hosted at {public_url} (listening on 127.0.0.1:{port} for the web server in front).")
+        if not _si.is_set():
+            print("  No account yet: on this server run  python deezai.py --add-account <name> --role owner")
     print(f"\nDeezAI dashboard: {url}")
     if key:
         print(f"  From a phone or tablet on your network use this computer's address, e.g. "

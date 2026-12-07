@@ -151,6 +151,14 @@ def main():
     ap.add_argument("--ui", action="store_true", help="open the dashboard in your browser")
     ap.add_argument("--ui-host", default="127.0.0.1", help="dashboard address (0.0.0.0 = reachable from phone/tablet, key-protected)")
     ap.add_argument("--ui-port", type=int, default=8765)
+    ap.add_argument("--public-url", metavar="URL", help="hosted behind a web server (Caddy/nginx) at this address, e.g. https://deezai.example.org (comma-separate other names or IPs it is reached by): "
+                                                       "listens on 127.0.0.1 only and treats every visitor as remote")
+    ap.add_argument("--ui-key", metavar="KEY", help="with --ui-host 0.0.0.0: a fixed network key (default: a new one each start). Or set DEEZAI_UI_KEY")
+    ap.add_argument("--add-account", metavar="NAME", help="add a dashboard account (asks for the PIN; or DEEZAI_NEW_PIN for scripts)")
+    ap.add_argument("--role", choices=("owner", "user", "viewer"), default="user", help="with --add-account: owner, user (default) or viewer")
+    ap.add_argument("--lab", action="store_true", help="with --add-account: allow the Security lab (owners always may)")
+    ap.add_argument("--list-accounts", action="store_true", help="list dashboard accounts and roles")
+    ap.add_argument("--remove-account", metavar="NAME", help="remove a dashboard account")
     ap.add_argument("--mini", action="store_true", help="with --ui: also open the small quick-actions window")
     ap.add_argument("--watch", type=int, metavar="SECONDS", help="keep watching, with tripwire ports")
     ap.add_argument("--report", metavar="FILE", help="also save an HTML or JSON report")
@@ -190,6 +198,26 @@ def main():
     if a.self_check:
         from . import selfcheck
         raise SystemExit(selfcheck.main())
+    if a.add_account or a.list_accounts or a.remove_account:
+        from . import signin as _signin
+        if a.add_account:
+            pin = os.environ.get("DEEZAI_NEW_PIN")
+            if not pin:
+                import getpass
+                pin = getpass.getpass(f"PIN or password for {a.add_account}: ")
+                if getpass.getpass("Again: ") != pin:
+                    print("The two did not match. Nothing changed.")
+                    return
+            ok, msg = _signin.add_account(a.add_account, pin, a.role, a.lab or a.role == "owner")
+            print(msg)
+            if not ok:
+                raise SystemExit(1)
+        if a.remove_account:
+            print(_signin.remove_account(a.remove_account)[1])
+        if a.list_accounts or a.add_account:
+            for x in _signin.accounts():
+                print(f"  {x['user']:<24} {x['role']:<7} {'Security lab' if x['lab'] else ''}")
+        return
     if a.reset_signin:
         from . import signin as _signin
         if not a.yes and input("Forget the dashboard sign-in? Next time you open DeezAI on this computer you set a new one. [y/N] ").strip().lower() != "y":
@@ -336,7 +364,10 @@ def main():
             os.environ["AIW_OPEN_MINI"] = "1"
         import deezai
         from . import ui
-        ui.serve(deezai, a.ui_host, a.ui_port)
+        pub = a.public_url or os.environ.get("DEEZAI_PUBLIC_URL")
+        if pub and not all(u.strip().lower().startswith(("https://", "http://")) for u in pub.split(",")):
+            raise SystemExit("--public-url must start with https:// (or http:// on a private network)")
+        ui.serve(deezai, a.ui_host, a.ui_port, public_url=pub, ui_key=a.ui_key or os.environ.get("DEEZAI_UI_KEY"))
         return
     if a.lan:
         survey_lan(a.yes)

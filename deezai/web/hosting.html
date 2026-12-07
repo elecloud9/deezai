@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Host &amp; accounts</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
+--red:#B3261E;--red-t:#FBE9E7;--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;
+--red:#F0857A;--red-t:#3A1F1C;--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button,input,select{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 22px 80px;display:flex;flex-direction:column;gap:20px}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}h3{margin:16px 0 6px;font-size:15px}.sub{font-size:13px;color:var(--quiet)}
+.lead{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 14px;max-width:62em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+.btn{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.go{background:var(--teal);border-color:var(--teal);color:#fff}[data-theme=dark] .btn.go{color:#06242A}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.owner{background:var(--teal-t);color:var(--teal)}.user{background:var(--ok-t);color:var(--ok)}.viewer{background:var(--line2);color:var(--quiet)}
+.ok{background:var(--ok-t);color:var(--ok)}.warn{background:var(--amb-t);color:var(--amb)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px}td{padding:9px 6px;border-top:1px solid var(--line2);vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.ex{border:1px solid var(--line);border-radius:12px;padding:14px}.ex h3{margin:0 0 6px}.ex p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--quiet)}
+.form input,.form select,td select{height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+pre{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--line2);font-size:12.5px;overflow-x:auto;white-space:pre-wrap}
+#msg{min-height:20px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="sub">Host &amp; accounts</div>
+  <h1>Share DeezAI with other people</h1>
+  <p class="lead">Each person gets their own account: <b>owners</b> do everything and manage accounts, <b>users</b> do everything except accounts, <b>viewers</b> can look but not change anything. The Security lab still needs its own passcode, and only accounts you allow may open it.</p>
+</header>
+
+<section class="card" aria-labelledby="h-now">
+  <h2 id="h-now">How DeezAI is running now</h2>
+  <div class="grid" id="now"></div>
+</section>
+
+<section class="card" id="acctCard" aria-labelledby="h-acct" hidden>
+  <h2 id="h-acct">Accounts</h2>
+  <p class="sub">Changing an account signs that person out. There is always at least one owner.</p>
+  <div style="overflow-x:auto"><table><thead><tr><th>Username</th><th>Role</th><th>Security lab</th><th>Since</th><th>Signed in</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <h3>Add someone</h3>
+  <div class="form">
+    <label>Username<input id="nUser" autocomplete="off" maxlength="40"></label>
+    <label>First PIN or password (6+)<input id="nPin" type="password" autocomplete="new-password" maxlength="128"></label>
+    <label>Role<select id="nRole"><option value="user">user</option><option value="viewer">viewer</option><option value="owner">owner</option></select></label>
+    <label style="flex-direction:row;align-items:center;gap:6px;height:36px"><input id="nLab" type="checkbox"> Security lab</label>
+    <button class="btn go" id="nAdd" type="button">Add account</button>
+  </div>
+  <p class="sub">Give the person their username and first PIN privately; they can change it on the sign-in page with <b>Change my PIN</b>.</p>
+  <div id="msg" aria-live="polite"></div>
+</section>
+
+<section class="card" id="notOwner" hidden>
+  <h2>Accounts</h2>
+  <p class="lead">Only an owner can add or change accounts. Ask the person who runs this DeezAI.</p>
+</section>
+
+<section class="card" aria-labelledby="h-ways">
+  <h2 id="h-ways">Ways to share it</h2>
+  <div class="grid">
+    <div class="ex"><h3>1. From this computer, at home</h3><p>Windows: <code>.\tools\host\host-windows.ps1 -Owner yourname</code>. Your family or housemates open the link it prints and sign in with their own account. DeezAI refuses to share when it is not on your home network.</p></div>
+    <div class="ex"><h3>2. A Raspberry Pi or VM on your network</h3><p>Linux: <code>sudo ./tools/host/host-linux.sh --lan</code>. DeezAI and Node-RED behind HTTPS at https://&lt;name&gt;.local, a firewall, services that restart themselves.</p></div>
+    <div class="ex"><h3>3. A server people reach from anywhere</h3><p><code>sudo ./tools/host/host-linux.sh --domain deezai.example.org --email you@example.org</code>: a real certificate from Let's Encrypt. Safer still: keep it private and let people in with a VPN (Tailscale or WireGuard).</p></div>
+  </div>
+  <p class="sub" style="margin-top:12px">Remember what it watches: DeezAI checks the computer it runs on. On a server, everyone sees the server's AI, not their own laptop's. For each person's own devices, install DeezAI on each and use the household hub. The full guide is <code>docs/hosting.md</code> in the DeezAI folder.</p>
+</section>
+</div>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let t = null; try { t = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+let ME = null;
+const say = (text, ok) => { $('msg').replaceChildren(el('span', {class: 'chip ' + (ok ? 'ok' : 'warn')}, ok ? 'Done' : 'Not changed'), ' ', text); };
+async function post(body) {
+  const r = await (await fetch('/api/accounts', {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, H), body: JSON.stringify(body)})).json();
+  say(r.message || '', r.ok); if (r.accounts) draw(r.accounts);
+  return r;
+}
+function draw(list) {
+  $('rows').replaceChildren(...list.map(a => {
+    const me = ME && a.user.toLowerCase() === ME.user.toLowerCase();
+    const role = el('select', {'aria-label': 'Role for ' + a.user, onchange: e => post({action: 'update', user: a.user, role: e.target.value})},
+      ...['owner', 'user', 'viewer'].map(r => el('option', {value: r, selected: r === a.role ? '' : null}, r)));
+    const lab = el('input', {type: 'checkbox', 'aria-label': 'Security lab for ' + a.user, checked: a.lab ? '' : null, disabled: a.role === 'viewer' ? '' : null,
+      onchange: e => post({action: 'update', user: a.user, lab: e.target.checked})});
+    const pin = el('button', {class: 'btn', type: 'button', onclick: () => { const p = prompt('New first PIN or password for ' + a.user + ' (6 or more characters):'); if (p) post({action: 'update', user: a.user, pin: p}); }}, 'New PIN');
+    const del = me ? el('span', {class: 'sub'}, 'you') : el('button', {class: 'btn danger', type: 'button', onclick: () => { if (confirm('Remove ' + a.user + '? They are signed out at once.')) post({action: 'remove', user: a.user}); }}, 'Remove');
+    return el('tr', {}, el('td', {}, el('b', {}, a.user)), el('td', {}, role), el('td', {}, lab), el('td', {class: 'sub'}, a.set || ''),
+      el('td', {}, a.signed_in ? el('span', {class: 'chip ok'}, 'now') : ''), el('td', {style: 'display:flex;gap:6px'}, pin, del));
+  }));
+}
+$('nAdd').onclick = async () => {
+  const r = await post({action: 'add', user: $('nUser').value.trim(), pin: $('nPin').value, role: $('nRole').value, lab: $('nLab').checked});
+  if (r.ok) { $('nUser').value = ''; $('nPin').value = ''; $('nLab').checked = false; }
+};
+fetch('/api/me', {headers: H}).then(r => r.json()).then(me => {
+  ME = me;
+  const how = me.hosted ? ['Hosted', 'Behind a web server at ' + me.public_url + '. Everyone, including you, signs in with an account.']
+    : me.network ? ['Shared on your network', 'Others on your home network use the key link and their own account.']
+    : ['This computer only', 'Only this computer can open DeezAI. Use one of the ways below to share it.'];
+  $('now').replaceChildren(
+    el('div', {class: 'ex'}, el('h3', {}, 'Signed in as'), el('p', {}, el('b', {}, me.user || '?'), ' ', el('span', {class: 'chip ' + (me.role || 'viewer')}, me.role || ''), me.lab ? ' · Security lab allowed' : '')),
+    el('div', {class: 'ex'}, el('h3', {}, how[0]), el('p', {}, how[1])));
+  if (me.role === 'owner') {
+    $('acctCard').hidden = false;
+    fetch('/api/accounts', {headers: H}).then(r => r.json()).then(d => draw(d.accounts || []));
+  } else $('notOwner').hidden = false;
+}).catch(() => { $('now').textContent = 'Lost connection to DeezAI.'; });
+</script>
+</body>
+</html>
