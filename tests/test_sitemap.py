@@ -68,3 +68,12 @@ def test_mistral_key_steps_are_findable():
             assert "DeezAI" in k["steps"][-1][0]                                # ends with where to paste it
     assert appindex.search("mistral api key new key copy", 1)[0]["url"] == "/#brain"
     assert "Mistral" in sitemap.answer("where do I get a mistral api key")
+
+
+def test_only_plain_identity_questions_skip_the_model():
+    from deezai.ui import _identity_only
+    for q in ["who are you?", "who are you??", "which model are you", "are you claude?", "what's your name?", "who am I talking to?"]:
+        assert _identity_only(q), q
+    for q in ["what are you good at mistral", "what are you good at?", "which model should I download",
+              "are you able to read pdfs", "which ai programs are on this computer", "what are you doing with my files"]:
+        assert not _identity_only(q), q                     # these must reach the AI model

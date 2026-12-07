@@ -1285,8 +1285,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 _here = str(b.get("page") or "")[:40]
                 _lab = aw.sec_ok(self.headers.get("X-Sec"))
                 _s = _b.settings()
-                if not page and re.search(r"\b(who|what)\s+(are|r)\s+(you|u)\b|\bwhich\s+(ai|model|llm)\b|\byour\s+name\b|\bwho\s+am\s+i\s+(talking|speaking)\b|"
-                                          r"\bare\s+you\s+(claude|chatgpt|gpt|gemini|mistral|grok|llama|gemma|ollama|an?\s+ai)\b", q.lower()):
+                if not page and _identity_only(q):
                     w = _b.who_answers(_here or "/")         # answered from the settings: a small model cannot be trusted to know its own name
                     a, m = w["answering"], w["main"]
                     where = "on this computer" if a["where"] == "local" else "a cloud AI"
@@ -1382,6 +1381,22 @@ def _has_bleak():
         return True
     except ImportError:
         return False
+
+
+_ID_ONLY = [re.compile(x) for x in (
+    r"^(hi|hello|hey)?[\s,]*(who|what)\s+(are|r)\s+(you|u)(\s+(really|exactly|then))?[\s?!.]*$",
+    r"^(which|what)\s+(ai|model|llm|helper)(\s+(are|is)\s+(you|this|answering|it))?(\s+(using|running))?[\s?!.]*$",
+    r"^(which|what)\s+(ai|model|llm)\s+(am\s+i\s+)?(talking|speaking)\s+(to|with)[\s?!.]*$",
+    r"^who\s+am\s+i\s+(talking|speaking|chatting)\s+(to|with)[\s?!.]*$",
+    r"^what('?s|\s+is)\s+your\s+name[\s?!.]*$",
+    r"^are\s+you\s+(claude|chatgpt|gpt|gemini|mistral|grok|llama|gemma|ollama|an?\s+ai|a\s+bot|human|real)[\s?!.]*$")]
+
+
+def _identity_only(q):
+    """Only a plain "who are you?" is answered from DeezAI's settings. Anything more ("what are you good at?") goes to the model,
+    which is told its real name with every question."""
+    t = " ".join(str(q).lower().split())
+    return len(t) <= 60 and any(r.match(t) for r in _ID_ONLY)
 
 
 def _builtin_answer(aw, q):
