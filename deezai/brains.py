@@ -41,7 +41,8 @@ KEY_GUIDES = {
         "title": "How to get a Mistral API key (about 5 minutes)", "who": "Mistral",
         "steps": [
             ["Open Mistral AI Studio", "Go to console.mistral.ai and sign up or sign in. You can use an email address, or a Google, Microsoft or Apple account.", "https://console.mistral.ai/"],
-            ["Choose a plan (do not skip)", "In the Admin Console open Subscription, choose the Mistral AI Studio tab and Compare plans, then Experiment for free. It needs no card: Mistral texts a code to your phone to verify it (one phone number per plan). Scale is pay as you go, with higher limits. Without a plan every key gets error 402: You need a subscription.", "https://admin.mistral.ai/"],
+            ["Switch on the API plan (do not skip)", "Mistral has two plans: one for chat (Le Chat / Vibe) and a separate API Plan for keys like this one. A free chat plan is not enough. In the Admin Console open Subscriptions and the API Plan tab (older screens: Mistral AI Studio tab, Compare plans) and choose the free option (Free mode or Experiment). Mistral texts a code to your phone to verify it; no card is needed. Scale is pay as you go. Without an API plan every key gets error 402: You need a subscription.", "https://admin.mistral.ai/"],
+            ["Check it in Mistral first", "In Studio, try a question in Mistral's own playground. If the playground also refuses, the plan is not active yet: the problem is on Mistral's side, not in DeezAI.", "https://console.mistral.ai/"],
             ["Open API Keys", "Back in Studio (console.mistral.ai), open API Keys in the menu on the left.", "https://console.mistral.ai/api-keys"],
             ["Make a new key", "Press New key. Name it DeezAI, set an expiry date (three months is sensible) and keep connector access at Shared connectors only. Then create it.", ""],
             ["Copy it now", "Mistral shows the full key only once. Copy it straight away. Do not email it, put it in Teams or save it in a document.", ""],
@@ -584,8 +585,8 @@ def clean_key(k):
 FIX = {   # what to do about each kind of failure, in plain words
     "refused": "Copy the key again from the provider's API keys page (the whole key, nothing else) and paste it here, then Save. "
                "Check your plan or credit is active there; a brand-new key can take a minute or two to start working.",
-    "plan": "The key works, but the account has no plan or credit for the API yet. Mistral: open admin.mistral.ai, Subscription, "
-            "choose Experiment for free and verify your phone (or Scale to pay as you go). Claude, OpenAI, Grok: add credit in Billing. "
+    "plan": "The key works, but the account has no plan or credit for the API yet. Mistral: a free chat plan is not enough; open "
+            "admin.mistral.ai, Subscriptions, the API Plan tab, choose the free option and verify your phone (or Scale to pay as you go). Claude, OpenAI, Grok: add credit in Billing. "
             "Then press Test it again; you do not need a new key.",
     "429": "The provider says too many requests or no credit: wait a minute, or check your plan, limits and credit on its site.",
     "404": "The model name is not one this key can use: put the provider's default model back (Model name) and Save.",

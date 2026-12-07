@@ -245,4 +245,4 @@ def test_retired_model_name_switches_to_one_the_key_can_use(monkeypatch):
 
 
 def test_no_plan_error_says_choose_a_plan():
-    assert "Experiment for free" in brains.fix_for("Mistral did not answer: error 402 (You need a subscription to access this API.)")
+    assert "API Plan" in brains.fix_for("Mistral did not answer: error 402 (You need a subscription to access this API.)")
