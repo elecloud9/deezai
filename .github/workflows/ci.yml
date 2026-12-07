@@ -30,6 +30,18 @@ jobs:
       - name: One-off check runs
         run: python deezai.py --logdir ci_data --reportdir ci_reports
 
+  test-summary:
+    # One check called "test" for branch protection: it passes only when every test run above passed.
+    name: test
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All test runs passed
+        run: |
+          [ "${{ needs.test.result }}" = "success" ] || { echo "::error::A test run did not pass (${{ needs.test.result }})."; exit 1; }
+          echo "All test runs passed."
+
   security:
     # Is DeezAI's own code safe? Fails the build on forbidden calls, medium/high scanner findings or vulnerable dependencies.
     runs-on: ubuntu-latest
