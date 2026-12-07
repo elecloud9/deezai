@@ -48,8 +48,12 @@ def test_sandbox_stage_is_read_only_and_flat():
 
 def test_download_menus_and_saved_links():
     g = ctf.guide()
-    assert g["isos"] and g["vms"] and any("Kali" in x["name"] for x in g["isos"]) and any("VirtualBox" in x["name"] for x in g["vms"])
-    assert all(x["url"].startswith("https://") for x in g["isos"] + g["vms"])
+    assert "isos" not in g and "vms" not in g          # moved to the VMs, containers & cloud page
+    from deezai import vmcloud
+    v = vmcloud.report()
+    vms = [x for grp in v["hypervisors"] for x in grp["items"]]
+    assert any("Kali" in x["name"] for x in v["isos"]) and any("VirtualBox" in x["name"] for x in vms)
+    assert all(x["url"].startswith("https://") for x in v["isos"]) and all(u.startswith("https://") for x in vms for _, u in x["links"])
     assert ctf.save_link({"name": "x", "url": "http://example.com/a.iso"})["ok"] is False
     assert ctf.save_link({"name": "x", "url": "javascript:alert(1)"})["ok"] is False
     r = ctf.save_link({"name": "Kali mirror", "url": "https://cdimage.kali.org/current/", "kind": "ISO", "note": "sha256 ok"})
