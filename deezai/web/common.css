@@ -127,3 +127,23 @@ body.dz-win .dz-winbtn{display:none!important}
 .tabs .dz-spk.on,.tabs .dz-spk[aria-selected=true]{background:var(--tc)!important;border-color:var(--tc)!important;color:#fff!important;
   box-shadow:0 0 0 2px color-mix(in srgb,var(--tc) 35%,transparent),0 0 14px color-mix(in srgb,var(--tc) 55%,transparent)}
 .tabs .dz-spk.on::after,.tabs .dz-spk[aria-selected=true]::after{opacity:.45;filter:brightness(2.2)}
+
+/* helper on every page */
+#dzHelpBtn{position:fixed;right:18px;bottom:18px;z-index:70;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border:0;border-radius:999px;background:#16606B;color:#fff;font:700 15px Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
+#dzHelpBtn span{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#FECC02;color:#0B1416;font-weight:800}
+#dzHelpBtn[aria-expanded=true]{background:#0B1416;outline:2px solid #3FB4C2}
+#dzHelp{position:fixed;right:18px;bottom:72px;z-index:70;width:min(420px,calc(100vw - 36px));height:min(580px,calc(100vh - 150px));display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:#0F1E22;color:#E6F2F3;border:1px solid #3FB4C266;box-shadow:0 16px 48px rgba(0,0,0,.45);font:14px/1.5 Inter,system-ui,sans-serif}
+#dzHelp[hidden]{display:none}
+#dzHelp .dzh-head{display:flex;align-items:center;gap:10px}#dzHelp .dzh-head b{font-size:16px;flex:1}
+#dzHelp .dzh-head a,#dzHelp .dzh-foot a{color:#7FD3DC;font-size:13px}
+#dzHelp button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #3FB4C255;background:#16303A;color:#E6F2F3;padding:4px 10px}
+#dzHelp .dzh-who{font-size:12.5px;color:#A9C9CD}
+#dzHelp .dzh-chat{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+#dzHelp .dzh-me{align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:14px 14px 4px 14px;background:#3FB4C2;color:#06262B}
+#dzHelp .dzh-bot{align-self:flex-start;max-width:92%;padding:10px 12px;border-radius:14px 14px 14px 4px;background:#1A2E34}
+#dzHelp .dzh-bot small{display:block;margin-top:6px;font-size:11px;font-weight:600;color:#7FD3DC}
+#dzHelp .dzh-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#dzHelp .dzh-form{display:flex;gap:8px}#dzHelp .dzh-form input{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:10px;border:1px solid #3FB4C266;background:#0B1416;color:#E6F2F3;font:inherit}
+#dzHelp .dzh-form button{background:#3FB4C2;color:#06262B;font-weight:700;border:0;padding:0 16px}
+#dzHelp .dzh-foot{display:flex;justify-content:space-between;align-items:center}
+@media print{#dzHelp,#dzHelpBtn{display:none!important}}

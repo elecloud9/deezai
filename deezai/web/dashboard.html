@@ -703,6 +703,7 @@ setThemeButton();
 const K = new URLSearchParams(location.search).get('k');
 const TOKEN = '__AIW_TOKEN__';
 const H = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+try { const st = sessionStorage.getItem('deezai-sec'); if (st) H['X-Sec'] = st; } catch (e) {}
 const AUTHQ = 't=' + encodeURIComponent(TOKEN) + (K ? '&k=' + encodeURIComponent(K) : '');
 const $ = id => document.getElementById(id);
 function el(tag, attrs, ...kids) {               // builds DOM safely: all text via textContent

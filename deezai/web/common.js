@@ -417,12 +417,56 @@
       b.querySelectorAll(q).forEach(e => e.style.setProperty('--spk', speckle(c, 90, 40, 22, k))));
   }
 
+
+  /* ---------------- the helper on every page (the dashboard has its own) ---------------- */
+  // A small floating helper: same answers as the dashboard's, told which page you are on. The conversation follows you
+  // from page to page in this browser tab only (sessionStorage).
+  function helperEverywhere() {
+    if (MINI || PAGE === '/' || PAGE === '/outputs' || Q.get('win') || Q.get('only') || document.getElementById('dzHelp')) return;
+    const HDR = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': '__AIW_TOKEN__'}, KEY ? {'X-Key': KEY} : {});
+    try { const st = sessionStorage.getItem('deezai-sec'); if (st) HDR['X-Sec'] = st; } catch (e) {}     // Security lab answers only when it is unlocked
+    const CK = 'deezai-helper-chat', OK = 'deezai-helper-open';
+    const load = () => { try { return JSON.parse(sessionStorage.getItem(CK) || '[]'); } catch (e) { return []; } };
+    const keep = m => { try { sessionStorage.setItem(CK, JSON.stringify(m.slice(-40))); } catch (e) {} };
+    const go = url => { const [p, a] = url.split('#'); if (p === PAGE && a) { location.hash = a; const t = document.getElementById(a) || document.getElementById('p-' + a); t && t.scrollIntoView({behavior: 'smooth'}); return; }
+      location.href = withK(p) + (a ? '#' + a : ''); };
+    const chat = mk('div', {class: 'dzh-chat', 'aria-live': 'polite'});
+    const bubble = m => m.me ? mk('div', {class: 'dzh-me'}, m.text)
+      : mk('div', {class: 'dzh-bot'}, m.text, (m.links || []).length ? mk('div', {class: 'dzh-links'}, ...m.links.map(l => mk('button', {type: 'button', onclick: () => go(l.url)}, 'Go to ' + l.title + ' ›'))) : null,
+          m.by ? mk('small', {}, /^Built in/.test(m.by) ? 'Built-in answer' : m.by === 'DeezAI map' ? "From DeezAI's map of its pages" : 'Answered by ' + m.by) : null);
+    let msgs = load();
+    const draw = () => { chat.replaceChildren(...(msgs.length ? msgs.map(bubble) : [mk('div', {class: 'dzh-bot'}, `Ask me about ${PAGES[PAGE] || 'this page'} or anything in DeezAI, e.g. "where is the firewall lab?" or "what is Suricata?"`)])); chat.scrollTop = chat.scrollHeight; };
+    const who = mk('div', {class: 'dzh-who'}, 'Helper: …');
+    const input = mk('input', {type: 'text', placeholder: 'Ask about this page or anything in DeezAI', 'aria-label': 'Ask the helper', autocomplete: 'off'});
+    const form = mk('form', {class: 'dzh-form', onsubmit: async e => { e.preventDefault(); const q = input.value.trim(); if (!q) return; input.value = '';
+      msgs.push({me: 1, text: q}); msgs.push({text: 'Thinking…', wait: 1}); draw();
+      let r; try { r = await (await fetch(withK('/api/ask'), {method: 'POST', headers: HDR, body: JSON.stringify({q, page: PAGE})})).json(); } catch (x) { r = {answer: 'DeezAI did not answer. Is it still running?'}; }
+      msgs = msgs.filter(m => !m.wait); msgs.push({text: r.answer || r.message || 'No answer.', by: r.who || 'Built in', links: r.links || []}); keep(msgs); draw(); }},
+      input, mk('button', {type: 'submit'}, 'Ask'));
+    const panel = mk('section', {id: 'dzHelp', role: 'dialog', 'aria-label': 'Ask the helper', hidden: ''},
+      mk('div', {class: 'dzh-head'}, mk('b', {}, 'Ask the helper'),
+        mk('a', {href: withK('/?only=helper'), target: '_blank', rel: 'opener', title: 'Open the helper in a full window'}, 'Full window ↗'),
+        mk('button', {type: 'button', 'aria-label': 'Close the helper', onclick: () => toggle(false)}, '✕')),
+      who, chat, form,
+      mk('div', {class: 'dzh-foot'}, mk('button', {type: 'button', onclick: () => { msgs = []; keep(msgs); draw(); }}, 'Clear'),
+        mk('a', {href: withK('/#brain')}, "Change the helper's AI")));
+    const btn = mk('button', {type: 'button', id: 'dzHelpBtn', 'aria-expanded': 'false', 'aria-controls': 'dzHelp', title: 'Ask the helper', onclick: () => toggle(panel.hidden)}, mk('span', {'aria-hidden': 'true'}, '?'), ' Helper');
+    function toggle(on) { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); try { sessionStorage.setItem(OK, on ? '1' : ''); } catch (e) {}
+      if (on) { draw(); setTimeout(() => input.focus(), 30); whoami(); } }
+    async function whoami() { try { const b = await (await fetch(withK('/api/brain'), {headers: HDR})).json(), P = b.providers || {};
+      const model = b.provider === 'ollama' && b.ollama_using ? b.ollama_using : b.model;
+      who.textContent = 'Helper: ' + (b.provider === 'builtin' ? 'built-in answers' : (P[b.provider] || {}).name + (model ? ' · ' + model : '') + ((P[b.provider] || {}).where === 'cloud' ? ' (cloud)' : ' (on this computer)'));
+    } catch (e) { who.textContent = 'Helper'; } }
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
+    document.body.append(panel, btn);
+    try { if (sessionStorage.getItem(OK)) toggle(true); } catch (e) {}
+  }
   function start() {
     mo.observe(document.body, {subtree: true, childList: true, characterData: true});
     scan(document.body);
     deep(); new MutationObserver(deep).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     document.body.classList.add('dz-p-' + (PAGE.replace(/\W/g, '') || 'dash'));
-    labBar(); barSpeckles(); labTabs(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); folds();
+    labBar(); barSpeckles(); labTabs(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); folds(); helperEverywhere();
     if (KEY) document.querySelectorAll('a[href^="/"]:not([href*="k="])').forEach(a => { if (!a.classList.contains('dz-nok')) a.setAttribute('href', withK(a.getAttribute('href').split('#')[0]) + (a.getAttribute('href').includes('#') ? '#' + a.getAttribute('href').split('#')[1] : '')); });
   }
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();

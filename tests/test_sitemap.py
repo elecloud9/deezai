@@ -38,3 +38,11 @@ def test_helper_can_find_anything_the_app_says():
     assert "Firewall lab" in appindex.for_prompt("which firewall should I use")
     joined = " ".join(d["text"] for d in ix["docs"])
     assert "__AIW_TOKEN__" not in joined and "<script" not in joined                        # page code is never indexed
+
+
+def test_security_lab_text_only_when_unlocked():
+    from deezai import appindex
+    locked = appindex.search("wazuh soc tiers dashboards", 5)
+    assert all(h["url"].split("#")[0] not in appindex.LAB for h in locked)
+    unlocked = appindex.search("wazuh soc tiers dashboards", 5, lab=True)
+    assert any(h["url"].startswith("/ctf") for h in unlocked)

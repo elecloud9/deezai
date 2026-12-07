@@ -35,6 +35,7 @@ DATA = [
     ("orgmodels", "catalogue", (), {"*": "/code#orgs"}, ()),
     ("editors", "report", (), {"*": "/code"}, ("installed", "found")),
 ]
+LAB = ("/security", "/secmine", "/ctf")          # behind the Security lab passcode: only searched when it is unlocked
 KEEP = {"section", "article", "details", "dialog", "aside"}
 SKIP = {"script", "style", "svg", "template", "noscript"}
 STOP = set("a an the is are was were be to of in on for and or it this that with as at by from you your i my me we our "
@@ -150,7 +151,7 @@ def index():
         return _INDEX
 
 
-def search(q, n=5):
+def search(q, n=5, here="", lab=False):
     """Best matching passages from DeezAI's own pages and guides (BM25)."""
     ix = index()
     qw = set(_words(q))
@@ -160,6 +161,8 @@ def search(q, n=5):
     k1, b = 1.4, 0.75
     scored = []
     for d in ix["docs"]:
+        if not lab and d["url"].split("#")[0] in LAB:
+            continue
         tf = {}
         for w in d["w"]:
             if w in qw:
@@ -171,6 +174,8 @@ def search(q, n=5):
             idf = math.log(1 + (ix["n"] - ix["df"][w] + 0.5) / (ix["df"][w] + 0.5))
             s += idf * f * (k1 + 1) / (f + k1 * (1 - b + b * len(d["w"]) / ix["avg"]))
         s *= 1 + 0.5 * len(tf) / len(qw)                       # prefer passages that match more of the question
+        if here and here != "/" and d["url"].split("#")[0] == here:
+            s *= 1.3                                         # a little extra weight for the page the person is on
         scored.append((s, d))
     scored.sort(key=lambda x: -x[0])
     out, seen = [], set()
@@ -199,8 +204,8 @@ def snippet(text, q, size=260):
     return out[:size + 80]
 
 
-def for_prompt(q, n=3, limit=1800):
-    hits = search(q, n)
+def for_prompt(q, n=3, limit=1800, here="", lab=False):
+    hits = search(q, n, here, lab)
     if not hits:
         return ""
     body, used = [], 0
@@ -215,14 +220,14 @@ def for_prompt(q, n=3, limit=1800):
     return "What DeezAI's own pages say (answer from this; name the page so the person can find it):\n" + "\n".join(body) + "\n"
 
 
-def answer(q):
+def answer(q, here="", lab=False):
     """Built-in answer when no AI model is set up: the best passage, and where it is."""
-    hits = search(q, 3)
+    hits = search(q, 3, here, lab)
     if not hits or hits[0]["score"] < 2.5:
         return None, []
     h = hits[0]
     return f"From {h['title']}: {snippet(h['text'], q)}", hits
 
 
-def api(q):
-    return json.loads(json.dumps([{"url": h["url"], "title": h["title"], "snippet": snippet(h["text"], q, 180)} for h in search(q, 8)]))
+def api(q, lab=False):
+    return [{"url": h["url"], "title": h["title"], "snippet": snippet(h["text"], q, 180)} for h in search(q, 8, lab=lab)]
