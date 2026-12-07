@@ -1318,5 +1318,5 @@ def _builtin_answer(aw, q):
         return "A sleeping agent is running but idle. It wakes when something calls it or a schedule fires."
     if "agent notice" in ql or "tripwire" in ql or "probe" in ql:
         return aw.EXPLAIN["probing"]
-    return ("I can explain any finding or agent on this dashboard - try naming one. For fuller answers, install a "
-            "local AI model (Ollama); I'll use it automatically and nothing leaves this computer.")
+    return ("I can explain any finding or agent on this dashboard - try naming one. For fuller answers, set up an "
+            "offline helper: Helper's brain > Offline helper in 5 steps. It runs on this computer and nothing leaves it.")

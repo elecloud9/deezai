@@ -58,7 +58,8 @@ def public():
     s = settings()
     s.pop("_keys")
     return {**s, "providers": PROVIDERS, "sent": SENT, "online": core.ONLINE, "small_models": SMALL_MODELS, "pull": PULL,
-            "ollama_app": OLLAMA_APP, "disk": disk(), "ollama_check": ollama_check()}
+            "ollama_app": OLLAMA_APP, "disk": disk(), "ollama_check": ollama_check(),
+            "ollama_using": ollama_model(s["model"], s["url"] if s["provider"] == "ollama" else None) if s["provider"] == "ollama" else ""}
 
 
 def save(b):
@@ -121,6 +122,25 @@ def _post(url, body, headers, limit=2_000_000):
 def _get(url, timeout=3):
     with _open(_web_only(url), timeout) as r:
         return json.loads(r.read(500_000))
+
+
+PREFER = ("gemma3:1b", "llama3.2:1b", "llama3.2:3b", "qwen2.5:0.5b")
+
+
+def ollama_model(model, url=None):
+    """The model Ollama will really be asked with: the chosen one if it is downloaded, otherwise one that is.
+    Stops 'model not found' when the chosen name (for example the old default llama3.2) was never downloaded."""
+    try:
+        have = [m["name"] for m in _get((url or ollama_url()).rstrip("/") + "/api/tags").get("models", [])]
+    except Exception:
+        return model or "llama3.2"
+    if not have:
+        return model or "llama3.2"
+    want = (model or "").strip()
+    for name in (want, want + ":latest"):
+        if name and name in have:
+            return name
+    return next((m for m in PREFER if m in have), sorted(have)[0])
 
 
 def ollama_check():
@@ -357,6 +377,8 @@ def _ask_one(s, pid, model, consent, prompt, system):
         key = s["_keys"].get(pid)
         if not key:
             return None, p["name"], f"No API key saved for {p['name']}. Built-in answer instead."
+    if pid == "ollama":
+        model = ollama_model(model, url)
     who = f"{p['name']} · {model}" if model else p["name"]
     try:
         if pid == "ollama":

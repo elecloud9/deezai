@@ -155,3 +155,18 @@ def test_local_model_server_is_reached_without_a_proxy(monkeypatch):
     chk = brains.ollama_check()                     # nothing listening any more
     assert chk["state"] in ("not_running", "starting") and "Check again" in chk["message"]
     assert "ollama_check" in brains.public()
+
+
+def test_ollama_uses_a_downloaded_model_when_the_chosen_one_is_missing(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(brains, "_get", lambda url, timeout=3: {"models": [{"name": "qwen2.5:0.5b"}, {"name": "gemma3:1b"}]})
+
+    def fake_post(url, body, headers, limit=2_000_000):
+        seen["model"] = body["model"]
+        return {"response": "ready"}
+    monkeypatch.setattr(brains, "_post", fake_post)
+    assert brains.save({"provider": "ollama", "model": "llama3.2"})["ok"]     # the old default, never downloaded
+    ans, who, note = brains.ask("hi")
+    assert ans == "ready" and seen["model"] == "gemma3:1b" and "gemma3:1b" in who
+    assert brains.ollama_model("qwen2.5:0.5b") == "qwen2.5:0.5b"            # a downloaded choice is kept
+    assert brains.public()["ollama_using"] == "gemma3:1b"

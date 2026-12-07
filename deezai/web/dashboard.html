@@ -1166,9 +1166,12 @@ function helperName(pid, model) { const P = (typeof BR !== 'undefined' && BR && 
   return {name: (p.name || pid) + (model ? ' · ' + model : ''), where: p.where === 'cloud' ? 'cloud AI' : 'on this computer'}; }
 function helperLine(r) { const h = $('hsub'); if (!h || typeof BR === 'undefined' || !BR) return;
   const m = helperName(BR.provider, BR.model), b = BR.backup && BR.backup.provider && BR.backup.provider !== 'builtin' ? helperName(BR.backup.provider, BR.backup.model) : null;
+  const swapped = BR.provider === 'ollama' && BR.ollama_using && BR.ollama_using !== BR.model && BR.ollama_using !== BR.model + ':latest';
+  if (swapped) m.name = 'Ollama · ' + BR.ollama_using;
   const parts = [el('b', {}, 'Helper: '), m.name, el('span', {style: 'opacity:.75'}, ` (${m.where})`)];
   if (b) parts.push(el('span', {style: 'opacity:.75'}, ' · backup: ' + b.name));
   parts.push(' · ', el('a', {href: '#brain', onclick: e => { e.preventDefault(); openBrain(); }}, 'Change'));
+  if (swapped) parts.push(el('div', {style: 'opacity:.8'}, `${BR.model || 'The chosen model'} is not downloaded, so DeezAI uses ${BR.ollama_using}. Press Change to pick another.`));
   if (r) { const usedBackup = /\(backup\)/.test(r.who || ''), builtin = !r.local_model;
     if (usedBackup || (builtin && BR.provider !== 'builtin'))
       parts.push(el('div', {style: 'margin-top:2px;color:var(--amber,#8A5300);font-weight:600'},
@@ -1966,7 +1969,10 @@ function pullWatch(name) { clearInterval(PULL_T); const bar = el('progress', {ma
     if (r.finished) { clearInterval(PULL_T); bar.remove();
       if (r.error) { txt.textContent = `${r.model} did not download: ${r.error}`; return; }
       if (!BR.backup || !BR.backup.provider || BR.backup.provider === 'builtin') await post('/api/brain-backup', {provider: 'ollama', model: r.model});
-      await loadBrain(); $('pullBox').textContent = `${r.model} is ready on this computer.` + ((BR.backup || {}).model === r.model ? ' It is now your backup helper.' : ''); } }, 1000); }
+      await loadBrain();
+      if (BR.provider === 'ollama' && !((BR.local_models || {}).ollama || []).some(x => x === BR.model || x === BR.model + ':latest'))
+        await post('/api/brain-save', {provider: 'ollama', model: r.model, url: BR.url || 'http://127.0.0.1:11434'});
+      await loadBrain(); $('pullBox').textContent = `${r.model} is ready on this computer.` + ((BR.backup || {}).model === r.model ? ' It is now your backup helper.' : '') + (BR.provider === 'ollama' && BR.model === r.model ? ' It answers your questions now.' : ''); } }, 1000); }
 function openBrain() { goSection('brain'); }
 loadBrain();
 // ---- AI marker and pop-out windows ----
