@@ -73,7 +73,7 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .state .n{font-size:24px;font-weight:700;margin-left:auto}.ag{padding:10px 0;border-top:1px solid var(--line2);font-size:14px}.ag .m{font-size:12.5px;color:var(--quiet);margin-top:2px}
 .tag{display:inline-flex;height:26px;align-items:center;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;margin-top:6px}
 .chat{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto}.me{align-self:flex-end;max-width:80%;padding:10px 14px;border-radius:14px 14px 4px 14px;background:var(--teal);color:#fff;font-size:14px}
-.bot{display:flex;gap:8px;align-items:flex-end}.bot div{max-width:90%;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#EEF3F3;font-size:14px;line-height:1.5}
+.bot{display:flex;gap:8px;align-items:flex-end}.bot .by{display:block;margin-top:6px;font-size:11px;font-weight:600;color:#16606B;opacity:.85}[data-theme=dark] .bot .by{color:#7FD3DC}.bot div{max-width:90%;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#EEF3F3;font-size:14px;line-height:1.5}
 input[type=text]{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:10px;border:1px solid #C9D3D3;font:inherit;font-size:14px}
 .vh{position:absolute;left:-9999px}
 dialog{border:0;border-radius:16px;padding:24px;max-width:460px;box-shadow:0 10px 40px rgba(0,0,0,.2)}dialog::backdrop{background:rgba(20,30,30,.4)}
@@ -1154,11 +1154,27 @@ function say(who, text, by) {
   CHAT.push({who, text: String(text), by: by || '', t: new Date().toLocaleString()});
   const c = $('chat');
   c.append(who === 'me' ? el('div', {class: 'me'}, text)
-    : el('div', {class: 'bot'}, (() => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', 28); s.setAttribute('height', 28); s.setAttribute('aria-hidden', 'true'); s.style.flex = 'none'; const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#spiral'); s.append(u); return s; })(), el('div', {}, text)));
+    : el('div', {class: 'bot'}, (() => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', 28); s.setAttribute('height', 28); s.setAttribute('aria-hidden', 'true'); s.style.flex = 'none'; const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#spiral'); s.append(u); return s; })(),
+        el('div', {}, text, by ? el('span', {class: 'by'}, (/^Built in/.test(by) ? 'Built-in answer' : 'Answered by ' + by)) : '')));
   c.scrollTop = c.scrollHeight;
 }
 $('askf').onsubmit = e => { e.preventDefault(); const q = $('ask').value.trim(); if (!q) return; $('ask').value = ''; say('me', q);
-  post('/api/ask', {q}).then(r => { say('bot', r.answer, r.who); $('hsub').textContent = r.local_model ? 'Answered by ' + r.who : 'Built-in answers' + (r.note ? ' · ' + r.note : ' · choose a helper brain for AI answers'); }); };
+  post('/api/ask', {q}).then(r => { say('bot', r.answer, r.who || 'Built in'); helperLine(r); }); };
+// which helper is answering: shown in the helper window at all times, with a link to change it
+function helperName(pid, model) { const P = (typeof BR !== 'undefined' && BR && BR.providers) || {}, p = P[pid] || {};
+  if (!pid || pid === 'builtin') return {name: 'Built-in answers', where: 'no AI model, on this computer'};
+  return {name: (p.name || pid) + (model ? ' · ' + model : ''), where: p.where === 'cloud' ? 'cloud AI' : 'on this computer'}; }
+function helperLine(r) { const h = $('hsub'); if (!h || typeof BR === 'undefined' || !BR) return;
+  const m = helperName(BR.provider, BR.model), b = BR.backup && BR.backup.provider && BR.backup.provider !== 'builtin' ? helperName(BR.backup.provider, BR.backup.model) : null;
+  const parts = [el('b', {}, 'Helper: '), m.name, el('span', {style: 'opacity:.75'}, ` (${m.where})`)];
+  if (b) parts.push(el('span', {style: 'opacity:.75'}, ' · backup: ' + b.name));
+  parts.push(' · ', el('a', {href: '#brain', onclick: e => { e.preventDefault(); openBrain(); }}, 'Change'));
+  if (r) { const usedBackup = /\(backup\)/.test(r.who || ''), builtin = !r.local_model;
+    if (usedBackup || (builtin && BR.provider !== 'builtin'))
+      parts.push(el('div', {style: 'margin-top:2px;color:var(--amber,#8A5300);font-weight:600'},
+        usedBackup ? `Last answer came from the backup (${r.who.replace(' (backup)', '')}): the main helper did not answer.`
+                   : `Last answer was built in: ${m.name} did not answer${r.note ? ' (' + String(r.note).split('. Built-in')[0] + ')' : ''}.`)); }
+  h.replaceChildren(...parts); }
 $('hclear').onclick = () => { $('chat').replaceChildren(); $('ask').value = ''; $('ask').focus();
   $('hmsg').textContent = CHAT_ID ? 'Cleared from the screen. The saved copy is still in Saved chats.' : (CHAT.length ? 'Cleared. It was not saved.' : '');
   CHAT = []; CHAT_ID = null; };
@@ -1737,7 +1753,7 @@ document.querySelectorAll('#navlinks a').forEach((a, i) => a.style.setProperty('
 
 // ---- helper's brain ----
 let BR = null, BR_PICK = null;
-async function loadBrain() { BR = await (await fetch('/api/brain' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json(); BR_PICK = BR_PICK || BR.provider; brainRender(); backupRender(); }
+async function loadBrain() { BR = await (await fetch('/api/brain' + (K ? '?k=' + encodeURIComponent(K) : ''), {headers: H})).json(); BR_PICK = BR_PICK || BR.provider; brainRender(); backupRender(); helperLine(); }
 function placeRender(pl) { const b = $('placeBox'); if (!pl) { b.hidden = true; return; } b.hidden = false;
   if (!pl.place) { AP = pl.airplane || AP; const ap = pl.airplane, kids = [];
     if (ap && ap.active) kids.push(el('span', {class: 'pb air'}, '✈ Airplane mode · ' + ap.profiles[ap.active_profile].name));
