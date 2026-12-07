@@ -106,7 +106,7 @@ ol.steps{padding-left:22px}ol.steps li{margin:12px 0;line-height:1.55}
 
 <!-- ======================= CONTAINERS ======================= -->
 <div role="tabpanel" id="p-containers" aria-labelledby="t-containers" hidden style="display:flex;flex-direction:column;gap:20px">
-  <nav class="jump" aria-label="In this tab"><a href="#c-what">VMs or containers?</a><a href="#c-tasks">Tutorial</a><a href="#c-podman">Podman</a><a href="#c-safe">Stay safe</a><a href="#c-cheat">Cheat sheet</a></nav>
+  <nav class="jump" aria-label="In this tab"><a href="#c-what">VMs or containers?</a><a href="#c-tasks">Tutorial</a><a href="#c-podman">Podman</a><a href="#c-agent">AI agent in a box (OpenClaw)</a><a href="#c-safe">Stay safe</a><a href="#c-cheat">Cheat sheet</a></nav>
   <section class="card" id="c-what" aria-labelledby="h-cw">
     <h2 id="h-cw">VMs or containers?</h2><p class="lead" id="cIntro"></p>
     <div style="overflow-x:auto"><table><thead><tr><th></th><th>Virtual machine</th><th>Container</th></tr></thead><tbody id="cCmp"></tbody></table></div>
@@ -118,6 +118,14 @@ ol.steps{padding-left:22px}ol.steps li{margin:12px 0;line-height:1.55}
     <div id="cTasks"></div>
   </section>
   <section class="card" id="c-podman" aria-labelledby="h-cp"><h2 id="h-cp">The same with Podman</h2><p class="lead" id="pdText"></p><div id="pdCmd"></div><div class="links2" id="pdLinks"></div></section>
+  <section class="card" id="c-agent" aria-labelledby="h-ca">
+    <h2 id="h-ca">Put an AI agent in a box: OpenClaw</h2>
+    <p class="lead" id="agIntro"></p>
+    <div class="note"><b>Why a box</b><ul class="plist" id="agRisks"></ul></div>
+    <div class="note"><b>Before you start</b><ul class="plist" id="agBefore"></ul></div>
+    <div id="agTasks"></div>
+    <div class="links2" id="agLinks"></div>
+  </section>
   <section class="card" id="c-safe" aria-labelledby="h-cs"><h2 id="h-cs">Stay safe with containers</h2><ul class="plist" id="cSafe"></ul></section>
   <section class="card" id="c-cheat" aria-labelledby="h-cc"><h2 id="h-cc">Cheat sheet</h2><p class="sub">Add sudo in front unless your user is in the docker group.</p><div class="grid" id="cCheat"></div></section>
 </div>
@@ -244,6 +252,12 @@ function render(D) {
   $('cBefore').replaceChildren(...C.before.map(t => el('li', {}, t)));
   taskList($('cTasks'), C.tasks, 'Task');
   $('pdText').textContent = C.podman.text; $('pdCmd').replaceChildren(code(C.podman.cmd)); $('pdLinks').replaceChildren(...C.podman.links.map(([l, u]) => ext(u, l)));
+  const A = C.agent;
+  $('agIntro').textContent = A.intro;
+  $('agRisks').replaceChildren(...A.risks.map(t => el('li', {}, t)));
+  $('agBefore').replaceChildren(...A.before.map(t => el('li', {}, t)));
+  taskList($('agTasks'), A.tasks, 'Agent task');
+  $('agLinks').replaceChildren(...A.links.map(([l, u]) => ext(u, l)));
   $('cSafe').replaceChildren(...C.safety.map(t => el('li', {}, t)));
   $('cCheat').replaceChildren(...C.cheats.map(g => el('div', {class: 'ex'}, el('h3', {}, g.group), el('table', {}, el('tbody', {}, g.rows.map(([c, w]) => el('tr', {}, el('td', {}, el('code', {}, c)), el('td', {}, w))))))));
   // cloud

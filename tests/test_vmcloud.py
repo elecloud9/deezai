@@ -40,7 +40,7 @@ def test_downloads_are_all_in_one_place():
 
 
 def test_tutorial_tasks_are_complete_and_unique():
-    tasks = R["containers"]["tasks"] + R["cloud"]["tasks"]
+    tasks = R["containers"]["tasks"] + R["cloud"]["tasks"] + R["containers"]["agent"]["tasks"]
     ids = [t["id"] for t in tasks]
     assert len(ids) == len(set(ids)) and len(R["containers"]["tasks"]) >= 8 and len(R["cloud"]["tasks"]) >= 6
     for t in tasks:
@@ -70,3 +70,15 @@ def test_api_routes_are_not_shadowed():
         paths = re.findall(r'elif path == "(/api/[^"]+)":$', method, re.M)
         dupes = {p for p in paths if paths.count(p) > 1}
         assert not dupes, dupes
+
+
+def test_openclaw_is_boxed_and_kept_local():
+    a = R["containers"]["agent"]
+    text = repr(a)
+    assert "OpenClaw" in a["name"] and len(a["tasks"]) >= 5
+    assert "practice VM" in " ".join(a["before"]) and "snapshot" in " ".join(a["before"])
+    assert "127.0.0.1:18789" in text and "ssh -L" in text            # control page on loopback, reached by a tunnel
+    assert "security audit" in text and "0.0.0.0" not in text
+    assert all(u.startswith(("https://openclaw.ai", "https://docs.openclaw.ai", "https://github.com/openclaw/")) for u in _urls(a))
+    from deezai import sitemap
+    assert any(e[1] == "/cloud#c-agent" for e in sitemap.SITE)

@@ -5,7 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
-- VMs, containers & cloud page (`/cloud`), with tabs for virtual machines and ISOs, a hands-on containers (Docker and Podman) tutorial and a cloud computing tutorial (a private cloud on Proxmox, IaaS/PaaS/SaaS, public cloud safely). Every VM program, ISO download and the Proxmox lab are now in one place; the CTF corner and Hardware lab link to it, and Kali stays in the CTF corner.
+- VMs, containers & cloud page (`/cloud`), with tabs for virtual machines and ISOs, a hands-on containers (Docker and Podman) tutorial with an "AI agent in a box" section that tries OpenClaw safely and a cloud computing tutorial (a private cloud on Proxmox, IaaS/PaaS/SaaS, public cloud safely). Every VM program, ISO download and the Proxmox lab are now in one place; the CTF corner and Hardware lab link to it, and Kali stays in the CTF corner.
 - `Start DeezAI.bat`: double-click start on Windows. Uses `DeezAI.exe` if it is beside it or in Downloads, otherwise installs Python if needed and sets DeezAI up on first run; always opens the dashboard.
 
 ### Fixed
