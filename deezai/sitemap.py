@@ -21,7 +21,7 @@ SITE = [
     ("AI-made content", "/#aicontent", "Dashboard, side menu › AI-made content", "Is a picture or file AI-made?", "ai made image content label"),
     ("Nearby devices", "/#nearby", "Dashboard, side menu › Nearby devices", "Bluetooth and home network devices (home only)", "bluetooth lan network scan devices"),
     ("Ask the helper", "/#helper", "Dashboard, the Helper button", "Plain-English answers", "helper ask chat"),
-    ("Helper's brain (offline helper in 5 steps)", "/#brain", "Dashboard, side menu › Helper's brain", "Choose the helper's AI: built in, Ollama, LM Studio or a cloud AI; set up an offline model", "brain ollama model lm studio gemini claude openai backup offline"),
+    ("Helper's brain (offline helper in 5 steps)", "/#brain", "Dashboard, side menu › Helper's brain", "Choose the helper's AI: built in, Ollama, LM Studio or a cloud AI; set up an offline model; pick Mistral for step-by-step instructions to get its API key", "brain ollama model lm studio gemini claude openai backup offline mistral api key cloud"),
     ("Cookies and site permissions", "/#cookies", "Dashboard, side menu › Cookies", "Cookies and which sites may use camera, microphone, location", "cookies camera microphone location"),
     ("Permissions log", "/#permlog", "Dashboard, side menu › Permissions log", "Every permission you gave DeezAI", "permission log consent"),
     ("Airplane mode", "/#airplane", "Dashboard, top bar", "School, university, work and exam rules: choose what is switched off", "airplane exam school university away"),

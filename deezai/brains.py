@@ -35,6 +35,29 @@ PROVIDERS = {
     "mistral": {"name": "Mistral", "where": "cloud", "model": "mistral-small-latest",
                 "about": "Mistral AI's models (EU based). Needs an API key from console.mistral.ai.", "site": "https://console.mistral.ai/"},
 }
+# How to get an API key, step by step, shown where the provider is chosen. Checked December 2026.
+KEY_GUIDES = {
+    "mistral": {
+        "title": "How to get a Mistral API key (about 5 minutes)",
+        "steps": [
+            ["Open Mistral AI Studio", "Go to console.mistral.ai and sign up or sign in. You can use an email address, or a Google, Microsoft or Apple account.", "https://console.mistral.ai/"],
+            ["Choose a plan", "In the Admin Console open Subscription, choose the Mistral AI Studio tab and Compare plans. Experiment is free and needs no card: Mistral texts a code to your phone to verify it (one phone number per plan). Scale is pay as you go, with higher limits.", "https://admin.mistral.ai/"],
+            ["Open API Keys", "Back in Studio (console.mistral.ai), open API Keys in the menu on the left.", "https://console.mistral.ai/api-keys"],
+            ["Make a new key", "Press New key. Name it DeezAI, set an expiry date (three months is sensible) and keep connector access at Shared connectors only. Then create it.", ""],
+            ["Copy it now", "Mistral shows the full key only once. Copy it straight away. Do not email it, put it in Teams or save it in a document.", ""],
+            ["Paste it into DeezAI", "Here, with Mistral chosen: paste the key, tick the box to accept what is sent, press Save, then Test. The cloud helper is only asked while Online lookups is on (the switch at the top of every page).", ""],
+        ],
+        "warn": "On the free Experiment plan, Mistral may use your requests to train its models. DeezAI sends your question, the titles of up to 60 findings and AI program names, never files, notes, keys or passwords. If that matters, use the Scale plan or a model on this computer.",
+        "safe": "DeezAI keeps the key on this computer only and never shows it again; Forget the saved key removes it. If a key leaks, delete it in Mistral's API Keys and make a new one.",
+        "doc": "https://docs.mistral.ai/getting-started/quickstarts/studio/activate-and-generate-api-key",
+    },
+}
+
+
+def key_guides():
+    return KEY_GUIDES
+
+
 SENT = ("your question; the titles of up to 60 findings; AI program names and their states; and, if you ask about a web page "
         "with online lookups on, that page's text. Never file contents, notes, vault entries, keys or passwords.")
 TIMEOUT = 60
@@ -59,7 +82,7 @@ def public():
     s.pop("_keys")
     return {**s, "providers": PROVIDERS, "sent": SENT, "online": core.ONLINE, "small_models": SMALL_MODELS, "pull": PULL,
             "ollama_app": OLLAMA_APP, "disk": disk(), "ollama_check": ollama_check(),
-            "specialists": {k: v for k, v in specialists().items() if k != "_built"},
+            "specialists": {k: v for k, v in specialists().items() if k != "_built"}, "key_guides": KEY_GUIDES,
             "ollama_using": ollama_model(s["model"], s["url"] if s["provider"] == "ollama" else None) if s["provider"] == "ollama" else ""}
 
 

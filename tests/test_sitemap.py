@@ -52,3 +52,12 @@ def test_typos_still_find_the_page():
     from deezai import appindex
     assert appindex.search("how do i scripy a user group and users", 1)[0]["url"].startswith("/code")
     assert appindex._fix("firewal", appindex.index()["df"]) == "firewall"
+
+
+def test_mistral_key_steps_are_findable():
+    from deezai import appindex, brains
+    g = brains.KEY_GUIDES["mistral"]
+    assert len(g["steps"]) >= 5 and "only once" in " ".join(s[1] for s in g["steps"]) and "train" in g["warn"]
+    assert all(u.startswith("https://") for _, _, u in g["steps"] if u)
+    assert appindex.search("mistral api key new key copy", 1)[0]["url"] == "/#brain"
+    assert "Mistral" in sitemap.answer("where do I get a mistral api key")

@@ -35,6 +35,7 @@ DATA = [
     ("cyberai", "catalogue", (), {"*": "/security#cyberai"}, ()),
     ("orgmodels", "catalogue", (), {"*": "/code#orgs"}, ()),
     ("editors", "report", (), {"*": "/code"}, ("installed", "found")),
+    ("brains", "key_guides", (), {"*": "/#brain"}, ()),
 ]
 LAB = ("/security", "/secmine", "/ctf")          # behind the Security lab passcode: only searched when it is unlocked
 KEEP = {"section", "article", "details", "dialog", "aside"}

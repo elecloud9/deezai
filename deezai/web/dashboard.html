@@ -74,7 +74,8 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .state .n{font-size:24px;font-weight:700;margin-left:auto}.ag{padding:10px 0;border-top:1px solid var(--line2);font-size:14px}.ag .m{font-size:12.5px;color:var(--quiet);margin-top:2px}
 .tag{display:inline-flex;height:26px;align-items:center;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;margin-top:6px}
 .chat{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto}.me{align-self:flex-end;max-width:80%;padding:10px 14px;border-radius:14px 14px 4px 14px;background:var(--teal);color:#fff;font-size:14px}
-.bot{display:flex;gap:8px;align-items:flex-end}.bot .golinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bot .golinks a{text-decoration:none}.bot .by{display:block;margin-top:6px;font-size:11px;font-weight:600;color:#16606B;opacity:.85}[data-theme=dark] .bot .by{color:#7FD3DC}.bot div{max-width:90%;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#EEF3F3;font-size:14px;line-height:1.5}
+.bot{display:flex;gap:8px;align-items:flex-end}.keyguide{border:2px solid #3B6FD8;border-radius:12px;padding:10px 14px;background:#3B6FD80D}.keyguide summary{cursor:pointer;font-weight:700;font-size:15px}.keyguide ol{margin:8px 0;padding-left:22px;display:grid;gap:8px;font-size:14px}.keyguide li div{color:var(--ink2);line-height:1.5}.keyguide li a{font-size:13px}.keyguide .kgwarn{margin:6px 0;padding:8px 10px;border-left:4px solid var(--amb,#B26B00);border-radius:6px;background:var(--amb-t,#FFF5E5);font-size:13.5px}
+.bot .golinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bot .golinks a{text-decoration:none}.bot .by{display:block;margin-top:6px;font-size:11px;font-weight:600;color:#16606B;opacity:.85}[data-theme=dark] .bot .by{color:#7FD3DC}.bot div{max-width:90%;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#EEF3F3;font-size:14px;line-height:1.5}
 input[type=text]{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:10px;border:1px solid #C9D3D3;font:inherit;font-size:14px}
 .vh{position:absolute;left:-9999px}
 dialog{border:0;border-radius:16px;padding:24px;max-width:460px;box-shadow:0 10px 40px rgba(0,0,0,.2)}dialog::backdrop{background:rgba(20,30,30,.4)}
@@ -1866,6 +1867,11 @@ function brainRender() { const P = BR.providers;
         BR.online ? '' : el('div', {style: 'margin-top:4px;color:var(--amber,#8A5300)'}, 'Online lookups are off: the cloud helper is only asked when you switch them on.')));
       f.push(el('label', {style: 'display:flex;gap:8px;align-items:flex-start;font-size:14px'}, el('input', {type: 'checkbox', id: 'brConsent', ...(same && BR.consent ? {checked: ''} : {})}), `I accept that this is sent to ${p.name}, and that their terms and charges apply.`));
     }
+    const kg = (BR.key_guides || {})[BR_PICK];
+    if (kg) f.push(el('details', {class: 'keyguide', ...(BR.has_key[BR_PICK] ? {} : {open: ''})}, el('summary', {}, kg.title),
+      el('ol', {}, ...kg.steps.map(([t, d, u]) => el('li', {}, el('b', {}, t), el('div', {}, d), u ? el('a', {href: u, target: '_blank', rel: 'noopener noreferrer'}, u.replace(/^https:\/\//, '').replace(/\/$/, '') + ' ↗') : ''))),
+      el('div', {class: 'kgwarn'}, el('b', {}, 'Good to know: '), kg.warn), el('div', {class: 'sub'}, kg.safe),
+      el('a', {class: 'sub', href: kg.doc, target: '_blank', rel: 'noopener noreferrer'}, "Mistral's own guide ↗")));
     if (p.site) f.push(el('a', {href: p.site, target: '_blank', rel: 'noopener noreferrer', class: 'sub'}, 'Get ' + p.name + ' ↗'));
   } else f.push(el('div', {class: 'sub'}, 'No AI model. The helper answers from DeezAI\'s own explanations. Nothing leaves this computer.'));
   $('brForm').replaceChildren(...f); }
