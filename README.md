@@ -83,6 +83,21 @@ internet, download the packages elsewhere and copy them across: see [Offline ins
 
 ## Install and start
 
+### Easiest on Windows: double-click
+
+1. Download DeezAI: either **`DeezAI.exe`** from the [Releases page](https://github.com/elecloud9/deezai/releases)
+   (no Python needed), or the code with the green **Code → Download ZIP** button (then unzip it).
+2. Double-click **`Start DeezAI.bat`** in the DeezAI folder. It opens the dashboard at `http://127.0.0.1:8765/`.
+   - It uses `DeezAI.exe` if it finds one in the same folder or in your Downloads folder.
+   - Otherwise, the first time, it installs Python 3.13 if needed (with winget) and sets DeezAI up, which takes a
+     minute or two. Later starts are instant.
+3. Keep the black DeezAI window open while you use the dashboard; close it to stop DeezAI.
+
+If double-clicking `DeezAI.exe` only shows a text report in a black window (some downloads do), use
+`Start DeezAI.bat` or run `DeezAI.exe --ui`. No GitHub account is needed for any of this.
+
+### Step by step (Windows, macOS, Linux)
+
 | You have | Follow |
 | --- | --- |
 | Windows, macOS or Linux | [`docs/install-deezai.html`](docs/install-deezai.html): step by step, with copy buttons |

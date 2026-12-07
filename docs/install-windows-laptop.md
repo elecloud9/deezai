@@ -4,6 +4,11 @@
 How to install DeezAI on a Windows 11 laptop and demo it on a university or eduroam Wi-Fi
 without upsetting the network.
 
+> **Quickest way (no terminal):** download `DeezAI.exe` from the
+> [Releases page](https://github.com/elecloud9/deezai/releases), or the code with **Code → Download ZIP** and unzip it.
+> Then double-click **`Start DeezAI.bat`** in the DeezAI folder: it opens the dashboard, and the first time sets up
+> anything missing (Python, packages). The sections below are the manual way, and add the university and away-mode advice.
+
 **Do sections 1–3 at home.** They download Python, Git, DeezAI and its packages,
 and optionally an offline AI model of 1–4 GB.
 
