@@ -4,7 +4,14 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Added
+- `Start DeezAI.bat`: double-click start on Windows. Uses `DeezAI.exe` if it is beside it or in Downloads, otherwise installs Python if needed and sets DeezAI up on first run; always opens the dashboard.
+
+### Fixed
+- Release notes links (licence, install guide, how-to) gave 404 on the GitHub Releases page because they were relative; they are now full links.
+
 ### Changed
+- Install notes (README, `docs/install-deezai.html`, `docs/install-windows-laptop.md`) lead with the double-click start on Windows, and say what to do if `DeezAI.exe` shows only a text report.
 - CI: one check named `test` that passes only when all four test runs pass, for branch protection.
 
 ## 1.0.0 (7 December 2026): first public release
