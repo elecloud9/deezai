@@ -199,6 +199,26 @@
   }
   const $c = id => document.getElementById(id);
   DZ.openOutputs = id => { const w = window.open(withK('/outputs') + (id ? '#' + id : ''), 'deezai-outputs', 'popup,width=1180,height=820'); if (w) w.focus(); };
+  /* ---------------- light / dark, on every page, and which side the Activity bar sits ---------------- */
+  const ALWAYS_DARK = ['/security', '/ctf', '/secmine'];      // the Security lab is obsidian by design
+  const themeNow = () => { let t = null; if (ALWAYS_DARK.includes(PAGE)) { try { t = localStorage.getItem('aiw-theme'); } catch (e) {} }
+    return t || document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); };
+  const themeIcon = () => { const b = $c('dzTheme'); if (!b) return; const dk = themeNow() === 'dark';
+    b.textContent = dk ? '☀' : '☾'; b.title = dk ? 'Light mode (every page)' : 'Dark mode (every page)'; b.setAttribute('aria-label', b.title); };
+  DZ.toggleTheme = () => {
+    const next = themeNow() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('aiw-theme', next); } catch (e) {}
+    if (typeof window.setThemeButton === 'function') window.setThemeButton();   // the dashboard's own button keeps in step
+    themeIcon();
+    if (ALWAYS_DARK.includes(PAGE)) DZ.toast && DZ.toast(`The Security lab is always dark. ${next === 'dark' ? 'Dark' : 'Light'} mode is now set for the other pages.`);
+  };
+  addEventListener('storage', e => { if (e.key === 'aiw-theme' && e.newValue) { document.documentElement.dataset.theme = e.newValue; themeIcon();
+    if (typeof window.setThemeButton === 'function') window.setThemeButton(); } });                   // another tab changed it
+  new MutationObserver(themeIcon).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  DZ.dockSide = right => { document.body.classList.toggle('dz-dock-right', !!right);
+    try { localStorage.setItem('deezai-dock-side', right ? 'right' : 'left'); } catch (e) {}
+    const b = $c('dzSide'); if (b) { b.title = right ? 'Move this bar to the left' : 'Move this bar to the right'; b.setAttribute('aria-label', b.title); } };
   function buildDock() {
     if (MINI || PAGE === '/outputs') return;
     dock = mk('div', {id: 'dzDock', role: 'region', 'aria-label': 'Activity and screenshots'},
@@ -206,9 +226,12 @@
         onclick: () => { if (openList) DZ.seen(shown); openList = !openList; $c('dzAct').setAttribute('aria-expanded', String(openList)); live(); }}, '⚡ Activity ', mk('span', {id: 'dzCount', class: 'dz-count'})),
       mk('button', {type: 'button', title: 'Outputs window: every result you ran, with a side menu', onclick: () => DZ.openOutputs()}, 'Outputs ↗'),
       mk('button', {type: 'button', title: 'Screenshot of this page or another window (Alt+Shift+P)', 'aria-label': 'Take a screenshot', onclick: () => DZ.snap()}, '📷'),
+      mk('button', {type: 'button', id: 'dzTheme', onclick: () => DZ.toggleTheme()}),
+      mk('button', {type: 'button', id: 'dzSide', onclick: () => DZ.dockSide(!document.body.classList.contains('dz-dock-right'))}, '⇄'),
       mk('button', {type: 'button', title: 'Sign out of DeezAI in this browser', 'aria-label': 'Sign out', onclick: () => DZ.signOut()}, '⏻'));
     liveBox = mk('div', {id: 'dzLive', 'aria-live': 'polite', hidden: ''});
     document.body.append(liveBox, dock);
+    themeIcon(); let side = 'left'; try { side = localStorage.getItem('deezai-dock-side') || 'left'; } catch (e) {} DZ.dockSide(side === 'right');
     live(); setInterval(() => { if (!liveBox.hidden) live(); else if (DZ.runs().some(r => r.status === 'running')) live(); }, 250);
     addEventListener('storage', e => { if (e.key === STORE) live(); });
   }
