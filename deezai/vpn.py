@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """VPN and DNS check: is a VPN on, does traffic go through it, and do name lookups leak around it?
 
 Read-only. Looks at this computer's network adapters, routes, DNS settings and running programs.

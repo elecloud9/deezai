@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Cryptography page: how DeezAI protects data, how ready this computer is for quantum computers,
 and a short history of quantum computing with free places to learn (read-only).
 

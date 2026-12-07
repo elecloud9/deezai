@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<!-- Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. -->
 # Hosting DeezAI (and Node-RED) for other people
 
 How to let several people use DeezAI, each with their own account: from your own computer at home, from a
@@ -115,7 +115,7 @@ Use Debian 12/13, Ubuntu 22.04/24.04 or Raspberry Pi OS (64-bit). A Proxmox VM w
 
 ```bash
 sudo apt install -y git
-git clone https://github.com/elecloud9/ai-watch.git && cd ai-watch
+git clone https://github.com/elecloud9/deezai.git && cd deezai
 sudo ./tools/host/host-linux.sh --lan --dry-run      # see every step first; nothing changes
 sudo ./tools/host/host-linux.sh --lan                # asks for the DeezAI owner name and PIN
 ```
@@ -146,7 +146,7 @@ Trust; Android/iOS: Settings > Security > Install certificate). Or just accept t
 3. Ports 80 and 443 open to the internet (and SSH from your own address only, if your provider has a firewall).
 
 ```bash
-git clone https://github.com/elecloud9/ai-watch.git && cd ai-watch
+git clone https://github.com/elecloud9/deezai.git && cd deezai
 sudo ./tools/host/host-linux.sh --domain deezai.example.org --email you@example.org
 ```
 

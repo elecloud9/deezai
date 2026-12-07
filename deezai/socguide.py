@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """CTF corner, "Red, blue & SOC" tab: what penetration testers, red, blue and purple teams and a SOC do,
 the tools each uses, and example SOC dashboards, including AI-model threats and local-AI speed and quantisation.
 

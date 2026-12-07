@@ -1,0 +1,5 @@
+# Owner-protected files: changes need the owner's review (with "Require review from Code Owners" on in the ruleset).
+/AGENTS.md      @elecloud9
+/CLAUDE.md      @elecloud9
+/LICENSE        @elecloud9
+/.github/       @elecloud9

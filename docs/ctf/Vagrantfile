@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 # A throwaway Kali VM for CTF practice, using the official Kali Vagrant box.
 #   vagrant up          start it (first run downloads the box)
 #   vagrant snapshot save clean      take a clean snapshot before you start

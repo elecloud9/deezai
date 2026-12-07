@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Run DeezAI in the background when you sign in, and remove it again. Per-user only: no administrator rights.
 
   Windows  Task Scheduler task "DeezAI" (at log on, limited rights)

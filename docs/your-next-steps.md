@@ -1,6 +1,6 @@
 # Your next steps (the ones only you can do)
 
-Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 
 Everything else on the list is being built in the repo. These steps need your accounts, your computer or your money.
 
@@ -14,12 +14,12 @@ Everything else on the list is being built in the repo. These steps need your ac
 2. Upload the contents of `deezai-showcase.zip`, or the `showcase/` folder plus `docs/media/DeezAI_promo.mp4` into `media/`. Use **Add file → Upload files**, then commit.
 3. **Pin** it on your GitHub profile (Profile → Customize your pins).
 4. On your CV, write it as: *DeezAI: an AI awareness app (Python, cryptography, web UI, Figma) · github.com/elecloud9/deezai-showcase*.
-5. Keep `ai-watch` **private**. The showcase contains no source code.
+5. The main repository is public from v1.0 (free for personal, study and research use), so the showcase can link to github.com/elecloud9/deezai.
 6. Before publishing, check the screenshots show nothing personal. They show the demo machine names ("vm", "my-laptop") and private test addresses (192.168.56.x, 172.30.0.x), which are safe.
 
-## 3. Rename the private repo to `deezai`
+## 3. Rename the repo to `deezai` (part of the v1.0 launch: see docs/launch.md)
 1. GitHub → `ai-watch` → **Settings → General → Repository name** → `deezai` → **Rename**. GitHub redirects the old address.
-2. Tell Claude it's done, so the project's remote and docs can be updated to the new name.
+2. The docs already use the new name. On each computer: `git remote set-url origin https://github.com/elecloud9/deezai.git`.
 
 ## 4. Music or voice-over for YouTube
 - **Music:** in YouTube Studio → your video → **Editor → Audio**, pick a track from the free Audio Library. It's licence-cleared for YouTube.

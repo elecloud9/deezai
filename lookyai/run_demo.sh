@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 # One machine, no VM: start DeezAI, let the pretend agent probe it, then check. About 40 seconds.
 #   sh lookyai/run_demo.sh            polite agent
 #   sh lookyai/run_demo.sh --sneaky   agent that ignores the notice

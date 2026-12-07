@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Home or away. DeezAI remembers your home router (on your say-so) and, anywhere else
 (university, cafe, work), keeps to itself: tripwires answer only on this computer, stay silent,
 the dashboard is never shared, and features that contact other machines are switched off.

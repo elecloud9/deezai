@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<!-- Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. -->
 # DeezAI on a Windows 11 laptop, ready for university
 
 How to install DeezAI on a Windows 11 laptop and demo it on a university or eduroam Wi-Fi
@@ -44,13 +44,12 @@ git --version
 ```
 You should see Python 3.11 or newer. "Not recognised" means: open a new window, or restart the laptop.
 
-**3. Download DeezAI.** While the repository is private, GitHub asks you to sign in the first time:
-use a GitHub account the owner has invited (Settings → Collaborators). Or download the ZIP from the green
-**Code** button and unzip it to `ai-watch` in your home folder.
+**3. Download DeezAI.** No GitHub account is needed. Or download the ZIP from the green
+**Code** button and unzip it to `deezai` in your home folder.
 ```powershell
 cd $HOME
-git clone https://github.com/elecloud9/ai-watch.git
-cd ai-watch
+git clone https://github.com/elecloud9/deezai.git
+cd deezai
 ```
 
 **4. Install what DeezAI uses.** This makes a private Python space just for DeezAI.
@@ -83,7 +82,7 @@ you use it. **Ctrl+C** stops it.
 
 ## 2. Tell DeezAI which network is home (once, at home)
 
-On your home Wi-Fi, in the `ai-watch` folder:
+On your home Wi-Fi, in the `deezai` folder:
 ```powershell
 .\tools\start-deezai.ps1 -RememberHome
 ```
@@ -117,7 +116,7 @@ to show the cloud helper. It only works with **Online lookups** switched on.
 
 The same command works everywhere:
 ```powershell
-cd $HOME\ai-watch
+cd $HOME\deezai
 .\tools\start-deezai.ps1
 ```
 Then open **http://127.0.0.1:8765/**. The dashboard shows a badge under the greeting:
@@ -184,7 +183,7 @@ DeezAI remembers the switch between runs, so check it before the demo. It is the
 
 ## 7. Keep it up to date
 
-At home, in the `ai-watch` folder:
+At home, in the `deezai` folder:
 ```powershell
 .\.venv\Scripts\Activate.ps1
 git pull
@@ -215,8 +214,8 @@ Then stop DeezAI (Ctrl+C) and start it again.
 
 1. If you ever ran `python deezai.py --install-service`, run
    `python deezai.py --uninstall-service` first.
-2. Delete the `ai-watch` folder in your user folder.
+2. Delete the `deezai` folder in your user folder.
 3. Optional: uninstall Python, Git and Ollama from **Settings → Apps**.
 
-Your DeezAI data is kept in the `deezai_data` and `deezai_reports` folders inside `ai-watch`,
-so deleting the `ai-watch` folder removes it all.
+Your DeezAI data is kept in the `deezai_data` and `deezai_reports` folders inside `deezai`,
+so deleting the `deezai` folder removes it all.

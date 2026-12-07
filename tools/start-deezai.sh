@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 # Start DeezAI's dashboard, home-aware (Linux / macOS).
 #
 #   tools/start-deezai.sh                 # auto: full features on your home router, away rules anywhere else

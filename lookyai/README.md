@@ -66,7 +66,7 @@ vagrant destroy -f
 | Sneaky: probe flood from one address | Today's findings ("Probe flood") |
 
 ---
-Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see [LICENSE](../LICENSE).
+Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see [LICENSE](../LICENSE).
 
 
 ## AI content test bed

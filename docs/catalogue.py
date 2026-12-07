@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Single source for the DeezAI requirements catalogue.
 Run:  python docs/catalogue.py > docs/REQUIREMENTS.md
 Status: Done = met by the desktop prototype, Partial, Planned.
@@ -222,6 +222,7 @@ FR = [
         ("FR-187", "How to get each helper's key", "Helper's brain shows step-by-step instructions for the chosen helper: getting and pasting an API key for Claude, ChatGPT/OpenAI, Grok and Gemini (plan or credits, where the key page is, copy once, cost or training warnings), and setting up Ollama and LM Studio. Open until a key or model is in place; the helper can find them.", "Should", "All", "Done"),
         ("FR-188", "One-button free helper", "Helper's brain opens with one status and one button: install Ollama (link for this system) and press I have installed it; then Download and set up downloads a small free model sized to this computer's memory, makes it the helper, builds the three specialists and tests it. Cloud helpers with your own key (Claude, Gemini, ChatGPT, Grok) sit in a closed Cloud AI section under More options; when one is chosen, the main status says whether it works and why not, with Fix it. Other choices sit under More options.", "Must", "Desktop", "Done"),
         ("FR-189", "Light/dark and bar side on every page", "The Activity bar on every page has a light/dark button (one setting for all pages and tabs; the Security lab stays dark and says so) and a ⇄ button that moves the bar between bottom left and bottom right (remembered, clear of the helper orb).", "Should", "All", "Done"),
+        ("FR-190", "Agent notes", "AGENTS.md (with CLAUDE.md for Claude Code) tells AI coding agents the rules, layout, style and checks before they change DeezAI. Changes are made by agents on their own branch; every pull request must say which agent made it and which agent notes version it read (an automatic check), and AGENTS.md, CLAUDE.md, LICENSE and .github/ need the owner's review (CODEOWNERS). The README has a note for people.", "Should", "All", "Done"),
     ]),
 ]
 

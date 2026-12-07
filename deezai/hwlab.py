@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Hardware lab page: spatial computing (XR) headsets, AI compute silicon and what it limits,
 and small boards, IoT and industrial controllers (reference and awareness only).
 

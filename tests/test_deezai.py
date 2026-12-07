@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 import importlib.util, json, os, sys, tempfile
 import pytest
 UNIX_ONLY = pytest.mark.skipif(os.name == "nt", reason="uses a /bin/sh fake tool")

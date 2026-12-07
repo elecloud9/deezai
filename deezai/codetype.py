@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """What kind of code an AI program is: the language or runtime behind it (read-only).
 
 Looks at the program's command line first (python, node, java, a .py/.ts script ...), then at the start

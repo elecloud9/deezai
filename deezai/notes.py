@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Private notepad: notes kept in DeezAI's own data folder, readable only by this user, and encrypted
 with AES-256-GCM when encrypted data mode is on (--encrypt-data). Nothing leaves this computer.
 """

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Browser cookies and site permissions, sorted into folders. Read-only, metadata only.
 
 Reads each browser's own cookie database in read-only mode and takes ONLY: site, cookie name,

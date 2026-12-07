@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Small models: why they make mistakes, the guard rails that help, and how to teach them.
 
 Also defines DeezAI's three specialist helpers (Dashboard, Security, Hardware). Each one is built on the person's own

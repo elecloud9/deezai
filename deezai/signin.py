@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Sign-in for the dashboard: accounts with a username and a PIN (or password), and a role.
 
 Roles: owner (everything, and manages accounts), user (everything except accounts), viewer (can look, cannot change

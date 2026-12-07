@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Report builder: the user picks the rows (levels, dates, sections), the columns, the colours and the
 document type (Excel, PDF, Word, CSV or a web page). Built in memory and handed to the browser; nothing
 is sent anywhere. Hardware addresses stay shortened unless --full-mac is on.

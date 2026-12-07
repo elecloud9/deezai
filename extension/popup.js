@@ -1,4 +1,4 @@
-/* Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. */
+/* Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. */
 const BASE = 'http://127.0.0.1:8765';
 const $ = id => document.getElementById(id);
 const say = t => { $('msg').textContent = t; };

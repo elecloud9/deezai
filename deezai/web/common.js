@@ -1,4 +1,4 @@
-/* Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+/* Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
    Shared on every DeezAI page: the run log (everything you start is kept in Outputs), live
    "checking" progress with time, screenshots, pop-out windows, the deep-dive background and
    the plum-to-mauve top buttons. Kept in this browser only (localStorage); nothing is sent. */

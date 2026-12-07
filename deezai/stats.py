@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Computer statistics: CPU, GPU, memory, drives and temperatures, with an hour of history (read-only).
 
 A small sampler runs every few seconds while the dashboard is open and keeps a bounded history in memory.

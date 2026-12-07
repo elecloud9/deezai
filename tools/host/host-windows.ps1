@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 # host-windows.ps1 - share DeezAI from this Windows PC with other people on your HOME network,
 # each with their own account. (For a server or for people outside your home, use tools/host/host-linux.sh
 # on a Linux VM or Raspberry Pi instead: see docs/hosting.md.)

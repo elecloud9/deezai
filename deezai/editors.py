@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Code editors and AI agent managers on this computer: what is installed or running, what kind it is,
 which AI features or extensions it has, and where to get it or learn more (read-only).
 

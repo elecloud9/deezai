@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to DeezAI. Dates are UK time.
+
+## 1.0.0 (7 December 2026): first public release
+
+First public release, free for personal, study and research use under the PolyForm Noncommercial License 1.0.0.
+Release notes: [docs/release-notes/v1.0.0.md](docs/release-notes/v1.0.0.md).
+
+### Added
+- Dashboard: AI programs and agents, tripwires and message board, holding area with Freeze, what AI programs take,
+  usage meter, free and paid AI, what's normal, cookies and site permissions, permissions log, Is DeezAI safe?
+- Acknowledging findings ("I know about this") with a reason, a review date and a full history.
+- The helper on every page: a map of DeezAI's pages, answers from every page and lab guide, Go to buttons, one shared
+  conversation across windows, a full-window view; "who are you?" answered from the settings.
+- Free helper set-up with one button (Ollama and a small model sized to the computer); specialists for the dashboard,
+  Security lab and Hardware lab; optional Cisco Foundation-sec-8B for the Security helper; cloud AI with your own key
+  (Claude, Gemini, ChatGPT, Grok) under More options, with step-by-step key guides and plain-English errors.
+- Hardware lab: XR, compute silicon and AI limits, Raspberry Pi and HATs, Node-RED, IoT and ICS hacking, ICS and PLCs,
+  Proxmox lab and clustering, firewall lab, small models and guard rails, pentest hardware field guide.
+- Security lab: security tools, CVE watch, OWASP Top 10 for LLMs, security analytics, CTF corner and Sandbox,
+  red/blue/SOC with Wazuh, Kali and VMs.
+- Learning pages: code editors and a Bash course to an Active Directory-style organisation with a Sandbox;
+  cryptography and post-quantum key sizes with a public-key checker; data lab.
+- Accounts and roles (owner, user, viewer); hosted mode; host scripts for Linux (with Node-RED and Caddy) and Windows.
+- Lab bar on every page, light/dark on every page, a movable Activity bar, online lookups switch in the top bar.
+
+### Removed
+- Mistral as a helper choice (its free plan would not answer API calls). DeezAI still notices Mistral traffic.

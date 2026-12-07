@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Buffer-overflow defences: does this computer, and each AI program on it, have the protections that stop
 a memory bug (such as a buffer overflow) being turned into an attack? (read-only, like 'checksec')
 

@@ -86,4 +86,4 @@ The "sneaky" agent, which ignores the notice and probes fast, is caught as a **p
 
 ---
 
-© 2026 elecloud9. All rights reserved. DeezAI and LookyAI are names of the author's project. This repository shows the project; it does not grant any licence to its code, design or materials.
+© 2026 elecloud9. DeezAI is free for personal, study and research use under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](../LICENSE)). The names DeezAI and LookyAI and their logos are not licensed for other products.

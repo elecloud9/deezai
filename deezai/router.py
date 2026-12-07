@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Router and internet provider (ISP): one place for the router at your gateway address (often 192.168.1.1).
 
 Nothing contacts the router until you give permission for that exact address. Permission is stored with the

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Organisation builder for the Bash tutorial (Code editors page, Part D).
 
 Five made-up organisations, sized like a small Active Directory: departments, teams, managers,

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Calm desktop notifications: only "Needs a look", at most one every 10 minutes, never in quiet hours.
 
 Uses what the system already has: Windows toast (PowerShell), macOS Notification Centre (osascript),

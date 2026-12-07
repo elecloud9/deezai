@@ -1,5 +1,5 @@
 #!/bin/bash
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 #
 # host-linux.sh - put DeezAI (and Node-RED) on a Linux server, VM or Raspberry Pi so several people can use
 # them through one HTTPS address, each with their own account.

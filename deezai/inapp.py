@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """AI inside other apps: editor extensions, browser extensions, and everyday apps with built-in AI (read-only).
 
 Limits, said plainly in the findings: AI built into an app (e.g. Meta AI in WhatsApp) shares the app's

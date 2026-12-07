@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Data lab: run simple, explainable models on YOUR OWN data, on this computer.
 
 Data sets are DeezAI's own records (what AI programs took, computer statistics, findings, AI usage)

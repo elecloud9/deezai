@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """AI tracker: your AI over time, AI being trained on this computer, and whether your data trains AI.
 
 1. Inventory over time: every AI app, local model and AI extension, with first seen, version changes,

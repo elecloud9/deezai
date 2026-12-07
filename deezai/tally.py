@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Today's tally of jobs done and things checked, for the abacus on the function cube screen.
 
 Counts only (no names, no content). Kept per day; older days are dropped after a week.

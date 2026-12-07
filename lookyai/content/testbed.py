@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """LookyAI content test bed: builds a folder of sample files whose right answer is known,
 runs DeezAI's "Is it AI-made?" check over them and prints PASS/FAIL for each.
 

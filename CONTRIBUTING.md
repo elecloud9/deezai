@@ -1,7 +1,7 @@
-<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<!-- Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. -->
 # Contributing to DeezAI
 
-Thank you for helping. DeezAI is a personal, proprietary project shared for testing and feedback, so the rules are
+Thank you for helping. DeezAI is a personal project, free for personal, study and research use, so the rules are
 simple and deliberately careful.
 
 ## Suggest an idea or report a problem
@@ -18,19 +18,19 @@ through **Accepted → In progress (branch) → In review → Done**, or closes 
 
 Security problems in DeezAI itself: please do not open a public issue; contact the owner directly.
 
-## Change it yourself
+## Change it yourself (with an AI agent)
 
-For now, **every new function is built on its own branch by an AI coding agent**, and the owner reviews and merges.
-This keeps `main` stable while the project is young.
+DeezAI is changed by **AI coding agents**, not by hand: people suggest and review, agents edit. The agent must read
+[AGENTS.md](AGENTS.md) (the agent notes) in full first. Claude Code reads it automatically through `CLAUDE.md`; for
+other agents, point them at AGENTS.md.
 
 1. Comment on the issue that you would like it, and wait until the owner marks it **Accepted**.
-2. An AI coding agent (for example Claude Code) creates a branch from `main`, named
-   `feature/<issue-number>-<short-name>` (or `fix/…` for a problem), and does the work there.
-3. Open a pull request into `main` using the template. Link the issue (`Closes #12`).
-4. Checks must pass (CI runs the tests, the self-audit, `bandit` and `pip-audit`), then the owner reviews.
-5. Only the owner merges. Branches are deleted after merging.
-
-Nobody pushes straight to `main`, and one branch carries one function.
+2. Give the issue to your AI agent. It creates a branch from `main`, named `feature/<issue-number>-<short-name>`
+   (or `fix/…`), and does the work there following AGENTS.md.
+3. The agent opens a pull request into `main` using the template, ticks that it read the agent notes, and names itself
+   and the notes version. The **Agent notes read** check fails otherwise.
+4. Checks must pass (tests, self-audit, `bandit`, `pip-audit`), then the owner reviews.
+5. Only the owner merges. AGENTS.md, CLAUDE.md, LICENSE and `.github/` can only change with the owner's review.
 
 ## What every change must keep
 
@@ -49,5 +49,6 @@ Nobody pushes straight to `main`, and one branch carries one function.
 
 ## Licence of contributions
 
-DeezAI is proprietary (see [LICENSE](LICENSE)). By opening a pull request you agree that the owner may use your
-contribution in DeezAI under that licence.
+DeezAI is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). By opening a pull request you agree that
+your contribution is shared under that licence, and that the owner may also use it in DeezAI under other terms (for
+example, to give a company permission to use DeezAI).

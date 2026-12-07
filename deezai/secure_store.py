@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Encryption at rest for DeezAI data (logs, holding area, board, choices).
 
 - A random 256-bit data key encrypts every record with AES-256-GCM (authenticated, tamper-evident).

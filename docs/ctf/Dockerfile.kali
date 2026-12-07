@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 # DeezAI CTF sandbox image: official Kali base plus a small set of OFFLINE file-analysis tools.
 # Build once (this is the only step that uses the internet):
 #   docker build -t deezai-ctf-kali -f docs/ctf/Dockerfile.kali .

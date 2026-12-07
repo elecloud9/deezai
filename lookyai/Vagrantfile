@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 # LookyAI: the DeezAI lab on two real virtual machines. Windows step-by-step guide: docs/install-lookyai-windows.html
 #   VirtualBox (recommended):  cd demo ; vagrant up
 #   Hyper-V (admin PowerShell): cd demo ; vagrant up --provider hyperv   (pick "Default Switch" when asked)

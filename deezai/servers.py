@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Live server watch and cloud status (read-only).
 
 Server watch: servers YOU add (your VPS, Proxmox box, n8n, a website). DeezAI checks that each one answers,

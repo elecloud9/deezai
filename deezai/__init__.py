@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """DeezAI - see what AI is on your devices, what it talks to, and what is probing you.
 
 The package is split by job; this module re-exports the public functions so callers
@@ -21,4 +21,4 @@ from .online import *  # noqa: F401,F403
 from .reports import *  # noqa: F401,F403
 from .security import *  # noqa: F401,F403
 
-__version__ = "1.1.0"
+__version__ = "1.0.0"

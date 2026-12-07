@@ -1,4 +1,4 @@
-/* Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. Shared on every DeezAI page. */
+/* Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. Shared on every DeezAI page. */
 /* deep dive: the page background gets darker the further down you go */
 body.dz-deep{background:linear-gradient(180deg,var(--dz-deep0) 0,var(--dz-deep0) 420px,var(--dz-deep1) 100%)!important;min-height:100vh}
 html{background:var(--dz-deep1,transparent)}

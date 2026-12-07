@@ -1,6 +1,6 @@
 # What DeezAI can stream in
 
-Copyright (c) 2026 elecloud9. All rights reserved.
+Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see [LICENSE](../LICENSE).
 
 Live information DeezAI could show, sorted by whether it **should** (worth doing, fits the awareness-only promise),
 **could** (useful, needs care or set-up) or **would only with care** (powerful but sensitive). Every source is read-only:

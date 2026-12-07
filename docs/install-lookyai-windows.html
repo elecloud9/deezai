@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<!-- Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -133,19 +133,19 @@ git --version</pre></div>
 
     <li class="step"><button class="num" aria-label="Mark step 4 done">4</button><div>
       <h2>Download DeezAI</h2>
-      <p>The repository is private, so a GitHub sign-in window opens the first time. Sign in as yourself.</p>
+      <p>No GitHub account is needed: the repository is public.</p>
       <div class="cmd"><div class="lab">PowerShell</div><pre>cd $HOME
-git clone https://github.com/elecloud9/ai-watch.git
-cd ai-watch\lookyai</pre></div>
-      <p>Already downloaded? Get the latest instead: <code>cd $HOME\ai-watch; git pull; cd lookyai</code></p>
+git clone https://github.com/elecloud9/deezai.git
+cd deezai\lookyai</pre></div>
+      <p>Already downloaded? Get the latest instead: <code>cd $HOME\deezai; git pull; cd lookyai</code></p>
     </div></li>
 
     <li class="step"><button class="num" aria-label="Mark step 5 done">5</button><div>
       <h2>Start the two LookyAI VMs</h2>
       <p>The first run downloads Ubuntu and sets both VMs up. It takes 10 to 15 minutes, and later starts take about a minute.</p>
-      <div data-only="vb"><div class="cmd"><div class="lab">PowerShell, in ai-watch\lookyai</div><pre>vagrant up</pre></div>
+      <div data-only="vb"><div class="cmd"><div class="lab">PowerShell, in deezai\lookyai</div><pre>vagrant up</pre></div>
       <p>If Windows Firewall or VirtualBox asks about a network adapter, click <b>Allow</b> or <b>Yes</b>.</p></div>
-      <div data-only="hv"><div class="cmd"><div class="lab">PowerShell (Run as administrator), in ai-watch\lookyai</div><pre>vagrant up --provider hyperv</pre></div>
+      <div data-only="hv"><div class="cmd"><div class="lab">PowerShell (Run as administrator), in deezai\lookyai</div><pre>vagrant up --provider hyperv</pre></div>
       <p>When it asks which switch to use, type the number for <b>Default Switch</b>. It asks once per VM.</p></div>
       <p>It's finished when the prompt comes back with no red text. In VirtualBox Manager or Hyper-V Manager they're named <b>LookyAI watcher</b> and <b>LookyAI agent</b>.</p>
     </div></li>
@@ -199,10 +199,10 @@ vagrant ssh watcher -c "cd ~/deezai && python3 lookyai/verify.py --logdir ~/deez
 
     <li class="step"><button class="num" aria-label="Mark step 10 done">10</button><div>
       <h2>Pause or remove the VMs</h2>
-      <div class="cmd"><div class="lab">PowerShell, in ai-watch\lookyai</div><pre>vagrant halt</pre></div>
+      <div class="cmd"><div class="lab">PowerShell, in deezai\lookyai</div><pre>vagrant halt</pre></div>
       <p><code>vagrant halt</code> switches both VMs off and keeps them. <code>vagrant up</code> brings them back, and DeezAI starts by itself.</p>
-      <div class="cmd"><div class="lab">PowerShell, in ai-watch\lookyai</div><pre>vagrant destroy -f</pre></div>
-      <p><code>vagrant destroy -f</code> deletes both VMs and their demo data. Your copy of DeezAI in ai-watch isn't touched.</p>
+      <div class="cmd"><div class="lab">PowerShell, in deezai\lookyai</div><pre>vagrant destroy -f</pre></div>
+      <p><code>vagrant destroy -f</code> deletes both VMs and their demo data. Your copy of DeezAI in deezai isn't touched.</p>
       <p>After changing the DeezAI code, copy it into the VMs and restart them with <code>vagrant reload --provision</code>.</p>
     </div></li>
   </ol>
@@ -215,8 +215,8 @@ vagrant ssh watcher -c "cd ~/deezai && python3 lookyai/verify.py --logdir ~/deez
   <details><summary>"vagrant is not recognised"</summary><p>Close PowerShell and open a new window, or restart Windows after installing.</p></details>
   <details><summary>The agent says "no DeezAI tripwires answered"</summary><p>DeezAI isn't running on the watcher. Check its log with <code>vagrant ssh watcher -c "tail ~/deezai.out"</code>, then restart it with <code>vagrant reload watcher --provision</code>. On Hyper-V, also check <code>$W</code> is set (step 6).</p></details>
   <details><summary>The dashboard doesn't open, or says the key is wrong</summary><p>The key changes every time DeezAI starts, so run step 7 again. On VirtualBox, check nothing else on your PC uses port 8765, such as DeezAI running on Windows itself. Close it, then run <code>vagrant reload watcher</code>.</p></details>
-  <details><summary>git clone asks for a password, or says "not found"</summary><p>The repository is private. Sign in to GitHub in the window that opens, as the account that owns ai-watch. If no window appears, run <code>git credential-manager github login</code>.</p></details>
-  <details><summary>Hyper-V: "requires administrator privileges"</summary><p>Close PowerShell, right-click it in the Start menu and choose <b>Run as administrator</b>, then <code>cd $HOME\ai-watch\lookyai</code>.</p></details>
+  <details><summary>git clone asks for a password, or says "not found"</summary><p>Check the address is exactly <code>https://github.com/elecloud9/deezai.git</code>. The repository is public, so no password is needed; if Windows still asks, press Cancel and try again.</p></details>
+  <details><summary>Hyper-V: "requires administrator privileges"</summary><p>Close PowerShell, right-click it in the Start menu and choose <b>Run as administrator</b>, then <code>cd $HOME\deezai\lookyai</code>.</p></details>
   <footer><p>The pretend agent uses only standard Python. It sends no exploits or passwords and probes only the address you give it. Use it only on machines you own.</p></footer>
 </div></section>
 

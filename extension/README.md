@@ -9,4 +9,4 @@ A small window with one-press DeezAI actions, and a toolbar badge that shows how
 The extension only talks to DeezAI on this computer (`127.0.0.1:8765`). It has no access to your browsing.
 
 ---
-Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see [LICENSE](../LICENSE).
+Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see [LICENSE](../LICENSE).

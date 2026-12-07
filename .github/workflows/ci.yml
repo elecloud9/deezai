@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 # Tests on Windows and Linux; LookyAI end-to-end; benchmark; installers on demand or on a version tag.
 name: CI
 
@@ -99,3 +99,51 @@ jobs:
         with:
           name: DeezAI-${{ runner.os }}
           path: dist/
+
+  agent-notes:
+    # Every pull request says which AI agent made it, and which version of AGENTS.md it read.
+    name: Agent notes read
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the pull request names the agent and the agent notes version
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          want=$(grep -oE 'Agent notes version: \*\*[0-9]+\*\*' AGENTS.md | grep -oE '[0-9]+')
+          echo "$BODY" | grep -qE '^- \[[xX]\] An AI agent made this change after reading AGENTS.md' \
+            || { echo "::error::Tick 'An AI agent made this change after reading AGENTS.md' in the pull request."; exit 1; }
+          echo "$BODY" | grep -qE '^- Agent: *[^ <]' || { echo "::error::Fill in 'Agent:' (which AI agent made the change)."; exit 1; }
+          echo "$BODY" | grep -qE "^- Agent notes version read: *${want}\b" \
+            || { echo "::error::Fill in 'Agent notes version read: ${want}' (read the current AGENTS.md)."; exit 1; }
+          echo "Agent notes ${want} read."
+
+  release:
+    # On a version tag (made by publishing a release on GitHub): attach the Windows and Linux builds and checksums.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [installers]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: DeezAI-*
+      - name: Name each file after its system (both builds make deezai.pyz and SHA256SUMS.txt)
+        run: |
+          mkdir -p out
+          for d in dist/DeezAI-*; do os="${d#dist/DeezAI-}"; for f in "$d"/*; do b=$(basename "$f"); case "$b" in DeezAI|DeezAI.exe) cp "$f" "out/$b";; *) cp "$f" "out/${os}-$b";; esac; done; done
+          ls -la out
+      - name: Release notes
+        run: |
+          f="docs/release-notes/${GITHUB_REF_NAME}.md"
+          [ -f "$f" ] || f=CHANGELOG.md
+          cp "$f" release-body.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-body.md
+          files: out/*
+          fail_on_unmatched_files: false

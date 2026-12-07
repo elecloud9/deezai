@@ -1,6 +1,6 @@
 # DeezAI Enterprise: design
 
-Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 
 Requirement: **FR-101**. Status: planned. This is the design to build from.
 

@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<!-- Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. -->
 # What DeezAI is and how to use it
 
 A short guide for colleagues, lecturers and testers who have been sent a link or a copy. About 15 minutes; no

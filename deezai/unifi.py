@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """UniFi router window: live, read-only view of a UniFi console (UDM, UCG, Cloud Key, UniFi OS) on your network.
 
 Uses UniFi's official Network Integration API (Settings > Control Plane > Integrations > API key), sent as

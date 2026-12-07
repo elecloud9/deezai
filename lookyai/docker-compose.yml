@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 # LookyAI: DeezAI lab as two separate machines on a private network (no internet needed after the image builds).
 #   watcher  runs DeezAI with tripwires and the dashboard
 #   agent    the pretend AI agent that probes the watcher

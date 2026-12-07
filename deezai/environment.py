@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """Containers and virtual machines: where AI could be running out of sight (read-only).
 
 - Containers: Docker / Podman (running containers, their images, risky settings), WSL distributions.

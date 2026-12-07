@@ -1,4 +1,4 @@
-# Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE.
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
 """BIOS / UEFI firmware: what this computer runs, how old it is, and whether an update is offered (read-only).
 
 DeezAI never installs or flashes firmware. On Linux it asks fwupd (the Linux Vendor Firmware Service client),
