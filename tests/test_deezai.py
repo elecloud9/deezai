@@ -606,7 +606,8 @@ def test_org_models_build_valid_bash_and_csv(tmp_path):
             assert "usera" not in names
     r = orgmodels.build("company")
     assert orgmodels.build("company")["users"] == r["users"]               # same people every time
-    if shutil.which("bash"):
+    import os
+    if shutil.which("bash") and os.name != "nt":        # Windows "bash" is WSL and cannot open C:\ paths
         for name in ("build_sh", "teardown_sh"):
             f = tmp_path / (name + ".sh"); f.write_text(r[name])
             assert subprocess.run(["bash", "-n", str(f)]).returncode == 0
