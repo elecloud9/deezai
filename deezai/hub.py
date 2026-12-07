@@ -182,10 +182,12 @@ def client_path():
 
 
 def _post(url, body, timeout=15):
+    if not str(url).startswith(("http://", "https://")):
+        return 0, {"error": "only http(s) hub addresses are allowed"}
     data = json.dumps(body).encode()
     req = urllib.request.Request(url, data=data, method="POST", headers={"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # nosec B310 - scheme checked above
             return r.status, json.loads(r.read(MAX_BODY) or b"{}")
     except urllib.error.HTTPError as e:
         try:

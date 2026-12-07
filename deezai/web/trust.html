@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. All rights reserved. Proprietary - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Is DeezAI safe?</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
+--red:#B3261E;--red-t:#FBE9E7;--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA;--moon:#4A4F8C;--moon-t:#ECEDF7}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;
+--red:#F0857A;--red-t:#3A1F1C;--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;--moon:#A9AEF0;--moon-t:#23264A;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button{font:inherit;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 22px 80px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}.sub{font-size:13px;color:var(--quiet)}
+.lead{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 14px;max-width:62em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.tabs a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);text-decoration:none;font-size:14px;font-weight:600}
+.tabs a.on{background:var(--teal);border-color:var(--teal);color:#fff}[data-theme=dark] .tabs a.on{color:#06242A}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.safe{background:var(--ok-t);color:var(--ok)}.vul{background:var(--amb-t);color:var(--amb)}.bad{background:var(--red-t);color:var(--red)}.unk{background:var(--line2);color:var(--quiet)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:12px 0;border-top:1px solid var(--line2);align-items:start}
+.item b{font-size:15px}.item .m{font-size:13.5px;color:var(--ink2);line-height:1.5;margin-top:3px}.item code{font-size:12.5px;background:var(--line2);padding:1px 6px;border-radius:6px}
+.explain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:6px}
+.ex{border:1px solid var(--line);border-radius:12px;padding:14px}.ex h3{margin:0 0 6px;font-size:15px}.ex p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px}td{padding:9px 6px;border-top:1px solid var(--line2);vertical-align:top}
+.tl{position:relative;margin:8px 0 0 8px;padding-left:22px;border-left:2px solid var(--line)}
+.tl .ev{position:relative;padding:0 0 18px}.tl .ev::before{content:'';position:absolute;left:-29px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--teal)}
+.tl .ev.first::before,.tl .ev.last::before{background:var(--teal)}
+.tl .yr{font-weight:800;color:var(--teal);font-size:14px}.tl .tt{font-weight:700;font-size:15px;margin-left:8px}.tl p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.tl .ev.last .tt::after{content:'Latest';margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--teal);color:#fff;font-size:11px;vertical-align:2px}
+[data-theme=dark] .tl .ev.last .tt::after{color:#06242A}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.learn a{display:block;border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink)}
+.learn a:hover{border-color:var(--teal)}.learn b{display:block;color:var(--teal);margin-bottom:4px}.learn span{font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.learn .host{display:block;margin-top:8px;font-size:12px;color:var(--quiet)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+/* the one Dashboard button, the same on every page */
+a.homebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px 12px 12px 4px;
+  font:700 14px Inter,system-ui,sans-serif;text-decoration:none;color:#4A2A10;border:1px solid #D9A25E;
+  background:linear-gradient(135deg,#F7E3C6,#EBC58E 60%,#DFA86C);box-shadow:0 2px 8px #C98A3A44,0 0 12px #E8B06A2E;transition:box-shadow .2s,transform .2s}
+a.homebtn svg{flex:none;color:#8A4418}
+a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;box-shadow:0 4px 12px #C98A3A66,0 0 16px #E8B06A55;text-decoration:none}
+[data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24);box-shadow:0 2px 8px #00000055,0 0 10px #C98A3A33}
+[data-theme=dark] a.homebtn svg{color:#E9BE86}
+
+.verdict{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:14px;background:var(--ok-t);color:var(--ok);font-size:17px;font-weight:700}
+.verdict.bad{background:var(--red-t);color:var(--red)}.verdict.warn{background:var(--amb-t);color:var(--amb)}
+.prom{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;padding:12px 0;border-top:1px solid var(--line2)}
+.prom .ic{font-size:18px;line-height:1.2}.prom b{font-size:15px}.prom p{margin:3px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pills span{padding:3px 10px;border-radius:999px;background:var(--line2);font:600 12.5px ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--line2);border-radius:10px;padding:10px 12px;font-size:12.5px;overflow-x:auto;white-space:pre-wrap;margin:6px 0 0}
+details summary{cursor:pointer;font-weight:600;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="sub">Trust and integrity</div><h1>Is DeezAI safe?</h1></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><button class="btn" id="again" type="button">Check again</button></div>
+</header>
+<p class="lead" style="margin:0">DeezAI asks you to trust it with a lot: it looks at your programs, your network and your AI. So it checks itself the same way, and shows you the evidence here. Nothing on this page is sent anywhere.</p>
+<div class="verdict" id="verdict" role="status">Checking DeezAI…</div>
+
+<section class="card" aria-labelledby="h-p"><h2 id="h-p">What DeezAI promises, and the proof</h2><div id="proms"></div></section>
+
+<section class="card" aria-labelledby="h-i"><h2 id="h-i">Are these the released files?</h2>
+  <p class="lead">Every file's SHA-256 fingerprint is compared with the list made when the release was built, signed with the publisher's key. One changed character changes the fingerprint.</p>
+  <div id="integ"></div></section>
+
+<section class="card" aria-labelledby="h-a"><h2 id="h-a">What DeezAI's own code can do</h2>
+  <p class="lead">DeezAI read its own source code just now (it does not run it to do this) and listed every powerful thing in it.</p>
+  <div id="aud"></div></section>
+
+<section class="card" aria-labelledby="h-c"><h2 id="h-c">Checked on every change</h2>
+  <p class="lead">These run automatically on GitHub each time the code changes. A failure stops a release being built.</p>
+  <table><tbody id="ci"></tbody></table></section>
+
+<section class="card" aria-labelledby="h-v"><h2 id="h-v">Check it yourself</h2>
+  <p class="lead">You do not have to take this page's word for it.</p><div id="ver"></div>
+  <p class="sub" id="deps"></p></section>
+</div>
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+(function () { const home = () => document.querySelectorAll('a.homebtn').forEach(a => { if (K) a.href = '/?k=' + encodeURIComponent(K); }); document.readyState === 'loading' ? addEventListener('DOMContentLoaded', home) : home(); })();
+const H = Object.assign({'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let t = null; try { t = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const INTEG = {verified: ['safe', 'Verified: every file matches the signed release'], 'matches-unsigned': ['vul', 'Files match the release list, but the list is not signed'],
+  changed: ['bad', 'Some files are different from the release'], packaged: ['safe', 'Packaged program: compare its fingerprint below with SHA256SUMS.txt'],
+  'no-manifest': ['unk', 'Developer copy from git: no release list to compare with'], damaged: ['bad', 'The release list is damaged']};
+function load() {
+  $('verdict').className = 'verdict warn'; $('verdict').textContent = 'Checking DeezAI…';
+  fetch('/api/selfcheck', {headers: H}).then(r => r.json()).then(d => {
+    const a = d.audit || {}, i = d.integrity || {}, bad = (a.forbidden || []).length || i.status === 'changed' || i.status === 'damaged';
+    $('verdict').className = 'verdict' + (bad ? ' bad' : i.status === 'no-manifest' || i.status === 'matches-unsigned' ? ' warn' : '');
+    $('verdict').textContent = bad ? '⚠ Something does not match: see the details below.' :
+      `✓ No hidden code found in ${a.python_files || 'the'} files (${(a.lines || 0).toLocaleString()} lines). ` + (INTEG[i.status] || ['', ''])[1] + '.';
+    $('proms').replaceChildren(...d.promises.map(p => el('div', {class: 'prom'}, el('span', {class: 'ic', 'aria-hidden': 'true'}, p.ok === true ? '✅' : p.ok === false ? '⚠️' : '🔎'),
+      el('div', {}, el('b', {}, p.promise), el('p', {}, p.how), p.ok == null ? el('p', {class: 'sub'}, 'Checked by the automatic scans on GitHub (below), not on this computer.') : null))));
+    const [cls, words] = INTEG[i.status] || ['unk', i.status];
+    $('integ').replaceChildren(el('div', {class: 'item'}, el('div', {}, el('b', {}, words),
+      i.version ? el('div', {class: 'm'}, `Release ${i.version}, built ${i.created}, ${i.files} files`) : null,
+      i.program_sha256 ? el('div', {class: 'm'}, 'This program\'s SHA-256: ', el('code', {}, i.program_sha256)) : null,
+      i.advice ? el('div', {class: 'm'}, i.advice) : null,
+      ...['changed', 'missing', 'extra'].filter(k => (i[k] || []).length).map(k => el('div', {class: 'm'}, `${k}: `, el('code', {}, i[k].join(', '))))),
+      el('span', {class: 'chip ' + cls}, i.signature_ok ? 'Signed ✓' : i.signed ? 'Signature fails' : 'Not signed')));
+    const net = Object.entries(a.network || {}).sort();
+    $('aud').replaceChildren(
+      el('div', {class: 'item'}, el('div', {}, el('b', {}, 'Hidden-code checks'), el('div', {class: 'm'}, 'eval, exec, compile, pickle, marshal, os.system, os.popen, shell=True, ctypes, dynamic imports')),
+        el('span', {class: 'chip ' + ((a.forbidden || []).length ? 'bad' : 'safe')}, (a.forbidden || []).length ? `${a.forbidden.length} found` : 'None found')),
+      ...(a.forbidden || []).map(f => el('div', {class: 'm'}, el('code', {}, f.where), ' ', f.what)),
+      el('h3', {style: 'font-size:15px;margin:16px 0 6px'}, `Programs it may run (${(a.programs || []).length})`),
+      el('p', {class: 'sub', style: 'margin:0 0 6px'}, 'Read-only system tools, each with its arguments as a list, never through a shell.'),
+      el('div', {class: 'pills'}, ...(a.programs || []).map(p => el('span', {}, p))),
+      el('h3', {style: 'font-size:15px;margin:16px 0 6px'}, 'Parts that can use a network, and what switches them on'),
+      el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Part'), el('th', {}, 'Allowed only when'), el('th', {}, 'Places in code'))),
+        el('tbody', {}, ...net.map(([m, v]) => el('tr', {}, el('td', {}, el('code', {}, m)), el('td', {}, v.gate), el('td', {}, String(v.lines.length)))))),
+      el('details', {}, el('summary', {}, `Web addresses that appear in those parts (${(a.hosts || []).length})`), el('div', {class: 'pills', style: 'margin-top:8px'}, ...(a.hosts || []).map(h => el('span', {}, h)))),
+      el('details', {}, el('summary', {}, `Places that delete a file (${(a.deletes || []).length}): DeezAI's own data, temporary and report files`),
+        el('pre', {}, (a.deletes || []).map(x => x.where + '  ' + x.what).join('\n'))));
+    $('ci').replaceChildren(...d.ci.map(([n, w]) => el('tr', {}, el('td', {}, el('b', {}, n)), el('td', {}, w))));
+    $('ver').replaceChildren(...d.verify.map(([n, c]) => el('div', {style: 'margin:10px 0'}, el('b', {style: 'font-size:14px'}, n), el('pre', {}, c))));
+    $('deps').textContent = `Python ${d.python}. Building blocks: ` + Object.entries(d.deps || {}).map(([k, v]) => `${k} ${v || '(not installed)'}`).join(', ') + '.';
+  }).catch(() => { $('verdict').className = 'verdict bad'; $('verdict').textContent = 'Lost connection to DeezAI.'; });
+}
+$('again').onclick = load; load();
+</script>
+</body>
+</html>

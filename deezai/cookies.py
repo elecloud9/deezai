@@ -151,7 +151,7 @@ def _iter(p, con, tmp):
         if p["kind"] == "chromium":
             cols = {r[1] for r in con.execute("pragma table_info(cookies)")}
             last = "last_access_utc" if "last_access_utc" in cols else "0"
-            q = f"select host_key, name, expires_utc, is_secure, is_httponly, samesite, {last} from cookies"
+            q = f"select host_key, name, expires_utc, is_secure, is_httponly, samesite, {last} from cookies"  # nosec B608 - {last} is one of two fixed names
             for host, name, exp, sec, ho, ss, la in con.execute(q):        # value / encrypted_value are never selected
                 yield host, name, _chromium_time(exp), bool(sec), bool(ho), {-1: "unset", 0: "None", 1: "Lax", 2: "Strict"}.get(ss, "?"), _chromium_time(la)
         else:

@@ -16,6 +16,8 @@ sep = ";" if os.name == "nt" else ":"
 name = "DeezAI"
 cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile", "--name", name,
        "--add-data", f"{os.path.join(HERE, 'deezai', 'web')}{sep}deezai/web",
+       *[x for f in ("MANIFEST.json", "MANIFEST.sig", "AUDIT.json", "publisher_key.pub") if os.path.exists(os.path.join(HERE, "deezai", f))
+         for x in ("--add-data", f"{os.path.join(HERE, 'deezai', f)}{sep}deezai")],
        "--collect-submodules", "deezai",
        "--hidden-import", "openpyxl", "--hidden-import", "cryptography",
        "--distpath", os.path.join(HERE, "dist"), "--workpath", os.path.join(HERE, "build"), "--specpath", os.path.join(HERE, "build"),

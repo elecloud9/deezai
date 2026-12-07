@@ -380,7 +380,7 @@ def inspect(data, name="file"):
         sec = rows
     blocks = [_entropy(data[i:i + 4096]) for i in range(0, min(len(data), 4096 * 256), 4096)]
     return {"name": name, "size": len(data), "kind": kind, "sha256": hashlib.sha256(data).hexdigest(),
-            "md5": hashlib.md5(data).hexdigest(), "entropy": _entropy(data[:4 * 1024 * 1024]), "blocks": blocks,
+            "md5": hashlib.md5(data, usedforsecurity=False).hexdigest(), "entropy": _entropy(data[:4 * 1024 * 1024]), "blocks": blocks,
             "embedded": embedded, "strings_count": len(strs), "strings": strs[:400], "flags": flags,
             "after_end": after_end, "checksec": sec}
 

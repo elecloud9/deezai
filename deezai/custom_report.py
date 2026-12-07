@@ -88,10 +88,10 @@ def count(o):
 
 
 def _has(mod):
+    import importlib.util
     try:
-        __import__(mod)
-        return True
-    except ImportError:
+        return importlib.util.find_spec(mod) is not None
+    except (ImportError, ValueError):
         return False
 
 

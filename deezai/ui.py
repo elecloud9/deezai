@@ -205,7 +205,7 @@ def serve(aw, host="127.0.0.1", port=8765):
     threading.Thread(target=_servers.loop, daemon=True).start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
-                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"),
+                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/trust", "trust.html"),
                                 ("/outputs", "outputs.html"))}
     # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
     _common = ("<style>" + pkgutil.get_data("deezai", "web/common.css").decode("utf-8") + "</style>\n<script>"
@@ -442,6 +442,9 @@ def serve(aw, host="127.0.0.1", port=8765):
             elif path == "/api/crypto":
                 from . import cryptocheck
                 self._ok(json.dumps(cryptocheck.report()))
+            elif path == "/api/selfcheck":
+                from . import selfcheck
+                self._ok(json.dumps(selfcheck.report()))
             elif path == "/api/hardware":
                 from . import hwlab
                 self._ok(json.dumps(hwlab.report()))
@@ -1170,7 +1173,7 @@ def serve(aw, host="127.0.0.1", port=8765):
             else:
                 self.send_error(404)
 
-    url = f"http://{'127.0.0.1' if host in ('0.0.0.0', '127.0.0.1') else host}:{port}/" + (f"?k={key}" if key else "")
+    url = f"http://{'127.0.0.1' if host in ('0.0.0.0', '127.0.0.1') else host}:{port}/" + (f"?k={key}" if key else "")  # nosec B104 - only builds the address to print
     print(f"\nDeezAI dashboard: {url}")
     if key:
         print(f"  From a phone or tablet on your network use this computer's address, e.g. "

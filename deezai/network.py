@@ -152,7 +152,7 @@ def default_gateway():
     sysname = platform.system()
     try:
         if sysname == "Windows":
-            out = subprocess.run(["route", "print", "0.0.0.0"], capture_output=True, text=True, timeout=10).stdout
+            out = subprocess.run(["route", "print", "0.0.0.0"], capture_output=True, text=True, timeout=10).stdout  # nosec B104 - asks Windows for the default route
             m = re.search(r"0\.0\.0\.0\s+0\.0\.0\.0\s+(\d+\.\d+\.\d+\.\d+)", out)
         elif sysname == "Darwin":
             out = subprocess.run(["route", "-n", "get", "default"], capture_output=True, text=True, timeout=10).stdout

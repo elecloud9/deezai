@@ -87,14 +87,22 @@ def save(b):
     return {"ok": True}
 
 
+def _web_only(url):
+    """Only http(s) addresses: never file:// or other schemes, whatever the settings say."""
+    if not str(url).lower().startswith(("http://", "https://")):
+        raise ValueError("only http(s) addresses are allowed")
+    return url
+
+
 def _post(url, body, headers, limit=2_000_000):
+    _web_only(url)
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **headers})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # nosec B310 - scheme checked by _web_only
         return json.loads(r.read(limit))
 
 
 def _get(url, timeout=3):
-    with urllib.request.urlopen(url, timeout=timeout) as r:
+    with urllib.request.urlopen(_web_only(url), timeout=timeout) as r:  # nosec B310 - scheme checked by _web_only
         return json.loads(r.read(500_000))
 
 
@@ -131,7 +139,7 @@ def _gemini_pick(hdr, avoid=None, lite=False):
     """A text model the key can use: Flash by default, Flash-Lite first when the main one is busy."""
     try:
         req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", headers=hdr)
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # nosec B310 - fixed https address
             ms = json.loads(r.read(2_000_000)).get("models", [])
     except Exception:
         return None
@@ -246,9 +254,9 @@ def pull(name):
 
 def _pull_run(name):
     try:
-        req = urllib.request.Request(ollama_url() + "/api/pull", data=json.dumps({"model": name, "stream": True}).encode(),
+        req = urllib.request.Request(_web_only(ollama_url()) + "/api/pull", data=json.dumps({"model": name, "stream": True}).encode(),
                                      headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=3600) as r:
+        with urllib.request.urlopen(req, timeout=3600) as r:  # nosec B310 - scheme checked by _web_only
             for line in r:
                 try:
                     ev = json.loads(line)

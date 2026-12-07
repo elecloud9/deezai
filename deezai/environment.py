@@ -79,7 +79,7 @@ def containers():
             exposed = []
             for port, binds in (hc.get("PortBindings") or {}).items():
                 for b in binds or []:
-                    if b.get("HostIp", "") in ("", "0.0.0.0", "::"):
+                    if b.get("HostIp", "") in ("", "0.0.0.0", "::"):  # nosec B104 - detecting containers open to every network
                         exposed.append(f"{b.get('HostPort')}->{port}")
             risks = []
             if hc.get("Privileged"):

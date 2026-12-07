@@ -115,7 +115,7 @@ def _stage(files):
         with open(os.path.join(d, name), "wb") as fh:
             fh.write(data)
         os.chmod(os.path.join(d, name), 0o444)
-    os.chmod(d, 0o555)
+    os.chmod(d, 0o555)  # nosec B103 - deliberately read-only challenge folder
     return d
 
 
@@ -142,7 +142,7 @@ def run_in_sandbox(code, language="python", files=None):
     image, cmd = IMAGES[language]
     name = "deezai-sbx-" + secrets.token_hex(4)
     args = [exe, "run", "--rm", "-i", "--name", name, "--pull=never", "--network", "none", "--read-only",
-            "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=16m", "--memory", "256m", "--memory-swap", "256m",
+            "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=16m",  # nosec B108 - /tmp inside the locked-down container "--memory", "256m", "--memory-swap", "256m",
             "--cpus", "0.5", "--pids-limit", "64", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
             "--user", "65534:65534", "--ipc", "none", "-e", "HOME=/tmp", "-w", "/tmp"]
     chal = _stage(files) if files else None

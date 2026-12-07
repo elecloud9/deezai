@@ -194,7 +194,7 @@ def _when(s):
 def _items(xml_text):
     if "<!DOCTYPE" in xml_text[:2000].upper() or "<!ENTITY" in xml_text.upper():
         raise ValueError("feed declares its own XML entities; refused")      # blocks entity-expansion ('XML bomb') tricks
-    root = ET.fromstring(xml_text)
+    root = ET.fromstring(xml_text)  # nosec B314 - DOCTYPE/ENTITY refused above, size limited by the fetch
     out = []
     for it in root.iter():
         tag = it.tag.split("}")[-1]

@@ -41,7 +41,7 @@ KINDS = [
     ("Code projects", ("/source/repos/", "/projects/", "/repos/", "/src/", "/code/", "/git/", "/workspace/"), False),
     ("AI models and caches", ("/.cache/huggingface/", "/.ollama/", "/lm-studio/", "/.lmstudio/", "/models/"), False),
     ("App settings", ("/.config/", "/appdata/", "/application support/", "/library/preferences/"), False),
-    ("Temporary files", ("/tmp/", "/temp/", "/var/folders/"), False),
+    ("Temporary files", ("/tmp/", "/temp/", "/var/folders/"), False),  # nosec B108 - text to recognise paths, not a file we write
     ("System and programs", ("/usr/", "/opt/", "/program files", "/windows/", "/system/", "/library/", "/applications/", "/proc/", "/snap/"), False),
 ]
 SENSITIVE = {k for k, _, s in KINDS if s}

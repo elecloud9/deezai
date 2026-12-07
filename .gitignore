@@ -11,3 +11,7 @@ __pycache__/
 dist/
 build/
 *.pyz
+deezai/MANIFEST.json
+deezai/MANIFEST.sig
+deezai/AUDIT.json
+SHA256SUMS.txt

@@ -8,7 +8,7 @@
   const Q = new URLSearchParams(location.search), KEY = Q.get('k');
   const PAGE = location.pathname;
   const PAGES = {'/': 'Dashboard', '/security': 'Security lab', '/secmine': 'Security analytics', '/lab': 'Data lab', '/stats': 'Computer statistics',
-    '/crypto': 'Cryptography & quantum', '/hardware': 'Hardware lab', '/code': 'Code editors & agent managers', '/notes': 'Notepad & safe paste', '/router': 'Router, provider & VPN',
+    '/crypto': 'Cryptography & quantum', '/hardware': 'Hardware lab', '/trust': 'Is DeezAI safe?', '/code': 'Code editors & agent managers', '/notes': 'Notepad & safe paste', '/router': 'Router, provider & VPN',
     '/ctf': 'CTF corner & cyber awareness', '/mini': 'Mini window', '/outputs': 'Outputs'};
   DZ.PAGES = PAGES;
   const MINI = PAGE === '/mini';

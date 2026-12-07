@@ -633,3 +633,27 @@ def test_soc_guide_and_dashboards():
     card = r["perf"]["cards"][0]
     assert rows[("8B", "4-bit")][card]["tps"] > rows[("8B", "FP16")][card]["tps"]        # quantised is faster
     assert rows[("32B", "FP16")][card]["fit"] == "spills"                                # does not fit in 24 GB
+
+
+def test_selfcheck_finds_planted_code_and_tampering():
+    from deezai import selfcheck
+    real = selfcheck._files()
+    clean = selfcheck.audit(real)
+    assert clean["forbidden"] == [] and clean["python_files"] > 40      # DeezAI itself is clean
+    assert "online.py" in clean["network"] and "Online lookups" in clean["network"]["online.py"]["gate"]
+    planted = real + [("evil.py", b"import os, pickle\nexec(input())\nos.system('x')\nimport subprocess\nsubprocess.run('ls', shell=True)\n__import__(name)\n")]
+    bad = {f["what"] for f in selfcheck.audit(planted)["forbidden"]}
+    assert {"exec", "os.system", "subprocess.run(shell=True)", "__import__"} <= bad
+    # integrity: the manifest matches, then one changed byte is caught by name
+    import json, importlib.resources
+    man = json.dumps(selfcheck.manifest(real)).encode()
+    orig = selfcheck._bundled
+    selfcheck._bundled = lambda n: man if n == "MANIFEST.json" else None
+    try:
+        assert selfcheck.integrity(real)["status"] == "matches-unsigned"
+        tampered = [(r, b + b" ") if r == "online.py" else (r, b) for r, b in real]
+        i = selfcheck.integrity(tampered)
+        assert i["status"] == "changed" and i["changed"] == ["online.py"]
+        assert selfcheck.integrity(real + [("extra.py", b"")])["extra"] == ["extra.py"]
+    finally:
+        selfcheck._bundled = orig
