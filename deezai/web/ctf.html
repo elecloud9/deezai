@@ -116,7 +116,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
     <button role="tab" data-p="sbx" aria-selected="false">Sandbox</button>
     <button role="tab" data-p="soc" aria-selected="false">Red, blue &amp; SOC</button>
     <button role="tab" data-p="hak5" aria-selected="false">Pentest hardware</button>
-    <button role="tab" data-p="kali" aria-selected="false">Kali, ISOs &amp; VMs</button>
+    <button role="tab" data-p="kali" aria-selected="false">Kali Linux &amp; VMs</button>
     <button role="tab" data-p="mine" aria-selected="false">My tournament</button>
   </div>
 
@@ -243,8 +243,8 @@ strings -n 6 /chal/* | grep -iE 'flag|ctf' | head</textarea>
 
   <section role="tabpanel" id="p-kali" hidden>
     <div class="grid">
-      <div class="card dl" id="isoMenu"><h2>ISO downloads</h2><p class="sub">Kali and everyday operating systems, from their official pages (latest version and its SHA-256).</p><div id="kIsos"></div></div>
-      <div class="card dl" id="vmMenu"><h2>Virtual machines</h2><p class="sub">Programs that run VMs, and ready-made VM images.</p><div id="kVms"></div></div>
+      <div class="card" style="grid-column:1/-1"><h2>ISO downloads and VM programs</h2><p class="sub">Kali's installer and live ISOs, the ready-made Kali VMs, every other ISO and all the VM programs (VirtualBox, VMware, Hyper-V, UTM, QEMU, Vagrant, Proxmox) are now in one place, with how to check a download.</p>
+        <div class="row" style="margin-top:8px"><a class="btn p" href="/cloud#isos" style="text-decoration:none">ISO downloads ↗</a><a class="btn" href="/cloud#hypervisors" style="text-decoration:none">VM programs ↗</a><a class="btn" href="/cloud#verify" style="text-decoration:none">Check a download ↗</a></div></div>
       <div class="card" id="myLinks" style="grid-column:1/-1"><h2>My saved links</h2>
         <p class="sub">Keep the exact download links you use (for example a mirror your course gave you). Saved with your CTF notebook on this computer; https links only.</p>
         <div class="lform"><input class="vi" id="lName" placeholder="Name, e.g. Kali 2026.4 installer" aria-label="Link name" maxlength="80">
@@ -254,7 +254,6 @@ strings -n 6 /chal/* | grep -iE 'flag|ctf' | head</textarea>
           <button class="btn p" id="lSave" type="button">Save link</button></div>
         <div class="sub" id="lMsg" role="status"></div>
         <div id="lList"></div></div>
-      <div class="card" style="grid-column:1/-1"><h2>Check the download</h2><p class="sub" id="vNote"></p><div id="vCmds"></div></div>
       <div class="card" style="grid-column:1/-1"><h2>Kali Linux</h2><p id="kWhat"></p><div id="kWays"></div></div>
       <div class="card"><h2>Stay safe with a CTF VM</h2><ul id="kSafe"></ul></div>
       <div class="card" style="grid-column:1/-1"><h2>What Vagrant is and how it works</h2>
@@ -356,6 +355,7 @@ const hdr = (x) => Object.assign({'Content-Type': 'application/json', 'X-AIW-Tok
 const api = (u, body) => fetch(u, body === undefined ? {headers: hdr()} : {method: 'POST', headers: hdr(), body: JSON.stringify(body)});
 const safeUrl = u => /^https:\/\//.test(u) ? u : '#';
 if (K) document.querySelectorAll('.keepk').forEach(a => a.href = a.getAttribute('href') + '?k=' + encodeURIComponent(K));
+if (K) document.querySelectorAll('a[href^="/cloud"]').forEach(a => { const u = new URL(a.getAttribute('href'), location.origin); u.searchParams.set('k', K); a.setAttribute('href', u.pathname + u.search + u.hash); });
 let G = null, D = null;
 
 /* ---------- lock ---------- */
@@ -632,11 +632,6 @@ Vagrant.configure("2") do |config|
   end
 end
 `;
-function dlRow(x) {
-  return el('div', {class: 'it'}, el('div', {}, el('b', {}, x.name), el('span', {class: 'tag'}, x.kind)), el('div', {class: 'm'}, x.what),
-    el('div', {class: 'acts'}, el('a', {class: 'btn s p', href: safeUrl(x.url), target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none;display:inline-flex;align-items:center'}, 'Download page ↗'),
-      el('button', {class: 'btn s', type: 'button', title: 'Put this in My saved links', onclick: () => { $('lName').value = x.name; $('lUrl').value = x.url; $('lKind').value = G.vms.includes(x) ? 'VM' : 'ISO'; $('lNote').focus(); $('myLinks').scrollIntoView({behavior: 'smooth', block: 'center'}); }}, 'Save')));
-}
 function links() {
   const L = (D.links || []).slice().sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
   $('lList').replaceChildren(...(L.length ? L.map(x => el('div', {class: 'it'},
@@ -656,10 +651,7 @@ $('lSave').onclick = async () => {
   ['lName', 'lUrl', 'lNote'].forEach(id => { $(id).value = ''; }); $('lMsg').textContent = 'Saved.'; setTimeout(() => { $('lMsg').textContent = ''; }, 2000);
   D = await (await api('/api/ctf/data')).json(); links(); };
 function kali() { const k = G.kali; $('kWhat').textContent = k.what;
-  $('kIsos').replaceChildren(...G.isos.map(dlRow)); $('kVms').replaceChildren(...G.vms.map(dlRow));
   $('lKind').replaceChildren(...G.link_kinds.map(c => el('option', {}, c))); links();
-  $('vNote').textContent = G.verify.note;
-  $('vCmds').replaceChildren(...[['Windows (PowerShell)', G.verify.windows], ['Linux', G.verify.linux], ['macOS', G.verify.mac]].map(([t, c]) => el('div', {}, el('b', {class: 'sub'}, t), el('pre', {}, c))));
   $('kWays').replaceChildren(...k.ways.map((w, i) => el('details', i === 0 ? {open: ''} : {}, el('summary', {}, w.how), el('p', {style: 'margin:6px 0'}, w.detail), w.cmd ? el('pre', {}, w.cmd) : null,
     el('a', {href: safeUrl(w.link), target: '_blank', rel: 'noopener noreferrer'}, 'Official guide ↗'))));
   $('kSafe').replaceChildren(...k.safety.map(s => el('li', {}, s)));

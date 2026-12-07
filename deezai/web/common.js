@@ -8,7 +8,7 @@
   const Q = new URLSearchParams(location.search), KEY = Q.get('k');
   const PAGE = location.pathname;
   const PAGES = {'/': 'Dashboard', '/security': 'Security lab', '/secmine': 'Security analytics', '/lab': 'Data lab', '/stats': 'Computer statistics',
-    '/crypto': 'Cryptography & quantum', '/hardware': 'Hardware lab', '/trust': 'Is DeezAI safe?', '/code': 'Code editors & agent managers', '/notes': 'Notepad & safe paste', '/router': 'Router, provider & VPN',
+    '/crypto': 'Cryptography & quantum', '/hardware': 'Hardware lab', '/cloud': 'VMs, containers & cloud', '/trust': 'Is DeezAI safe?', '/code': 'Code editors & agent managers', '/notes': 'Notepad & safe paste', '/router': 'Router, provider & VPN',
     '/ctf': 'CTF corner & cyber awareness', '/mini': 'Mini window', '/outputs': 'Outputs'};
   DZ.PAGES = PAGES;
   const MINI = PAGE === '/mini';
@@ -380,13 +380,13 @@
   /* ---------------- the lab bar: Dashboard, Security lab and Hardware lab on every page ---------------- */
   const LABS = [
     {id: 'dash', name: 'Dashboard', href: '/', on: p => p === '/', items: [['Dashboard', '/'], ['Outputs', '/outputs'], ['Data lab', '/lab'], ['Computer statistics', '/stats'],
-      ['Code editors & Bash (Active Directory)', '/code#orgs'], ['Router, provider & VPN', '/router'], ['Cryptography & encryption standards', '/crypto'], ['Host & accounts', '/hosting'], ['Is DeezAI safe?', '/trust']]},
+      ['Code editors & Bash (Active Directory)', '/code#orgs'], ['Router, provider & VPN', '/router'], ['Cryptography & encryption standards', '/crypto'], ['VMs, containers & cloud', '/cloud'], ['Host & accounts', '/hosting'], ['Is DeezAI safe?', '/trust']]},
     {id: 'sec', name: 'Security lab', href: '/security', on: p => ['/security', '/secmine', '/ctf'].includes(p), items: [['Security lab', '/security'], ['Security analytics', '/secmine'],
-      ['CTF corner', '/ctf#start'], ['Red, blue & SOC (Wazuh dashboards)', '/ctf#soc'], ['Pentest hardware: how it works & defences', '/ctf#hak5'], ['Kali, ISOs & VMs', '/ctf#kali'],
+      ['CTF corner', '/ctf#start'], ['Red, blue & SOC (Wazuh dashboards)', '/ctf#soc'], ['Pentest hardware: how it works & defences', '/ctf#hak5'], ['Kali Linux & VMs', '/ctf#kali'],
       ['Firewall lab (OPNsense, pfSense, Suricata, Wazuh)', '/hardware#fw'], ['IoT & ICS: how they get hacked', '/hardware#iothack']]},
-    {id: 'hw', name: 'Hardware lab', href: '/hardware', on: p => p === '/hardware', items: [['XR headsets', '/hardware#xr'], ['Compute silicon & AI limits', '/hardware#silicon'],
+    {id: 'hw', name: 'Hardware lab', href: '/hardware', on: p => p === '/hardware' || p === '/cloud', items: [['XR headsets', '/hardware#xr'], ['Compute silicon & AI limits', '/hardware#silicon'],
       ['AI limits calculator', '/hardware#calc'], ['Small models & guard rails', '/hardware#slm'], ['Pi, Pico & HATs', '/hardware#boards'], ['Node-RED: flows, dashboards, remote', '/hardware#nodered'], ['RF & everyday IoT', '/hardware#iot'], ['IoT & ICS: who, what, why, how they get hacked', '/hardware#iothack'],
-      ['ICS, SCADA & PLCs', '/hardware#ics'], ['Proxmox lab & clustering', '/hardware#lab'], ['Firewall lab', '/hardware#fw'], ['Pentest hardware field guide', '/hardware#hak5']]}];
+      ['ICS, SCADA & PLCs', '/hardware#ics'], ['VMs, ISOs & Proxmox lab', '/cloud#vm'], ['Containers (Docker) tutorial', '/cloud#containers'], ['Cloud computing tutorial', '/cloud#cloud'], ['Firewall lab', '/hardware#fw'], ['Pentest hardware field guide', '/hardware#hak5']]}];
   const ICON = {
     dash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
     sec: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11"/></svg>',

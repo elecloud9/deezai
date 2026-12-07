@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · VMs, containers &amp; cloud</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;--blue:#006AA7;--blue-t:#E2EEF6;
+--red:#B3261E;--red-t:#FBE9E7;--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA;--code:#0E1A1D;--codeink:#D7ECEC}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;--blue:#6AB8E8;--blue-t:#15283A;
+--red:#F0857A;--red-t:#3A1F1C;--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;--code:#0A1214;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Schibsted Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button{font:inherit;cursor:pointer}
+.wrap{max-width:1160px;margin:0 auto;padding:24px 22px 90px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:19px}h3{margin:18px 0 8px;font-size:15.5px}.sub{font-size:13px;color:var(--quiet)}
+.lead{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 12px;max-width:64em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0;scroll-margin-top:calc(var(--dz-labs-h,0px) + 70px)}
+.btn{height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none;gap:6px;font-size:13.5px}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}[data-theme=dark] .btn.p{color:#06242A}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.tabs [role=tab]{padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink2);font-size:14.5px;font-weight:700}
+.tabs [role=tab][aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}[data-theme=dark] .tabs [role=tab][aria-selected=true]{color:#06242A}
+.tabs [role=tab]:focus-visible{outline:3px solid #FECC02;outline-offset:2px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 0}.jump a{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink2);background:var(--panel)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.ex{border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;display:flex;flex-direction:column;gap:6px}.ex h3{margin:0;font-size:15px}
+.ex p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2)}.ex .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--quiet);margin-left:6px;vertical-align:1px}
+.grp{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);margin:18px 0 8px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.filters button{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font-size:13px;font-weight:600}
+.filters button[aria-pressed=true]{background:var(--teal-t);border-color:var(--teal);color:var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--quiet);font-weight:600;padding:6px}td{padding:9px 6px;border-top:1px solid var(--line2);vertical-align:top}
+pre{position:relative;margin:6px 0 0;background:var(--code);color:var(--codeink);border-radius:10px;padding:10px 12px;padding-right:64px;overflow:auto;font:12.5px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre .cp{position:absolute;top:6px;right:6px;font:600 11.5px Inter,system-ui;padding:3px 8px;border-radius:7px;border:1px solid #ffffff33;background:#ffffff14;color:#D7ECEC}
+code{font:12.5px ui-monospace,Consolas,monospace;background:var(--line2);padding:1px 5px;border-radius:5px}
+.task{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:12px;scroll-margin-top:calc(var(--dz-labs-h,0px) + 70px)}
+.task h3{margin:0 0 4px;display:flex;gap:10px;align-items:center}.task .n{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-size:13px}
+[data-theme=dark] .task .n{color:#06242A}.task .why{margin:0 0 6px;color:var(--ink2);font-size:14px}
+.task ol{margin:6px 0 0;padding-left:22px}.task li{margin:10px 0;font-size:14px;line-height:1.55}
+.check{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--ok-t);color:var(--ok);font-size:13.5px;font-weight:600}
+.think{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--blue-t);color:var(--blue);font-size:13.5px}
+.note{padding:10px 14px;border-radius:10px;background:var(--amb-t);color:var(--ink);border-left:4px solid var(--amb);font-size:14px;line-height:1.55}
+.links2{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+ul.plist{margin:6px 0;padding-left:20px}ul.plist li{margin:4px 0;line-height:1.5}
+ol.steps{padding-left:22px}ol.steps li{margin:12px 0;line-height:1.55}
+.when{font-size:12.5px;font-weight:700;color:var(--teal)}
+.done{accent-color:var(--teal);width:18px;height:18px;margin-left:auto}
+@media print{.tabs,.jump,pre .cp{display:none}[role=tabpanel]{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="sub" id="upd">VMs, containers &amp; cloud · learning only, nothing here runs on this computer</div><h1>VMs, containers &amp; cloud</h1></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/ctf#kali">Kali Linux (CTF corner)</a><a class="btn" href="/hardware">Hardware lab</a></div>
+</header>
+<p class="lead" style="margin:0">Three ways to run software on someone else's computer, or on a pretend one: virtual machines, containers and the cloud. Every VM program and ISO download is in the first tab; the other two are hands-on tutorials you do inside a practice VM or on your own Proxmox.</p>
+
+<div class="tabs" role="tablist" aria-label="VMs, containers and cloud">
+  <button role="tab" id="t-vm" aria-controls="p-vm" aria-selected="true">Virtual machines &amp; ISOs</button>
+  <button role="tab" id="t-containers" aria-controls="p-containers" aria-selected="false" tabindex="-1">Containers</button>
+  <button role="tab" id="t-cloud" aria-controls="p-cloud" aria-selected="false" tabindex="-1">Cloud computing</button>
+</div>
+
+<!-- ======================= VIRTUAL MACHINES ======================= -->
+<div role="tabpanel" id="p-vm" aria-labelledby="t-vm" style="display:flex;flex-direction:column;gap:20px">
+  <nav class="jump" aria-label="In this tab"><a href="#hypervisors">VM programs</a><a href="#isos">ISO downloads</a><a href="#verify">Check a download</a><a href="#proxmox">Proxmox lab &amp; clustering</a><a href="#kali">Kali</a></nav>
+  <section class="card" id="hypervisors" aria-labelledby="h-hyp">
+    <h2 id="h-hyp">VM programs</h2>
+    <p class="lead">Programs that run other computers in a window, a hypervisor for a spare computer, and Cisco's network simulator. Links go to the makers' own pages only.</p>
+    <div id="hyp"></div>
+    <h3>Good habits</h3><ul class="plist" id="vmSafe"></ul>
+  </section>
+  <section class="card" id="isos" aria-labelledby="h-iso">
+    <h2 id="h-iso">ISO and image downloads</h2>
+    <p class="lead">Operating systems to install in a VM, from their official pages (always the latest version, with its SHA-256).</p>
+    <div class="filters" id="isoF" role="group" aria-label="Show"></div>
+    <div class="grid" id="isoList"></div>
+  </section>
+  <section class="card" id="verify" aria-labelledby="h-ver">
+    <h2 id="h-ver">Check a download</h2><p class="lead" id="vNote"></p><div class="grid" id="vCmds"></div>
+  </section>
+  <section class="card" id="proxmox" aria-labelledby="h-px">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start"><h2 id="h-px">Build your own lab with Proxmox VE</h2><a class="btn p" href="https://www.proxmox.com/en/downloads" target="_blank" rel="noopener noreferrer">Download Proxmox VE ↗</a></div>
+    <p class="lead">Proxmox VE is a free, open-source hypervisor: install it on a spare computer and run many VMs and containers from a web page. With more computers you can join them into a cluster, and the Cloud computing tab uses it as your own private cloud.</p>
+    <p class="sub" id="pxVer"></p>
+    <h3>Which lab fits what you have</h3><div class="grid" id="pxPlans"></div>
+    <h3>Hardware checklist</h3><ul class="plist" id="pxHw"></ul>
+    <h3>Build the hypervisor, step by step</h3><ol class="steps" id="pxSteps"></ol>
+    <h3>Storage</h3><div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Nodes</th><th>Good for</th><th>Watch out</th></tr></thead><tbody id="pxStore"></tbody></table></div>
+    <h3>Networking</h3><div class="grid" id="pxNet"></div>
+    <h3>A cluster, if you have enough computers</h3><ol class="steps" id="pxCluster"></ol><div class="links2" id="pxClLinks"></div>
+    <h3>What to build on it</h3><div class="grid" id="pxIdeas"></div>
+    <h3>More from Proxmox</h3><div class="links2" id="pxLinks"></div>
+    <p class="note" style="margin-top:14px">Keep the Proxmox web page (port 8006) off the internet; reach it from outside over a VPN. Test risky VMs on an isolated network only.</p>
+  </section>
+  <section class="card" id="kali" aria-labelledby="h-kali">
+    <h2 id="h-kali">Kali Linux</h2>
+    <p class="lead">Kali's ISOs and ready-made VMs are in the list above. How to install it, the DeezAI Vagrantfile for a throwaway CTF VM, and your own saved download links stay in the CTF corner (Security lab).</p>
+    <a class="btn p" href="/ctf#kali">Kali Linux &amp; VMs in the CTF corner</a>
+  </section>
+</div>
+
+<!-- ======================= CONTAINERS ======================= -->
+<div role="tabpanel" id="p-containers" aria-labelledby="t-containers" hidden style="display:flex;flex-direction:column;gap:20px">
+  <nav class="jump" aria-label="In this tab"><a href="#c-what">VMs or containers?</a><a href="#c-tasks">Tutorial</a><a href="#c-podman">Podman</a><a href="#c-safe">Stay safe</a><a href="#c-cheat">Cheat sheet</a></nav>
+  <section class="card" id="c-what" aria-labelledby="h-cw">
+    <h2 id="h-cw">VMs or containers?</h2><p class="lead" id="cIntro"></p>
+    <div style="overflow-x:auto"><table><thead><tr><th></th><th>Virtual machine</th><th>Container</th></tr></thead><tbody id="cCmp"></tbody></table></div>
+  </section>
+  <section class="card" id="c-tasks" aria-labelledby="h-ct">
+    <h2 id="h-ct">Hands-on: containers with Docker</h2>
+    <p class="lead">Ten short tasks, about an hour in all. Tick each one off as you go; your ticks stay in this browser.</p>
+    <div class="note"><b>Before you start</b><ul class="plist" id="cBefore"></ul></div>
+    <div id="cTasks"></div>
+  </section>
+  <section class="card" id="c-podman" aria-labelledby="h-cp"><h2 id="h-cp">The same with Podman</h2><p class="lead" id="pdText"></p><div id="pdCmd"></div><div class="links2" id="pdLinks"></div></section>
+  <section class="card" id="c-safe" aria-labelledby="h-cs"><h2 id="h-cs">Stay safe with containers</h2><ul class="plist" id="cSafe"></ul></section>
+  <section class="card" id="c-cheat" aria-labelledby="h-cc"><h2 id="h-cc">Cheat sheet</h2><p class="sub">Add sudo in front unless your user is in the docker group.</p><div class="grid" id="cCheat"></div></section>
+</div>
+
+<!-- ======================= CLOUD ======================= -->
+<div role="tabpanel" id="p-cloud" aria-labelledby="t-cloud" hidden style="display:flex;flex-direction:column;gap:20px">
+  <nav class="jump" aria-label="In this tab"><a href="#k-what">What cloud is</a><a href="#k-models">IaaS, PaaS, SaaS</a><a href="#k-tasks">Private cloud tutorial</a><a href="#k-map">Proxmox and public cloud</a><a href="#k-paas">Try PaaS</a><a href="#k-public">Public cloud safely</a></nav>
+  <section class="card" id="k-what" aria-labelledby="h-kw">
+    <h2 id="h-kw">What cloud computing is</h2><p class="lead" id="kIntro"></p>
+    <h3>Five things that make it "cloud"</h3><div style="overflow-x:auto"><table><tbody id="kTraits"></tbody></table></div><div class="links2" id="kSrc"></div>
+    <h3>Public, private, hybrid</h3><div class="grid" id="kDeploy"></div>
+  </section>
+  <section class="card" id="k-models" aria-labelledby="h-km">
+    <h2 id="h-km">IaaS, PaaS and SaaS: who looks after what</h2>
+    <div style="overflow-x:auto"><table><thead><tr><th>Model</th><th>You look after</th><th>The provider looks after</th><th>Examples</th></tr></thead><tbody id="kModels"></tbody></table></div>
+  </section>
+  <section class="card" id="k-tasks" aria-labelledby="h-kt">
+    <h2 id="h-kt">Hands-on: your own private cloud on Proxmox</h2>
+    <p class="lead">Eight tasks that do what a public cloud does, on hardware you control: templates, clones, resizing, live migration, high availability and the API.</p>
+    <div class="note"><b>Before you start</b><ul class="plist" id="kBefore"></ul></div>
+    <div id="kTasks"></div>
+  </section>
+  <section class="card" id="k-map" aria-labelledby="h-kmap">
+    <h2 id="h-kmap">Proxmox words and public cloud words</h2>
+    <div style="overflow-x:auto"><table><thead><tr><th>In your Proxmox lab</th><th>In a public cloud</th></tr></thead><tbody id="kMap"></tbody></table></div>
+  </section>
+  <section class="card" id="k-paas" aria-labelledby="h-kp"><h2 id="h-kp">Try platform as a service</h2><p class="lead" id="paText"></p><ol class="steps" id="paSteps"></ol><div class="links2" id="paLinks"></div></section>
+  <section class="card" id="k-public" aria-labelledby="h-kpub">
+    <h2 id="h-kpub">Using a public cloud safely</h2>
+    <ul class="plist" id="kMoney"></ul>
+    <h3>Official free-tier pages</h3><p class="sub">For learning; check each page's current limits before you start.</p><div class="links2" id="kPublic"></div>
+  </section>
+</div>
+</div>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+if (K) document.querySelectorAll('a[href^="/"]').forEach(a => { const u = new URL(a.getAttribute('href'), location.origin); u.searchParams.set('k', K); a.setAttribute('href', u.pathname + u.search + u.hash); });
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let th = null; try { th = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = th || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const safeUrl = u => /^https:\/\//.test(u) ? u : '#';
+const ext = (u, text) => el('a', {href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, (text || new URL(u).hostname) + ' ↗');
+const ls = {get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+
+// commands: a code block with a Copy button
+function code(txt) {
+  if (!txt) return null;
+  const cp = el('button', {type: 'button', class: 'cp', 'aria-label': 'Copy these commands'}, 'Copy');
+  cp.onclick = () => navigator.clipboard.writeText(txt).then(() => { cp.textContent = 'Copied'; setTimeout(() => cp.textContent = 'Copy', 1500); }).catch(() => { cp.textContent = 'Select and copy'; });
+  return el('pre', {}, cp, txt);
+}
+
+// tabs: WAI-ARIA tabs; a section address (#proxmox, #c-tasks, #k-tasks...) opens its tab
+const TABS = [...document.querySelectorAll('[role=tab]')];
+function select(tab, focus) {
+  TABS.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; });
+  if (focus) tab.focus();
+}
+TABS.forEach((t, i) => { t.onclick = () => { select(t); history.replaceState(null, '', '#' + t.id.slice(2)); };
+  t.onkeydown = e => { const k = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (k) { e.preventDefault(); select(TABS[(i + k + TABS.length) % TABS.length], true); }
+    else if (e.key === 'Home') { e.preventDefault(); select(TABS[0], true); } else if (e.key === 'End') { e.preventDefault(); select(TABS[TABS.length - 1], true); } }; });
+function follow() {
+  const h = location.hash.slice(1); if (!h) return;
+  const tab = TABS.find(t => t.id === 't-' + h); if (tab) { select(tab); return; }
+  const target = document.getElementById(h); const panel = target && target.closest('[role=tabpanel]');
+  if (panel) { select(TABS.find(t => t.getAttribute('aria-controls') === panel.id)); requestAnimationFrame(() => target.scrollIntoView()); }
+}
+addEventListener('hashchange', follow);
+
+function taskList(box, tasks, prefix) {
+  const done = new Set(ls.get('dz-cloud-done', []));
+  box.replaceChildren(...tasks.map((t, i) => {
+    const tick = el('input', {type: 'checkbox', class: 'done', 'aria-label': 'Done: ' + t.title, checked: done.has(t.id) ? '' : null});
+    tick.onchange = () => { const d = new Set(ls.get('dz-cloud-done', [])); tick.checked ? d.add(t.id) : d.delete(t.id); ls.set('dz-cloud-done', [...d]); };
+    return el('article', {class: 'task', id: t.id, 'aria-labelledby': t.id + '-h'},
+      el('h3', {id: t.id + '-h'}, el('span', {class: 'n', 'aria-hidden': 'true'}, String(i + 1)), el('span', {}, `${prefix} ${i + 1} · ${t.title}`), tick),
+      t.why ? el('p', {class: 'why'}, t.why) : null,
+      el('ol', {}, t.steps.map(s => el('li', {}, s.text, code(s.cmd)))),
+      t.check ? el('div', {class: 'check'}, '✓ Check: ' + t.check) : null,
+      t.think ? el('div', {class: 'think'}, 'Think about it: ' + t.think) : null,
+      t.links ? el('div', {class: 'links2'}, t.links.map(([l, u]) => ext(u, l))) : null);
+  }));
+}
+
+function render(D) {
+  $('upd').textContent = `VMs, containers & cloud · learning only, nothing here runs on this computer · checked ${D.updated}`;
+  // VMs
+  $('hyp').replaceChildren(...D.hypervisors.map(g => [el('div', {class: 'grp'}, g.group), el('div', {class: 'grid'}, g.items.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.what),
+    el('div', {class: 'links'}, x.links.map(([l, u]) => el('a', {class: 'btn' + (x.anchor ? '' : ' p'), href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer'}, l + ' ↗')),
+      x.anchor ? el('a', {class: 'btn p', href: '#' + x.anchor}, 'Proxmox guide ↓') : null))))]).flat());
+  $('vmSafe').replaceChildren(...D.vm_safety.map(t => el('li', {}, t)));
+  const kinds = ['All', ...new Set(D.isos.map(x => x.kind))]; let kind = 'All';
+  const isoDraw = () => { $('isoF').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === kind)));
+    $('isoList').replaceChildren(...D.isos.filter(x => kind === 'All' || x.kind === kind).map(x => el('div', {class: 'ex'}, el('h3', {}, x.name, el('span', {class: 'tag'}, x.kind)), el('p', {}, x.what),
+      el('div', {class: 'links'}, el('a', {class: 'btn p', href: safeUrl(x.url), target: '_blank', rel: 'noopener noreferrer'}, 'Download page ↗'))))); };
+  $('isoF').replaceChildren(...kinds.map(k => el('button', {type: 'button', onclick: () => { kind = k; isoDraw(); }}, k))); isoDraw();
+  $('vNote').textContent = D.verify.note;
+  $('vCmds').replaceChildren(...[['Windows (PowerShell)', D.verify.windows], ['Linux', D.verify.linux], ['macOS', D.verify.mac]].map(([t, c]) => el('div', {}, el('b', {class: 'sub'}, t), code(c))));
+  const P = D.proxmox;
+  $('pxVer').textContent = 'Current release: ' + P.version;
+  $('pxPlans').replaceChildren(...P.plans.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('div', {class: 'when'}, x.when), el('p', {}, x.text))));
+  $('pxHw').replaceChildren(...P.hardware.map(x => el('li', {}, x)));
+  const stepLi = x => el('li', {}, el('b', {}, x.title), el('div', {}, x.text), code(x.cmd), x.links ? el('div', {class: 'links2'}, x.links.map(([t, u]) => ext(u, t))) : null);
+  $('pxSteps').replaceChildren(...P.steps.map(stepLi));
+  $('pxStore').replaceChildren(...P.storage.map(x => el('tr', {}, el('td', {}, el('b', {}, x.name)), el('td', {}, x.nodes), el('td', {}, x.good), el('td', {}, x.watch))));
+  $('pxNet').replaceChildren(...P.network.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
+  $('pxCluster').replaceChildren(...P.cluster.map(stepLi));
+  $('pxClLinks').replaceChildren(...P.cluster_links.map(([t, u]) => ext(u, t)));
+  $('pxIdeas').replaceChildren(...P.ideas.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text), el('div', {class: 'links'}, ext(x.url)))));
+  $('pxLinks').replaceChildren(...P.links.map(([t, u]) => ext(u, t)));
+  // containers
+  const C = D.containers;
+  $('cIntro').textContent = C.intro;
+  $('cCmp').replaceChildren(...C.compare.map(r => el('tr', {}, el('td', {}, el('b', {}, r[0])), el('td', {}, r[1]), el('td', {}, r[2]))));
+  $('cBefore').replaceChildren(...C.before.map(t => el('li', {}, t)));
+  taskList($('cTasks'), C.tasks, 'Task');
+  $('pdText').textContent = C.podman.text; $('pdCmd').replaceChildren(code(C.podman.cmd)); $('pdLinks').replaceChildren(...C.podman.links.map(([l, u]) => ext(u, l)));
+  $('cSafe').replaceChildren(...C.safety.map(t => el('li', {}, t)));
+  $('cCheat').replaceChildren(...C.cheats.map(g => el('div', {class: 'ex'}, el('h3', {}, g.group), el('table', {}, el('tbody', {}, g.rows.map(([c, w]) => el('tr', {}, el('td', {}, el('code', {}, c)), el('td', {}, w))))))));
+  // cloud
+  const Q = D.cloud;
+  $('kIntro').textContent = Q.intro;
+  $('kTraits').replaceChildren(...Q.traits.map(([a, b]) => el('tr', {}, el('td', {}, el('b', {}, a)), el('td', {}, b))));
+  $('kSrc').replaceChildren(ext(Q.trait_source[1], Q.trait_source[0]));
+  $('kDeploy').replaceChildren(...Q.deploy.map(([a, b]) => el('div', {class: 'ex'}, el('h3', {}, a), el('p', {}, b))));
+  $('kModels').replaceChildren(...Q.models.map(m => el('tr', {}, el('td', {}, el('b', {}, m.name)), el('td', {}, m.you), el('td', {}, m.them), el('td', {}, m.eg))));
+  $('kBefore').replaceChildren(...Q.before.map(t => el('li', {}, t)));
+  taskList($('kTasks'), Q.tasks, 'Task');
+  $('kMap').replaceChildren(...Q.map.map(([a, b]) => el('tr', {}, el('td', {}, a), el('td', {}, b))));
+  $('paText').textContent = Q.paas.text; $('paSteps').replaceChildren(...Q.paas.steps.map(s => el('li', {}, s.text, code(s.cmd)))); $('paLinks').replaceChildren(...Q.paas.links.map(([l, u]) => ext(u, l)));
+  $('kMoney').replaceChildren(...Q.money.map(t => el('li', {}, t)));
+  $('kPublic').replaceChildren(...Q.public.map(x => ext(x.url, x.name)));
+  follow();
+}
+fetch('/api/vmcloud', {headers: H}).then(r => r.json()).then(render).catch(e => { console.error(e); $('upd').textContent = 'Lost connection to DeezAI.'; });
+</script>
+</body>
+</html>

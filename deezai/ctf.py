@@ -32,42 +32,7 @@ FLAG_RX = re.compile(rb"[A-Za-z0-9_]{2,20}\{[ -z|~]{3,120}\}")
 
 
 # Official download pages only (they always carry the latest file and its SHA-256), never mirrors or direct file links.
-ISOS = [
-    {"name": "Kali Linux installer ISO", "what": "Install Kali on a VM or a spare computer. Pick 'Installer' for amd64 (or arm64 on Apple Silicon / Arm).",
-     "url": "https://www.kali.org/get-kali/#kali-installer-images", "kind": "Security"},
-    {"name": "Kali Linux live ISO", "what": "Boot Kali from USB without installing; add persistence if you want your changes kept.",
-     "url": "https://www.kali.org/get-kali/#kali-live", "kind": "Security"},
-    {"name": "Parrot Security OS", "what": "Debian-based security distro, like Kali. Security edition has the tools; Home edition is for everyday use.",
-     "url": "https://parrotsec.org/download/", "kind": "Security"},
-    {"name": "Ubuntu Desktop", "what": "The most common Linux desktop. A good clean VM for coding, testing or a second opinion.",
-     "url": "https://ubuntu.com/download/desktop", "kind": "Everyday"},
-    {"name": "Debian", "what": "Stable Linux that Kali and Parrot are built on. Small 'netinst' ISO downloads the rest while installing.",
-     "url": "https://www.debian.org/download", "kind": "Everyday"},
-    {"name": "Fedora Workstation", "what": "Up-to-date Linux desktop from the Red Hat family.",
-     "url": "https://fedoraproject.org/workstation/download", "kind": "Everyday"},
-    {"name": "Windows 11 ISO", "what": "Microsoft's own download page. A Windows VM needs a licence to activate.",
-     "url": "https://www.microsoft.com/software-download/windows11", "kind": "Everyday"},
-]
-VMS = [
-    {"name": "Kali ready-made VM images", "what": "Pre-built Kali for VirtualBox, VMware, Hyper-V and QEMU: import and start. Login kali / kali, change it straight away.",
-     "url": "https://www.kali.org/get-kali/#kali-virtual-machines", "kind": "Ready-made VM"},
-    {"name": "VirtualBox", "what": "Free VM program for Windows, Linux and Intel Macs. Works with the DeezAI Vagrantfile.",
-     "url": "https://www.virtualbox.org/wiki/Downloads", "kind": "VM program"},
-    {"name": "VMware Workstation Pro / Fusion Pro", "what": "Free since 2024. Download from the Broadcom portal (free account and sign-in needed).",
-     "url": "https://support.broadcom.com/group/ecx/productdownloads?subfamily=VMware+Workstation+Pro", "kind": "VM program"},
-    {"name": "Hyper-V (Windows 11 Pro)", "what": "Built into Windows Pro and Education; switch it on in Windows features.",
-     "url": "https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/quick-start/enable-hyper-v", "kind": "VM program"},
-    {"name": "UTM (Mac)", "what": "Free VM app for Apple Silicon Macs; use the arm64 Kali or Parrot images.",
-     "url": "https://mac.getutm.app", "kind": "VM program"},
-    {"name": "QEMU / KVM", "what": "Fast open-source virtualisation on Linux (virt-manager gives it a window).",
-     "url": "https://www.qemu.org/download/", "kind": "VM program"},
-    {"name": "Vagrant", "what": "Builds throwaway VMs from a short recipe: the DeezAI Vagrantfile below.",
-     "url": "https://developer.hashicorp.com/vagrant/install", "kind": "VM program"},
-]
-VERIFY = {"windows": "Get-FileHash .\\kali-linux-installer-amd64.iso -Algorithm SHA256",
-          "linux": "sha256sum kali-linux-installer-amd64.iso",
-          "mac": "shasum -a 256 kali-linux-installer-amd64.iso",
-          "note": "Compare the result with the SHA-256 on the same official page. If it differs, delete the file."}
+# ISO downloads, VM programs and how to check a download moved to vmcloud.py (the /cloud page).
 MAX_LINKS = 100
 LINK_KINDS = ("ISO", "VM", "Other")
 
@@ -524,5 +489,5 @@ QUIZ = [  # fictional brands and people only
 
 def guide():
     from . import hak5kit, socguide
-    return {"soc": socguide.report(), "hak5": hak5kit.report("security"), "isos": ISOS, "vms": VMS, "verify": VERIFY, "link_kinds": list(LINK_KINDS), "kali": KALI, "learn": LEARN, "formats": FORMATS, "cats": CATS, "statuses": STATUSES,
+    return {"soc": socguide.report(), "hak5": hak5kit.report("security"), "link_kinds": list(LINK_KINDS), "kali": KALI, "learn": LEARN, "formats": FORMATS, "cats": CATS, "statuses": STATUSES,
             "social": SOCIAL, "human": HUMAN_ERROR, "report": REPORT_UK, "quiz": QUIZ}

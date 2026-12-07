@@ -223,7 +223,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
     threading.Thread(target=_servers.loop, daemon=True).start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
-                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/trust", "trust.html"),
+                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/cloud", "cloud.html"), ("/trust", "trust.html"),
                                 ("/outputs", "outputs.html"), ("/hosting", "hosting.html"))}
     # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
     _common = ("<style>" + pkgutil.get_data("deezai", "web/common.css").decode("utf-8") + "</style>\n<script>"
@@ -518,6 +518,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
             elif path == "/api/selfcheck":
                 from . import selfcheck
                 self._ok(json.dumps(selfcheck.report()))
+            elif path == "/api/vmcloud":
+                from . import vmcloud
+                self._ok(json.dumps(vmcloud.report()))
             elif path == "/api/hardware":
                 from . import hwlab
                 self._ok(json.dumps(hwlab.report()))
