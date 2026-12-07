@@ -532,7 +532,7 @@
       if (DZ.eggAsk(q)) { msgs.push({me: 1, text: q}); msgs.push({text: '🎶 You found a hidden playlist. Look at the corner of the screen.', by: 'DeezAI map'}); keep(msgs); draw(); return; }
       msgs.push({me: 1, text: q}); msgs.push({text: 'Thinking…', wait: 1}); draw();
       let r; try { r = await (await fetch(withK('/api/ask'), {method: 'POST', headers: HDR, body: JSON.stringify({q, page: PAGE})})).json(); } catch (x) { r = {answer: 'DeezAI did not answer. Is it still running?'}; }
-      msgs = msgs.filter(m => !m.wait); msgs.push({text: r.answer || r.message || 'No answer.', by: r.who || 'Built in', links: r.links || []}); keep(msgs); draw(); }},
+      msgs = msgs.filter(m => !m.wait); msgs.push({text: (r.answer || r.message || 'No answer.') + (r.note && /\(backup\)/.test(r.who || '') ? '\n\n⚠ ' + r.note : ''), by: r.who || 'Built in', links: r.links || []}); keep(msgs); draw(); }},
       input, mk('button', {type: 'submit'}, 'Ask'));
     const panel = mk('section', {id: 'dzHelp', role: 'dialog', 'aria-label': 'Ask the helper', hidden: ''},
       mk('div', {class: 'dzh-head'}, (() => { const o = mk('span', {class: 'dzh-orb'}); o.innerHTML = SPIRAL; return o; })(), mk('b', {}, 'Ask the helper'),

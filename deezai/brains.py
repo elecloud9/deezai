@@ -173,7 +173,7 @@ def save(b):
     core._jdump(_path("helper_brain.json"), {"provider": pid, "model": str(b.get("model") or p.get("model", ""))[:80].strip(), "url": url,
                                              "consent": bool(b.get("consent")), "backup": settings().get("backup") or {},
                                              "saved": time.strftime("%Y-%m-%d %H:%M:%S")})
-    key = str(b.get("key") or "").strip()
+    key = clean_key(b.get("key"))
     if key or b.get("forget_key"):
         keys = settings()["_keys"]
         if b.get("forget_key"):
@@ -549,6 +549,44 @@ def _specialist_for(page):
     return hit["name"] if hit else None
 
 
+def clean_key(k):
+    """A pasted key often brings a line break, a space, quotes or "Bearer " with it: any of these makes the provider refuse it."""
+    k = re.sub(r"\s+", "", str(k or ""))
+    k = k.strip("'\"`<>")
+    return re.sub(r"^(?i:bearer)", "", k).strip("'\"`<>:=")
+
+
+FIX = {   # what to do about each kind of failure, in plain words
+    "refused": "Copy the key again from the provider's API keys page (the whole key, nothing else) and paste it here, then Save. "
+               "Check your plan or credit is active there; a brand-new key can take a minute or two to start working.",
+    "429": "The provider says too many requests or no credit: wait a minute, or check your plan, limits and credit on its site.",
+    "404": "The model name is not one this key can use: put the provider's default model back (Model name) and Save.",
+    "reach": "DeezAI could not reach the provider over the internet. Check the connection; a firewall, school or work network, "
+             "VPN, proxy or antivirus may block it. Try again on your home network.",
+    "busy": "The provider is busy: try again in a minute.",
+}
+
+
+def fix_for(note):
+    n = str(note or "")
+    for k, words in (("reach", ("Could not reach", "timed out", "Timeout")), ("refused", ("refused", "401", "403", "Unauthorized", "invalid")),
+                     ("429", ("429", "too many", "credit")), ("404", ("not found", "404")), ("busy", ("busy", "503"))):
+        if any(w.lower() in n.lower() for w in words):
+            return FIX[k]
+    return ""
+
+
+def test_main():
+    """Ask only the main helper, never the backup, so a failure shows its real reason."""
+    s = settings()
+    t0 = time.time()
+    ans, who, note = _ask_one(s, s["provider"], s["model"], s["consent"],
+                              "Reply with one short friendly sentence saying you are ready to help with DeezAI.", SYSTEM)
+    note = (note or "").replace(" Built-in answer instead.", "")
+    return {"ok": ans is not None, "answer": ans, "who": who, "note": note, "fix": fix_for(note) if note else "",
+            "seconds": round(time.time() - t0, 1), "backup": bool((s.get("backup") or {}).get("provider"))}
+
+
 def _not_ready(s, pid, consent):
     """Why a helper cannot be asked right now, without asking it; None if nothing stops it."""
     p = PROVIDERS.get(pid) or PROVIDERS["builtin"]
@@ -682,7 +720,15 @@ def _ask_one(s, pid, model, consent, prompt, system):
         return None, who, f"{p['name']} did not answer: {msg}" + (f" ({detail})" if detail else "") + ". Built-in answer instead."
     except Exception as e:
         where = "is it running?" if p["where"] == "local" else "check the internet connection."
-        return None, who, f"Could not reach {p['name']} ({type(e).__name__}); {where} Built-in answer instead."
+        why = str(getattr(e, "reason", "") or e)
+        why = re.sub(r"(AIza|sk-|xai-)[\w-]{8,}", "[key]", why)[:140]
+        if "CERTIFICATE_VERIFY_FAILED" in why:
+            why = "the secure connection was not trusted: a work, school or antivirus filter may be checking secure connections"
+        elif "timed out" in why.lower():
+            why = "it took too long to answer"
+        elif "getaddrinfo" in why or "Name or service not known" in why or "nodename" in why:
+            why = "the address could not be found: no internet, or DNS is blocked"
+        return None, who, f"Could not reach {p['name']} ({why or type(e).__name__}); {where} Built-in answer instead."
     ans = (ans or "").strip()[:4000]
     if ans:
         LAST_ANSWER[pid] = time.time()

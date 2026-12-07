@@ -1254,9 +1254,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 if path.endswith("save"):
                     self._ok(json.dumps(brains.save(b)))
                 else:
-                    t0 = time.time()
-                    ans, who, note = brains.ask("Reply with one short friendly sentence saying you are ready to help with DeezAI.")
-                    self._ok(json.dumps({"ok": ans is not None, "answer": ans, "who": who, "note": note, "seconds": round(time.time() - t0, 1)}))
+                    self._ok(json.dumps(brains.test_main()))      # the main helper alone, so its real error shows
             elif path == "/api/practice":
                 if b.get("what") == "holding":
                     e = aw.practice()
@@ -1324,6 +1322,8 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                     who = "Built in"
                 _hits = [] if page else _ix.search(q, 4, _here, _lab)
                 links = list({h["url"]: h for h in _hits if h["score"] >= max(2.5, 0.6 * _hits[0]["score"])}.values())[:2] if _hits else []
+                if note and "(backup)" in str(who):
+                    note = note + " " + _b.fix_for(note)
                 self._ok(json.dumps({"answer": ans, "local_model": local, "who": who, "note": note,
                                      "links": [{"title": x["title"], "url": x["url"]} for x in links]}))
             else:

@@ -190,3 +190,25 @@ def test_helper_knows_who_it_is(monkeypatch):
     ans, who, note = brains.ask("Model: {DZ_WHO}. Question: hi")
     assert ans == "ok" and "(backup)" in who                  # the backup answered, and was told its own name, not Mistral's
     assert "gemma3:1b" in seen["prompt"] and "Mistral" not in seen["prompt"].split("Question")[0]
+
+
+def test_pasted_keys_are_cleaned_and_test_shows_the_real_reason(monkeypatch):
+    assert brains.clean_key("  abc123\n") == "abc123"
+    assert brains.clean_key('"abc 123"') == "abc123"
+    assert brains.clean_key("Bearer abc123") == "abc123"
+    import io
+    import urllib.error
+
+    def refuse(url, body, headers, limit=0, timeout=None):
+        raise urllib.error.HTTPError(url, 401, "Unauthorized", {}, io.BytesIO(b'{"message": "Unauthorized"}'))
+    monkeypatch.setattr(brains, "_post", refuse)
+    monkeypatch.setattr(brains.core, "ONLINE", True)
+    assert brains.save({"provider": "mistral", "model": "mistral-small-latest", "consent": True, "key": "  k3y\n"})["ok"]
+    assert brains.settings()["_keys"]["mistral"] == "k3y"
+    r = brains.test_main()                                   # Mistral alone: its refusal shows, not the backup's answer
+    assert not r["ok"] and "refused" in r["note"] and "Copy the key again" in r["fix"]
+
+
+def test_network_block_is_not_called_a_bad_key():
+    assert "internet" in brains.fix_for("Could not reach Mistral (Tunnel connection failed: 403 Forbidden)")
+    assert "Copy the key again" in brains.fix_for("Mistral did not answer: the API key was refused (Unauthorized)")

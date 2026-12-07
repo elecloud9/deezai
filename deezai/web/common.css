@@ -146,7 +146,7 @@ body.dz-win .dz-winbtn{display:none!important}
 #dzHelp .dzh-who{font-size:12.5px;color:#A9C9CD}
 #dzHelp .dzh-chat{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
 #dzHelp .dzh-me{align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:14px 14px 4px 14px;background:#3FB4C2;color:#06262B}
-#dzHelp .dzh-bot{align-self:flex-start;max-width:92%;padding:10px 12px;border-radius:14px 14px 14px 4px;background:#1A2E34}
+#dzHelp .dzh-bot{white-space:pre-wrap;align-self:flex-start;max-width:92%;padding:10px 12px;border-radius:14px 14px 14px 4px;background:#1A2E34}
 #dzHelp .dzh-bot small{display:block;margin-top:6px;font-size:11px;font-weight:600;color:#7FD3DC}
 #dzHelp .dzh-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #dzHelp .dzh-form{display:flex;gap:8px}#dzHelp .dzh-form input{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:10px;border:1px solid #3FB4C266;background:#0B1416;color:#E6F2F3;font:inherit}

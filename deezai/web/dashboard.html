@@ -75,7 +75,7 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .tag{display:inline-flex;height:26px;align-items:center;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;margin-top:6px}
 .chat{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto}.me{align-self:flex-end;max-width:80%;padding:10px 14px;border-radius:14px 14px 4px 14px;background:var(--teal);color:#fff;font-size:14px}
 .bot{display:flex;gap:8px;align-items:flex-end}.keyguide{border:2px solid #3B6FD8;border-radius:12px;padding:10px 14px;background:#3B6FD80D}.keyguide summary{cursor:pointer;font-weight:700;font-size:15px}.keyguide ol{margin:8px 0;padding-left:22px;display:grid;gap:8px;font-size:14px}.keyguide li div{color:var(--ink2);line-height:1.5}.keyguide li a{font-size:13px}.keyguide .kgwarn{margin:6px 0;padding:8px 10px;border-left:4px solid var(--amb,#B26B00);border-radius:6px;background:var(--amb-t,#FFF5E5);font-size:13.5px}
-.bot .golinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bot .golinks a{text-decoration:none}.bot .by{display:block;margin-top:6px;font-size:11px;font-weight:600;color:#16606B;opacity:.85}[data-theme=dark] .bot .by{color:#7FD3DC}.bot div{max-width:90%;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#EEF3F3;font-size:14px;line-height:1.5}
+.bot .golinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bot .golinks a{text-decoration:none}.bot .by{display:block;margin-top:6px;font-size:11px;font-weight:600;color:#16606B;opacity:.85}[data-theme=dark] .bot .by{color:#7FD3DC}.bot div{white-space:pre-wrap;max-width:90%;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#EEF3F3;font-size:14px;line-height:1.5}
 input[type=text]{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:10px;border:1px solid #C9D3D3;font:inherit;font-size:14px}
 .vh{position:absolute;left:-9999px}
 dialog{border:0;border-radius:16px;padding:24px;max-width:460px;box-shadow:0 10px 40px rgba(0,0,0,.2)}dialog::backdrop{background:rgba(20,30,30,.4)}
@@ -1192,7 +1192,7 @@ function say(who, text, by, links, quiet) {
 }
 $('askf').onsubmit = e => { e.preventDefault(); const q = $('ask').value.trim(); if (!q) return; $('ask').value = ''; say('me', q);
   if (window.DZ && DZ.eggAsk && DZ.eggAsk(q)) { say('bot', '🎶 You found a hidden playlist. Look at the corner of the screen.', 'DeezAI map'); return; }
-  post('/api/ask', {q}).then(r => { say('bot', r.answer, r.who || 'Built in', r.links); helperLine(r); }); };
+  post('/api/ask', {q}).then(r => { say('bot', r.answer + (r.note && /\(backup\)/.test(r.who || '') ? '\n\n⚠ ' + r.note : ''), r.who || 'Built in', r.links); helperLine(r); }); };
 // which helper is answering: shown in the helper window at all times, with a link to change it
 function helperName(pid, model) { const P = (typeof BR !== 'undefined' && BR && BR.providers) || {}, p = P[pid] || {};
   if (!pid || pid === 'builtin') return {name: 'Built-in answers', where: 'no AI model, on this computer'};
@@ -1890,7 +1890,9 @@ $('brTest').onclick = async () => { const g = id => document.getElementById(id);
   if (BR_PICK !== BR.provider || (g('brKey') && g('brKey').value) || (g('brModel') && g('brModel').value !== BR.model) || (g('brConsent') && g('brConsent').checked !== BR.consent)) {
     $('brMsg').textContent = 'Saving first…'; await $('brSave').onclick(); if (!/^Saved/.test($('brMsg').textContent)) return; }
   $('brMsg').textContent = 'Asking…'; const r = await post('/api/brain-test', {});
-  $('brMsg').textContent = r.ok ? `${r.who} answered in ${r.seconds} s: “${r.answer.slice(0, 140)}”` : (r.note || 'Built in: no AI model is used.') + (r.ok || (BR.backup || {}).provider ? '' : ' Tip: set a backup helper below so this never leaves you without an AI answer.'); };
+  $('brMsg').replaceChildren(...(r.ok ? [`✓ ${r.who} answered in ${r.seconds} s: “${r.answer.slice(0, 140)}”`]
+    : [el('b', {style: 'color:var(--red-d,#B3261E)'}, '✗ ' + (r.note || 'Built in: no AI model is used.')), r.fix ? el('div', {}, el('b', {}, 'What to do: '), r.fix) : '',
+       el('div', {class: 'sub'}, r.backup ? 'Until this is fixed, your backup helper answers.' : 'Tip: set a backup helper below so this never leaves you without an AI answer.')])); };
 function backupRender() { const P = BR.providers, b = BR.backup || {}, lm = BR.local_models || {}, opts = [['', 'None (built-in answers)']];
   (lm.ollama || []).forEach(m => opts.push(['ollama|' + m, 'Ollama · ' + m + ' (on this PC, free)']));
   (lm.lmstudio || []).forEach(m => opts.push(['lmstudio|' + m, 'LM Studio · ' + m + ' (on this PC, free)']));
