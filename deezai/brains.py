@@ -41,7 +41,7 @@ KEY_GUIDES = {
         "title": "How to get a Mistral API key (about 5 minutes)", "who": "Mistral",
         "steps": [
             ["Open Mistral AI Studio", "Go to console.mistral.ai and sign up or sign in. You can use an email address, or a Google, Microsoft or Apple account.", "https://console.mistral.ai/"],
-            ["Choose a plan", "In the Admin Console open Subscription, choose the Mistral AI Studio tab and Compare plans. Experiment is free and needs no card: Mistral texts a code to your phone to verify it (one phone number per plan). Scale is pay as you go, with higher limits.", "https://admin.mistral.ai/"],
+            ["Choose a plan (do not skip)", "In the Admin Console open Subscription, choose the Mistral AI Studio tab and Compare plans, then Experiment for free. It needs no card: Mistral texts a code to your phone to verify it (one phone number per plan). Scale is pay as you go, with higher limits. Without a plan every key gets error 402: You need a subscription.", "https://admin.mistral.ai/"],
             ["Open API Keys", "Back in Studio (console.mistral.ai), open API Keys in the menu on the left.", "https://console.mistral.ai/api-keys"],
             ["Make a new key", "Press New key. Name it DeezAI, set an expiry date (three months is sensible) and keep connector access at Shared connectors only. Then create it.", ""],
             ["Copy it now", "Mistral shows the full key only once. Copy it straight away. Do not email it, put it in Teams or save it in a document.", ""],
@@ -584,6 +584,9 @@ def clean_key(k):
 FIX = {   # what to do about each kind of failure, in plain words
     "refused": "Copy the key again from the provider's API keys page (the whole key, nothing else) and paste it here, then Save. "
                "Check your plan or credit is active there; a brand-new key can take a minute or two to start working.",
+    "plan": "The key works, but the account has no plan or credit for the API yet. Mistral: open admin.mistral.ai, Subscription, "
+            "choose Experiment for free and verify your phone (or Scale to pay as you go). Claude, OpenAI, Grok: add credit in Billing. "
+            "Then press Test it again; you do not need a new key.",
     "429": "The provider says too many requests or no credit: wait a minute, or check your plan, limits and credit on its site.",
     "404": "The model name is not one this key can use: put the provider's default model back (Model name) and Save.",
     "reach": "DeezAI could not reach the provider over the internet. Check the connection; a firewall, school or work network, "
@@ -594,7 +597,7 @@ FIX = {   # what to do about each kind of failure, in plain words
 
 def fix_for(note):
     n = str(note or "")
-    for k, words in (("reach", ("Could not reach", "timed out", "Timeout")), ("refused", ("refused", "401", "403", "Unauthorized", "invalid")),
+    for k, words in (("reach", ("Could not reach", "timed out", "Timeout")), ("plan", ("402", "subscription", "no active plan")), ("refused", ("refused", "401", "403", "Unauthorized", "invalid")),
                      ("429", ("429", "too many", "credit")), ("404", ("not found", "404")), ("busy", ("busy", "503"))):
         if any(w.lower() in n.lower() for w in words):
             return FIX[k]
@@ -751,7 +754,7 @@ def _ask_one(s, pid, model, consent, prompt, system):
         else:
             return None, who, "Unknown helper"
     except urllib.error.HTTPError as e:
-        msg = {401: "the API key was refused", 403: "access was refused (check the key and that the API is enabled)", 404: "that model name was not found",
+        msg = {401: "the API key was refused", 402: "your account has no active plan or credit for the API", 403: "access was refused (check the key and that the API is enabled)", 404: "that model name was not found",
                429: "the provider says too many requests or no credit",
                503: "the provider is busy right now; try again in a minute"}.get(e.code, f"error {e.code}")
         detail = _err_detail(e)

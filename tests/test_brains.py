@@ -242,3 +242,7 @@ def test_retired_model_name_switches_to_one_the_key_can_use(monkeypatch):
     r = brains.test_main()
     assert r["ok"] and asked == ["mistral-small-latest", "mistral-small-2506"] and "switched" in r["note"]
     assert brains.settings()["model"] == "mistral-small-2506"               # kept for next time
+
+
+def test_no_plan_error_says_choose_a_plan():
+    assert "Experiment for free" in brains.fix_for("Mistral did not answer: error 402 (You need a subscription to access this API.)")
