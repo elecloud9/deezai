@@ -38,7 +38,7 @@ PROVIDERS = {
 # How to get an API key, step by step, shown where the provider is chosen. Checked December 2026.
 KEY_GUIDES = {
     "mistral": {
-        "title": "How to get a Mistral API key (about 5 minutes)",
+        "title": "How to get a Mistral API key (about 5 minutes)", "who": "Mistral",
         "steps": [
             ["Open Mistral AI Studio", "Go to console.mistral.ai and sign up or sign in. You can use an email address, or a Google, Microsoft or Apple account.", "https://console.mistral.ai/"],
             ["Choose a plan", "In the Admin Console open Subscription, choose the Mistral AI Studio tab and Compare plans. Experiment is free and needs no card: Mistral texts a code to your phone to verify it (one phone number per plan). Scale is pay as you go, with higher limits.", "https://admin.mistral.ai/"],
@@ -48,10 +48,84 @@ KEY_GUIDES = {
             ["Paste it into DeezAI", "Here, with Mistral chosen: paste the key, tick the box to accept what is sent, press Save, then Test. The cloud helper is only asked while Online lookups is on (the switch at the top of every page).", ""],
         ],
         "warn": "On the free Experiment plan, Mistral may use your requests to train its models. DeezAI sends your question, the titles of up to 60 findings and AI program names, never files, notes, keys or passwords. If that matters, use the Scale plan or a model on this computer.",
-        "safe": "DeezAI keeps the key on this computer only and never shows it again; Forget the saved key removes it. If a key leaks, delete it in Mistral's API Keys and make a new one.",
         "doc": "https://docs.mistral.ai/getting-started/quickstarts/studio/activate-and-generate-api-key",
     },
+    "claude": {
+        "title": "How to get a Claude (Anthropic) API key (about 5 minutes)", "who": "Anthropic",
+        "steps": [
+            ["Open the Claude Console", "Go to platform.claude.com (console.anthropic.com goes there too) and sign up or sign in. This is separate from a claude.ai chat subscription.", "https://platform.claude.com/"],
+            ["Buy credits first", "The API is prepaid: open Settings, Billing and Buy credits (a small amount is enough to try). With no credits, keys do not work.", "https://platform.claude.com/settings/billing"],
+            ["Open API keys", "Open Settings, API keys. If Create key is greyed out, your role cannot make keys: ask your organisation's admin.", "https://platform.claude.com/settings/keys"],
+            ["Make a new key", "Press Create key, name it DeezAI, choose an expiry and the workspace, then create it.", ""],
+            ["Copy it now", "The key is shown only once. Copy it straight away; never email it or put it in Teams.", ""],
+            ["Paste it into DeezAI", "Here, with Claude chosen: paste the key, tick the box to accept what is sent, Save, then Test. It is only asked while Online lookups is on.", ""],
+        ],
+        "warn": "Every answer costs a little from your credits. Set a spending limit in Billing.",
+        "doc": "https://platform.claude.com/docs/en/get-api-key",
+    },
+    "openai": {
+        "title": "How to get an OpenAI (ChatGPT) API key (about 5 minutes)", "who": "OpenAI",
+        "steps": [
+            ["Open the OpenAI Platform", "Go to platform.openai.com and sign up or sign in. A ChatGPT Plus subscription does not include the API: billing is separate.", "https://platform.openai.com/"],
+            ["Add credit", "Open Settings, Billing and add a payment method and a little credit. Set a monthly limit while you are there.", "https://platform.openai.com/settings/organization/billing/overview"],
+            ["Open API keys", "Open API keys in the menu on the left.", "https://platform.openai.com/api-keys"],
+            ["Make a new key", "Press Create new secret key, name it DeezAI, keep the default project, then Create secret key.", ""],
+            ["Copy it now", "You cannot see the key again after you close the box. Copy it straight away; never email it or put it in Teams.", ""],
+            ["Paste it into DeezAI", "Here, with ChatGPT / GPT chosen: paste the key, tick the box, Save, then Test. It is only asked while Online lookups is on.", ""],
+        ],
+        "warn": "Pay per use. Keep the monthly limit low while you try it.",
+        "doc": "https://platform.openai.com/docs/quickstart",
+    },
+    "grok": {
+        "title": "How to get a Grok (xAI) API key (about 5 minutes)", "who": "xAI",
+        "steps": [
+            ["Open the xAI Console", "Go to console.x.ai (not grok.com) and sign up or sign in. An existing Grok or X account works.", "https://console.x.ai/"],
+            ["Set up your team", "Keep the suggested team name (Personal) and continue. Keys and billing belong to the team shown at the top left.", ""],
+            ["Add credits", "Choose a credits plan or skip for now; xAI's quickstart says to load credits before using the API.", ""],
+            ["Open API Keys", "Open API Keys in the menu on the left.", "https://console.x.ai/team/default/api-keys"],
+            ["Make and copy a key", "Press Create API Key, name it DeezAI, create it and copy it straight away. Treat this as the only time you see it.", ""],
+            ["Paste it into DeezAI", "Here, with Grok chosen: paste the key, tick the box, Save, then Test. It is only asked while Online lookups is on.", ""],
+        ],
+        "warn": "Pay per use once any free credits are spent.",
+        "doc": "https://docs.x.ai/docs/quickstart",
+    },
+    "gemini": {
+        "title": "How to get a Gemini API key (about 3 minutes)", "who": "Google",
+        "steps": [
+            ["Open Google AI Studio", "Go to aistudio.google.com and sign in with a Google account.", "https://aistudio.google.com/"],
+            ["Open API Keys", "Open Get API key (the API Keys page).", "https://aistudio.google.com/app/apikey"],
+            ["Choose a project", "AI Studio makes a project for a new account. If you already use Google Cloud, import a project first. A work or university account may not be allowed to make keys: use a personal account.", ""],
+            ["Make and copy a key", "Press Create API key, pick the project, and copy the key.", ""],
+            ["Paste it into DeezAI", "Here, with Gemini chosen: paste the key, tick the box, Save, then Test. It is only asked while Online lookups is on.", ""],
+        ],
+        "warn": "On the free tier, Google may use what you send to improve its products. DeezAI sends your question, finding titles and AI program names, never files, notes, keys or passwords. Paid use keeps your data out of training.",
+        "doc": "https://ai.google.dev/gemini-api/docs/api-key",
+    },
+    "lmstudio": {
+        "title": "How to set up LM Studio (no key needed)", "who": "LM Studio",
+        "steps": [
+            ["Install LM Studio", "Download it from lmstudio.ai and install it. It runs models on this computer; nothing is sent anywhere.", "https://lmstudio.ai/"],
+            ["Download a model", "In the Discover tab, search for a small model such as Gemma 3 1B or Llama 3.2 3B and download it.", ""],
+            ["Start the local server", "Open the Developer tab, choose the model, and switch on Start server. It listens on port 1234 unless you change it.", ""],
+            ["Connect DeezAI", "Here, with LM Studio chosen: the address is http://127.0.0.1:1234. Reload this card, pick the model from the list, Save, then Test.", ""],
+        ],
+        "warn": "Keep the server on this computer only: do not switch on serving on the network unless you mean to share it.",
+        "doc": "https://lmstudio.ai/docs/developer/core/server",
+    },
+    "ollama": {
+        "title": "How to set up Ollama (no key needed)", "who": "Ollama",
+        "steps": [
+            ["Follow the 5 steps", "The Offline helper in 5 steps box (in Helper's brain) installs Ollama, downloads a small model and makes it your helper, with a tick on each step.", ""],
+            ["Or by hand", "Install from ollama.com/download, then in a terminal: ollama pull gemma3:1b. Reload this card and pick the model.", "https://ollama.com/download"],
+        ],
+        "warn": "Do not sign in to Ollama or choose models ending in cloud if you want everything to stay on this computer.",
+        "doc": "https://docs.ollama.com/",
+    },
 }
+
+
+SAFE_KEY = ("DeezAI keeps the key on this computer only and never shows it again; Forget the saved key removes it. "
+            "If a key leaks, delete it on the provider's API keys page and make a new one.")
 
 
 def key_guides():
@@ -82,7 +156,7 @@ def public():
     s.pop("_keys")
     return {**s, "providers": PROVIDERS, "sent": SENT, "online": core.ONLINE, "small_models": SMALL_MODELS, "pull": PULL,
             "ollama_app": OLLAMA_APP, "disk": disk(), "ollama_check": ollama_check(),
-            "specialists": {k: v for k, v in specialists().items() if k != "_built"}, "key_guides": KEY_GUIDES,
+            "specialists": {k: v for k, v in specialists().items() if k != "_built"}, "key_guides": KEY_GUIDES, "safe_key": SAFE_KEY,
             "ollama_using": ollama_model(s["model"], s["url"] if s["provider"] == "ollama" else None) if s["provider"] == "ollama" else ""}
 
 

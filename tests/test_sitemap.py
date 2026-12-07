@@ -58,6 +58,13 @@ def test_mistral_key_steps_are_findable():
     from deezai import appindex, brains
     g = brains.KEY_GUIDES["mistral"]
     assert len(g["steps"]) >= 5 and "only once" in " ".join(s[1] for s in g["steps"]) and "train" in g["warn"]
-    assert all(u.startswith("https://") for _, _, u in g["steps"] if u)
+    for pid, p in brains.PROVIDERS.items():                                  # every helper has its own guide
+        if pid == "builtin":
+            continue
+        k = brains.KEY_GUIDES[pid]
+        assert k["steps"] and k["who"] and k["doc"].startswith("https://") and k["warn"]
+        assert all(u.startswith("https://") for _, _, u in k["steps"] if u)
+        if p["where"] == "cloud":
+            assert any("DeezAI" in d for _, d, _ in k["steps"])              # ends with where to paste it
     assert appindex.search("mistral api key new key copy", 1)[0]["url"] == "/#brain"
     assert "Mistral" in sitemap.answer("where do I get a mistral api key")
