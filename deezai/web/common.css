@@ -102,3 +102,28 @@ body.dz-win .dz-winbtn{display:none!important}
 .dz-lhere{margin-left:auto;color:#C8D3D3;font-weight:500;font-size:13px}
 @media (max-width:640px){.dz-lab span{display:none}.dz-lhere{display:none}}
 @media print{#dzLabs{display:none}}
+/* the lab bar stretched across the top; the page you are on lights up */
+#dzLabs{gap:10px;padding:8px 12px}
+#dzLabs .dz-lgrp{flex:1 1 0;min-width:0}
+#dzLabs .dz-lab{flex:1 1 auto;justify-content:center;position:relative;overflow:hidden;height:42px;font-size:15px;letter-spacing:.2px}
+#dzLabs .dz-lmore{height:42px}
+#dzLabs .dz-lab::before{content:'';position:absolute;inset:0;background:var(--spk);opacity:.55;pointer-events:none}
+#dzLabs .dz-lab > *{position:relative}
+#dzLabs.dz-has-on .dz-lgrp:not(:has(.on)){opacity:.72;filter:saturate(.75)}
+#dzLabs.dz-has-on .dz-lgrp:not(:has(.on)):hover{opacity:1;filter:none}
+#dzLabs .dz-lab.on{transform:translateY(-1px);font-weight:800}
+#dzLabs .dz-lab.dz-dash.on{box-shadow:0 0 0 2px #FFE9C7,0 0 18px #F2C27A,inset 0 0 0 1px #fff8}
+#dzLabs .dz-lab.dz-sec.on{box-shadow:0 0 0 2px #FF8A93,0 0 20px #E11D48,inset 0 0 0 1px #fff4}
+#dzLabs .dz-lab.dz-hw.on{box-shadow:0 0 0 2px #F2C94C,0 0 20px #2BB55A,inset 0 0 0 1px #fff4}
+#dzLabs .dz-lab.on::before{opacity:.9}
+#dzLabs .dz-lgrp:has(.on) .dz-lmore{filter:brightness(1.15)}
+.dz-lhere{display:none}
+@media (max-width:640px){#dzLabs{gap:6px;padding:6px}#dzLabs .dz-lab{padding:0 8px}}
+/* lab tabs: each its own colour, with the dashboard's speckles */
+.tabs .dz-spk{position:relative;overflow:hidden;isolation:isolate;border-color:color-mix(in srgb,var(--tc) 55%,transparent)!important;
+  background:color-mix(in srgb,var(--tc) 12%,var(--panel,#fff))!important;color:color-mix(in srgb,var(--tc) 70%,var(--ink,#111))!important}
+.tabs .dz-spk::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--spk);opacity:.8;pointer-events:none;z-index:-1}
+.tabs .dz-spk:hover{background:color-mix(in srgb,var(--tc) 22%,var(--panel,#fff))!important}
+.tabs .dz-spk.on,.tabs .dz-spk[aria-selected=true]{background:var(--tc)!important;border-color:var(--tc)!important;color:#fff!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--tc) 35%,transparent),0 0 14px color-mix(in srgb,var(--tc) 55%,transparent)}
+.tabs .dz-spk.on::after,.tabs .dz-spk[aria-selected=true]::after{opacity:.45;filter:brightness(2.2)}

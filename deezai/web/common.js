@@ -380,7 +380,7 @@
         menu.hidden = !open; more.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('a').focus(); };
       bar.append(mk('div', {class: 'dz-lgrp'}, main, more, menu));
     });
-    bar.append(mk('span', {class: 'dz-lhere'}, PAGES[PAGE] || ''));
+    bar.classList.toggle('dz-has-on', LABS.some(L => L.on(PAGE)));
     document.addEventListener('click', () => { bar.querySelectorAll('.dz-lmenu').forEach(m => m.hidden = true); bar.querySelectorAll('.dz-lmore').forEach(b => b.setAttribute('aria-expanded', 'false')); });
     bar.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.click(); });
     document.body.prepend(bar);
@@ -389,12 +389,40 @@
     setH(); if (window.ResizeObserver) new ResizeObserver(setH).observe(bar); else addEventListener('resize', setH);
   }
 
+  /* ---------------- speckles: the dashboard's texture, in each tab's own colour ---------------- */
+  function speckle(color, w, h, n, seed) {
+    let x = seed * 9301 + 49297;
+    const rnd = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+    let c = '';
+    for (let i = 0; i < n; i++) c += `<circle cx='${(rnd() * w).toFixed(1)}' cy='${(rnd() * h).toFixed(1)}' r='${(0.4 + rnd() * 1.2).toFixed(1)}' fill='${color}' fill-opacity='${(0.35 + rnd() * 0.45).toFixed(2)}'/>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${c}</svg>`)}")`;
+  }
+  const TAB_COLOURS = {
+    hw: ['#22A35A', '#14A38B', '#0EA5B7', '#2F86D6', '#7C5CE0', '#C850C0', '#E0922B', '#C9A227', '#6FAE2E', '#129C9C', '#3B9AE0', '#B8860B', '#4CAF7A', '#8E6CEF'],
+    sec: ['#E11D48', '#F97316', '#F59E0B', '#D946EF', '#8B5CF6', '#6366F1', '#EF4444', '#EC4899', '#FB7185', '#C084FC', '#F43F5E', '#FBBF24']};
+  function labTabs() {
+    const set = PAGE === '/hardware' ? 'hw' : ['/ctf', '/secmine', '/security'].includes(PAGE) ? 'sec' : null;
+    if (!set) return;
+    document.body.classList.add('dz-tabs-' + set);
+    document.querySelectorAll('.tabs a, .tabs [role=tab]').forEach((t, i) => {
+      const c = TAB_COLOURS[set][i % TAB_COLOURS[set].length];
+      t.classList.add('dz-spk');
+      t.style.setProperty('--tc', c);
+      t.style.setProperty('--spk', speckle(c, 70, 34, 16, i + 3));
+    });
+  }
+  function barSpeckles() {
+    const b = document.getElementById('dzLabs'); if (!b) return;
+    [['.dz-dash', '#8A4418', 1], ['.dz-sec', '#FF6B76', 2], ['.dz-hw', '#F2C94C', 3]].forEach(([q, c, k]) =>
+      b.querySelectorAll(q).forEach(e => e.style.setProperty('--spk', speckle(c, 90, 40, 22, k))));
+  }
+
   function start() {
     mo.observe(document.body, {subtree: true, childList: true, characterData: true});
     scan(document.body);
     deep(); new MutationObserver(deep).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     document.body.classList.add('dz-p-' + (PAGE.replace(/\W/g, '') || 'dash'));
-    labBar(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); folds();
+    labBar(); barSpeckles(); labTabs(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); folds();
     if (KEY) document.querySelectorAll('a[href^="/"]:not([href*="k="])').forEach(a => { if (!a.classList.contains('dz-nok')) a.setAttribute('href', withK(a.getAttribute('href').split('#')[0]) + (a.getAttribute('href').includes('#') ? '#' + a.getAttribute('href').split('#')[1] : '')); });
   }
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();
