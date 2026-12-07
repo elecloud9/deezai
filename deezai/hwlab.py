@@ -235,6 +235,76 @@ ICS_LINKS = [
 ]
 
 
+# ---------------------------------------------------------------- Node-RED on a Raspberry Pi
+# Checked December 2026: Node-RED 5.0.x (needs Node.js 22.9+, 24 recommended), FlowFuse Dashboard (Dashboard 2.0) 1.38.
+# The example flow below was deployed and tested in Node-RED 5.0.10 with @flowfuse/node-red-dashboard 1.38.0.
+NODERED_FLOW = '[{"id":"51d000b96a78945b","type":"tab","label":"DeezAI: room dashboard","disabled":false,"info":"Example from the DeezAI Hardware lab. Simulated temperature every 5 s to a gauge and chart, a lamp switch, a clear button. On a Raspberry Pi, swap the simulated sensor for a real one and wire the switch to a GPIO output."},{"id":"528dec815b799338","type":"comment","z":"51d000b96a78945b","name":"Open the dashboard at http://<pi>:1880/dashboard","info":"Install @flowfuse/node-red-dashboard first (Menu > Manage palette > Install).","x":220,"y":40,"wires":[]},{"id":"15e8ceacd09bd640","type":"inject","z":"51d000b96a78945b","name":"every 5 s","props":[{"p":"topic","vt":"str"}],"repeat":"5","crontab":"","once":true,"onceDelay":"1","topic":"temperature","x":130,"y":100,"wires":[["249e74735d79e16b"]]},{"id":"249e74735d79e16b","type":"function","z":"51d000b96a78945b","name":"Simulated sensor (replace with a real one on a Pi)","func":"// On a Raspberry Pi: replace this node with a BME280 or DHT22 node and keep the outputs.\\nmsg.payload = Math.round((19 + Math.random() * 4) * 10) / 10;\\nreturn msg;","outputs":1,"timeout":0,"noerr":0,"initialize":"","finalize":"","libs":[],"x":390,"y":100,"wires":[["08268b3ffe55c4fa","a8070155e10772c5","d3478b3f0c3816c7"]]},{"name":"","group":"0838cdbd120d746a","order":1,"value":"payload","valueType":"msg","width":3,"height":3,"gtype":"gauge-half","gstyle":"needle","title":"Temperature","alwaysShowTitle":false,"floatingTitlePosition":"top-left","units":"°C","icon":"","prefix":"","suffix":"","segments":[{"from":"0","color":"#3FB4C2"},{"from":"18","color":"#5cd65c"},{"from":"26","color":"#ffc800"},{"from":"30","color":"#ea5353"}],"sizeThickness":16,"sizeGap":4,"sizeKeyThickness":8,"styleRounded":true,"styleGlow":false,"className":"","z":"51d000b96a78945b","min":0,"max":40,"x":700,"y":80,"wires":[],"type":"ui-gauge","id":"08268b3ffe55c4fa"},{"group":"0838cdbd120d746a","name":"","label":"Last hour","chartType":"line","category":"topic","categoryType":"msg","xAxisLabel":"","xAxisProperty":null,"xAxisPropertyType":"timestamp","xAxisType":"time","xAxisFormat":"","xAxisFormatType":"auto","xmin":"","xmax":"","yAxisLabel":"°C","yAxisProperty":"payload","yAxisPropertyType":"msg","ymin":"0","ymax":"40","bins":10,"action":"append","stackSeries":false,"pointShape":"circle","pointRadius":4,"showLegend":true,"removeOlder":1,"removeOlderUnit":"3600","removeOlderPoints":"720","colors":["#0095FF","#FF0000","#FF7F0E","#2CA02C","#A347E1","#D62728","#FF9896","#9467BD","#C5B0D5"],"textColor":["#666666"],"textColorDefault":true,"gridColor":["#e5e5e5"],"gridColorDefault":true,"width":6,"height":4,"className":"","interpolation":"linear","z":"51d000b96a78945b","order":2,"x":690,"y":140,"wires":[[]],"type":"ui-chart","id":"a8070155e10772c5"},{"group":"0838cdbd120d746a","order":3,"width":6,"height":1,"name":"","label":"Last reading (°C)","format":"{{msg.payload}}","layout":"row-spread","style":false,"font":"Helvetica","fontSize":16,"color":"#717171","wrapText":false,"className":"","value":"payload","valueType":"msg","z":"51d000b96a78945b","x":700,"y":200,"wires":[],"type":"ui-text","id":"d3478b3f0c3816c7"},{"name":"Desk lamp","label":"Desk lamp","group":"cf49a357d40964b8","order":1,"width":3,"height":1,"passthru":false,"decouple":false,"topic":"topic","topicType":"msg","style":"","className":"","layout":"row-spread","clickableArea":"switch","onvalue":"true","onvalueType":"bool","onicon":"","oncolor":"","offvalue":"false","offvalueType":"bool","officon":"","offcolor":"","z":"51d000b96a78945b","x":130,"y":280,"wires":[["f87ee8ddda68acd8"]],"type":"ui-switch","id":"39062c57f3652a03"},{"id":"f87ee8ddda68acd8","type":"debug","z":"51d000b96a78945b","name":"Lamp (wire to rpi-gpio out, pin 11 / GPIO17)","active":true,"tosidebar":true,"console":true,"tostatus":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":450,"y":280,"wires":[]},{"group":"cf49a357d40964b8","name":"Clear chart","order":2,"width":3,"height":1,"emulateClick":false,"tooltip":"","color":"","bgcolor":"","className":"","icon":"","iconPosition":"left","payload":"[]","payloadType":"json","topic":"topic","topicType":"msg","buttonColor":"","textColor":"","iconColor":"","enableClick":true,"enablePointerdown":false,"pointerdownPayload":"","pointerdownPayloadType":"str","enablePointerup":false,"pointerupPayload":"","pointerupPayloadType":"str","z":"51d000b96a78945b","label":"Clear chart","x":130,"y":340,"wires":[["a8070155e10772c5"]],"type":"ui-button","id":"2b9d78ee49d681cc"},{"path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":true,"name":"DeezAI dashboard","type":"ui-base","id":"52634c3b8b6b0554"},{"colors":{"surface":"#16606B","primary":"#16606B","bgPage":"#f4f7f7","groupBg":"#ffffff","groupOutline":"#d4dede"},"sizes":{"density":"default","pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px"},"name":"DeezAI teal","type":"ui-theme","id":"c400fca7251a9657"},{"ui":"52634c3b8b6b0554","path":"/room","icon":"home","layout":"grid","theme":"c400fca7251a9657","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"tabs":[],"untabbedGroups":"tabs","order":1,"className":"","visible":"true","disabled":"false","name":"Room","type":"ui-page","id":"284b293d72071e19"},{"page":"284b293d72071e19","width":6,"height":1,"order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default","keepLoaded":false,"tab":"","name":"Climate","type":"ui-group","id":"0838cdbd120d746a"},{"page":"284b293d72071e19","width":6,"height":1,"order":2,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default","keepLoaded":false,"tab":"","name":"Controls","type":"ui-group","id":"cf49a357d40964b8"}]'
+
+NODERED = {
+    "version": "Node-RED 5.0 (June 2026; 4.1 still gets fixes) · Dashboard 2.0 (@flowfuse/node-red-dashboard)",
+    "w5": [
+        {"q": "What", "a": "A free, open-source tool (OpenJS Foundation) for wiring things together in the browser: drag nodes onto a canvas, join them with wires, press Deploy. Sensors, GPIO pins, MQTT, HTTP, databases, email and AI services all become boxes you connect."},
+        {"q": "Who", "a": "Makers, students, home-automation fans, and factories (it is common on industrial gateways and PLC edge boxes). Made by IBM in 2013, now run by the OpenJS Foundation; FlowFuse sells hosting and the Dashboard."},
+        {"q": "Why", "a": "Build a working sensor, alarm or dashboard in minutes with almost no code; add JavaScript in a Function node when you need it."},
+        {"q": "Where", "a": "On a Raspberry Pi next to the hardware (best for GPIO and sensors), on a PC or server, in Docker, or in the cloud."},
+        {"q": "When", "a": "Prototypes, school projects, home monitoring, and small industrial jobs: collecting PLC data with Modbus or OPC UA and showing it on a screen."},
+        {"q": "How", "a": "A Node.js program that serves an editor on port 1880. Messages (msg objects with a payload) flow from node to node; flows are saved as JSON in ~/.node-red/flows.json."},
+    ],
+    "install": [
+        {"step": "Prepare the Pi", "text": "Raspberry Pi OS 64-bit on a Pi 3, 4 or 5 (Pi Zero and Pi 1 are armv6 and are no longer supported). Update it, and install the build tools the installer uses.",
+         "cmd": "sudo apt update && sudo apt full-upgrade -y\nsudo apt install -y build-essential git curl"},
+        {"step": "Run the official installer", "text": "It installs Node.js (22 LTS if missing) and Node-RED as a service, and offers to set up a login. Answer yes to the security questions.",
+         "cmd": "bash <(curl -sL https://github.com/node-red/linux-installers/releases/latest/download/install-update-nodered-deb)"},
+        {"step": "Start it, and start it at boot", "text": "node-red-start shows the log (Ctrl+C leaves it running). Enable the service so it comes back after a reboot.",
+         "cmd": "node-red-start\nsudo systemctl enable nodered.service\nnode-red-log            # watch the log later\nnode-red-restart        # after changing settings"},
+        {"step": "Open the editor", "text": "On the Pi: http://localhost:1880. From another computer on the same network: http://<pi-name>.local:1880 or its address from hostname -I.",
+         "cmd": "hostname -I"},
+        {"step": "Your first flow", "text": "Drag an inject node and a debug node onto the canvas, wire them, press Deploy, click the inject button: the message appears in the Debug sidebar. That is the whole idea; everything else is more nodes."},
+        {"step": "Add Pi and sensor nodes", "text": "Menu > Manage palette > Install. Useful: node-red-node-pi-gpio (pins), node-red-contrib-bme280 or a DHT node (temperature), node-red-contrib-modbus (PLCs), MQTT is built in (pair it with the Mosquitto broker).",
+         "cmd": "sudo apt install -y mosquitto mosquitto-clients   # optional MQTT broker on the Pi"},
+    ],
+    "dashboard": [
+        {"step": "Install Dashboard 2.0", "text": "Menu > Manage palette > Install, search node-red-dashboard and install @flowfuse/node-red-dashboard (not the old node-red-dashboard, which is deprecated)."},
+        {"step": "Understand the four layers", "text": "ui-base (the whole app, at /dashboard) > ui-page (a tab in the menu) > ui-group (a card on the page) > widgets (gauge, chart, text, switch, button, slider, form, table, template). Each widget is told which group it sits in."},
+        {"step": "Feed widgets with messages", "text": "Anything wired into a gauge, chart or text sets its value from msg.payload; charts use msg.topic for the line name. Widgets such as switches and buttons send a message out when someone uses them."},
+        {"step": "Import the DeezAI example", "text": "Download the flow below, then Menu > Import > select a file > Import > Deploy. It makes a Room page: a simulated temperature every 5 s to a gauge, a one-hour chart and a reading, plus a lamp switch and a Clear chart button."},
+        {"step": "Open it", "text": "http://<pi-name>.local:1880/dashboard. On a phone, use the browser's Add to Home Screen: Dashboard 2.0 is a web app (PWA), so it opens like an app."},
+        {"step": "Make it real on a Pi", "text": "Replace the Simulated sensor node with a BME280 or DHT22 node, and wire the lamp switch's output to an rpi-gpio out node (for example GPIO17, physical pin 11) driving an LED through a 330 Ω resistor or a relay HAT."},
+    ],
+    "secure": [
+        {"title": "A login for the editor", "text": "The editor can run any code on the Pi (Function and exec nodes), so it must have a password. The installer offers it; or run node-red admin init. To add a user by hand, make a hash and put it in adminAuth in ~/.node-red/settings.js.",
+         "cmd": "node-red admin hash-pw\n# settings.js:\nadminAuth: {\n  type: \"credentials\",\n  users: [{ username: \"admin\", password: \"$2b$08$...hash...\", permissions: \"*\" }]\n},"},
+        {"title": "A login for the dashboard", "text": "httpNodeAuth puts a password on the dashboard and any HTTP-in endpoints. Give viewers their own login, separate from the editor's.",
+         "cmd": "httpNodeAuth: { user: \"viewer\", pass: \"$2b$08$...hash...\" },"},
+        {"title": "Encrypt saved passwords", "text": "Set credentialSecret so flows_cred.json (API keys, MQTT passwords) is encrypted with your own key, and keep a copy of it."},
+        {"title": "HTTPS", "text": "Use the https option in settings.js, or (easier) put Caddy or nginx in front for an automatic certificate, so logins are not sent in clear text."},
+        {"title": "Never run it as root, never forward port 1880", "text": "The installer runs it as your normal user. Exposed, unprotected Node-RED editors are found and taken over by scanners: that is the same story as the IoT section below."},
+        {"title": "Back it up", "text": "Copy ~/.node-red (flows.json, flows_cred.json, settings.js, package.json) or turn on Projects to keep flows in git."},
+    ],
+    "remote": [
+        {"how": "Same Wi-Fi", "setup": "http://<pi-name>.local:1880 (editor) and /dashboard", "good": "At home or in the lab", "risk": "Low with logins on; anyone on the Wi-Fi can try them"},
+        {"how": "VPN home (WireGuard, Tailscale)", "setup": "WireGuard on your router or OPNsense (see the Firewall lab), or Tailscale on the Pi and your phone; then use the Pi's VPN address", "good": "The safest everyday remote access; nothing opened to the internet", "risk": "Low"},
+        {"how": "SSH tunnel", "setup": "ssh -L 1880:localhost:1880 pi@<pi-address>, then open http://localhost:1880 on your laptop", "good": "Quick admin access when SSH already works", "risk": "Low, if SSH uses keys"},
+        {"how": "Reverse proxy or tunnel with a login", "setup": "Cloudflare Tunnel or Caddy with HTTPS and an extra sign-in (SSO, Cloudflare Access) in front of /dashboard only", "good": "Sharing a dashboard with people who cannot use a VPN", "risk": "Medium: keep the editor off it"},
+        {"how": "FlowFuse (hosted)", "setup": "The FlowFuse device agent on the Pi links it to FlowFuse Cloud or a self-hosted FlowFuse: remote editing, teams, roles, audit logs", "good": "Several people or many Pis", "risk": "Low; a paid service beyond the free tier"},
+        {"how": "Port forwarding 1880", "setup": "Do not", "good": "Never", "risk": "High: the editor is a remote shell on your Pi"},
+    ],
+    "ideas": [
+        "Room climate: BME280 on I2C to a gauge and 24-hour chart, an alert to your phone above 28 °C.",
+        "Plant watering: soil-moisture sensor to a relay and pump, with a manual button on the dashboard.",
+        "Network watch: ping your router, NAS and printer every minute and show them green or red.",
+        "PLC lab: node-red-contrib-modbus reading a PLC simulator (OpenPLC on another Pi), a SCADA-style screen, then try the ICS defences below.",
+        "MQTT home: Tasmota or ESPHome plugs publish to Mosquitto, Node-RED shows power use and switches them.",
+    ],
+    "links": [
+        {"name": "Node-RED on Raspberry Pi", "url": "https://nodered.org/docs/getting-started/raspberrypi"},
+        {"name": "Securing Node-RED", "url": "https://nodered.org/docs/user-guide/runtime/securing-node-red"},
+        {"name": "Dashboard 2.0 documentation", "url": "https://dashboard.flowfuse.com/getting-started.html"},
+        {"name": "Node-RED 5.0 release notes", "url": "https://nodered.org/blog/2026/06/09/version-5-0-released"},
+        {"name": "Node-RED flow library", "url": "https://flows.nodered.org/"},
+    ],
+}
+
 # ---------------------------------------------------------------- IoT and ICS: how they get hacked (awareness)
 IOT_HACK = {
     "w5": [
@@ -455,4 +525,4 @@ def report():
     from . import hak5kit
     return {"hak5": hak5kit.report("hardware"), "updated": UPDATED, "calc": CALC, "examples": rule_examples(), "silicon": SILICON, "ecosystems": ECOSYSTEMS,
             "cpu_vs_gpu": CPU_VS_GPU, "rules": RULES, "xr": XR, "xr_other": XR_OTHER, "xr_load": XR_LOAD, "xr_threats": XR_THREATS,
-            "boards": BOARDS, "rf_iot": RF_IOT, "ics": ICS, "ics_links": ICS_LINKS, "iot_hack": IOT_HACK, "proxmox": PROXMOX, "firewall": FIREWALL}
+            "boards": BOARDS, "rf_iot": RF_IOT, "ics": ICS, "ics_links": ICS_LINKS, "iot_hack": IOT_HACK, "nodered": dict(NODERED, flow=NODERED_FLOW), "proxmox": PROXMOX, "firewall": FIREWALL}

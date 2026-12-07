@@ -717,6 +717,25 @@ def test_crypto_key_sizes_and_public_key_check():
     assert not cryptocheck.keycheck("not a key")["ok"]
 
 
+def test_nodered_section_and_example_flow():
+    import json
+    from deezai import hwlab
+    nr = hwlab.report()["nodered"]
+    flow = json.loads(nr["flow"])
+    types = {n["type"] for n in flow}
+    assert {"ui-base", "ui-page", "ui-group", "ui-gauge", "ui-chart", "ui-switch", "ui-button", "inject", "function"} <= types
+    ids = {n["id"] for n in flow}
+    for n in flow:                                     # every wire and group reference points at a node in the flow
+        for out in n.get("wires", []):
+            assert set(out) <= ids
+        for k in ("group", "page", "ui", "z"):
+            if n.get(k):
+                assert n[k] in ids, (n["type"], k)
+    assert next(n for n in flow if n["type"] == "ui-base")["path"] == "/dashboard"
+    assert any("Port forwarding" in r["how"] and r["good"] == "Never" for r in nr["remote"])
+    assert all(x["url"].startswith("https://") for x in nr["links"])
+
+
 def test_selfcheck_finds_planted_code_and_tampering():
     from deezai import selfcheck
     real = selfcheck._files()

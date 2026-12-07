@@ -78,7 +78,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="/stats">Computer statistics</a></div>
 </header>
 <p class="lead" style="margin:0">Headsets, AI chips, small boards and industrial controllers: what they can run, what they can see, and how to keep them safe. Nothing on this page scans or changes anything.</p>
-<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#ics">ICS &amp; PLCs</a><a href="#iothack">How IoT &amp; ICS get hacked</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a><a href="#hak5">Pentest hardware</a></nav>
+<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#iot">RF &amp; IoT</a><a href="#nodered">Node-RED</a><a href="#ics">ICS &amp; PLCs</a><a href="#iothack">How IoT &amp; ICS get hacked</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a><a href="#hak5">Pentest hardware</a></nav>
 
 <div class="group">A · Spatial computing</div>
 <section class="card" id="xr" aria-labelledby="h-xr">
@@ -139,6 +139,21 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 <section class="card" id="boards" aria-labelledby="h-boards">
   <h2 id="h-boards">Raspberry Pi, Pico, Arduino and HATs</h2>
   <div class="grid" id="boardList"></div>
+</section>
+
+<section class="card" id="nodered" aria-labelledby="h-nodered">
+  <h2 id="h-nodered">Node-RED on a Raspberry Pi: flows, dashboards and remote access</h2>
+  <p class="lead">Node-RED turns a Raspberry Pi into a small automation and dashboard server: wire sensors, GPIO pins, MQTT and web services together in the browser, then show them on a dashboard you can open on your phone. <span id="nrVer"></span></p>
+  <div style="overflow-x:auto"><table><tbody id="nrW5"></tbody></table></div>
+  <h3 style="margin-top:22px">1. Install it on the Pi</h3><ol class="steps" id="nrInstall"></ol>
+  <h3 style="margin-top:22px">2. Make a dashboard</h3><ol class="steps" id="nrDash"></ol>
+  <div class="xlink"><button class="btn go s" id="nrDl" type="button">Download the example flow (deezai-room-dashboard.json)</button><span>Tested in Node-RED 5.0.10 with Dashboard 1.38.0: a gauge, a one-hour chart, a reading, a lamp switch and a clear button.</span></div>
+  <h3 style="margin-top:22px">3. Lock it down before anyone else can reach it</h3><div class="grid" id="nrSecure"></div>
+  <h3 style="margin-top:22px">4. Connect remotely, safest first</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Way</th><th>How</th><th>Good for</th><th>Risk</th></tr></thead><tbody id="nrRemote"></tbody></table></div>
+  <h3 style="margin-top:22px">Project ideas</h3><ul class="steps" id="nrIdeas"></ul>
+  <div class="xlink">VPN home: <a href="#fw">Firewall lab (WireGuard)</a> · Why not to expose it: <a href="#iothack">How IoT &amp; ICS get hacked</a> · PLCs: <a href="#ics">ICS &amp; PLCs</a></div>
+  <h3 style="margin-top:18px">Read more</h3><div class="ex" style="display:flex;gap:16px;flex-wrap:wrap" id="nrLinks"></div>
 </section>
 
 <section class="card" id="iot" aria-labelledby="h-iot">
@@ -272,6 +287,16 @@ function render() {
   $('iotList').replaceChildren(...D.rf_iot.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text), el('div', {class: 'links'}, ext(x.url)))));
   $('icsList').replaceChildren(...D.ics.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
   $('icsLinks').replaceChildren(...D.ics_links.map(x => ext(x.url, x.name + ' ↗')));
+  const NR = D.nodered;
+  $('nrVer').textContent = 'Current: ' + NR.version + '.';
+  $('nrW5').replaceChildren(...NR.w5.map(r => el('tr', {}, el('td', {style: 'width:90px'}, el('b', {}, r.q)), el('td', {}, r.a))));
+  const nrLi = x => el('li', {}, el('b', {}, x.step), el('div', {}, x.text), x.cmd ? el('pre', {}, x.cmd) : null);
+  $('nrInstall').replaceChildren(...NR.install.map(nrLi)); $('nrDash').replaceChildren(...NR.dashboard.map(nrLi));
+  $('nrSecure').replaceChildren(...NR.secure.map(x => el('div', {class: 'ex rule'}, el('h3', {}, x.title), el('p', {}, x.text), x.cmd ? el('pre', {}, x.cmd) : null)));
+  $('nrRemote').replaceChildren(...NR.remote.map(r => el('tr', {}, el('td', {}, el('b', {}, r.how)), el('td', {}, r.setup), el('td', {}, r.good), el('td', {}, r.risk))));
+  $('nrIdeas').replaceChildren(...NR.ideas.map(t => el('li', {}, t)));
+  $('nrLinks').replaceChildren(...NR.links.map(x => ext(x.url, x.name + ' ↗')));
+  $('nrDl').onclick = () => { const a = el('a', {href: URL.createObjectURL(new Blob([JSON.stringify(JSON.parse(NR.flow), null, 2)], {type: 'application/json'})), download: 'deezai-room-dashboard.json'}); document.body.append(a); a.click(); a.remove(); };
   const IH = D.iot_hack;
   $('ihW5').replaceChildren(...IH.w5.map(r => el('tr', {}, el('td', {}, el('b', {}, r.q)), el('td', {}, r.iot), el('td', {}, r.ics))));
   const pathRow = r => el('tr', {}, el('td', {}, el('b', {}, r.path)), el('td', {}, r.how), el('td', {}, r.example), el('td', {}, r.defend));
