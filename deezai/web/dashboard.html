@@ -31,6 +31,7 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .btn{height:44px;padding:0 18px;border-radius:10px;border:1px solid #C9D3D3;background:#fff;color:var(--ink);font-size:14px;font-weight:500}
 .btn.p{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}.btn.s{height:32px;padding:0 10px;border-radius:8px;font-size:12.5px}
 .pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.lv-Ack{background:#E4EAF6;color:#28467A}.d-Ack{background:#4A6FA5}.ackbox{margin-top:8px;padding:8px 10px;border-radius:8px;border-left:4px solid #4A6FA5;background:#EEF2FA;font-size:13px;line-height:1.45}.ackbox.due{border-left-color:var(--amb,#B26B00);background:#FFF5E5}.ackform{display:grid;gap:6px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px}.ackform textarea{min-height:52px;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}[data-theme=dark] .lv-Ack{background:#1E2C44;color:#B9CCF0}[data-theme=dark] .ackbox{background:#18233A}[data-theme=dark] .ackbox.due{background:#3A2A10}
 .lv-Needs{background:var(--red-t);color:var(--red-d)}.lv-Worth{background:var(--amb-t);color:#6A3A00}.lv-For{background:var(--teal-t);color:var(--teal-d)}
 .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}.d-Needs{background:var(--red)}.d-Worth{background:var(--amb)}.d-For{background:var(--info)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
@@ -399,7 +400,7 @@ body.only .only-hide{display:none!important}body.only main{max-width:none}body.o
     <section class="card row" id="verdictCard" aria-label="Verdict" style="gap:24px">
       <div style="flex:1 1 360px"><span class="pill" id="vpill">…</span><h2 id="vtitle" style="font-size:22px;margin:12px 0 6px"></h2><p id="vreason" style="margin:0;font-size:15px;line-height:1.55;color:var(--ink2)"></p></div>
       <div class="row" style="gap:12px">
-        <button type="button" class="count lv-Needs" id="cb1" data-level="Needs a look"><b id="c1">0</b>Needs a look</button><button type="button" class="count lv-Worth" id="cb2" data-level="Worth knowing"><b id="c2">0</b>Worth knowing</button><button type="button" class="count lv-For" id="cb3" data-level="For info"><b id="c3">0</b>For info</button>
+        <button type="button" class="count lv-Needs" id="cb1" data-level="Needs a look"><b id="c1">0</b>Needs a look</button><button type="button" class="count lv-Worth" id="cb2" data-level="Worth knowing"><b id="c2">0</b>Worth knowing</button><button type="button" class="count lv-For" id="cb3" data-level="For info"><b id="c3">0</b>For info</button><button type="button" class="count lv-Ack" id="cb4" data-level="Acknowledged" title="Findings you have said you know about. Still shown; they count again at their review date or if they get worse."><b id="c4">0</b>Acknowledged</button>
       </div>
     </section>
 
@@ -759,8 +760,8 @@ function render(s) {
   $('vpill').className = 'pill ' + (look ? 'lv-Needs' : 'lv-For');
   $('vtitle').textContent = look ? `${s.counts['Needs a look']} ${s.counts['Needs a look'] === 1 ? 'thing needs' : 'things need'} a look` : 'Nothing needs your attention today';
   $('vreason').textContent = s.reason;
-  $('c1').textContent = s.counts['Needs a look']; $('c2').textContent = s.counts['Worth knowing']; $('c3').textContent = s.counts['For info'];
-  LAST = s; [['cb1', 'Needs a look'], ['cb2', 'Worth knowing'], ['cb3', 'For info']].forEach(([id, w]) => { const n = s.counts[w] || 0; $(id).disabled = !n; $(id).setAttribute('aria-label', `${n} ${w}${n ? ': show them' : ''}`); });
+  $('c1').textContent = s.counts['Needs a look']; $('c2').textContent = s.counts['Worth knowing']; $('c3').textContent = s.counts['For info']; $('c4').textContent = s.counts['Acknowledged'] || 0;
+  LAST = s; [['cb1', 'Needs a look'], ['cb2', 'Worth knowing'], ['cb3', 'For info'], ['cb4', 'Acknowledged']].forEach(([id, w]) => { const n = s.counts[w] || 0; $(id).disabled = !n; $(id).setAttribute('aria-label', `${n} ${w}${n ? ': show them' : ''}`); });
   for (const st of ['active', 'sleeping', 'stasis']) {
     const list = s.agents.filter(a => a.state === st);
     $('n-' + st).textContent = list.length;
@@ -768,8 +769,8 @@ function render(s) {
   }
   $('agsub').textContent = `${s.agents.length} AI programs found`;
   const show = s.findings.filter(f => !['probing', 'lan', 'nearby'].includes(f.section)).slice(0, 8);
-  $('findings').replaceChildren(...(show.length ? show.map(f => el('div', {class: 'item'}, el('span', {class: 'dot d-' + lv(f.level)}),
-    el('div', {}, el('div', {class: 't'}, f.title), el('div', {class: 'm'}, `${f.level} · ${f.time.slice(11, 16)} · ${f.explain}`)))) : [el('div', {class: 'empty'}, 'No findings yet today. Press "Check now".')]));
+  $('findings').replaceChildren(...(show.length ? show.map(f => el('div', {class: 'item'}, el('span', {class: 'dot d-' + (f.ack ? 'Ack' : lv(f.level))}),
+    el('div', {}, el('div', {class: 't'}, f.title), el('div', {class: 'm'}, `${f.ack ? '✓ Acknowledged (' + f.level + '), look again ' + f.ack.review : f.level + (f.ack_due ? ' · review due' : '')} · ${f.time.slice(11, 16)} · ${f.explain}`)))) : [el('div', {class: 'empty'}, 'No findings yet today. Press "Check now".')]));
   const pr = s.findings.filter(f => f.section === 'probing').slice(-8).reverse();
   $('probes').replaceChildren(...(pr.length ? pr.map(f => el('div', {class: 'item'}, el('span', {class: 'dot d-Needs'}),
     el('div', {}, el('div', {class: 't'}, f.title), el('div', {class: 'm'}, `${f.time.slice(11, 16)} · ${f.detail}`)))) : [el('div', {class: 'empty'}, 'Nothing has touched this device today.')]));
@@ -825,7 +826,8 @@ function render(s) {
     el('div', {}, el('div', {class: 't'}, f.title), el('div', {class: 'm'}, f.detail)))));
 }
 let LAST = null;
-const LV_NOTE = {'Needs a look': 'Check these soon. DeezAI never acts on its own: you decide what to do.',
+const LV_NOTE = {'Acknowledged': 'Findings you said you know about, with your reason. They are still watched, and count again at their review date or if they get worse.',
+  'Needs a look': 'Check these soon. DeezAI never acts on its own: you decide what to do. If one is expected, say "I know about this" and give the reason.',
   'Worth knowing': 'Not urgent. You may want to change a setting or keep an eye on these.',
   'For info': 'Normal things DeezAI noticed. Nothing to do unless something looks unfamiliar.'};
 
@@ -903,18 +905,41 @@ $('dl').onclick = openReport; $('rpClose').onclick = () => $('rpDlg').close();
 $('rpReset').onclick = () => rpFill(RP_DEF);
 $('rpGo').onclick = () => { RP = rpRead(); location.href = `/api/report-custom?${AUTHQ}&o=${encodeURIComponent(JSON.stringify(RP))}`; $('rpDlg').close(); toast('Making your report… it will download in a moment.'); };
 function showLevel(w) {
-  const items = ((LAST && LAST.findings) || []).filter(f => f.level === w);
+  const all = (LAST && LAST.findings) || [];
+  const items = w === 'Acknowledged' ? all.filter(f => f.ack) : all.filter(f => f.level === w && !f.ack);
   $('lvTitle').textContent = `${items.length} ${w}`; $('lvSub').textContent = LV_NOTE[w];
-  $('lvBody').replaceChildren(...(items.length ? items.map(f => el('div', {class: 'item'}, el('span', {class: 'dot d-' + lv(f.level)}),
-    el('div', {style: 'flex:1;min-width:0'}, el('div', {class: 't'}, f.title),
-      el('div', {class: 'm'}, `${(f.time || '').slice(11, 16)} · ${f.section}${f.explain ? ' · ' + f.explain : ''}`),
-      f.detail ? el('div', {class: 'det'}, String(f.detail).slice(0, 600)) : '',
-      el('div', {style: 'margin-top:8px'}, el('button', {class: 'btn s', onclick: () => {
-        $('lvDlg').close(); if ($('fnDlg').open) $('fnClose').click(); openHelper(`What does this mean: ${f.title}`); }}, 'Ask the helper'))))) 
-    : [el('div', {class: 'empty'}, 'Nothing at this level right now.')]));
+  const ackForm = (f, box, btn) => { if (box.querySelector('.ackform')) return; btn.hidden = true;
+    const note = el('textarea', {'aria-label': 'Why this is expected', placeholder: 'Why is this expected? e.g. "Recall is my own choice; snapshots are filtered for banking sites. Checked in Settings › Privacy."'}, (f.ack_due || {}).note || '');
+    const days = el('select', {'aria-label': 'Look again in'}, ...[7, 30, 90].map(d => { const o = el('option', {value: d}, `${d} days`); if (d === ((f.ack_due || {}).days || 30)) o.selected = true; return o; }));
+    const m = el('span', {class: 'sub', role: 'status'});
+    const form = el('div', {class: 'ackform'}, el('b', {}, 'I know about this'),
+      el('div', {class: 'sub'}, 'It stays on the dashboard in blue and DeezAI keeps watching it. It stops counting as "Needs a look" until the date you pick, or sooner if it gets more serious. Your reason and the date are kept in the history.'),
+      note, el('label', {class: 'sub', style: 'display:flex;gap:8px;align-items:center'}, 'Look again in', days),
+      el('div', {class: 'row', style: 'gap:6px'}, el('button', {class: 'btn p s', onclick: async () => {
+        const r = await post('/api/ack', {section: f.section, title: f.title, level: f.level, note: note.value, days: +days.value});
+        if (!r.ok) { m.textContent = r.message; return; } $('lvDlg').close(); toast('Acknowledged. Look again on ' + r.ack.review + '.'); load(); }}, 'Acknowledge'),
+        el('button', {class: 'btn s', onclick: () => { form.remove(); btn.hidden = false; }}, 'Cancel'), m));
+    box.append(form); note.focus(); };
+  const row = f => { const box = el('div', {style: 'flex:1;min-width:0'}, el('div', {class: 't'}, f.title),
+      el('div', {class: 'm'}, `${(f.time || '').slice(11, 16)} · ${f.section}${f.ack ? ' · ' + f.level + ' when found' : ''}${f.explain ? ' · ' + f.explain : ''}`),
+      f.detail ? el('div', {class: 'det'}, String(f.detail).slice(0, 600)) : '');
+    if (f.ack) box.append(el('div', {class: 'ackbox'}, el('b', {}, '✓ Acknowledged'), ` ${f.ack.when}${f.ack.by ? ' by ' + f.ack.by : ''}: “${f.ack.note}”`, el('br'), `Look again on ${f.ack.review}.`));
+    if (f.ack_due) box.append(el('div', {class: 'ackbox due'}, el('b', {}, 'Look again: '), f.ack_due.why, el('br'), `Your earlier reason (${f.ack_due.when}): “${f.ack_due.note}”`));
+    const acts = el('div', {class: 'row', style: 'margin-top:8px;gap:6px'}, el('button', {class: 'btn s', onclick: () => {
+        $('lvDlg').close(); if ($('fnDlg').open) $('fnClose').click(); openHelper(`What does this mean: ${f.title}`); }}, 'Ask the helper'));
+    if (f.ack) acts.append(el('button', {class: 'btn s', onclick: async () => { if (!confirm('Take back this acknowledgement? It will count as ' + f.level + ' again.')) return;
+        await post('/api/ack', {action: 'take-back', section: f.section, title: f.title}); $('lvDlg').close(); load(); }}, 'Take back'));
+    else if (f.section !== 'holding' && f.level !== 'For info') { const b = el('button', {class: 'btn s'}, f.ack_due ? 'Still expected…' : 'I know about this…'); b.onclick = () => ackForm(f, box, b); acts.append(b); }
+    box.append(acts);
+    return el('div', {class: 'item'}, el('span', {class: 'dot d-' + (f.ack ? 'Ack' : lv(f.level))}), box); };
+  const hist = el('details', {style: 'margin-top:12px'}, el('summary', {style: 'cursor:pointer;font-weight:600'}, 'Acknowledgement history'), el('div', {class: 'sub', id: 'ackHist'}, 'Loading…'));
+  hist.ontoggle = async () => { if (!hist.open) return; const r = await (await fetch('/api/ack-history', {headers: H})).json();
+    $('ackHist').replaceChildren(...(r.history.length ? r.history.map(h => el('div', {style: 'padding:4px 0;border-top:1px solid var(--line2)'},
+      `${h.when} · ${h.action}${h.by ? ' by ' + h.by : ''} · ${h.title}${h.note ? ' · “' + h.note + '”' : ''}${h.review ? ' · look again ' + h.review : ''}`)) : ['Nothing acknowledged yet.'])); };
+  $('lvBody').replaceChildren(...(items.length ? items.map(row) : [el('div', {class: 'empty'}, 'Nothing at this level right now.')]), hist);
   $('lvDlg').showModal();
 }
-['cb1', 'cb2', 'cb3'].forEach(id => { $(id).onclick = () => showLevel($(id).dataset.level); });
+['cb1', 'cb2', 'cb3', 'cb4'].forEach(id => { $(id).onclick = () => showLevel($(id).dataset.level); });
 $('lvClose').onclick = () => $('lvDlg').close();
 function load() { return fetch('/api/state', {headers: H}).then(r => r.json()).then(render).catch(() => { $('host').textContent = 'Lost connection to DeezAI'; }); }
 

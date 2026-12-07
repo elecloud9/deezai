@@ -149,10 +149,16 @@ def _summary(aw):
     for e in items:
         e["level"] = aw.LEVEL_WORDS.get(e["risk"], e["risk"])
         e["explain"] = aw.explain_category(e)
-    status, reason = aw.verdict(todays)
-    counts = {w: 0 for w in ("Needs a look", "Worth knowing", "For info")}
+    from . import acks
+    acks.apply(items)
+    quiet = {(e["section"], e["title"]) for e in items if "ack" in e}
+    status, reason = aw.verdict([e for e in todays if (e["section"], e["title"]) not in quiet])
+    if quiet and status != "HAVE A LOOK":
+        reason += f" {len(quiet)} acknowledged finding{'' if len(quiet) == 1 else 's'} still shown in Acknowledged."
+    counts = {w: 0 for w in ("Needs a look", "Worth knowing", "For info", "Acknowledged")}
     for e in items:
-        counts[e["level"]] = counts.get(e["level"], 0) + 1
+        k = "Acknowledged" if "ack" in e else e["level"]
+        counts[k] = counts.get(k, 0) + 1
     return {"host": aw.socket.gethostname(), "verdict": status, "reason": reason, "counts": counts,
             "findings": items[:200], "agents": [a for a in STATE["agents"] if a["kind"] != "recon"], "checked": STATE["checked"],
             "checking": STATE["checking"], "tripwires": STATE["tripwires"], "notice": core.AGENT_NOTICE,
@@ -432,6 +438,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                     self._deny(403, "Extensions only")
                     return
                 self._ok(json.dumps({"token": token}))
+            elif path == "/api/ack-history":
+                from . import acks
+                self._ok(json.dumps({"history": acks.history(), "review_days": list(acks.REVIEW_DAYS)}))
             elif path == "/api/me":
                 me = dict(getattr(self, "_sess", None) or {})
                 me.update({"hosted": proxied, "public_url": public_url or "", "network": key is not None, "local": self._local()})
@@ -1195,6 +1204,14 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
             elif path == "/api/brain-pull":
                 from . import brains
                 self._ok(json.dumps(brains.pull(str(b.get("model", ""))[:40])))
+            elif path == "/api/ack":
+                from . import acks
+                who = (self._sess or {}).get("user", "") if isinstance(self._sess, dict) else ""
+                if b.get("action") == "take-back":
+                    self._ok(json.dumps(acks.take_back(b.get("section", ""), b.get("title", ""), who)))
+                else:
+                    self._ok(json.dumps(acks.acknowledge(b.get("section", ""), b.get("title", ""), b.get("level", ""),
+                                                         b.get("note", ""), b.get("days", 30), who)))
             elif path in ("/api/brain-save", "/api/brain-test"):
                 from . import brains
                 if path.endswith("save"):
