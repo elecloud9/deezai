@@ -207,20 +207,9 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 
 <div class="group">D · Build your own lab</div>
 <section class="card" id="lab" aria-labelledby="h-lab">
-  <div class="head"><h2 id="h-lab">Build your own lab with Proxmox VE</h2><a class="btn go s" href="https://www.proxmox.com/en/downloads" target="_blank" rel="noopener noreferrer">Download Proxmox VE ↗</a></div>
-  <p class="lead">Proxmox VE is a free, open-source hypervisor: install it on a spare computer and run many VMs and containers from a web page. With more computers you can join them into a cluster.</p>
-  <p class="sub" id="pxVer"></p>
-  <h3>Which lab fits what you have</h3><div class="grid" id="pxPlans"></div>
-  <h3 style="margin-top:22px">Hardware checklist</h3><ul class="plist" id="pxHw"></ul>
-  <h3 style="margin-top:22px">Build the hypervisor, step by step</h3><ol class="steps" id="pxSteps"></ol>
-  <h3 style="margin-top:22px">Storage</h3>
-  <div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Nodes</th><th>Good for</th><th>Watch out</th></tr></thead><tbody id="pxStore"></tbody></table></div>
-  <h3 style="margin-top:22px">Networking</h3><div class="grid" id="pxNet"></div>
-  <h3 style="margin-top:22px">A cluster, if you have enough computers</h3><ol class="steps" id="pxCluster"></ol>
-  <div class="ex" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px" id="pxClLinks"></div>
-  <h3 style="margin-top:22px">What to build on it</h3><div class="grid" id="pxIdeas"></div>
-  <h3 style="margin-top:22px">More from Proxmox</h3><div class="ex" style="display:flex;gap:16px;flex-wrap:wrap" id="pxLinks"></div>
-  <p class="note">Keep the Proxmox web page (port 8006) off the internet; reach it from outside over a VPN. Test risky VMs on an isolated network only.</p>
+  <div class="head"><h2 id="h-lab">Build your own lab with Proxmox VE</h2><a class="btn go s" href="/cloud#proxmox">Open the Proxmox guide</a></div>
+  <p class="lead">The Proxmox guide (plans, hardware, install, storage, networking, clusters) has moved to <b>VMs, containers &amp; cloud</b>, together with every VM program and ISO download and the container and cloud tutorials.</p>
+  <div class="ex" style="display:flex;gap:16px;flex-wrap:wrap"><a href="/cloud#proxmox">Proxmox lab &amp; clustering</a><a href="/cloud#isos">ISO downloads</a><a href="/cloud#containers">Containers tutorial</a><a href="/cloud#cloud">Cloud computing tutorial</a></div>
 </section>
 
 <section class="card" id="fw" aria-labelledby="h-fw">
@@ -336,19 +325,8 @@ function render() {
   $('ihChain').replaceChildren(...IH.chain.map(c => el('div', {class: 'ex rule'}, el('h3', {}, c.stage), el('p', {}, c.text))));
   $('ihHome').replaceChildren(...IH.home_check.map(t => el('li', {}, t)));
   $('ihLinks').replaceChildren(...IH.links.map(x => ext(x.url, x.name + ' ↗')));
-  const P = D.proxmox;
-  $('pxVer').textContent = 'Current release: ' + P.version;
-  $('pxPlans').replaceChildren(...P.plans.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('div', {class: 'when'}, x.when), el('p', {}, x.text))));
-  $('pxHw').replaceChildren(...P.hardware.map(x => el('li', {}, x)));
   const stepLi = x => el('li', {}, el('b', {}, x.title), el('div', {}, x.text), x.cmd ? el('pre', {}, x.cmd) : null,
     x.links ? el('div', {class: 'links', style: 'margin-top:4px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px'}, ...x.links.map(([t, u]) => ext(u, t + ' ↗'))) : null);
-  $('pxSteps').replaceChildren(...P.steps.map(stepLi));
-  $('pxStore').replaceChildren(...P.storage.map(x => el('tr', {}, el('td', {}, el('b', {}, x.name)), el('td', {}, x.nodes), el('td', {}, x.good), el('td', {}, x.watch))));
-  $('pxNet').replaceChildren(...P.network.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
-  $('pxCluster').replaceChildren(...P.cluster.map(stepLi));
-  $('pxClLinks').replaceChildren(...P.cluster_links.map(([t, u]) => ext(u, t + ' ↗')));
-  $('pxIdeas').replaceChildren(...P.ideas.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text), el('div', {class: 'links'}, ext(x.url)))));
-  $('pxLinks').replaceChildren(...P.links.map(([t, u]) => ext(u, t + ' ↗')));
   const F = D.firewall;
   $('fwVer').textContent = 'Current: ' + F.versions;
   $('fwCmp').replaceChildren(...F.compare.map(r => el('tr', {}, el('td', {}, el('b', {}, r[0])), el('td', {}, r[1]), el('td', {}, r[2]))));

@@ -124,7 +124,9 @@ Just want a one-time check? `python deezai.py --once` checks once, saves a repor
 
 Run as Administrator (Windows) or with `sudo` (macOS/Linux) to see every program. DeezAI works without it but may miss some.
 
-**Updating:** `git checkout main`, `git pull`, then restart DeezAI (it reads its pages when it starts).
+**Updating:** DeezAI never updates itself. To see if there is a new version, open **Is DeezAI safe?** and press **Check for a new version** (this needs Online lookups; only the release number comes back). If there is one, the dashboard shows "New version … available".
+- `DeezAI.exe` / `DeezAI`: close DeezAI, download the new file from the [latest release](https://github.com/elecloud9/deezai/releases/latest), put it where the old one was, and start it again. Your `deezai_data` folder stays as it is.
+- From git: `git checkout main`, `git pull`, then restart DeezAI (it reads its pages when it starts).
 
 ---
 
@@ -202,7 +204,7 @@ a menu of its sections; the page you are on lights up.
 | **Node-RED on a Raspberry Pi** | Install Node-RED 5, flows, Dashboard 2.0, securing it, remote access; a tested example dashboard to download |
 | **RF and everyday IoT; How IoT and ICS get hacked** | Who, what, why, where, when and how; real incidents (Mirai, Stuxnet, Triton, FrostyGoop…) and the defences; a ten-minute home check |
 | **ICS, SCADA and PLCs** | Industrial controllers and how to harden them |
-| **Proxmox lab and clustering** | Build your own lab: one to three nodes, storage, networking, `pvecm`, QDevice, HA |
+| **VMs, containers & cloud** (`/cloud`) | Three tabs. **Virtual machines & ISOs**: every VM program and ISO download in one place, checking a download, and the Proxmox lab (one to three nodes, storage, networking, `pvecm`, QDevice, HA). **Containers**: a ten-task Docker tutorial, Podman, putting an AI agent (OpenClaw) in a box, and staying safe. **Cloud computing**: IaaS/PaaS/SaaS and an eight-task private cloud on Proxmox |
 | **Firewall lab** | OPNsense and pfSense, VLANs, Suricata IDS/IPS, WireGuard, logs to Wazuh |
 | **Pentest hardware field guide** | Know the common USB, Wi-Fi and network attack gadgets when you see them (no shopping links) |
 

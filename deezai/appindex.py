@@ -14,23 +14,25 @@ from html.parser import HTMLParser
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 PAGES = {"dashboard": "/", "security": "/security", "secmine": "/secmine", "ctf": "/ctf", "hardware": "/hardware",
          "crypto": "/crypto", "code": "/code", "lab": "/lab", "stats": "/stats", "router": "/router", "notes": "/notes",
-         "hosting": "/hosting", "trust": "/trust", "outputs": "/outputs"}
+         "hosting": "/hosting", "trust": "/trust", "outputs": "/outputs", "cloud": "/cloud"}
 NAMES = {"/": "Dashboard", "/security": "Security lab", "/secmine": "Security analytics", "/ctf": "CTF corner",
          "/hardware": "Hardware lab", "/crypto": "Cryptography", "/code": "Code editors & Bash", "/lab": "Data lab",
          "/stats": "Computer statistics", "/router": "Router & VPN", "/notes": "Notepad", "/hosting": "Host & accounts",
-         "/trust": "Is DeezAI safe?", "/outputs": "Outputs"}
+         "/trust": "Is DeezAI safe?", "/outputs": "Outputs", "/cloud": "VMs, containers & cloud"}
 # reference data behind the lab pages: (module, function, args, {data key: page address}, keys to leave out)
 DATA = [
     ("hwlab", "report", (), {"hak5": "/hardware#hak5", "calc": "/hardware#calc", "examples": "/hardware#calc", "silicon": "/hardware#silicon",
                              "ecosystems": "/hardware#silicon", "cpu_vs_gpu": "/hardware#silicon", "rules": "/hardware#silicon",
                              "xr": "/hardware#xr", "xr_other": "/hardware#xr", "xr_load": "/hardware#xr", "xr_threats": "/hardware#xr",
                              "boards": "/hardware#boards", "rf_iot": "/hardware#iot", "ics": "/hardware#ics", "ics_links": "/hardware#ics",
-                             "iot_hack": "/hardware#iothack", "nodered": "/hardware#nodered", "proxmox": "/hardware#lab", "firewall": "/hardware#fw",
+                             "iot_hack": "/hardware#iothack", "nodered": "/hardware#nodered", "proxmox": "/cloud#proxmox", "firewall": "/hardware#fw",
                              "slm": "/hardware#slm"}, ()),
-    ("ctf", "guide", (), {"soc": "/ctf#soc", "hak5": "/ctf#hak5", "isos": "/ctf#kali", "vms": "/ctf#kali", "verify": "/ctf#kali", "kali": "/ctf#kali",
+    ("ctf", "guide", (), {"soc": "/ctf#soc", "hak5": "/ctf#hak5", "kali": "/ctf#kali",
                           "social": "/ctf#people", "human": "/ctf#people", "learn": "/ctf#start", "formats": "/ctf#start", "cats": "/ctf#start",
                           "report": "/ctf#start"}, ("statuses", "link_kinds")),
     ("socguide", "report", (), {"*": "/ctf#soc"}, ()),
+    ("vmcloud", "report", (), {"hypervisors": "/cloud#hypervisors", "isos": "/cloud#isos", "verify": "/cloud#verify", "vm_safety": "/cloud#hypervisors",
+                                "containers": "/cloud#c-tasks", "cloud": "/cloud#k-tasks"}, ("proxmox", "updated")),
     ("cryptocheck", "report", (), {"keysizes": "/crypto#keys", "suites": "/crypto#keys", "std_links": "/crypto#keys", "*": "/crypto"}, ("system", "deezai")),
     ("cyberai", "catalogue", (), {"*": "/security#cyberai"}, ()),
     ("orgmodels", "catalogue", (), {"*": "/code#orgs"}, ()),

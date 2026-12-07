@@ -185,3 +185,51 @@ def last_cve_watch():
             return json.load(fh)
     except (OSError, ValueError):
         return None
+
+
+RELEASES_API = "https://api.github.com/repos/elecloud9/deezai/releases/latest"
+RELEASES_PAGE = "https://github.com/elecloud9/deezai/releases/latest"
+
+
+def _vtuple(v):
+    """'v1.2.10' -> (1, 2, 10). Anything that is not a plain version number sorts lowest."""
+    m = re.match(r"^v?(\d+)\.(\d+)(?:\.(\d+))?$", str(v or "").strip())
+    return tuple(int(x or 0) for x in m.groups()) if m else (0, 0, 0)
+
+
+def _version_file():
+    return os.path.join(core.LOG_DIR, "version_check.json") if core.LOG_DIR else None
+
+
+def last_version_check():
+    """This copy's version and the result of the last check (never goes online)."""
+    from . import __version__
+    out = {"current": __version__, "page": RELEASES_PAGE, "online": core.ONLINE}
+    p = _version_file()
+    last = core._jload(p, None) if p else None
+    if isinstance(last, dict) and last.get("latest"):
+        out.update({k: last.get(k) for k in ("latest", "checked", "notes_url")})
+        out["newer"] = _vtuple(last["latest"]) > _vtuple(__version__)
+    return out
+
+
+def check_version():
+    """Ask GitHub for the newest release, only when the person presses Check and Online lookups is on.
+    Reads the release's name and number only: nothing about this computer is sent, and nothing is downloaded."""
+    from . import __version__
+    if not core.ONLINE:
+        return dict(last_version_check(), error="Online lookups are off. Turn them on to check for a new version.")
+    try:
+        d = json.loads(_get(RELEASES_API, limit=100_000))
+    except Exception as e:
+        return dict(last_version_check(), error=f"Could not reach GitHub: {e}")
+    tag = str(d.get("tag_name") or "")[:40]
+    if not _vtuple(tag) > (0, 0, 0):
+        return dict(last_version_check(), error="GitHub did not give a version number.")
+    url = str(d.get("html_url") or "")
+    rec = {"latest": tag.lstrip("v"), "checked": time.strftime("%Y-%m-%d %H:%M"),
+           "notes_url": url if url.startswith("https://github.com/elecloud9/deezai/") else RELEASES_PAGE}
+    p = _version_file()
+    if p:
+        core._jdump(p, rec)
+    return last_version_check()
