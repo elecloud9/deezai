@@ -224,7 +224,7 @@ a menu of its sections; the page you are on lights up.
 | **Cryptography** (`/crypto`) | How DeezAI encrypts; post-quantum readiness; key sizes and strength (RSA-2048/3072/4096, P-256/P-384, SHA-256/384, ML-KEM, ML-DSA), CNSA and NIST deadlines; check a public key or certificate |
 | **Data lab** (`/lab`) | What AI programs take from your folders; clustering, regression, decision trees on your own data |
 | **Computer statistics, Router and VPN, Notepad** | Hardware health; your router, provider and VPN; private notes and a safe-paste area |
-| **Reading list** (`/reading`) | Articles, recipes and manuals you save, per account, in 6 to 8 venetian-blind slats with drag and drop; clean offline copies without adverts in a Reader view with a ready-made reference; read, keep or remove (30-day bin). Opened from the spider web on the dashboard. Kept in your own data folder, safe across updates |
+| **Reading list** (`/reading`) | Articles, recipes and manuals you save, per account, in 6 to 8 venetian-blind slats with drag and drop; clean offline copies without adverts in a Reader view with a ready-made reference; read, keep or remove (30-day bin); send links from a phone or tablet ([guide](docs/reading-list.md)). Opened from the spider web on the dashboard. Kept in your own data folder, safe across updates |
 
 ---
 

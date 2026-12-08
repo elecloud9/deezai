@@ -224,13 +224,25 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
                                 ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/cloud", "cloud.html"), ("/trust", "trust.html"),
-                                ("/outputs", "outputs.html"), ("/hosting", "hosting.html"), ("/reading", "reading.html"), ("/read", "read.html"))}
+                                ("/outputs", "outputs.html"), ("/hosting", "hosting.html"), ("/reading", "reading.html"), ("/read", "read.html"), ("/share", "share.html"))}
     # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
     _common = ("<style>" + pkgutil.get_data("deezai", "web/common.css").decode("utf-8") + "</style>\n<script>"
                + pkgutil.get_data("deezai", "web/common.js").decode("utf-8") + "</script>\n</body>")
     pages = {p: h.replace("</body>", _common, 1) for p, h in pages.items()}
     pages["/signin"] = pkgutil.get_data("deezai", "web/signin.html").decode("utf-8")
-    PUBLIC = {"/signin", "/signin/api", "/signin/check", "/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"}
+    PUBLIC = {"/signin", "/signin/api", "/signin/check", "/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png",
+              "/manifest.webmanifest", "/sw.js", "/icon-192.png", "/icon-512.png"}      # app files for phones: nothing private in them
+    # files a phone needs to install DeezAI as an app and share into it (read once, like the pages)
+    APPFILES = {"/icon-192.png": ("icon-192.png", "image/png"), "/icon-512.png": ("icon-512.png", "image/png"),
+                "/apple-touch-icon.png": ("apple-touch-icon.png", "image/png"), "/apple-touch-icon-precomposed.png": ("apple-touch-icon.png", "image/png"),
+                "/sw.js": ("sw.js", "text/javascript; charset=utf-8")}
+    APPFILES = {k: (pkgutil.get_data("deezai", f"web/{f}"), t) for k, (f, t) in APPFILES.items()}
+    MANIFEST = json.dumps({
+        "name": "DeezAI", "short_name": "DeezAI", "id": "/reading", "start_url": "/reading", "scope": "/", "display": "standalone",
+        "background_color": "#0F1719", "theme_color": "#16606B", "description": "Your DeezAI reading list",
+        "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                  {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+        "share_target": {"action": "/share", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}}})
     VIEWER_OK = {"/api/sec/lock", "/api/crypto/keycheck", "/api/ask"}   # the only changes a view-only account may send (plus signing in and out)
 
     class H(BaseHTTPRequestHandler):
@@ -316,7 +328,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 html = html.replace("__SIGNIN_MODE__", mode).replace("__AIW_TOKEN__", "")
             csp = (f"default-src 'self'; script-src 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; "
                    "img-src 'self' data:" + (" blob:" if path == "/notes" else "") + "; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
-                   "form-action 'self'; object-src 'none'")
+                   "form-action 'self'; object-src 'none'; worker-src 'self'; manifest-src 'self'")
             self._ok(html, "text/html; charset=utf-8", csp=csp)
 
         def _guard(self):
@@ -337,6 +349,12 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 self._deny(403, "Key needed")
                 return False
             path = urlparse(self.path).path
+            if path == "/api/clip":                      # phones and Shortcuts: a personal token instead of a sign-in (checked in _clip)
+                from . import place as _plc
+                if not self._local() and _plc.off("sharing"):
+                    self._deny(403, "Airplane mode: DeezAI is only open on its own computer right now.")
+                    return False
+                return True
             if path not in PUBLIC:                       # the dashboard sign-in: every page and call needs it
                 from . import signin
                 self._sess = signin.session(signin.cookie_from(self.headers.get("Cookie")))
@@ -424,6 +442,26 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 r["copy"], r["message"] = c, (r["message"] + " " + c["message"]).strip()
             return r
 
+        def _clip(self):
+            from . import readinglist as rl
+            auth = self.headers.get("Authorization") or ""
+            who = rl.token_owner(auth[7:].strip() if auth.lower().startswith("bearer ") else "")
+            if who is False:
+                self._json(429, {"ok": False, "message": "Too many links in one minute. Wait a moment and share again."})
+                return
+            if not who:
+                self._json(401, {"ok": False, "message": "That phone token is not valid. Make a new one on the Reading list page."})
+                return
+            b = self._body()
+            cat = b.get("category")
+            b["category"] = cat if isinstance(cat, int) else rl.slat_by_name(who, cat) if cat else None
+            src = "phone-android" if "android" in (self.headers.get("User-Agent") or "").lower() else "phone-ios"
+            try:
+                r = self._reading_add(rl, who, b, src)
+            except (OSError, RuntimeError) as e:
+                r = {"ok": False, "message": f"The reading list could not be opened: {e}"}
+            self._json(200 if r.get("ok") else 400, r)
+
         def _reading(self, act):
             from . import readinglist as rl
             b, who = self._body(), (self._sess or {}).get("user", "")
@@ -438,6 +476,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 "slat-edit": lambda: rl.edit_slat(who, b.get("id"), b.get("name"), b.get("colour"), b.get("sort")),
                 "slat-order": lambda: rl.order_slats(who, b.get("ids")),
                 "slat-delete": lambda: rl.delete_slat(who, b.get("id")),
+                "token-new": lambda: rl.new_token(who, b.get("label")),
+                "token-list": lambda: {"ok": True, "tokens": rl.tokens(who)},
+                "token-revoke": lambda: rl.revoke_token(who, b.get("id")),
             }
             if act not in acts:
                 self._json(404, {"ok": False, "message": "Unknown request."})
@@ -731,7 +772,12 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                     ctype = ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                              if name.endswith(".xlsx") else "text/csv")
                     self._ok(fh.read(), ctype, {"Content-Disposition": f'attachment; filename="{name}"'})
-            elif path in ("/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"):
+            elif path in APPFILES:
+                body, ctype = APPFILES[path]
+                self._ok(body, ctype, extra={"Service-Worker-Allowed": "/"} if path == "/sw.js" else None)
+            elif path == "/manifest.webmanifest":
+                self._ok(MANIFEST, "application/manifest+json")
+            elif path == "/favicon.ico":
                 self.send_response(204)                 # browsers ask for these on their own; nothing to send
                 self.end_headers()
             else:
@@ -830,6 +876,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 except (ValueError, TypeError, KeyError, ZeroDivisionError) as e:
                     r = {"error": str(e) or "That did not work with this data."}
                 self._ok(json.dumps(r, default=str))
+                return
+            if urlparse(self.path).path == "/api/clip":                 # a phone or Shortcut saving a link with its token
+                self._clip()
                 return
             if urlparse(self.path).path.startswith("/api/reading/"):     # the signed-in account's reading list
                 self._reading(urlparse(self.path).path[len("/api/reading/"):])

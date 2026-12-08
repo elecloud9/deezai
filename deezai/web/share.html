@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16606B">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>DeezAI · Save to Reading list</title>
+<style>
+:root{--ink:#172322;--quiet:#5A6867;--line:#E1E6E6;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;--red:#B3261E;--ok:#22703F}
+[data-theme=dark]{--ink:#E6EEEE;--quiet:#9DB0B0;--line:#2A3A3E;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;--red:#F0857A;--ok:#7FD1A8;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 18px 140px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:24px}.sub{font-size:13.5px;color:var(--quiet)}
+.rcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+label{display:block;font-size:13px;color:var(--quiet);margin:10px 0 4px}
+input[type=text],select{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 12px;font:inherit}
+select option{background:var(--panel);color:var(--ink)}
+.link{word-break:break-all;font-size:13.5px;color:var(--teal)}
+.btn{height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 16px Inter,system-ui;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff;width:100%}[data-theme=dark] .btn.p{color:#06242A}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1}
+.msg{font-size:15px}.msg.bad{color:var(--red)}.msg.good{color:var(--ok)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--ink);margin-top:12px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div><div class="sub">DeezAI</div><h1>Save to your Reading list</h1></div>
+  <div class="rcard" id="form">
+    <div class="sub">Link</div>
+    <div class="link" id="link"></div>
+    <label for="title">Headline</label>
+    <input type="text" id="title" maxlength="300">
+    <label for="cat">Slat</label>
+    <select id="cat"></select>
+    <label class="chk"><input type="checkbox" id="copy" checked> <span>Also save a clean offline copy (no adverts). Needs Online lookups on at home.</span></label>
+    <div style="margin-top:14px"><button class="btn p" type="button" id="save">Save</button></div>
+  </div>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  <div class="row" id="after" hidden><a class="btn" id="open" href="/reading">Open Reading list</a></div>
+  <p class="sub" id="nolink" hidden>Nothing to save: no web link came with this share. Share a page from Google News, Chrome or another app.</p>
+</main>
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const H = {'Content-Type': 'application/json', 'X-AIW-Token': TOKEN};
+const $ = id => document.getElementById(id);
+let th = null; try { th = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = th || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const P = new URLSearchParams(location.search);
+// many apps put the link in "text" rather than "url", often after the headline
+const firstUrl = s => ((s || '').match(/https?:\/\/[^\s<>"']+/i) || [''])[0].replace(/[).,;]+$/, '');
+const URL_ = P.get('url') || firstUrl(P.get('text'));
+const TITLE = (P.get('title') || (P.get('text') || '').replace(URL_, '')).replace(/\s+/g, ' ').trim().slice(0, 300);
+const post = (p, b) => fetch('/api/reading/' + p, {method: 'POST', headers: H, body: JSON.stringify(b || {})}).then(r => r.json());
+
+async function start() {
+  if (!URL_) { $('form').hidden = true; $('nolink').hidden = false; return; }
+  $('link').textContent = URL_; $('title').value = TITLE;
+  try {
+    const d = await (await fetch('/api/reading', {headers: H})).json();
+    const tops = (d.slats || []).filter(s => s.parent_id == null);
+    let last = null; try { last = +localStorage.getItem('dz-share-slat'); } catch (e) {}
+    $('cat').replaceChildren(...tops.map(s => Object.assign(document.createElement('option'), {value: s.id, textContent: s.name, selected: last ? s.id === last : s.name === 'News'})));
+  } catch (e) { $('msg').className = 'msg bad'; $('msg').textContent = 'Could not reach DeezAI. Check you are on your home Wi-Fi.'; }
+}
+$('save').onclick = async () => {
+  $('save').disabled = true; $('msg').className = 'msg'; $('msg').textContent = $('copy').checked ? 'Saving and fetching a clean copy…' : 'Saving…';
+  try { localStorage.setItem('dz-share-slat', $('cat').value); } catch (e) {}
+  try {
+    const r = await post('add', {url: URL_, title: $('title').value, category: +$('cat').value || null, copy: $('copy').checked});
+    $('msg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('msg').textContent = r.message;
+    if (r.ok) { $('form').hidden = true; $('after').hidden = false; } else $('save').disabled = false;
+  } catch (e) { $('msg').className = 'msg bad'; $('msg').textContent = 'Could not reach DeezAI. Check you are on your home Wi-Fi, then share again.'; $('save').disabled = false; }
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(() => {});
+start();
+</script>
+</body>
+</html>

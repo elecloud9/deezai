@@ -136,6 +136,7 @@ the first time. To trust it on each device, copy Caddy's root certificate from t
 (`/var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt`) and import it as a trusted root (Windows:
 double-click > Install > Local Machine > Trusted Root Certification Authorities; macOS: Keychain > System > Always
 Trust; Android/iOS: Settings > Security > Install certificate). Or just accept the warning once per device.
+Phones that share links into the Reading list need the certificate trusted: see [reading-list.md](reading-list.md).
 
 ---
 

@@ -4,6 +4,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16606B">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>DeezAI · Reading list</title>
 <style>
 :root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
@@ -16,7 +19,7 @@ a{color:var(--teal)}button,input,select{font:inherit}button{cursor:pointer}
 .wrap{max-width:1000px;margin:0 auto;padding:24px 22px 80px;display:flex;flex-direction:column;gap:16px}
 header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}.sub{font-size:13px;color:var(--quiet)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.rcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
 .btn{height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .btn.p{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}[data-theme=dark] .btn.p{color:#06242A}.btn.s{height:30px;padding:0 9px;font-size:13px}
 input[type=url],input[type=text],input[type=search],select{height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 10px;min-width:0}
@@ -50,6 +53,8 @@ select option{background:var(--panel);color:var(--ink)}
 .chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--ok-t);color:var(--ok)}
 .more{margin-top:6px}.none{font-size:13px;color:var(--quiet);padding:6px 4px}
 details.bin summary{cursor:pointer;font-weight:700}
+.tok{font:13px/1.5 ui-monospace,Consolas,monospace;word-break:break-all;background:var(--teal-t);border-radius:8px;padding:8px 10px}
+details.phone summary{cursor:pointer;font-weight:700}details.phone ol{padding-left:20px;font-size:14px;line-height:1.6}
 .slatmenu{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 2px;border-top:1px dashed var(--line);margin-top:6px}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media(max-width:640px){.wrap{padding:16px 12px 70px}.it{grid-template-columns:auto minmax(0,1fr)}.it .acts{grid-column:1/-1;justify-content:flex-start;padding-left:28px}
@@ -72,7 +77,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div class="row"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a></div>
 </header>
 
-<section class="card" aria-labelledby="addH">
+<section class="rcard" aria-labelledby="addH">
   <h2 id="addH">Save a link</h2>
   <form id="addForm" class="addf" novalidate>
     <input type="url" id="aUrl" placeholder="https://example.org/article" aria-label="Link to save" required>
@@ -102,7 +107,20 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 <div id="blinds" aria-label="Your slats. Drag an item onto a slat to move it; drag a slat's bar to reorder."></div>
 <p class="sub">Drag an article onto another slat to move it (a closed slat drops open when you hover over it). Drag a slat by its ⋮⋮ grip to reorder. Without a mouse, use “Move to” on each item.</p>
 
-<details class="card bin" id="bin"><summary id="binH">Bin</summary><div class="sub" id="binNote"></div><ul class="items" id="binList"></ul></details>
+<details class="rcard phone" id="phone"><summary>Phone and tablet: share into DeezAI</summary>
+  <p class="sub">Phones send links to this DeezAI over your home Wi-Fi. DeezAI must be hosted with HTTPS (Host &amp; accounts page), and each phone trusts its certificate once. See the full guide in docs/reading-list.md.</p>
+  <h3 style="font-size:15px;margin:10px 0 4px">Android</h3>
+  <ol><li>On the phone, open DeezAI in Chrome and sign in.</li><li>Chrome menu ⋮ › <b>Add to Home screen</b> (or <b>Install app</b>).</li><li>In Google News or Chrome, tap <b>Share</b> › <b>DeezAI</b>, pick a slat, Save.</li></ol>
+  <h3 style="font-size:15px;margin:10px 0 4px">iPhone and iPad</h3>
+  <ol><li>Make a phone token below and copy it.</li><li>In the Shortcuts app, make a shortcut that receives URLs from the Share Sheet and sends them to the address below (steps in the guide).</li><li>Tap <b>Share</b> › your shortcut.</li></ol>
+  <div class="sub">Address for the shortcut: <span class="tok" id="clipUrl"></span></div>
+  <h3 style="font-size:15px;margin:14px 0 4px">Phone tokens</h3>
+  <form class="row" id="tokForm"><label class="sub" for="tokLabel">Name</label><input type="text" id="tokLabel" maxlength="40" placeholder="My iPhone" aria-label="Name for the new phone token"><button class="btn s" type="submit">Make a phone token</button></form>
+  <div id="tokNew" hidden><p class="sub" id="tokNewMsg"></p><div class="tok" id="tokVal"></div><button class="btn s" type="button" id="tokCopy" style="margin-top:6px">Copy</button></div>
+  <ul class="items" id="tokList"></ul>
+</details>
+
+<details class="rcard bin" id="bin"><summary id="binH">Bin</summary><div class="sub" id="binNote"></div><ul class="items" id="binList"></ul></details>
 </div>
 
 <script>
@@ -131,7 +149,7 @@ const STATUS = {unread: 'Unread', read: 'Read', kept: 'Kept'};
 
 async function load() {
   const r = await fetch('/api/reading', {headers: H}); D = await r.json();
-  if (D.error) { $('blinds').replaceChildren(el('div', {class: 'card'}, D.error)); return; }
+  if (D.error) { $('blinds').replaceChildren(el('div', {class: 'rcard'}, D.error)); return; }
   render();
 }
 
@@ -160,7 +178,7 @@ function render() {
 
 function slat(s, items, q) {
   const open = q ? items.length > 0 : (s.id in OPEN ? OPEN[s.id] && s.count > 0 : s.count > 0);    // drops open when filled
-  const sec = el('section', {class: 'slat' + (s.count ? '' : ' empty'), id: 'slat-' + s.id, style: '--c:' + s.colour, 'data-id': s.id});
+  const sec = el('div', {class: 'slat' + (s.count ? '' : ' empty'), id: 'slat-' + s.id, style: '--c:' + s.colour, 'data-id': s.id});
   const tog = el('button', {class: 'stog', type: 'button', 'aria-expanded': String(open), 'aria-controls': 'sb-' + s.id,
       onclick: () => { OPEN[s.id] = !open; saveOpen(); render(); }},
     el('span', {class: 'chev', 'aria-hidden': 'true'}, '▸'), el('b', {}, s.name),
@@ -263,6 +281,47 @@ $('addForm').onsubmit = async e => {
   $('aMsg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('aMsg').textContent = r.message;
   if (r.ok) { $('aUrl').value = ''; $('aTitle').value = ''; OPEN[+$('aCat').value] = true; saveOpen(); load(); } else $('aUrl').focus();
 };
+
+// ---------- phones ----------
+$('clipUrl').textContent = location.origin + '/api/clip' + (K ? '?k=' + encodeURIComponent(K) : '');
+async function tokensLoad() {
+  const r = await post('token-list');
+  $('tokList').replaceChildren(...(r.tokens || []).map(t => el('li', {class: 'it'}, el('span'), el('div', {}, el('span', {class: 't'}, t.label),
+    el('div', {class: 'm'}, 'made ', when(t.created), ' · ', t.last_used ? 'last used ' + when(t.last_used) : 'not used yet')),
+    el('div', {class: 'acts'}, el('button', {class: 'btn s', type: 'button', onclick: () => { if (confirm(`Revoke "${t.label}"? That phone can no longer save here.`)) post('token-revoke', {id: t.id}).then(tokensLoad); }}, 'Revoke')))));
+}
+$('tokForm').onsubmit = async e => {
+  e.preventDefault();
+  const r = await post('token-new', {label: $('tokLabel').value});
+  $('tokNew').hidden = !r.ok; if (!r.ok) { alertMsg(r); return; }
+  $('tokNewMsg').textContent = `Token for "${r.label}". ${r.message}`; $('tokVal').textContent = r.token; $('tokLabel').value = ''; tokensLoad();
+};
+$('tokCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText($('tokVal').textContent).then(() => { $('tokCopy').textContent = 'Copied'; }); };
+$('phone').addEventListener('toggle', () => { if ($('phone').open) tokensLoad(); });
+// links shared while DeezAI could not be reached wait on the phone (see sw.js); send them now
+function flushQueue() {
+  if (!('indexedDB' in window)) return;
+  const req = indexedDB.open('dz-share', 1);
+  req.onupgradeneeded = () => req.result.createObjectStore('queue', {autoIncrement: true});
+  req.onsuccess = () => {
+    const db = req.result, items = [];
+    const cur = db.transaction('queue').objectStore('queue').openCursor();
+    cur.onsuccess = async () => {
+      const c = cur.result; if (c) { items.push([c.key, c.value]); c.continue(); return; }
+      let sent = 0;
+      for (const [key, v] of items) {
+        const url = v.url || ((v.text || '').match(/https?:\/\/[^\s<>"']+/i) || [''])[0];
+        try {
+          const r = url ? await post('add', {url, title: v.title || '', copy: true}) : {ok: true};
+          if (r.ok || !url) { db.transaction('queue', 'readwrite').objectStore('queue').delete(key); sent++; }
+        } catch (e) { break; }
+      }
+      if (sent) { $('aMsg').className = 'msg good'; $('aMsg').textContent = `Added ${sent} link(s) you shared while away.`; load(); }
+    };
+  };
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(() => {});
+flushQueue();
 
 // opened from a spoke of the dashboard's news web: drop that slat and bring it into view
 load().then(() => { const m = /^#slat-(\d+)$/.exec(location.hash); if (m) { OPEN[+m[1]] = true; render(); const s = $('slat-' + m[1]); s && s.scrollIntoView({block: 'start'}); } });
