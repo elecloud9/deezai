@@ -193,7 +193,7 @@ RELEASES_PAGE = "https://github.com/elecloud9/deezai/releases/latest"
 
 def _vtuple(v):
     """'v1.2.10' -> (1, 2, 10). Anything that is not a plain version number sorts lowest."""
-    m = re.match(r"^v?(\d+)\.(\d+)(?:\.(\d+))?$", str(v or "").strip())
+    m = re.match(r"^v?\.?(\d+)\.(\d+)(?:\.(\d+))?$", str(v or "").strip())    # "v.1.1.1" is a typo seen once
     return tuple(int(x or 0) for x in m.groups()) if m else (0, 0, 0)
 
 

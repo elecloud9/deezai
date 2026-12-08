@@ -49,6 +49,7 @@ def test_odd_answers_are_refused(tmp_path, monkeypatch):
 
 
 def test_version_order():
+    assert online._vtuple("v.1.1.1") == (1, 1, 1)
     assert online._vtuple("v1.10.0") > online._vtuple("1.9.9") > online._vtuple("v1.0") > online._vtuple("junk")
 
 
