@@ -126,6 +126,19 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <ul class="items" id="tokList"></ul>
 </details>
 
+<details class="rcard phone" id="io"><summary>Import and export</summary>
+  <div class="row" style="margin-top:10px"><label class="btn s" for="ioBm" style="cursor:pointer">⬆ Import Chrome bookmarks</label>
+    <input type="file" id="ioBm" accept=".html,.htm,text/html" style="position:absolute;left:-9999px" aria-label="Import Chrome bookmarks (HTML file)">
+    <span class="sub">In Chrome: Bookmarks manager (Ctrl+Shift+O) › ⋮ › Export bookmarks. They go into Unsorted with their folder as a tag; nothing is fetched.</span></div>
+  <div class="row" style="margin-top:10px"><a class="btn s" id="ioExport" href="/api/reading/export.zip">⬇ Export my reading list (.zip)</a>
+    <span class="sub">Slats, items, notes, summaries, references, pictures and PDFs. Phone tokens are never included.</span></div>
+  <div class="row" style="margin-top:10px"><label class="btn s" for="ioZip" style="cursor:pointer">⬆ Import a DeezAI export</label>
+    <input type="file" id="ioZip" accept=".zip,application/zip" style="position:absolute;left:-9999px" aria-label="Import a DeezAI reading list export (.zip)">
+    <span class="sub">Adds what isn't here yet; anything already in your list is left as it is.</span></div>
+  <p class="sub">To keep one slat as a single page (articles and pictures inside), use ⋯ › Download as a book on that slat.</p>
+  <div class="msg" id="ioMsg" role="status" aria-live="polite"></div>
+</details>
+
 <details class="rcard bin" id="bin"><summary id="binH">Bin</summary><div class="sub" id="binNote"></div><ul class="items" id="binList"></ul></details>
 </div>
 
@@ -203,6 +216,7 @@ function slat(s, items, q) {
   const menu = el('div', {class: 'slatmenu', hidden: ''},
     el('button', {class: 'btn s', type: 'button', onclick: () => { const n = prompt('New name for this slat', s.name); if (n) post('slat-edit', {id: s.id, name: n}).then(r => r.ok ? load() : alertMsg(r)); }}, 'Rename'),
     el('label', {class: 'sub'}, 'Colour ', el('input', {type: 'color', value: s.colour, onchange: e => post('slat-edit', {id: s.id, colour: e.target.value}).then(load)})),
+    el('a', {class: 'btn s', href: withK(`/api/reading/book?slat=${s.id}&t=${encodeURIComponent(TOKEN)}`)}, 'Download as a book'),
     el('button', {class: 'btn s', type: 'button', onclick: () => { if (confirmDel(s)) post('slat-delete', {id: s.id}).then(r => r.ok ? load() : alertMsg(r)); }}, 'Delete slat'));
   menuBtn.onclick = () => { const h = !menu.hidden; menu.hidden = h; menuBtn.setAttribute('aria-expanded', String(!h)); if (!h) body.hidden = false; };
   const list = sorted(items, s.sort);
@@ -309,6 +323,19 @@ $('addForm').onsubmit = async e => {
   $('aMsg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('aMsg').textContent = r.message;
   if (r.ok) { $('aUrl').value = ''; $('aTitle').value = ''; OPEN[+$('aCat').value] = true; saveOpen(); load(); } else $('aUrl').focus();
 };
+
+// ---------- import and export ----------
+$('ioExport').href = withK(`/api/reading/export.zip?t=${encodeURIComponent(TOKEN)}`);
+async function ioUpload(input, path, what) {
+  const f = input.files[0]; if (!f) return;
+  $('ioMsg').className = 'msg'; $('ioMsg').textContent = `Importing ${f.name}…`;
+  const r = await fetch(path, {method: 'POST', headers: Object.assign({'X-AIW-Token': TOKEN, 'Content-Type': 'application/octet-stream'}, K ? {'X-Key': K} : {}), body: f})
+    .then(x => x.ok ? x.json() : {ok: false, message: x.status === 413 ? `That ${what} is too large.` : 'Import failed.'}).catch(() => ({ok: false, message: 'Import failed.'}));
+  $('ioMsg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('ioMsg').textContent = r.message; input.value = '';
+  if (r.ok) load();
+}
+$('ioBm').onchange = e => ioUpload(e.target, '/api/reading/import-bookmarks', 'bookmarks file');
+$('ioZip').onchange = e => ioUpload(e.target, '/api/reading/import-zip', 'export');
 
 // ---------- phones ----------
 $('clipUrl').textContent = location.origin + '/api/clip' + (K ? '?k=' + encodeURIComponent(K) : '');

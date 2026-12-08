@@ -628,6 +628,21 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                         self._json(400, {"ok": False, "message": "Which article?"})
                 else:
                     self._ok(json.dumps(readinglist.web_summary(who) if path.endswith("/web") else readinglist.overview(who)))
+            elif path in ("/api/reading/export.zip", "/api/reading/book"):    # this account's list to keep: a ZIP, or one slat as a page
+                from . import readinglist
+                who = (self._sess or {}).get("user", "")
+                if path.endswith(".zip"):
+                    self._ok(readinglist.export_zip(who), "application/zip",
+                             {"Content-Disposition": f'attachment; filename="DeezAI-reading-list-{time.strftime("%Y-%m-%d")}.zip"'})
+                else:
+                    q = parse_qs(urlparse(self.path).query)
+                    sid = (q.get("slat") or ["0"])[0]
+                    page = readinglist.book_html(who, int(sid)) if sid.isdigit() else None
+                    if page:
+                        self._ok(page, "text/html; charset=utf-8", {"Content-Disposition": f'attachment; filename="DeezAI-reading-{sid}.html"'},
+                                 csp="default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox")
+                    else:
+                        self._deny(404, "No such slat")
             elif path == "/api/reading/pdf":                   # one of this account's saved PDF manuals, shown in the browser
                 from . import readinglist
                 q = parse_qs(urlparse(self.path).query)
@@ -937,6 +952,20 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 self._sec_headers()
                 self.send_header("Content-Length", "0")
                 self.end_headers()
+                return
+            if urlparse(self.path).path in ("/api/reading/import-bookmarks", "/api/reading/import-zip"):   # files the owner uploads
+                from . import readinglist
+                big = urlparse(self.path).path.endswith("zip")
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    n = -1
+                if not 0 < n <= (300 if big else 5) * 1024 * 1024:
+                    self._deny(413, "File too large (300 MB for an export, 5 MB for bookmarks)")
+                    return
+                data, who = self.rfile.read(n), (self._sess or {}).get("user", "")
+                r = readinglist.import_zip(who, data) if big else readinglist.import_bookmarks(who, data.decode("utf-8", "replace"))
+                self._ok(json.dumps(r))
                 return
             if urlparse(self.path).path == "/api/reading/upload":       # a PDF manual (up to 50 MB), kept for this account
                 from . import readinglist

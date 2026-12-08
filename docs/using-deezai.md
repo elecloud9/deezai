@@ -81,7 +81,7 @@ you are on lights up; each **▾** opens a menu of its sections. **Ctrl+K** sear
     articles, recipes and manuals into up to 8 slats. Slats with something in them drop open like a venetian blind;
     drag an article onto another slat to move it. Tick **Also save a clean offline copy** (with Online lookups on) to
     read it later with no internet and no adverts, with a reference for citing it and a ✨ Summarise button. Mark it read, then **Keep** it or **Remove** it (the bin empties
-    after 30 days). Upload PDF manuals with **📄 Upload a PDF manual**. Send links from your phone with the Share button: see [reading-list.md](reading-list.md). Your list is yours alone and lives in your own data folder, so DeezAI updates never touch it.
+    after 30 days). Upload PDF manuals with **📄 Upload a PDF manual**; bring in your Chrome bookmarks, or export everything, under **Import and export**. Send links from your phone with the Share button: see [reading-list.md](reading-list.md). Your list is yours alone and lives in your own data folder, so DeezAI updates never touch it.
 
 Busy screen? The **Tidy** button (bottom right, above ⋯) docks the web and the AI dial in a column and folds the long
 sections; press it again to put everything back.

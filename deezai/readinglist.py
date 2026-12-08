@@ -11,6 +11,7 @@ sign-ins, never from a local or private address. The copy keeps the words and pi
 """
 import hashlib
 import json
+import re
 import os
 import secrets
 import shutil
@@ -881,3 +882,225 @@ def summarise(owner, iid, ask=None):
         finally:
             con.close()
     return {"ok": True, "summary": summary, "model": str(who)[:80], "at": now}
+
+
+# ---------------- import and export ----------------
+IMPORT_LIMIT = 5000                   # links in one bookmarks file
+EXPORT_FIELDS = ("url", "title", "site", "added_at", "source", "kind", "note", "tags", "status", "read_at", "snapshot", "author",
+                 "publisher", "published_at", "original_url", "archive_url", "summary", "summary_model", "summary_at")
+
+
+def import_bookmarks(owner, page_html):
+    """Bookmarks exported from Chrome (or Edge, Firefox): the 'Netscape bookmark' HTML file. Every http/https link goes into
+    Unsorted with its folder as a tag, so you can search by folder and drag them into slats. Nothing is fetched."""
+    from html.parser import HTMLParser
+    owner = _owner(owner)
+
+    class P(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.folders, self.pending, self.links, self.a, self.h3 = [], None, [], None, None
+
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if tag == "h3":
+                self.h3 = ""
+            elif tag == "dl":
+                self.folders.append(self.pending or "")
+                self.pending = None
+            elif tag == "a" and a.get("href"):
+                self.a = {"url": a.get("href"), "title": "", "added": a.get("add_date"), "folder": next((f for f in reversed(self.folders) if f), "")}
+
+        def handle_endtag(self, tag):
+            if tag == "h3":
+                self.pending, self.h3 = (self.h3 or "").strip(), None
+            elif tag == "dl" and self.folders:
+                self.folders.pop()
+            elif tag == "a" and self.a:
+                self.links.append(self.a)
+                self.a = None
+
+        def handle_data(self, d):
+            if self.h3 is not None:
+                self.h3 += d
+            elif self.a is not None:
+                self.a["title"] += d
+    p = P()
+    try:
+        p.feed(str(page_html or ""))
+    except Exception:      # noqa: BLE001 - a damaged file still gives what was read before the damage
+        pass
+    if not p.links:
+        return {"ok": False, "message": "No bookmarks found. In Chrome: Bookmarks manager › ⋮ › Export bookmarks, then upload that file."}
+    added = again = skipped = 0
+    folders = {}
+    for b in p.links[:IMPORT_LIMIT]:
+        url, err = check_url(b["url"])
+        if err:
+            skipped += 1
+            continue
+        r = add(owner, url, b["title"], "", None, "import")
+        if not r.get("ok"):
+            skipped += 1
+            continue
+        again += r["again"]
+        added += not r["again"]
+        tag = _clean(b["folder"], 30).lower()
+        if tag and tag not in ("bookmarks bar", "bookmarks", "other bookmarks", "mobile bookmarks"):
+            edit(owner, r["id"], tags=[tag])
+            folders[tag] = folders.get(tag, 0) + 1
+        if str(b.get("added") or "").isdigit():                 # keep when it was bookmarked, so 'newest' stays true
+            with _lock:
+                con = _connect()
+                try:
+                    con.execute("UPDATE items SET added_at=? WHERE owner=? AND id=? AND source='import'", (float(b["added"]), owner, r["id"]))
+                    con.commit()
+                finally:
+                    con.close()
+    msg = f"Imported {added} bookmark(s) into Unsorted" + (f", {again} already there" if again else "") + (f", {skipped} skipped (not web links)" if skipped else "") + "."
+    if folders:
+        msg += " Their Chrome folders are tags: search for one, tick them and use Move to."
+    return {"ok": True, "added": added, "again": again, "skipped": skipped, "folders": folders, "message": msg}
+
+
+def _rows(owner):
+    with _lock:
+        con = _connect()
+        try:
+            slats = [dict(r) for r in con.execute("SELECT id, name, parent_id, position, colour, sort FROM categories WHERE owner=? ORDER BY position", (owner,))]
+            items = [dict(r) for r in con.execute("SELECT * FROM items WHERE owner=? ORDER BY added_at", (owner,))]
+        finally:
+            con.close()
+    return slats, items
+
+
+def export_zip(owner=None):
+    """A ZIP of one account's reading list (or every account's, for a backup): reading.json plus the saved pictures and
+    PDFs. Phone tokens are never included."""
+    import io
+    import zipfile
+    owners = [_owner(owner)] if owner is not None else _all_owners()
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        data = {"format": "deezai-reading-list", "version": 1, "exported": time.time(), "accounts": {}}
+        for o in owners:
+            slats, items = _rows(o)
+            names = {s["id"]: s["name"] for s in slats}
+            out = []
+            for it in items:
+                d = {k: it.get(k) for k in EXPORT_FIELDS}
+                d["slat"] = names.get(it["category_id"], UNSORTED)
+                d["files"] = []
+                folder = files_dir(it["id"])
+                if os.path.isdir(folder):
+                    for f in sorted(os.listdir(folder)):
+                        arc = f"files/{o}/{it['id']}/{f}"
+                        z.write(os.path.join(folder, f), arcname=arc)
+                        d["files"].append(arc)
+                out.append(d)
+            data["accounts"][o] = {"slats": [{k: s[k] for k in ("name", "position", "colour", "sort")} for s in slats if s["parent_id"] is None], "items": out}
+        z.writestr("reading.json", json.dumps(data, indent=1))
+        z.writestr("README.txt", "DeezAI reading list export.\nreading.json has your slats and items (notes, statuses, summaries, references);\n"
+                                 "files/ has the saved pictures and PDFs. Import it on the Reading list page. Phone tokens are not included.\n")
+    return buf.getvalue()
+
+
+def _all_owners():
+    with _lock:
+        con = _connect()
+        try:
+            return [r["owner"] for r in con.execute("SELECT DISTINCT owner FROM categories UNION SELECT DISTINCT owner FROM items")]
+        finally:
+            con.close()
+
+
+def import_zip(owner, data):
+    """Bring a DeezAI reading-list export into this account. Items already here (same address) are left as they are, so
+    nothing newer is overwritten; new ones keep their slat (by name, else Unsorted), notes, status, summaries and files."""
+    import io
+    import zipfile
+    owner = _owner(owner)
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+        meta = json.loads(z.read("reading.json"))
+    except (zipfile.BadZipFile, KeyError, ValueError):
+        return {"ok": False, "message": "That isn't a DeezAI reading-list export (no reading.json inside)."}
+    if meta.get("format") != "deezai-reading-list":
+        return {"ok": False, "message": "That isn't a DeezAI reading-list export."}
+    accounts = meta.get("accounts") or {}
+    src = accounts.get(owner) or (next(iter(accounts.values())) if len(accounts) == 1 else None)
+    if src is None:
+        return {"ok": False, "message": "That export has several accounts and none with your name. Export from your own account."}
+    overview(owner)                                            # makes the starting slats if this account has none yet
+    added = kept = 0
+    for it in src.get("items", [])[:IMPORT_LIMIT * 4]:
+        url = str(it.get("url") or "")
+        if not (url.startswith(("http://", "https://")) or url.startswith("deezai:pdf/")):
+            continue
+        with _lock:
+            con = _connect()
+            try:
+                if con.execute("SELECT 1 FROM items WHERE owner=? AND url=?", (owner, url)).fetchone():
+                    kept += 1
+                    continue
+                cat = con.execute("SELECT id FROM categories WHERE owner=? AND lower(name)=lower(?) AND parent_id IS NULL", (owner, str(it.get("slat") or ""))).fetchone()
+                cid = cat["id"] if cat else _unsorted_id(con, owner)
+                vals = {k: it.get(k) for k in EXPORT_FIELDS}
+                vals["status"] = vals["status"] if vals["status"] in STATUSES else "unread"
+                vals["kind"] = vals["kind"] if vals["kind"] in ("article", "pdf", "link-only") else "link-only"
+                vals["title"] = _clean(vals["title"], 300) or site_of(url) or url[:300]
+                vals["site"] = _clean(vals["site"], 120)
+                vals["added_at"] = float(vals["added_at"] or time.time())
+                vals["source"] = "import"
+                vals["note"] = str(vals["note"] or "")[:2000]
+                vals["tags"] = str(vals["tags"] or "")[:300]
+                cols = list(vals) + ["owner", "category_id"]
+                cur = con.execute(f"INSERT INTO items ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",   # nosec B608 - fixed column names
+                                  [vals[k] for k in EXPORT_FIELDS] + [owner, cid])
+                iid = cur.lastrowid
+                con.commit()
+            finally:
+                con.close()
+        for arc in it.get("files") or []:
+            name = os.path.basename(str(arc))
+            if not re.fullmatch(r"(manual\.pdf|\d+\.(jpg|png|gif|webp|avif))", name):     # only the file names DeezAI itself writes
+                continue
+            try:
+                blob = z.read(arc)
+            except KeyError:
+                continue
+            os.makedirs(files_dir(iid), exist_ok=True)
+            with open(os.path.join(files_dir(iid), name), "wb") as f:
+                f.write(blob)
+        added += 1
+    return {"ok": True, "added": added, "kept": kept, "message": f"Imported {added} item(s)" + (f"; {kept} were already in your list and were left as they are" if kept else "") + "."}
+
+
+def book_html(owner, slat_id):
+    """One slat as a single readable HTML page: the saved articles with their pictures inside, no scripts, for keeping,
+    printing or reading anywhere."""
+    import base64
+    import html as h
+    owner = _owner(owner)
+    o = overview(owner)
+    s = next((x for x in o["slats"] if x["id"] == int(slat_id)), None)
+    if not s:
+        return None
+    parts = []
+    for i in sorted((x for x in o["items"] if x["category"] == s["id"]), key=lambda x: -x["added"]):
+        a = article(owner, i["id"])
+        body = a.get("html") or ""
+        for n, ok in enumerate(a.get("images") or []):
+            got = image(owner, i["id"], n) if ok else None
+            src = f'data:{got[1]};base64,{base64.b64encode(got[0]).decode()}' if got else ""
+            body = body.replace(f'<img data-dz="{n}"', f'<img src="{src}"' if src else "<img")
+        if not body:
+            body = f'<p><a href="{h.escape(a.get("original_url", ""))}">{h.escape(a.get("original_url", ""))}</a> (link only, or a PDF kept separately)</p>'
+        parts.append(f'<article><h2>{h.escape(i["title"])}</h2><p class="m">{h.escape(i["publisher"] or i["site"])}'
+                     f'{" · " + h.escape(i["author"]) if i["author"] else ""} · <a href="{h.escape(a.get("original_url", ""))}">original</a></p>{body}</article>')
+    return ('<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">'
+            f'<title>{h.escape(s["name"])} · DeezAI reading list</title><style>body{{max-width:760px;margin:0 auto;padding:24px;font:18px/1.65 Georgia,serif}}'
+            'article{border-top:1px solid #ccc;padding-top:18px;margin-top:28px}img{max-width:100%;height:auto}.m{font:14px sans-serif;color:#555}</style></head>'
+            f'<body><h1>{h.escape(s["name"])}</h1><p class="m">{len(parts)} item(s) from your DeezAI reading list. Private: don\'t share or publish.</p>'
+            + "".join(parts) + "</body></html>")
