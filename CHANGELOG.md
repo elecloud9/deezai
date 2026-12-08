@@ -4,6 +4,14 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+## 1.1.1 (8 December 2026)
+
+Release notes: [docs/release-notes/v1.1.1.md](docs/release-notes/v1.1.1.md).
+
+### Fixed
+- The AI dial on the dashboard was empty in 1.1.0, and the AI models and learning lists below it did not fill in: the page stopped at the Security lab counter that left the side menu. A test now checks every element a page looks up exists.
+- The dial's legend now runs smoothly around the outside of the rim, and hides when the dial is shrunk to the logo.
+
 ## 1.1.0 (7 December 2026)
 
 Release notes: [docs/release-notes/v1.1.0.md](docs/release-notes/v1.1.0.md).

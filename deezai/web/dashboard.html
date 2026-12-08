@@ -199,6 +199,11 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 #dial .legend{display:flex;justify-content:center;gap:10px;margin-top:6px;font:600 11px Inter,system-ui;color:var(--ink2)}
 #dial .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 #dial.min .legend{display:none}
+/* dial legend: one line of text that follows the outside of the rim; it is inside the face, so it hides with the shrunk dial */
+#dial .dlegend{position:absolute;left:-30px;top:-30px;width:calc(100% + 60px);height:calc(100% + 60px);overflow:visible;pointer-events:none}
+#dial .dlegend text{font:700 10.5px Inter,system-ui;letter-spacing:.03em;fill:#DDEFF1;paint-order:stroke;stroke:rgba(4,16,19,.85);stroke-width:3px;stroke-linejoin:round}
+#dial .dlegend .k{font-size:12px}
+[data-theme=light] #dial .dlegend text{fill:#123B42;stroke:rgba(255,255,255,.9)}
 @keyframes dial{0%,34%{transform:rotate(0)}50%,54%{transform:rotate(42deg)}78%,100%{transform:rotate(0)}}
 @keyframes holeglow{0%,100%{box-shadow:0 0 0 0 rgba(63,180,194,0)}50%{box-shadow:0 0 16px 4px rgba(63,180,194,.85)}}
 @media (prefers-reduced-motion:reduce){#dial .rotor,#dial .hole.active{animation:none}}
@@ -374,14 +379,6 @@ nav[aria-label=Main] .brand{justify-content:center}
 .count.lv-Ack .ack{display:block;font:800 15px ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.28em;margin-right:-.28em;color:#FF9A9A;text-shadow:0 0 6px #FF4D4D,0 0 14px #FF4D4D66}
 .count.lv-Ack:not(:disabled):hover{border-color:#FF9A9A}
 [data-theme=dark] .count.lv-Ack{color:#FFA3A3}
-/* dial legend follows the curve of the dial */
-#dial .legend.arc{position:absolute;left:0;top:0;width:0;height:0;margin:0;display:block}
-#dial .legend.arc span{position:absolute;white-space:nowrap;font:700 10px Inter,system-ui;letter-spacing:.02em;color:#DDEFF1;text-shadow:0 1px 3px #000;pointer-events:none}
-#dial .legend.arc span:nth-child(1){left:21.0px;top:216.5px;transform:translate(-50%,-50%) rotate(68deg)}
-#dial .legend.arc span:nth-child(2){left:51.4px;top:260.7px;transform:translate(-50%,-50%) rotate(43deg)}
-#dial .legend.arc span:nth-child(3){left:97.7px;top:287.9px;transform:translate(-50%,-50%) rotate(18deg)}
-#dial .legend.arc span:nth-child(4){left:151.1px;top:293.1px;transform:translate(-50%,-50%) rotate(-7deg)}
-#dial .legend.arc span:nth-child(5){left:201.7px;top:275.2px;transform:translate(-50%,-50%) rotate(-32deg)}
 </style>
 </head>
 <body>
@@ -630,7 +627,7 @@ nav[aria-label=Main] .brand{justify-content:center}
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div id="prog" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Check progress"><div class="pt"><span id="progT">Spot check</span><span id="progP">0%</span></div><div class="pl" id="progL"></div><div class="ptrack"><div class="pfill" id="progF"></div></div></div>
-<div id="dial" aria-label="AI on this device"><div class="dhead"><button class="dgrip" id="dialGrip" aria-label="AI on this device dial. Drag it, or use the arrow keys to move it. Home puts it back."><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>AI on this device</button><button class="dmin" id="dialMin" aria-label="Shrink the dial" aria-expanded="true" title="Shrink to the DeezAI logo">−</button></div><div class="face2" id="dialFace"><div class="rotor" id="dialRotor"></div><div class="hub2"><img id="dialOrb" alt=""><b id="dialN"></b></div><span class="stop" aria-hidden="true"></span></div><div class="legend arc" aria-hidden="true"><span><i style="background:#3FB4C2"></i>Active</span><span><i style="background:#8F94E0"></i>Sleeping</span><span><i style="background:#6FA8D6"></i>Stasis</span><span><i style="background:#9AA6A5"></i>Installed</span><span><i style="background:transparent;border:1.5px dashed #8FB4FF"></i>Cloud</span></div><button class="dmini" id="dialMini" type="button" aria-label="AI on this device, shrunk. Click or press Enter to open the dial; drag or use the arrow keys to move it." title="AI on this device · click to open the dial, drag to move"><img id="dialMiniOrb" alt=""><span class="cnt" id="dialMiniN" aria-hidden="true"></span><span class="plus" aria-hidden="true">+</span></button></div>
+<div id="dial" aria-label="AI on this device"><div class="dhead"><button class="dgrip" id="dialGrip" aria-label="AI on this device dial. Drag it, or use the arrow keys to move it. Home puts it back."><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>AI on this device</button><button class="dmin" id="dialMin" aria-label="Shrink the dial" aria-expanded="true" title="Shrink to the DeezAI logo">−</button></div><div class="face2" id="dialFace"><div class="rotor" id="dialRotor"></div><div class="hub2"><img id="dialOrb" alt=""><b id="dialN"></b></div><span class="stop" aria-hidden="true"></span><svg class="dlegend" viewBox="-30 -30 332 332" aria-hidden="true" focusable="false"><path id="dialArc" d="M-12.5 156.9 A150 150 0 0 0 284.5 156.9" fill="none"/><text><textPath href="#dialArc" startOffset="50%" text-anchor="middle"><tspan class="k" fill="#3FB4C2">●</tspan> Active <tspan class="k" fill="#8F94E0">●</tspan> Sleeping <tspan class="k" fill="#6FA8D6">●</tspan> Stasis <tspan class="k" fill="#9AA6A5">●</tspan> Installed <tspan class="k" fill="#8FB4FF">◌</tspan> Cloud</textPath></text></svg></div><button class="dmini" id="dialMini" type="button" aria-label="AI on this device, shrunk. Click or press Enter to open the dial; drag or use the arrow keys to move it." title="AI on this device · click to open the dial, drag to move"><img id="dialMiniOrb" alt=""><span class="cnt" id="dialMiniN" aria-hidden="true"></span><span class="plus" aria-hidden="true">+</span></button></div>
 <div class="dock" id="dock" role="navigation" aria-label="Installed AI agents"></div>
 <div class="dockpop" id="dockpop" role="dialog" aria-label="Agent details" hidden></div>
 
@@ -810,7 +807,6 @@ function render(s) {
       td(r.minutes === null ? '-' : String(r.minutes)), td(limit), td(r.over ? el('span', {class: 'tag lv-Needs', style: 'margin:0'}, 'Over limit') : ''));
   }));
   $('greet').textContent = s.greeting; $('cubeGreet').textContent = s.greeting; placeRender(s.place);
-  $('secCount').hidden = !s.security_count; $('secCount').textContent = s.security_count ? `Locked · ${s.security_count} security tool${s.security_count === 1 ? '' : 's'} found` : '';
   if (K) document.querySelectorAll('nav a.pagelink').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + '?k=' + encodeURIComponent(K); });
   if (K) { const a = $('trHw'); if (a) a.href = '/hardware?k=' + encodeURIComponent(K) + '#calc'; }
   renderDock(s);
@@ -961,7 +957,7 @@ function showLevel(w) {
 }
 ['cb1', 'cb2', 'cb3', 'cb4'].forEach(id => { $(id).onclick = () => showLevel($(id).dataset.level); });
 $('lvClose').onclick = () => $('lvDlg').close();
-function load() { return fetch('/api/state', {headers: H}).then(r => r.json()).then(render).catch(() => { $('host').textContent = 'Lost connection to DeezAI'; }); }
+function load() { return fetch('/api/state', {headers: H}).then(r => r.json()).then(render).catch(e => { console.error(e); $('host').textContent = 'Lost connection to DeezAI'; }); }
 
 $('check').onclick = () => { progress('full'); post('/api/check').then(() => setTimeout(load, 2500)); };
 $('notice').onchange = e => post('/api/notice', {on: e.target.checked});
@@ -1401,8 +1397,10 @@ try { if (localStorage.getItem('aiw-helper') === 'open') openHelper(); } catch (
   const place = () => { const S = d.querySelector('.face2').offsetWidth || 272, c = S / 2, r = S / 2 - 8;
     Object.assign(st.style, {left: (c + r * Math.sin(stopA)) + 'px', top: (c - r * Math.cos(stopA) - 3) + 'px', transform: `rotate(${128 + 90}deg)`}); };
   let pos = null; try { pos = JSON.parse(localStorage.getItem('aiw-dial') || 'null'); } catch (e) {}
-  const home = () => ({x: Math.max(8, innerWidth - 272 - 130), y: Math.max(8, innerHeight - 290)});
-  const clamp = p => ({x: Math.min(Math.max(0, p.x), Math.max(0, innerWidth - d.offsetWidth)), y: Math.min(Math.max(0, p.y), Math.max(0, innerHeight - d.offsetHeight))});
+  // the open dial's legend runs about 26px outside the rim, so keep that much room at the sides and bottom
+  const pad = () => d.classList.contains('min') ? 0 : 26;
+  const home = () => ({x: Math.max(8, innerWidth - 272 - 130), y: Math.max(8, innerHeight - 290 - 26)});
+  const clamp = p => ({x: Math.min(Math.max(pad(), p.x), Math.max(0, innerWidth - d.offsetWidth - pad())), y: Math.min(Math.max(0, p.y), Math.max(0, innerHeight - d.offsetHeight - pad()))});
   const apply = (save) => { pos = clamp(pos || home()); d.style.left = pos.x + 'px'; d.style.top = pos.y + 'px'; if (save) try { localStorage.setItem('aiw-dial', JSON.stringify(pos)); } catch (e) {} };
   apply(false); place(); addEventListener('resize', () => { apply(false); place(); renderDock.sig = null; if (lastState) renderDock(lastState); });
   d.addEventListener('pointerdown', e => {

@@ -37,6 +37,25 @@ def test_left_margin_has_no_dashboard_or_security_links_and_ack_is_labelled():
     html = _read("deezai", "web", "dashboard.html")
     assert 'id="seclink"' not in html and 'id="homelink"' not in html
     assert '<span class="ack" aria-hidden="true">ACK</span><span class="vh">Acknowledged</span>' in html
-    assert html.count("#dial .legend.arc span:nth-child(") == 5
     sec = _read("deezai", "web", "security.html")
     assert all(f'class="eg{i}"' in sec for i in (1, 2, 3))
+
+
+def test_dial_legend_follows_the_outside_of_the_rim_and_hides_when_shrunk():
+    html = _read("deezai", "web", "dashboard.html")
+    face = re.search(r'<div class="face2" id="dialFace">(.*?)</svg></div>', html, re.S)
+    assert face and 'class="dlegend"' in face.group(1)            # inside the face: hidden with it when the dial is shrunk
+    assert "#dial.min .face2" in html
+    assert re.search(r'<path id="dialArc" d="M-?[\d.]+ -?[\d.]+ A150 150 ', face.group(1))    # rim is 136: text runs outside it
+    assert "<textPath" in face.group(1)
+    for word in ("Active", "Sleeping", "Stasis", "Installed", "Cloud"):
+        assert word in face.group(1)
+
+
+def test_every_element_the_pages_look_up_exists():
+    # A missing element stops the page's drawing code part-way (the dial was left empty this way once).
+    for page in ("dashboard.html", "cloud.html", "trust.html"):
+        html = _read("deezai", "web", page)
+        ids = set(re.findall(r'id="([^"]+)"', html)) | set(re.findall(r"id: '([A-Za-z0-9_-]+)'", html))
+        used = set(re.findall(r"\$\('([A-Za-z0-9_-]+)'\)", html)) | set(re.findall(r"getElementById\('([A-Za-z0-9_-]+)'\)", html))
+        assert not used - ids, (page, sorted(used - ids))
