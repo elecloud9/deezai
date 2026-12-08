@@ -36,6 +36,7 @@ SITE = [
     ("Cryptography and encryption standards", "/crypto", f"{D} › Cryptography & encryption standards", "Post-quantum, RSA-4096, P-384, SHA-384; check a public key", "crypto encryption rsa aes sha quantum key certificate"),
     ("Host and accounts", "/hosting", f"{D} › Host & accounts", "Share DeezAI: accounts, roles, hosting on a Pi, VM or server", "host hosting accounts users roles share server"),
     ("Is DeezAI safe?", "/trust", f"{D} › Is DeezAI safe?", "DeezAI checks its own code and files", "trust safe self check code"),
+    ("Reading list", "/reading", f"{D} › Reading list, or the spider web on the dashboard", "Articles, recipes and manuals you saved, sorted into slats (venetian blinds); read, keep or remove", "reading list read later articles news recipes manuals saved bookmarks slats blinds web"),
     ("Notepad and safe paste", "/notes", "Dashboard, side menu › Notepad & safe paste", "Private notes; cover personal data before pasting", "notes notepad paste"),
     # Security lab
     ("Security lab", "/security", f"{S} › Security lab", "Security tools on this computer, CVE watch, OWASP for LLMs, key vault", "security tools antivirus defender cve vault owasp"),

@@ -209,6 +209,27 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 @media (prefers-reduced-motion:reduce){#dial .rotor,#dial .hole.active{animation:none}}
 #dial .hole span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding:0 5px;overflow-wrap:anywhere}
 @media(max-width:700px){#dial{width:228px}#dial .face2{width:228px;height:228px}}
+/* ---- news web: the Reading list's door, built like the dial; starts shrunk, bottom-left ---- */
+#nweb{position:fixed;z-index:43;width:256px;touch-action:none;user-select:none;-webkit-user-select:none}
+#nweb .whead{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+#nweb .wgrip,#nweb .wmin{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:0;border-radius:999px;background:rgba(15,74,83,.78);color:#fff;font:600 12px Inter,system-ui;cursor:grab}
+#nweb .wmin{cursor:pointer;padding:0 9px}
+#nweb .wface{display:block;width:256px;height:256px;cursor:grab}
+#nweb .wface .sw{animation:sway 9s ease-in-out infinite;transform-origin:128px 128px}
+#nweb .wface a:focus-visible circle,#nweb .wface a:focus-visible line{stroke:#FECC02;stroke-width:3}
+#nweb .wface a{cursor:pointer}
+#nweb .wmini{display:none;position:relative;width:64px;height:64px;padding:0;border:0;border-radius:50%;cursor:pointer;background:none;
+  box-shadow:0 0 0 2px rgba(63,180,194,.55),0 6px 18px rgba(0,0,0,.35),0 0 18px rgba(63,180,194,.25);transition:transform .2s}
+#nweb .wmini:hover{transform:scale(1.06)}
+#nweb .wmini svg{width:64px;height:64px;display:block;pointer-events:none}
+#nweb .wmini .plus{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#FECC02;color:#00205B;font:800 17px/22px Inter,system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#nweb .wmini .cnt{position:absolute;left:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#16606B;color:#fff;font:700 11px/20px Inter,system-ui;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+#nweb .wmini .cnt:empty{display:none}
+#nweb.min{width:auto}#nweb.min .wface,#nweb.min .whead{display:none}#nweb.min .wmini{display:block}
+#nweb.drag .wface,#nweb.drag .wgrip,#nweb.drag .wmini{cursor:grabbing}
+@keyframes sway{0%,40%,100%{transform:rotate(0)}55%{transform:rotate(1.2deg)}70%{transform:rotate(-.8deg)}}
+@media (prefers-reduced-motion:reduce){#nweb .wface .sw{animation:none}}
+@media(max-width:700px){#nweb{width:216px}#nweb .wface{width:216px;height:216px}}
 /* ---- function cube ---- */
 :root{--tile-base:#fff}
 [data-theme=dark]{--tile-base:#162124}
@@ -335,7 +356,7 @@ a.seclink:hover,a.seclink:focus-visible{transform:translateY(-1px);outline:none;
 .popout{margin-left:auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--quiet);cursor:pointer;font-size:15px;line-height:1;flex:none}
 .popout:hover,.popout:focus-visible{color:var(--ink);border-color:var(--teal)}
 .card{position:relative}.popout{margin-left:8px}
-body.only nav,body.only header,body.only .dock,body.only #cubeView,body.only .qa,body.only #dial,body.only footer{display:none!important}
+body.only nav,body.only header,body.only .dock,body.only #cubeView,body.only .qa,body.only #dial,body.only #nweb,body.only footer{display:none!important}
 body.only .only-hide{display:none!important}body.only main{max-width:none}body.only .only-keep{display:block!important;grid-column:1/-1}body.only .popout{display:none}
 
 .ckf{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}.ckf>summary{cursor:pointer;font-weight:600}
@@ -405,6 +426,7 @@ nav[aria-label=Main] .brand{justify-content:center}
     <a href="/trust" class="pagelink">Is DeezAI safe? ↗</a>
     <a href="/trust#update" class="pagelink" id="newver" hidden>New version available ↗</a>
     <a href="/code" class="pagelink">Code editors &amp; agent managers ↗</a>
+    <a href="/reading" class="pagelink">Reading list ↗</a>
     <a href="/notes" class="pagelink">Notepad &amp; safe paste ↗</a>
     <a href="/ctf" class="pagelink" id="ctflink">CTF corner &amp; cyber awareness ↗</a>
     <div class="pagesubs" aria-label="CTF corner sections"><a href="/ctf#soc">Red, blue &amp; SOC (Wazuh)</a><a href="/ctf#hak5">Pentest hardware &amp; defences</a><a href="/ctf#kali">Kali &amp; VMs</a></div>
@@ -628,6 +650,7 @@ nav[aria-label=Main] .brand{justify-content:center}
 <div class="toast" id="toast" role="status" hidden></div>
 <div id="prog" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Check progress"><div class="pt"><span id="progT">Spot check</span><span id="progP">0%</span></div><div class="pl" id="progL"></div><div class="ptrack"><div class="pfill" id="progF"></div></div></div>
 <div id="dial" aria-label="AI on this device"><div class="dhead"><button class="dgrip" id="dialGrip" aria-label="AI on this device dial. Drag it, or use the arrow keys to move it. Home puts it back."><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>AI on this device</button><button class="dmin" id="dialMin" aria-label="Shrink the dial" aria-expanded="true" title="Shrink to the DeezAI logo">−</button></div><div class="face2" id="dialFace"><div class="rotor" id="dialRotor"></div><div class="hub2"><img id="dialOrb" alt=""><b id="dialN"></b></div><span class="stop" aria-hidden="true"></span><svg class="dlegend" viewBox="-30 -30 332 332" aria-hidden="true" focusable="false"><path id="dialArc" d="M-12.5 156.9 A150 150 0 0 0 284.5 156.9" fill="none"/><text><textPath href="#dialArc" startOffset="50%" text-anchor="middle"><tspan class="k" fill="#3FB4C2">●</tspan> Active <tspan class="k" fill="#8F94E0">●</tspan> Sleeping <tspan class="k" fill="#6FA8D6">●</tspan> Stasis <tspan class="k" fill="#9AA6A5">●</tspan> Installed <tspan class="k" fill="#8FB4FF">◌</tspan> Cloud</textPath></text></svg></div><button class="dmini" id="dialMini" type="button" aria-label="AI on this device, shrunk. Click or press Enter to open the dial; drag or use the arrow keys to move it." title="AI on this device · click to open the dial, drag to move"><img id="dialMiniOrb" alt=""><span class="cnt" id="dialMiniN" aria-hidden="true"></span><span class="plus" aria-hidden="true">+</span></button></div>
+<div id="nweb" class="min" aria-label="Reading list news web"><div class="whead"><button class="wgrip" id="webGrip" aria-label="Reading list web. Drag it, or use the arrow keys to move it. Home puts it back.">Reading list</button><button class="wmin" id="webMin" aria-label="Shrink the reading list web" aria-expanded="false" title="Shrink">−</button></div><svg class="wface" id="webFace" viewBox="0 0 256 256" role="group" aria-label="Reading list: one spoke per slat, unread items as dew drops"></svg><button class="wmini" id="webMini" type="button" aria-label="Reading list web, shrunk. Click or press Enter to open it; drag or use the arrow keys to move it." title="Reading list · click to open, drag to move"><svg id="webMiniSvg" viewBox="0 0 64 64" aria-hidden="true"></svg><span class="cnt" id="webMiniN" aria-hidden="true"></span><span class="plus" aria-hidden="true">+</span></button></div>
 <div class="dock" id="dock" role="navigation" aria-label="Installed AI agents"></div>
 <div class="dockpop" id="dockpop" role="dialog" aria-label="Agent details" hidden></div>
 
@@ -2215,6 +2238,71 @@ $('toCube').onclick = () => setView('cube');
 let _v = 'cube'; try { _v = localStorage.getItem('aiw-view') || 'cube'; } catch (e) {}
 setView(ONLY ? 'classic' : _v);
 load(); setInterval(load, 5000);
+</script>
+<script>
+// ---- News web: the Reading list's door on the dashboard. Built like the dial: drag anywhere, shrink, remembered ----
+(function () {
+  const w = $('nweb'), NS = 'http://www.w3.org/2000/svg';
+  const sv = (p, t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
+  const go = h => location.href = (K ? '/reading?k=' + encodeURIComponent(K) : '/reading') + (h || '');
+  let data = {unread: 0, slats: []};
+  function web(svg, c, R, rings, full) {
+    svg.replaceChildren();
+    sv(svg, 'circle', {cx: c, cy: c, r: R + (full ? 6 : 3), fill: '#0b2a30', stroke: '#3FB4C2', 'stroke-width': full ? 2 : 1.5});
+    const g = sv(svg, 'g', {class: 'sw'}), n = Math.max(data.slats.length, 6);
+    for (let r = 1; r <= rings; r++) {
+      const rr = R * r / rings, pts = [];
+      for (let i = 0; i < n; i++) { const a = (i * 360 / n - 90) * Math.PI / 180; pts.push((c + rr * Math.cos(a)).toFixed(1) + ',' + (c + rr * Math.sin(a)).toFixed(1)); }
+      sv(g, 'polygon', {points: pts.join(' '), fill: 'none', stroke: '#9FD9E0', 'stroke-width': full ? 1 : .8, opacity: .7});
+    }
+    data.slats.forEach((s, i) => {
+      const a = (i * 360 / n - 90) * Math.PI / 180, x2 = c + R * Math.cos(a), y2 = c + R * Math.sin(a);
+      const holder = full ? sv(g, 'a', {href: '#', 'aria-label': `${s.name}: ${s.unread} unread. Open this slat`}) : g;
+      if (full) holder.addEventListener('click', e => { e.preventDefault(); if (!w.dataset.dragged) go('#slat-' + s.id); });
+      sv(holder, 'line', {x1: c, y1: c, x2, y2, stroke: '#DDEFF1', 'stroke-width': full ? 1.4 : .9});
+      if (!full) return;
+      sv(holder, 'line', {x1: c, y1: c, x2, y2, stroke: 'transparent', 'stroke-width': 16});       // a wider target to tap
+      s.drops.forEach((d, j) => { const rr = R * (0.34 + j * 0.15);
+        sv(holder, 'circle', {cx: c + rr * Math.cos(a), cy: c + rr * Math.sin(a), r: 5.5, fill: s.colour, stroke: '#fff', 'stroke-width': 1}).appendChild(document.createElementNS(NS, 'title')).textContent = d.title; });
+      const la = a + 0.36, lx = c + (R - 24) * Math.cos(la), ly = c + (R - 24) * Math.sin(la);   // between spokes, inside the rim
+      sv(holder, 'text', {x: lx, y: ly + 4, 'text-anchor': 'middle', fill: '#DDEFF1', 'font-size': 10.5, 'font-weight': 700, 'paint-order': 'stroke', stroke: '#041013', 'stroke-width': 3}, s.name.length > 9 ? s.name.slice(0, 8) + '…' : s.name);
+    });
+    if (full) {
+      const hub = sv(svg, 'a', {href: '#', 'aria-label': `Open the reading list: ${data.unread} unread`});
+      hub.addEventListener('click', e => { e.preventDefault(); if (!w.dataset.dragged) go(); });
+      sv(hub, 'circle', {cx: c, cy: c, r: 24, fill: '#061418', stroke: '#3FB4C2', 'stroke-width': 2.5});
+      sv(hub, 'text', {x: c, y: c + 5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 15, 'font-weight': 800}, String(data.unread));
+    }
+  }
+  function draw() { web($('webFace'), 128, 112, 5, true); web($('webMiniSvg'), 32, 27, 3, false); $('webMiniN').textContent = data.unread ? String(data.unread) : ''; }
+  function refresh() { fetch('/api/reading/web', {headers: H}).then(r => r.ok ? r.json() : null).then(d => { if (d && d.slats) { data = d; draw(); } }).catch(() => {}); }
+  draw(); refresh(); setInterval(refresh, 60000);
+  // place, drag and shrink, the same way as the dial
+  let pos = null; try { pos = JSON.parse(localStorage.getItem('aiw-web') || 'null'); } catch (e) {}
+  const home = () => ({x: 16, y: Math.max(8, innerHeight - (w.classList.contains('min') ? 64 : 300) - 24)});
+  const clamp = p => ({x: Math.min(Math.max(0, p.x), Math.max(0, innerWidth - w.offsetWidth)), y: Math.min(Math.max(0, p.y), Math.max(0, innerHeight - w.offsetHeight))});
+  const apply = save => { pos = clamp(pos || home()); w.style.left = pos.x + 'px'; w.style.top = pos.y + 'px'; if (save) try { localStorage.setItem('aiw-web', JSON.stringify(pos)); } catch (e) {} };
+  w.addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest('.wmin')) return;
+    const sx = e.clientX, sy = e.clientY, start = Object.assign({}, pos); let moved = false;
+    const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return; moved = true; w.classList.add('drag'); pos = {x: start.x + dx, y: start.y + dy}; apply(false); };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); w.classList.remove('drag');
+      if (moved) { apply(true); w.dataset.dragged = '1'; setTimeout(() => { delete w.dataset.dragged; }, 0); } };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  const keyMove = e => {
+    if (e.key === 'Home') { e.preventDefault(); pos = home(); apply(true); return; }
+    const k = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key]; if (!k) return;
+    e.preventDefault(); const m = e.shiftKey ? 60 : 20; pos = {x: pos.x + k[0] * m, y: pos.y + k[1] * m}; apply(true); };
+  $('webGrip').addEventListener('keydown', keyMove); $('webMini').addEventListener('keydown', keyMove);
+  const setMin = (m, focus) => { const r = w.getBoundingClientRect(); w.classList.toggle('min', m); $('webMin').setAttribute('aria-expanded', String(!m));
+    if (focus) pos = {x: r.left, y: m ? r.top : Math.max(0, r.bottom - 300)};
+    try { localStorage.setItem('aiw-web-min', m ? '1' : '0'); } catch (e) {} apply(focus); if (focus) (m ? $('webMini') : $('webMin')).focus(); };
+  $('webMin').onclick = () => setMin(true, true);
+  $('webMini').addEventListener('click', () => { if (!w.dataset.dragged) setMin(false, true); });
+  let startMin = true; try { startMin = localStorage.getItem('aiw-web-min') !== '0'; } catch (e) {}
+  setMin(startMin); apply(false); addEventListener('resize', () => apply(false));
+})();
 </script>
 </body>
 </html>
