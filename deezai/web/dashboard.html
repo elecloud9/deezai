@@ -394,6 +394,13 @@ nav .pagelink::after,.navlinks a::after{background:var(--dz-xl-tab) 0 0/120px 46
 [data-theme=dark] nav .pagelink::after,[data-theme=dark] .navlinks a::after{background:var(--dz-xl-tab-dark) 0 0/120px 46px!important}
 /* the small section labels under a page link start at the tabs' left edge and are as wide as their words plus a tenth
    (the tenth is set in the script below, from each label's own width) */
+/* the main screen gets the same big speckles as the margin, over its own background (and over the deep-dive shading) */
+html body{background:var(--dz-xl-light) 0 0/180px 180px var(--bg)}   /* keeps a real colour: the deep-dive shading reads it */
+html[data-theme=dark] body{background:var(--dz-xl-dark) 0 0/180px 180px var(--bg)}
+html body.dz-deep{background:var(--dz-xl-light) 0 0/180px 180px,linear-gradient(180deg,var(--dz-deep0) 0,var(--dz-deep0) 420px,var(--dz-deep1) 100%)!important}
+html[data-theme=dark] body.dz-deep{background:var(--dz-xl-dark) 0 0/180px 180px,linear-gradient(180deg,var(--dz-deep0) 0,var(--dz-deep0) 420px,var(--dz-deep1) 100%)!important}
+#cubeView{background:var(--dz-xl-light) 0 0/180px 180px var(--bg)}
+[data-theme=dark] #cubeView{background:var(--dz-xl-dark) 0 0/180px 180px var(--bg)}
 /* tabs and labels sit on a solid base, so the margin's big speckles don't show through them */
 nav .pagelink{background:color-mix(in srgb,var(--c) 14%,#fff)}nav .pagelink:hover,nav .pagelink:focus-visible{background:color-mix(in srgb,var(--c) 28%,#fff)}
 [data-theme=dark] nav .pagelink{background:color-mix(in srgb,var(--c) 24%,#11181A)}[data-theme=dark] nav .pagelink:hover,[data-theme=dark] nav .pagelink:focus-visible{background:color-mix(in srgb,var(--c) 36%,#11181A)}
