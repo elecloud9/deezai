@@ -120,11 +120,12 @@ def test_stored_outside_the_app_folder_and_survives_replacing_the_app(tmp_path):
 
 def test_upgrade_keeps_a_backup_and_refuses_a_newer_database(monkeypatch):
     rl.add("alex", URL, "Old")
-    monkeypatch.setattr(rl, "SCHEMA_VERSION", 2)
-    monkeypatch.setitem(rl.MIGRATIONS, 2, "ALTER TABLE items ADD COLUMN extra TEXT;")
+    now = rl.SCHEMA_VERSION
+    monkeypatch.setattr(rl, "SCHEMA_VERSION", now + 1)
+    monkeypatch.setitem(rl.MIGRATIONS, now + 1, "ALTER TABLE items ADD COLUMN extra TEXT;")
     assert rl.overview("alex")["items"][0]["title"] == "Old"
-    assert os.path.exists(rl.db_path() + ".bak-v1")
-    monkeypatch.setattr(rl, "SCHEMA_VERSION", 1)
+    assert os.path.exists(rl.db_path() + f".bak-v{now}")
+    monkeypatch.setattr(rl, "SCHEMA_VERSION", now)
     with pytest.raises(RuntimeError):
         rl.overview("alex")
 
@@ -247,3 +248,104 @@ def test_deleting_from_the_bin_removes_the_saved_pictures(monkeypatch):
     rl.set_status("alex", [iid], "removed")
     rl.delete_now("alex", [iid])
     assert not os.path.exists(rl.files_dir(iid))
+
+
+# ---------------- phones and tablets ----------------
+
+def test_phone_tokens_are_hashed_shown_once_and_revocable():
+    r = rl.new_token("alex", "My iPhone")
+    tok = r["token"]
+    assert r["ok"] and tok.startswith("dz_")
+    con = sqlite3.connect(rl.db_path())
+    stored = [x[0] for x in con.execute("SELECT hash FROM tokens")]
+    con.close()
+    assert tok not in stored and rl._hash(tok) in stored                 # only the hash is kept
+    assert "token" not in rl.tokens("alex")[0] and "hash" not in rl.tokens("alex")[0]
+    assert rl.token_owner(tok) == "alex" and rl.tokens("alex")[0]["last_used"]
+    assert rl.token_owner("dz_wrong") is None and rl.token_owner("") is None and rl.token_owner("x" * 500) is None
+    assert not rl.revoke_token("sam", rl.tokens("alex")[0]["id"])["ok"]  # not someone else's
+    assert rl.revoke_token("alex", rl.tokens("alex")[0]["id"])["ok"]
+    assert rl.token_owner(tok) is None
+
+
+def test_phone_tokens_are_rate_limited_and_capped():
+    tok = rl.new_token("alex", "Phone")["token"]
+    results = [rl.token_owner(tok) for _ in range(rl.CLIP_PER_MINUTE + 1)]
+    assert results[:-1] == ["alex"] * rl.CLIP_PER_MINUTE and results[-1] is False
+    for n in range(rl.MAX_TOKENS - 1):
+        assert rl.new_token("alex", f"t{n}")["ok"]
+    assert not rl.new_token("alex", "one too many")["ok"]
+
+
+def test_slat_by_name_for_shortcuts():
+    assert rl.slat_by_name("alex", "news") == next(s["id"] for s in rl.overview("alex")["slats"] if s["name"] == "News")
+    assert rl.slat_by_name("alex", "nope") is None and rl.slat_by_name("alex", "") is None
+
+
+def test_version_one_lists_upgrade_to_add_tokens(monkeypatch):
+    monkeypatch.setattr(rl, "SCHEMA_VERSION", 1)
+    rl.add("alex", URL, "Old list")
+    monkeypatch.setattr(rl, "SCHEMA_VERSION", 2)
+    assert rl.new_token("alex", "Phone")["ok"] and rl.overview("alex")["items"][0]["title"] == "Old list"
+    assert os.path.exists(rl.db_path() + ".bak-v1")
+
+
+def test_phone_route_needs_a_token_not_a_sign_in(tmp_path):
+    import json
+    import socket
+    import subprocess
+    import urllib.error
+    import urllib.request
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    env = dict(os.environ, DEEZAI_READING_DIR=str(tmp_path / "ud"))
+    proc = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), "..", "deezai.py"), "--ui", "--ui-port", str(port),
+                             "--logdir", str(tmp_path / "log"), "--reportdir", str(tmp_path / "r"), "--no-agent-notice"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+    base = f"http://127.0.0.1:{port}"
+
+    def call(path, headers=None, body=None):
+        req = urllib.request.Request(base + path, data=body, method="POST" if body is not None else "GET", headers=headers or {})
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return r.status, r.read(), r.headers
+        except urllib.error.HTTPError as e:
+            return e.code, e.read(), e.headers
+    try:
+        for _ in range(60):
+            try:
+                call("/signin")
+                break
+            except OSError:
+                time.sleep(0.25)
+        st, man, _ = call("/manifest.webmanifest")                      # installable without signing in, nothing private in it
+        m = json.loads(man)
+        assert st == 200 and m["share_target"]["action"] == "/share" and m["display"] == "standalone"
+        st, sw, h = call("/sw.js")
+        assert st == 200 and b"indexedDB" in sw and "javascript" in h.get("Content-Type")
+        assert call("/icon-192.png")[0] == 200 and call("/share")[0] in (303, 200) and b"TOKEN" not in call("/share")[1]
+        body = json.dumps({"url": "https://example.org/from-phone", "title": "From my phone", "category": "News"}).encode()
+        hdr = {"Content-Type": "application/json"}
+        assert call("/api/clip", hdr, body)[0] == 401                                  # no token
+        assert call("/api/clip", {**hdr, "Authorization": "Bearer dz_nope"}, body)[0] == 401
+        monkey = dict(os.environ)
+        os.environ["DEEZAI_READING_DIR"] = str(tmp_path / "ud")
+        try:
+            tok = rl.new_token("tester", "Shortcut")["token"]
+        finally:
+            os.environ.clear()
+            os.environ.update(monkey)
+        assert call("/api/clip", {**hdr, "Authorization": "Bearer " + tok, "Host": "evil.example"}, body)[0] == 403   # DNS rebinding
+        st, out, _ = call("/api/clip", {**hdr, "Authorization": "Bearer " + tok}, body)
+        assert st == 200 and json.loads(out)["ok"]
+        st, out, _ = call("/api/clip", {**hdr, "Authorization": "Bearer " + tok}, json.dumps({"url": "javascript:alert(1)"}).encode())
+        assert st == 400
+        assert call("/api/reading", {"Authorization": "Bearer " + tok})[0] in (401, 403)   # a token opens nothing else
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)
+    os.environ["DEEZAI_READING_DIR"] = str(tmp_path / "ud")
+    item = rl.overview("tester")["items"][0]
+    assert item["title"] == "From my phone" and item["source"] in ("phone-ios", "phone-android")
+    assert item["category"] == rl.slat_by_name("tester", "News")

@@ -81,7 +81,7 @@ you are on lights up; each **▾** opens a menu of its sections. **Ctrl+K** sear
     articles, recipes and manuals into up to 8 slats. Slats with something in them drop open like a venetian blind;
     drag an article onto another slat to move it. Tick **Also save a clean offline copy** (with Online lookups on) to
     read it later with no internet and no adverts, with a reference for citing it. Mark it read, then **Keep** it or **Remove** it (the bin empties
-    after 30 days). Your list is yours alone and lives in your own data folder, so DeezAI updates never touch it.
+    after 30 days). Send links from your phone with the Share button: see [reading-list.md](reading-list.md). Your list is yours alone and lives in your own data folder, so DeezAI updates never touch it.
 
 ---
 

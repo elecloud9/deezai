@@ -9,8 +9,10 @@ Saving an item is always the user's own choice for that one item (AGENTS.md sect
 the user asks for an offline copy of that article, with Online lookups on: once, without the browser's cookies or
 sign-ins, never from a local or private address. The copy keeps the words and pictures only (see cleanpage.py).
 """
+import hashlib
 import json
 import os
+import secrets
 import shutil
 import sqlite3
 import sys
@@ -20,7 +22,7 @@ from urllib.parse import urlparse
 
 from . import cleanpage, core
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 MAX_URL = 2048
 BIN_DAYS = 30
 MIN_SLATS, MAX_SLATS = 6, 8
@@ -51,6 +53,11 @@ MIGRATIONS = {
         summary TEXT, summary_model TEXT, summary_at REAL,
         UNIQUE(owner, url));
     CREATE INDEX IF NOT EXISTS items_owner ON items(owner, category_id, status);
+    """,
+    2: """
+    CREATE TABLE IF NOT EXISTS tokens (
+        id INTEGER PRIMARY KEY, owner TEXT NOT NULL, label TEXT NOT NULL, hash TEXT NOT NULL UNIQUE,
+        created REAL NOT NULL, last_used REAL);
     """,
 }
 
@@ -543,3 +550,85 @@ def image(owner, iid, n):
             with open(p, "rb") as f:
                 return f.read(), ctype
     return None
+
+
+# ---------------- phone and tablet tokens ----------------
+# An iPhone Shortcut cannot sign in, so it sends a personal token instead. Only a hash of each token is kept; the token
+# itself is shown once. Each token saves into one account only and can be revoked at any time.
+CLIP_PER_MINUTE = 30
+MAX_TOKENS = 10
+_recent = {}
+
+
+def _hash(tok):
+    return hashlib.sha256(str(tok).encode()).hexdigest()
+
+
+def new_token(owner, label):
+    owner, label = _owner(owner), _clean(label, 40) or "My phone"
+    tok = "dz_" + secrets.token_urlsafe(24)
+    with _lock:
+        con = _connect()
+        try:
+            if con.execute("SELECT COUNT(*) AS n FROM tokens WHERE owner=?", (owner,)).fetchone()["n"] >= MAX_TOKENS:
+                return {"ok": False, "message": f"You already have {MAX_TOKENS} phone tokens. Revoke one you no longer use."}
+            con.execute("INSERT INTO tokens (owner, label, hash, created) VALUES (?,?,?,?)", (owner, label, _hash(tok), time.time()))
+            con.commit()
+        finally:
+            con.close()
+    return {"ok": True, "token": tok, "label": label, "message": "Copy it now: it is shown only once."}
+
+
+def tokens(owner):
+    owner = _owner(owner)
+    with _lock:
+        con = _connect()
+        try:
+            return [dict(r) for r in con.execute("SELECT id, label, created, last_used FROM tokens WHERE owner=? ORDER BY created", (owner,))]
+        finally:
+            con.close()
+
+
+def revoke_token(owner, tid):
+    owner = _owner(owner)
+    with _lock:
+        con = _connect()
+        try:
+            n = con.execute("DELETE FROM tokens WHERE owner=? AND id=?", (owner, int(tid))).rowcount
+            con.commit()
+        finally:
+            con.close()
+    return {"ok": bool(n), "message": "Revoked: that phone can no longer save here." if n else "No such token."}
+
+
+def token_owner(tok):
+    """The account a token belongs to, or None. Also None when it has been used too often in the last minute."""
+    tok = str(tok or "").strip()
+    if not tok.startswith("dz_") or len(tok) > 80:
+        return None
+    h, now = _hash(tok), time.time()
+    with _lock:
+        con = _connect()
+        try:
+            r = con.execute("SELECT id, owner FROM tokens WHERE hash=?", (h,)).fetchone()
+            if not r:
+                return None
+            seen = [t for t in _recent.get(h, []) if now - t < 60]
+            if len(seen) >= CLIP_PER_MINUTE:
+                _recent[h] = seen
+                return False
+            _recent[h] = seen + [now]
+            con.execute("UPDATE tokens SET last_used=? WHERE id=?", (now, r["id"]))
+            con.commit()
+            return r["owner"]
+        finally:
+            con.close()
+
+
+def slat_by_name(owner, name):
+    """A slat's id from its name (a Shortcut can ask which slat by name), or None for Unsorted."""
+    name = _clean(name, 40).lower()
+    if not name:
+        return None
+    o = overview(owner)
+    return next((s["id"] for s in o["slats"] if s["name"].lower() == name), None)
