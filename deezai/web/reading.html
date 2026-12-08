@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Reading list</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;
+--red:#B3261E;--red-t:#FBE9E7;--amb:#8A5300;--amb-t:#FDF1DE;--ok:#22703F;--ok-t:#E3F3EA}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;
+--red:#F0857A;--red-t:#3A1F1C;--amb:#F2B45C;--amb-t:#3A2E18;--ok:#7FD1A8;--ok-t:#183126;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button,input,select{font:inherit}button{cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 22px 80px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}.sub{font-size:13px;color:var(--quiet)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.btn{height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}[data-theme=dark] .btn.p{color:#06242A}.btn.s{height:30px;padding:0 9px;font-size:13px}
+input[type=url],input[type=text],input[type=search],select{height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 10px;min-width:0}
+select option{background:var(--panel);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.addf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) auto auto;gap:8px}
+@media(max-width:720px){.addf{grid-template-columns:1fr}}
+.msg{font-size:13px;min-height:18px}.msg.bad{color:var(--red)}.msg.good{color:var(--ok)}
+.bulk{position:sticky;top:0;z-index:5;background:var(--teal-t);border:1px solid var(--teal);border-radius:12px;padding:8px 12px}
+/* the venetian blinds: one slat per category; empty slats stay a thin bar, filled ones drop open */
+#blinds{display:flex;flex-direction:column;gap:6px}
+.slat{border:1px solid var(--line);border-left:0;border-radius:0 12px 12px 0;background:var(--panel);overflow:hidden;transition:box-shadow .15s}
+.slat.over{box-shadow:0 0 0 3px var(--c)}
+.slat.dragging{opacity:.45}
+.sbar{display:flex;align-items:center;gap:8px;padding:0 10px 0 0;min-height:44px;border-left:8px solid var(--c);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 12%,var(--panel)),var(--panel))}
+.slat.empty .sbar{min-height:30px}
+.grip{cursor:grab;color:var(--quiet);border:0;background:none;padding:0 4px 0 8px;font-size:16px;line-height:1}
+.stog{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);text-align:left;padding:8px 0;min-width:0}
+.stog b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slat.empty .stog b{font-size:13px;font-weight:600;color:var(--quiet)}
+.stog .chev{transition:transform .2s;color:var(--quiet)}.stog[aria-expanded=true] .chev{transform:rotate(90deg)}
+.cnt{font-size:12px;color:var(--quiet)}.unr{display:inline-block;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--c);color:#fff;font:700 11px/20px Inter,system-ui;text-align:center}
+.sbody{border-left:8px solid color-mix(in srgb,var(--c) 40%,transparent);padding:6px 12px 10px}
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 4px;border-top:1px solid var(--line2)}
+.it:first-child{border-top:0}.it[draggable=true]{cursor:grab}.it.dragging{opacity:.4}
+.it .t{font-weight:600;font-size:14.5px;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
+.it.unread .t::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+.it.unread .t{font-weight:800}.it .m{font-size:12.5px;color:var(--quiet);margin-top:2px}.it .n{font-size:13px;color:var(--ink2);margin-top:3px}
+.it .acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--ok-t);color:var(--ok)}
+.more{margin-top:6px}.none{font-size:13px;color:var(--quiet);padding:6px 4px}
+details.bin summary{cursor:pointer;font-weight:700}
+.slatmenu{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 2px;border-top:1px dashed var(--line);margin-top:6px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:640px){.wrap{padding:16px 12px 70px}.it{grid-template-columns:auto minmax(0,1fr)}.it .acts{grid-column:1/-1;justify-content:flex-start;padding-left:28px}
+  .sbar{flex-wrap:wrap;padding-bottom:4px}.stog{flex:1 1 calc(100% - 110px)}.sbar select{order:5;margin-left:30px}.stog b{white-space:normal}.stog .cnt{display:none}
+  #find{max-width:none!important;flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){.stog .chev,.slat{transition:none}}
+a.homebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px 12px 12px 4px;
+  font:700 14px Inter,system-ui,sans-serif;text-decoration:none;color:#4A2A10;border:1px solid #D9A25E;
+  background:linear-gradient(135deg,#F7E3C6,#EBC58E 60%,#DFA86C);box-shadow:0 2px 8px #C98A3A44,0 0 12px #E8B06A2E;transition:box-shadow .2s,transform .2s}
+a.homebtn svg{flex:none;color:#8A4418}
+a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;box-shadow:0 4px 12px #C98A3A66,0 0 16px #E8B06A55;text-decoration:none}
+[data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24);box-shadow:0 2px 8px #00000055,0 0 10px #C98A3A33}
+[data-theme=dark] a.homebtn svg{color:#E9BE86}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="sub">Private to your account · kept in your own data folder, safe across DeezAI updates</div><h1>Reading list</h1></div>
+  <div class="row"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a></div>
+</header>
+
+<section class="card" aria-labelledby="addH">
+  <h2 id="addH">Save a link</h2>
+  <form id="addForm" class="addf" novalidate>
+    <input type="url" id="aUrl" placeholder="https://example.org/article" aria-label="Link to save" required>
+    <input type="text" id="aTitle" placeholder="Headline (optional)" aria-label="Headline (optional)" maxlength="300">
+    <select id="aCat" aria-label="Slat to save it in"></select>
+    <button class="btn p" type="submit">Save</button>
+  </form>
+  <div class="msg" id="aMsg" role="status" aria-live="polite"></div>
+  <div class="sub">This keeps the link, headline and your notes. Clean offline copies without adverts, PDFs and sharing from your phone come next.</div>
+</section>
+
+<div class="row" style="justify-content:space-between">
+  <input type="search" id="find" placeholder="Search your list" aria-label="Search your reading list" style="flex:1;max-width:420px">
+  <div class="row"><span class="sub" id="totals" aria-live="polite"></span><button class="btn s" id="addSlat" type="button">+ Add slat</button></div>
+</div>
+
+<div class="bulk row" id="bulk" hidden role="region" aria-label="Selected items">
+  <b id="bulkN"></b>
+  <label class="sub" for="bulkMove">Move to</label><select id="bulkMove"></select>
+  <button class="btn s" type="button" data-bulk="read">Mark read</button>
+  <button class="btn s" type="button" data-bulk="kept">Keep</button>
+  <button class="btn s" type="button" data-bulk="removed">Remove</button>
+  <button class="btn s" type="button" id="bulkClear">Clear selection</button>
+</div>
+
+<div id="blinds" aria-label="Your slats. Drag an item onto a slat to move it; drag a slat's bar to reorder."></div>
+<p class="sub">Drag an article onto another slat to move it (a closed slat drops open when you hover over it). Drag a slat by its ⋮⋮ grip to reorder. Without a mouse, use “Move to” on each item.</p>
+
+<details class="card bin" id="bin"><summary id="binH">Bin</summary><div class="sub" id="binNote"></div><ul class="items" id="binList"></ul></details>
+</div>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const H = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+if (K) document.querySelectorAll('a[href^="/"]').forEach(a => { const u = new URL(a.getAttribute('href'), location.origin); u.searchParams.set('k', K); a.setAttribute('href', u.pathname + u.search + u.hash); });
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+let th = null; try { th = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = th || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const post = (p, b) => fetch('/api/reading/' + p, {method: 'POST', headers: H, body: JSON.stringify(b || {})}).then(r => r.json());
+
+let D = {slats: [], items: [], bin: []}, SEL = new Set(), ALL = new Set();
+const OPEN_KEY = 'dz-blinds-open';
+let OPEN = {}; try { OPEN = JSON.parse(localStorage.getItem(OPEN_KEY) || '{}'); } catch (e) {}
+const saveOpen = () => { try { localStorage.setItem(OPEN_KEY, JSON.stringify(OPEN)); } catch (e) {} };
+const when = t => { const d = new Date(t * 1000); return d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'}); };
+const tops = () => D.slats.filter(s => s.parent_id == null);
+const STATUS = {unread: 'Unread', read: 'Read', kept: 'Kept'};
+
+async function load() {
+  const r = await fetch('/api/reading', {headers: H}); D = await r.json();
+  if (D.error) { $('blinds').replaceChildren(el('div', {class: 'card'}, D.error)); return; }
+  render();
+}
+
+function catOptions(sel, chosen, blank) {
+  sel.replaceChildren(...(blank ? [el('option', {value: ''}, blank)] : []), ...tops().map(s => el('option', {value: s.id, selected: s.id === chosen ? '' : null}, s.name)));
+}
+
+function sorted(list, how) {
+  const a = list.slice();
+  if (how === 'oldest') a.sort((x, y) => x.added - y.added);
+  else if (how === 'unread') a.sort((x, y) => (y.status === 'unread') - (x.status === 'unread') || y.added - x.added);
+  else if (how === 'site') a.sort((x, y) => x.site.localeCompare(y.site) || y.added - x.added);
+  else a.sort((x, y) => y.added - x.added);
+  return a;
+}
+
+function render() {
+  catOptions($('aCat'), (tops().find(s => s.name === 'Unsorted') || {}).id);
+  catOptions($('bulkMove'), null, 'Choose a slat');
+  const q = $('find').value.trim().toLowerCase();
+  const match = i => !q || (i.title + ' ' + i.site + ' ' + i.note + ' ' + i.tags.join(' ')).toLowerCase().includes(q);
+  $('totals').textContent = `${D.items.length} saved · ${D.unread} unread`;
+  $('blinds').replaceChildren(...tops().map(s => slat(s, D.items.filter(i => i.category === s.id && match(i)), q)));
+  bin(); bulk();
+}
+
+function slat(s, items, q) {
+  const open = q ? items.length > 0 : (s.id in OPEN ? OPEN[s.id] && s.count > 0 : s.count > 0);    // drops open when filled
+  const sec = el('section', {class: 'slat' + (s.count ? '' : ' empty'), id: 'slat-' + s.id, style: '--c:' + s.colour, 'data-id': s.id});
+  const tog = el('button', {class: 'stog', type: 'button', 'aria-expanded': String(open), 'aria-controls': 'sb-' + s.id,
+      onclick: () => { OPEN[s.id] = !open; saveOpen(); render(); }},
+    el('span', {class: 'chev', 'aria-hidden': 'true'}, '▸'), el('b', {}, s.name),
+    s.unread ? el('span', {class: 'unr', title: s.unread + ' unread'}, s.unread) : null,
+    el('span', {class: 'cnt'}, s.count ? `${s.count} saved` : 'empty'));
+  const grip = el('button', {class: 'grip', type: 'button', draggable: 'true', 'aria-label': `Move the ${s.name} slat: drag it, or use the up and down arrow keys`, title: 'Drag to reorder'}, '⋮⋮');
+  grip.addEventListener('dragstart', e => { e.dataTransfer.setData('text/dz-slat', String(s.id)); e.dataTransfer.effectAllowed = 'move'; sec.classList.add('dragging'); });
+  grip.addEventListener('dragend', () => sec.classList.remove('dragging'));
+  grip.addEventListener('keydown', e => { if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault(); reorder(s.id, e.key === 'ArrowUp' ? -1 : 1, true); });
+  const sort = el('select', {'aria-label': 'Sort ' + s.name, class: 'btn s', onchange: e => post('slat-edit', {id: s.id, sort: e.target.value}).then(load)},
+    ...[['newest', 'Newest'], ['oldest', 'Oldest'], ['unread', 'Unread first'], ['site', 'By site']].map(([v, t]) => el('option', {value: v, selected: s.sort === v ? '' : null}, t)));
+  const menuBtn = el('button', {class: 'btn s', type: 'button', 'aria-label': 'Slat options for ' + s.name, 'aria-expanded': 'false'}, '⋯');
+  const bar = el('div', {class: 'sbar'}, grip, tog, open ? sort : null, menuBtn);
+  sec.append(bar);
+  const body = el('div', {class: 'sbody', id: 'sb-' + s.id, hidden: open ? null : ''});
+  const menu = el('div', {class: 'slatmenu', hidden: ''},
+    el('button', {class: 'btn s', type: 'button', onclick: () => { const n = prompt('New name for this slat', s.name); if (n) post('slat-edit', {id: s.id, name: n}).then(r => r.ok ? load() : alertMsg(r)); }}, 'Rename'),
+    el('label', {class: 'sub'}, 'Colour ', el('input', {type: 'color', value: s.colour, onchange: e => post('slat-edit', {id: s.id, colour: e.target.value}).then(load)})),
+    el('button', {class: 'btn s', type: 'button', onclick: () => { if (confirmDel(s)) post('slat-delete', {id: s.id}).then(r => r.ok ? load() : alertMsg(r)); }}, 'Delete slat'));
+  menuBtn.onclick = () => { const h = !menu.hidden; menu.hidden = h; menuBtn.setAttribute('aria-expanded', String(!h)); if (!h) body.hidden = false; };
+  const list = sorted(items, s.sort);
+  const showAll = ALL.has(s.id) || q;
+  body.append(el('ul', {class: 'items'}, ...(list.length ? (showAll ? list : list.slice(0, 5)).map(i => row(i, s)) : [el('li', {class: 'none'}, q ? 'Nothing matches here.' : 'Drop articles here.')])));
+  if (list.length > 5 && !q) body.append(el('button', {class: 'btn s more', type: 'button', onclick: () => { showAll ? ALL.delete(s.id) : ALL.add(s.id); render(); }}, showAll ? 'Show fewer' : `Show all ${list.length}`));
+  body.append(menu);
+  sec.append(body);
+  // drops: items move here; a closed slat drops open after a short hover; a dragged slat reorders the blinds
+  let hoverT = null;
+  sec.addEventListener('dragover', e => { const t = e.dataTransfer.types; if (!t.includes('text/dz-item') && !t.includes('text/dz-slat')) return;
+    e.preventDefault(); sec.classList.add('over');
+    if (t.includes('text/dz-item') && body.hidden && !hoverT) hoverT = setTimeout(() => { body.hidden = false; tog.setAttribute('aria-expanded', 'true'); }, 450); });
+  sec.addEventListener('dragleave', e => { if (!sec.contains(e.relatedTarget)) { sec.classList.remove('over'); clearTimeout(hoverT); hoverT = null; } });
+  sec.addEventListener('drop', e => { e.preventDefault(); sec.classList.remove('over'); clearTimeout(hoverT); hoverT = null;
+    const iid = e.dataTransfer.getData('text/dz-item'), sid = e.dataTransfer.getData('text/dz-slat');
+    if (iid) { const ids = SEL.has(+iid) ? [...SEL] : [+iid]; OPEN[s.id] = true; saveOpen(); post('move', {ids, category: s.id}).then(() => { SEL.clear(); load(); }); }
+    else if (sid && +sid !== s.id) { const order = tops().map(x => x.id).filter(x => x !== +sid); order.splice(order.indexOf(s.id), 0, +sid); post('slat-order', {ids: order}).then(load); } });
+  return sec;
+}
+
+function reorder(id, dir, focus) {
+  const order = tops().map(x => x.id), i = order.indexOf(id), j = i + dir;
+  if (j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  post('slat-order', {ids: order}).then(load).then(() => { if (focus) { const g = document.querySelector('#slat-' + id + ' .grip'); g && g.focus(); } });
+}
+
+function row(i, s) {
+  const li = el('li', {class: 'it ' + i.status, draggable: 'true', 'data-id': i.id});
+  li.addEventListener('dragstart', e => { if (e.target.closest('input,select,button')) { e.preventDefault(); return; } e.dataTransfer.setData('text/dz-item', String(i.id)); e.dataTransfer.effectAllowed = 'move'; li.classList.add('dragging'); });
+  li.addEventListener('dragend', () => li.classList.remove('dragging'));
+  const cb = el('input', {type: 'checkbox', 'aria-label': 'Select ' + i.title, checked: SEL.has(i.id) ? '' : null, onchange: e => { e.target.checked ? SEL.add(i.id) : SEL.delete(i.id); bulk(); }});
+  const link = el('a', {class: 't', href: i.url, target: '_blank', rel: 'noopener noreferrer', onclick: () => { if (i.status === 'unread') post('status', {ids: [i.id], status: 'read'}).then(load); }}, i.title);
+  const mv = el('select', {class: 'btn s', 'aria-label': 'Move ' + i.title + ' to', onchange: e => { if (e.target.value) post('move', {ids: [i.id], category: +e.target.value}).then(load); }});
+  catOptions(mv, null, 'Move to…');
+  const acts = el('div', {class: 'acts'},
+    i.status === 'unread' ? el('button', {class: 'btn s', type: 'button', onclick: () => post('status', {ids: [i.id], status: 'read'}).then(load)}, 'Mark read')
+                          : el('button', {class: 'btn s', type: 'button', onclick: () => post('status', {ids: [i.id], status: 'unread'}).then(load)}, 'Mark unread'),
+    i.status !== 'kept' ? el('button', {class: 'btn s', type: 'button', onclick: () => post('status', {ids: [i.id], status: 'kept'}).then(load)}, 'Keep') : null,
+    el('button', {class: 'btn s', type: 'button', 'aria-label': 'Remove ' + i.title, onclick: () => post('status', {ids: [i.id], status: 'removed'}).then(load)}, 'Remove'),
+    mv);
+  li.append(cb, el('div', {}, link, el('div', {class: 'm'}, i.site, ' · ', when(i.added), ' ', i.status !== 'unread' ? el('span', {class: 'chip'}, STATUS[i.status]) : null),
+    i.note ? el('div', {class: 'n'}, i.note) : null), acts);
+  return li;
+}
+
+function bin() {
+  $('binH').textContent = `Bin (${D.bin.length})`;
+  $('binNote').textContent = `Removed items stay here for ${D.bin_days} days, then they are deleted.`;
+  $('binList').replaceChildren(...D.bin.map(i => el('li', {class: 'it'}, el('span'), el('div', {}, el('span', {class: 't'}, i.title), el('div', {class: 'm'}, i.site, ' · removed ', when(i.removed_at))),
+    el('div', {class: 'acts'}, el('button', {class: 'btn s', type: 'button', onclick: () => post('status', {ids: [i.id], status: 'read'}).then(load)}, 'Restore'),
+      el('button', {class: 'btn s', type: 'button', onclick: () => post('delete', {ids: [i.id]}).then(load)}, 'Delete now')))));
+}
+
+function bulk() {
+  const live = new Set(D.items.map(i => i.id)); [...SEL].forEach(i => { if (!live.has(i)) SEL.delete(i); });
+  $('bulk').hidden = !SEL.size; $('bulkN').textContent = `${SEL.size} selected`;
+}
+document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => post('status', {ids: [...SEL], status: b.dataset.bulk}).then(() => { SEL.clear(); load(); }));
+$('bulkMove').onchange = e => { if (e.target.value) post('move', {ids: [...SEL], category: +e.target.value}).then(() => { SEL.clear(); load(); }); };
+$('bulkClear').onclick = () => { SEL.clear(); render(); };
+$('find').oninput = render;
+
+function alertMsg(r) { $('aMsg').className = 'msg bad'; $('aMsg').textContent = r.message || 'That did not work.'; $('aMsg').scrollIntoView({block: 'nearest'}); }
+function confirmDel(s) { return confirm(`Delete the ${s.name} slat? Its ${s.count} item(s) move to Unsorted; nothing is lost.`); }
+$('addSlat').onclick = () => { const n = prompt('Name for the new slat'); if (n) post('slat-add', {name: n}).then(r => r.ok ? load() : alertMsg(r)); };
+$('addForm').onsubmit = async e => {
+  e.preventDefault();
+  const r = await post('add', {url: $('aUrl').value, title: $('aTitle').value, category: +$('aCat').value || null});
+  $('aMsg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('aMsg').textContent = r.message;
+  if (r.ok) { $('aUrl').value = ''; $('aTitle').value = ''; OPEN[+$('aCat').value] = true; saveOpen(); load(); } else $('aUrl').focus();
+};
+
+// opened from a spoke of the dashboard's news web: drop that slat and bring it into view
+load().then(() => { const m = /^#slat-(\d+)$/.exec(location.hash); if (m) { OPEN[+m[1]] = true; render(); const s = $('slat-' + m[1]); s && s.scrollIntoView({block: 'start'}); } });
+</script>
+</body>
+</html>

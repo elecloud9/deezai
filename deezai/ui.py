@@ -224,7 +224,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
                                 ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/cloud", "cloud.html"), ("/trust", "trust.html"),
-                                ("/outputs", "outputs.html"), ("/hosting", "hosting.html"))}
+                                ("/outputs", "outputs.html"), ("/hosting", "hosting.html"), ("/reading", "reading.html"))}
     # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
     _common = ("<style>" + pkgutil.get_data("deezai", "web/common.css").decode("utf-8") + "</style>\n<script>"
                + pkgutil.get_data("deezai", "web/common.js").decode("utf-8") + "</script>\n</body>")
@@ -416,6 +416,31 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 r = (False, "Unknown request.")
             self._ok(json.dumps({"ok": r[0], "message": r[1]}), extra=extra)
 
+        def _reading(self, act):
+            from . import readinglist as rl
+            b, who = self._body(), (self._sess or {}).get("user", "")
+            acts = {
+                "add": lambda: rl.add(who, b.get("url"), b.get("title", ""), b.get("note", ""), b.get("category"), "paste"),
+                "edit": lambda: rl.edit(who, b.get("id"), b.get("title"), b.get("note"), b.get("tags")),
+                "move": lambda: rl.move(who, b.get("ids"), b.get("category")),
+                "status": lambda: rl.set_status(who, b.get("ids"), str(b.get("status", ""))),
+                "delete": lambda: rl.delete_now(who, b.get("ids")),
+                "slat-add": lambda: rl.add_slat(who, b.get("name"), b.get("colour"), b.get("parent")),
+                "slat-edit": lambda: rl.edit_slat(who, b.get("id"), b.get("name"), b.get("colour"), b.get("sort")),
+                "slat-order": lambda: rl.order_slats(who, b.get("ids")),
+                "slat-delete": lambda: rl.delete_slat(who, b.get("id")),
+            }
+            if act not in acts:
+                self._json(404, {"ok": False, "message": "Unknown request."})
+                return
+            try:
+                r = acts[act]()
+            except (ValueError, TypeError):
+                r = {"ok": False, "message": "That request was not understood."}
+            except (OSError, RuntimeError) as e:
+                r = {"ok": False, "message": f"The reading list could not be opened: {e}"}
+            self._ok(json.dumps(r))
+
         def _away(self, path):
             from . import place
             msg = place.blocked(path)
@@ -500,6 +525,10 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
             elif path == "/api/version":
                 from . import online
                 self._ok(json.dumps(online.last_version_check()))
+            elif path in ("/api/reading", "/api/reading/web"):   # this account's own reading list only
+                from . import readinglist
+                who = (self._sess or {}).get("user", "")
+                self._ok(json.dumps(readinglist.web_summary(who) if path.endswith("/web") else readinglist.overview(who)))
             elif path == "/api/notes":
                 from . import notes
                 self._ok(json.dumps(notes.listing()))
@@ -774,6 +803,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 except (ValueError, TypeError, KeyError, ZeroDivisionError) as e:
                     r = {"error": str(e) or "That did not work with this data."}
                 self._ok(json.dumps(r, default=str))
+                return
+            if urlparse(self.path).path.startswith("/api/reading/"):     # the signed-in account's reading list
+                self._reading(urlparse(self.path).path[len("/api/reading/"):])
                 return
             if urlparse(self.path).path == "/api/notes-save":          # notes (up to ~1 MB JSON)
                 from . import notes
