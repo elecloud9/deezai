@@ -243,6 +243,7 @@ function row(i, s) {
   const mv = el('select', {class: 'btn s', 'aria-label': 'Move ' + i.title + ' to', onchange: e => { if (e.target.value) post('move', {ids: [i.id], category: +e.target.value}).then(load); }});
   catOptions(mv, null, 'Move to…');
   const acts = el('div', {class: 'acts'},
+    i.kind === 'pdf' && i.pages ? el('button', {class: 'btn s', type: 'button', title: 'Ask the helper for the key points of this manual', onclick: e => pdfSummary(i, li, e.currentTarget)}, i.has_summary ? '✨ Summary' : '✨ Summarise') : null,
     i.kind === 'pdf' ? el('a', {class: 'btn s', href: pdfUrl, target: '_blank', rel: 'noopener'}, '📄 Open') :
     i.has_copy ? el('a', {class: 'btn s', href: withK('/read?id=' + i.id)}, '📖 Read')
                : el('button', {class: 'btn s', type: 'button', title: 'Fetch the page once and keep the words and pictures, without adverts', onclick: e => saveCopy(i, e.currentTarget)}, 'Save offline copy'),
@@ -274,6 +275,15 @@ $('bulkClear').onclick = () => { SEL.clear(); render(); };
 $('find').oninput = render;
 
 const withK = u => K ? u + (u.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K) : u;
+async function pdfSummary(i, li, btn) {
+  let box = li.querySelector('.sumbox');
+  if (!box) { box = el('div', {class: 'n sumbox', style: 'grid-column:2/-1;white-space:pre-wrap;border-left:4px solid #FECC02;padding:6px 10px;margin-top:4px'}); li.append(box); }
+  btn.disabled = true; box.textContent = i.has_summary ? 'Loading…' : 'The helper is reading the PDF’s text…';
+  const r = i.has_summary ? await fetch(withK('/api/reading/article?id=' + i.id), {headers: H}).then(x => x.json()).then(a => ({ok: true, summary: a.summary, model: a.summary_model}))
+                          : await post('summarise', {id: i.id});
+  btn.disabled = false;
+  box.textContent = r.ok ? `AI summary by ${r.model || 'the helper'} (check it against the manual):\n${r.summary}` : r.message;
+}
 async function saveCopy(i, btn) {
   btn.disabled = true; btn.textContent = 'Saving…';
   const r = await post('copy', {id: i.id});

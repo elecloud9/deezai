@@ -507,6 +507,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
             acts = {
                 "add": lambda: self._reading_add(rl, who, b, "paste"),
                 "copy": lambda: rl.save_copy(who, b.get("id")),
+                "summarise": lambda: rl.summarise(who, b.get("id")),
                 "edit": lambda: rl.edit(who, b.get("id"), b.get("title"), b.get("note"), b.get("tags")),
                 "move": lambda: rl.move(who, b.get("ids"), b.get("category")),
                 "status": lambda: rl.set_status(who, b.get("ids"), str(b.get("status", ""))),

@@ -501,3 +501,51 @@ def test_sync_routes_need_an_app_token(tmp_path):
         proc.terminate()
         proc.wait(timeout=10)
     assert rl.overview("tester")["items"][0]["status"] == "kept"
+
+
+# ---------------- helper summaries ----------------
+
+def test_summary_from_the_saved_copy_is_stored_and_labelled(monkeypatch):
+    monkeypatch.setattr(core, "ONLINE", True)
+    rl.add("alex", "https://example.org/news/lanes")
+    iid = rl.overview("alex")["items"][0]["id"]
+    rl.save_copy("alex", iid, fetch=fake_fetch([]))
+    asked = {}
+
+    def ask(prompt, system, page=None):
+        asked.update(prompt=prompt, system=system, page=page)
+        return "- Work starts in March and takes six months [2]", "Ollama llama3.2", None
+    r = rl.summarise("alex", iid, ask=ask)
+    assert r["ok"] and r["model"] == "Ollama llama3.2"
+    assert "six months" in asked["prompt"] and "[1]" in asked["prompt"] and "British English" in asked["system"] and asked["page"] == "/reading"
+    a = rl.article("alex", iid)
+    assert a["summary"].startswith("- Work starts") and a["summary_model"] == "Ollama llama3.2" and a["summary_at"]
+    assert rl.overview("alex")["items"][0]["has_summary"]
+
+
+def test_no_summary_without_a_saved_copy_or_a_working_helper(monkeypatch):
+    rl.add("alex", "https://example.org/link-only")
+    iid = rl.overview("alex")["items"][0]["id"]
+    called = []
+    r = rl.summarise("alex", iid, ask=lambda *a, **k: called.append(1))
+    assert not r["ok"] and not called and "saved copy" in r["message"]
+    monkeypatch.setattr(core, "ONLINE", True)
+    rl.add("alex", "https://example.org/news/lanes")
+    iid2 = next(i["id"] for i in rl.overview("alex")["items"] if i["url"].endswith("lanes"))
+    rl.save_copy("alex", iid2, fetch=fake_fetch([]))
+    r = rl.summarise("alex", iid2, ask=lambda p, s, page=None: (None, "built-in", "built-in answers only. Built-in answer instead."))
+    assert not r["ok"] and r["setup"] == "/#brain" and "built-in answers only" in r["message"]
+    assert not rl.article("alex", iid2)["summary"]
+
+
+def test_cloud_helper_is_not_asked_when_online_lookups_are_off(monkeypatch):
+    from deezai import brains
+    monkeypatch.setattr(core, "ONLINE", False)
+    s = {"_keys": {"claude": "k"}}
+    assert brains._not_ready(s, "claude", True) == "Online lookups are off"           # the rule summaries rely on
+
+
+def test_long_texts_keep_their_start_and_end():
+    text = "\n".join(f"Paragraph {n} " + "word " * 60 for n in range(200))
+    p = rl._summary_prompt("Long", text)
+    assert "[1] Paragraph 0" in p and "[200] Paragraph 199" in p and "[...]" in p and len(p) < 14000

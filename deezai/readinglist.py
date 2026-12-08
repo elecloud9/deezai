@@ -555,7 +555,8 @@ def article(owner, iid):
     except ValueError:
         snap = None
     out = _item(r)
-    out.update({"ok": True, "original_url": r["original_url"] or r["url"], "published": r["published_at"] or ""})
+    out.update({"ok": True, "original_url": r["original_url"] or r["url"], "published": r["published_at"] or "",
+                "summary": r["summary"] or "", "summary_model": r["summary_model"] or "", "summary_at": r["summary_at"]})
     if snap:
         out.update({"html": snap.get("html", ""), "words": snap.get("words", 0), "saved": snap.get("saved"),
                     "images": [bool(k) for k in snap.get("images", [])]})
@@ -812,3 +813,71 @@ def sync_list(owner, since=0.0):
                   "published": r["published_at"] or "", "updated": r["updated_at"]})
         items.append(d)
     return {"ok": True, "now": now, "slats": slats, "items": items, "deleted": gone}
+
+
+# ---------------- helper summaries ----------------
+SUMMARY_SYSTEM = ("You summarise a saved article or manual for its owner. British English. Only facts that are in the text; "
+                  "never guess or add opinions. If something isn't stated, say 'not stated'.")
+
+
+def _summary_prompt(title, text):
+    # paragraphs are numbered so each point can say where it came from; long texts keep their start and end
+    paras = [p.strip() for p in text.replace("\r", "").split("\n") if p.strip()] or [text]
+    if len(paras) == 1 and len(text) > 600:                 # saved text is one long run: cut it into ~500-character pieces
+        paras = [text[i:i + 500] for i in range(0, len(text), 500)]
+    numbered = [f"[{n + 1}] {p}" for n, p in enumerate(paras)]
+    body = "\n".join(numbered)
+    if len(body) > 12000:
+        head, tail = [], []
+        for p in numbered:
+            if sum(len(x) for x in head) > 8000:
+                break
+            head.append(p)
+        for p in reversed(numbered):
+            if sum(len(x) for x in tail) > 3000:
+                break
+            tail.insert(0, p)
+        body = "\n".join(head) + "\n[...]\n" + "\n".join(tail)
+    return (f"Title: {title}\n\nText (paragraphs numbered):\n{body}\n\n"
+            "Write 3 to 5 bullet points with the key facts, keeping every date, number and name exactly as written. "
+            "End each bullet with the paragraph number it came from, like [3]. No introduction, no conclusion.")
+
+
+def summarise(owner, iid, ask=None):
+    """Ask the helper (the free local model by default) for a short summary of the saved copy, never the live page.
+    The helper's own rules apply: a cloud AI only with your own key, Online lookups on and your agreement."""
+    owner = _owner(owner)
+    with _lock:
+        con = _connect()
+        try:
+            r = con.execute("SELECT id, title, snapshot FROM items WHERE owner=? AND id=?", (owner, int(iid))).fetchone()
+        finally:
+            con.close()
+    if not r:
+        return {"ok": False, "message": "That item is not in your list."}
+    try:
+        text = (json.loads(r["snapshot"]).get("text") or "") if r["snapshot"] else ""
+    except ValueError:
+        text = ""
+    if len(text.split()) < 40:
+        return {"ok": False, "message": "There is no saved copy to summarise. Save an offline copy (or a PDF with text) first."}
+    if ask is None:
+        from . import brains
+        ask = brains.ask
+    try:
+        answer, who, note = ask(_summary_prompt(r["title"], text), SUMMARY_SYSTEM, page="/reading")
+    except Exception as e:      # noqa: BLE001 - any helper failure becomes a plain message
+        return {"ok": False, "message": f"The helper could not answer ({type(e).__name__})."}
+    if not answer:
+        why = (note or "").replace("Built-in answer instead.", "").strip().rstrip(".;: ")
+        return {"ok": False, "message": "The helper isn't set up to write summaries" + (f" ({why})" if why else "") +
+                ". Set up the free helper in Helper's brain on the dashboard.", "setup": "/#brain"}
+    summary, now = str(answer).strip()[:4000], time.time()
+    with _lock:
+        con = _connect()
+        try:
+            con.execute("UPDATE items SET summary=?, summary_model=?, summary_at=? WHERE owner=? AND id=?", (summary, str(who)[:80], now, owner, r["id"]))
+            con.commit()
+        finally:
+            con.close()
+    return {"ok": True, "summary": summary, "model": str(who)[:80], "at": now}
