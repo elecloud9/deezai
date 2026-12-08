@@ -5,7 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Changed
-- The big speckles now sit behind the side menu's buttons (solid buttons hide them; the buttons add no speckles of their own; the helper links keep their pink), show behind the main screen and the function cube, and in the dark side menu, which an older rule had painted plain.
+- The big speckles now sit behind the side menu's buttons (solid buttons hide them and keep their own small light-blue flecks; the helper links keep their pink), show behind the main screen and the function cube, and in the dark side menu, which an older rule had painted plain.
 
 ### Changed
 - Side menu and main screen: extra-large speckles in a contrasting colour on the margin and behind the main screen and function cube (navy and teal on light, yellow and cyan in dark mode) and on the menu tabs (yellow and navy); tabs sit on a solid base so the text stays clear. The small section labels (Node-RED, Firewall lab, …) now start at the tabs' left edge and are only as wide as their words plus a tenth.
