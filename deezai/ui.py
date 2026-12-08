@@ -224,7 +224,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
                                 ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/cloud", "cloud.html"), ("/trust", "trust.html"),
-                                ("/outputs", "outputs.html"), ("/hosting", "hosting.html"), ("/reading", "reading.html"))}
+                                ("/outputs", "outputs.html"), ("/hosting", "hosting.html"), ("/reading", "reading.html"), ("/read", "read.html"))}
     # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
     _common = ("<style>" + pkgutil.get_data("deezai", "web/common.css").decode("utf-8") + "</style>\n<script>"
                + pkgutil.get_data("deezai", "web/common.js").decode("utf-8") + "</script>\n</body>")
@@ -416,11 +416,20 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 r = (False, "Unknown request.")
             self._ok(json.dumps({"ok": r[0], "message": r[1]}), extra=extra)
 
+        def _reading_add(self, rl, who, b, source):
+            """Save a link; with copy ticked and Online lookups on, also keep a clean offline copy straight away."""
+            r = rl.add(who, b.get("url"), b.get("title", ""), b.get("note", ""), b.get("category"), source)
+            if r.get("ok") and b.get("copy") and core.ONLINE:
+                c = rl.save_copy(who, r["id"])
+                r["copy"], r["message"] = c, (r["message"] + " " + c["message"]).strip()
+            return r
+
         def _reading(self, act):
             from . import readinglist as rl
             b, who = self._body(), (self._sess or {}).get("user", "")
             acts = {
-                "add": lambda: rl.add(who, b.get("url"), b.get("title", ""), b.get("note", ""), b.get("category"), "paste"),
+                "add": lambda: self._reading_add(rl, who, b, "paste"),
+                "copy": lambda: rl.save_copy(who, b.get("id")),
                 "edit": lambda: rl.edit(who, b.get("id"), b.get("title"), b.get("note"), b.get("tags")),
                 "move": lambda: rl.move(who, b.get("ids"), b.get("category")),
                 "status": lambda: rl.set_status(who, b.get("ids"), str(b.get("status", ""))),
@@ -525,10 +534,28 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
             elif path == "/api/version":
                 from . import online
                 self._ok(json.dumps(online.last_version_check()))
-            elif path in ("/api/reading", "/api/reading/web"):   # this account's own reading list only
+            elif path in ("/api/reading", "/api/reading/web", "/api/reading/article"):   # this account's own reading list only
                 from . import readinglist
                 who = (self._sess or {}).get("user", "")
-                self._ok(json.dumps(readinglist.web_summary(who) if path.endswith("/web") else readinglist.overview(who)))
+                q = parse_qs(urlparse(self.path).query)
+                if path.endswith("/article"):
+                    try:
+                        self._ok(json.dumps(readinglist.article(who, int(q.get("id", ["0"])[0]))))
+                    except ValueError:
+                        self._json(400, {"ok": False, "message": "Which article?"})
+                else:
+                    self._ok(json.dumps(readinglist.web_summary(who) if path.endswith("/web") else readinglist.overview(who)))
+            elif path == "/api/reading/file":                  # a picture from one of this account's saved articles
+                from . import readinglist
+                q = parse_qs(urlparse(self.path).query)
+                try:
+                    got = readinglist.image((self._sess or {}).get("user", ""), int(q.get("id", ["0"])[0]), q.get("n", ["x"])[0])
+                except ValueError:
+                    got = None
+                if got:
+                    self._ok(got[0], got[1], csp="default-src 'none'; sandbox")
+                else:
+                    self._deny(404, "No such picture")
             elif path == "/api/notes":
                 from . import notes
                 self._ok(json.dumps(notes.listing()))

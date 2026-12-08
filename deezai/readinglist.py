@@ -5,9 +5,11 @@ Why it lives apart from the rest of DeezAI's data: a reading list is kept for mo
 person's own data folder (not the app folder or deezai_data/), where a new DeezAI build can never overwrite it. Every
 item belongs to one signed-in account; nobody sees anyone else's list.
 
-Saving an item is always the user's own choice for that one item (AGENTS.md section 2). Nothing here fetches a page:
-this phase keeps the link, headline and the user's own notes only.
+Saving an item is always the user's own choice for that one item (AGENTS.md section 2). A page is fetched only when
+the user asks for an offline copy of that article, with Online lookups on: once, without the browser's cookies or
+sign-ins, never from a local or private address. The copy keeps the words and pictures only (see cleanpage.py).
 """
+import json
 import os
 import shutil
 import sqlite3
@@ -15,6 +17,8 @@ import sys
 import threading
 import time
 from urllib.parse import urlparse
+
+from . import cleanpage, core
 
 SCHEMA_VERSION = 1
 MAX_URL = 2048
@@ -26,6 +30,10 @@ SORTS = ("newest", "oldest", "unread", "site")
 DEFAULT_SLATS = (("News", "#378ADD"), ("Law and policy", "#7F77DD"), ("Security", "#E24B4A"), ("Tech and AI", "#1D9E75"),
                  ("Recipes", "#EF9F27"), ("Manuals", "#888780"), ("Health", "#D4537E"), ("Unsorted", "#9AA6A5"))
 UNSORTED = "Unsorted"
+PAGE_LIMIT = 3 * 1024 * 1024           # the page itself
+IMAGE_LIMIT = 3 * 1024 * 1024          # each picture
+IMAGE_BUDGET = 25                      # seconds for all the pictures of one article
+IMAGE_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp", "image/avif": "avif"}  # never SVG: it can carry script
 _lock = threading.Lock()
 
 # each step upgrades the database by one version; steps are only ever added, never changed
@@ -143,14 +151,36 @@ def _cat_ok(con, owner, cid):
     return r["id"] if r else None
 
 
+def files_dir(iid):
+    return os.path.join(data_dir(), "files", str(int(iid)))
+
+
+def _drop_files(ids):
+    for i in ids:
+        shutil.rmtree(files_dir(i), ignore_errors=True)
+
+
 def _empty_bin(con, owner):
-    con.execute("DELETE FROM items WHERE owner=? AND status='removed' AND removed_at < ?", (owner, time.time() - BIN_DAYS * 86400))
+    old = [r["id"] for r in con.execute("SELECT id FROM items WHERE owner=? AND status='removed' AND removed_at < ?",
+                                        (owner, time.time() - BIN_DAYS * 86400))]
+    for i in old:
+        con.execute("DELETE FROM items WHERE id=?", (i,))
+    _drop_files(old)
 
 
 def _item(r):
     return {"id": r["id"], "url": r["url"], "title": r["title"], "site": r["site"], "added": r["added_at"], "source": r["source"],
             "kind": r["kind"], "category": r["category_id"], "note": r["note"], "tags": [t for t in r["tags"].split(",") if t],
-            "status": r["status"], "read_at": r["read_at"], "removed_at": r["removed_at"], "has_summary": bool(r["summary"])}
+            "status": r["status"], "read_at": r["read_at"], "removed_at": r["removed_at"], "has_summary": bool(r["summary"]),
+            "has_copy": r["kind"] == "article" and bool(r["snapshot"]), "excerpt": _excerpt(r["snapshot"]),
+            "author": r["author"] or "", "publisher": r["publisher"] or ""}
+
+
+def _excerpt(snap):
+    try:
+        return (json.loads(snap).get("text") or "")[:400] if snap else ""
+    except ValueError:
+        return ""
 
 
 def overview(owner):
@@ -281,8 +311,10 @@ def delete_now(owner, ids):
     with _lock:
         con = _connect()
         try:
-            n = sum(con.execute("DELETE FROM items WHERE owner=? AND id=? AND status='removed'", (owner, i)).rowcount for i in _ids(ids))
+            gone = [i for i in _ids(ids) if con.execute("DELETE FROM items WHERE owner=? AND id=? AND status='removed'", (owner, i)).rowcount]
+            n = len(gone)
             con.commit()
+            _drop_files(gone)
         finally:
             con.close()
     return {"ok": True, "deleted": n}
@@ -388,3 +420,126 @@ def web_summary(owner):
             newest.setdefault(i["category"], []).append({"id": i["id"], "title": i["title"]})
     return {"unread": o["unread"], "slats": [{"id": s["id"], "name": s["name"], "colour": s["colour"], "unread": s["unread"],
                                               "drops": newest.get(s["id"], [])[:4]} for s in top]}
+
+
+# ---------------- offline copies ----------------
+
+def _fetch(url, limit, accept):
+    """(bytes, content type, final address). Public addresses only, also after every redirect; no cookies are sent."""
+    import urllib.error
+    import urllib.request
+    from . import online
+
+    class _Safe(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            if not online.public_url(newurl):
+                raise urllib.error.URLError("redirected to a private or local address; not followed")
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+    if not online.public_url(url):
+        raise urllib.error.URLError("only public web addresses can be saved")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; DeezAI reading list)", "Accept": accept,
+                                               "Accept-Language": "en-GB,en;q=0.8"})
+    with urllib.request.build_opener(_Safe).open(req, timeout=10) as r:   # nosec B310 - scheme and address checked above
+        data = r.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError("too large")
+        return data, (r.headers.get_content_type() or ""), r.geturl(), r.headers.get_content_charset()
+
+
+def _google_news(url):
+    h = (urlparse(url).hostname or "").lower()
+    return h == "news.google.com" or h.endswith(".news.google.com")
+
+
+def save_copy(owner, iid, fetch=None):
+    """Fetch one saved article once and keep a clean copy (words and pictures; no adverts, scripts or trackers)."""
+    owner, fetch = _owner(owner), fetch or _fetch
+    if not core.ONLINE:
+        return {"ok": False, "message": "Switch Online lookups on to save an offline copy. The link is kept either way."}
+    with _lock:
+        con = _connect()
+        try:
+            row = con.execute("SELECT id, url, title FROM items WHERE owner=? AND id=?", (owner, int(iid))).fetchone()
+        finally:
+            con.close()
+    if not row:
+        return {"ok": False, "message": "That item is not in your list."}
+    try:
+        raw, ctype, final, charset = fetch(row["url"], PAGE_LIMIT, "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5")
+    except Exception as e:      # noqa: BLE001 - any network failure: keep the link and say why in plain words
+        return {"ok": False, "message": f"Could not fetch the page ({type(e).__name__}). The link is kept; try again later."}
+    if ctype not in ("text/html", "application/xhtml+xml"):
+        return {"ok": False, "message": "That link is not a web page (it may be a PDF or a file). The link is kept."}
+    page = cleanpage.clean(raw.decode(charset or "utf-8", "replace"), final)
+    if page["words"] < 40:
+        return {"ok": False, "message": "Could not find an article on that page (it may be behind a paywall or need a sign-in). The link is kept."}
+    original = page["canonical"] if page["canonical"] and not _google_news(page["canonical"]) else final
+    folder = files_dir(row["id"])
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder, exist_ok=True)
+    kinds, started = [], time.time()
+    for n, src in enumerate(page["images"]):
+        ext = None
+        if time.time() - started < IMAGE_BUDGET:
+            try:
+                data, itype, _, _ = fetch(src, IMAGE_LIMIT, "image/avif,image/webp,image/png,image/jpeg,image/gif;q=0.9")
+                ext = IMAGE_TYPES.get(itype)
+                if ext:
+                    with open(os.path.join(folder, f"{n}.{ext}"), "wb") as f:
+                        f.write(data)
+            except Exception:     # noqa: BLE001 - a missing picture never stops the article being saved
+                ext = None
+        kinds.append(ext)
+    snap = json.dumps({"html": page["html"], "text": page["text"][:200000], "words": page["words"], "images": kinds,
+                       "saved": time.time(), "fetched_from": final})
+    with _lock:
+        con = _connect()
+        try:
+            con.execute("UPDATE items SET kind='article', snapshot=?, author=?, publisher=?, published_at=?, original_url=?, "
+                        "title=CASE WHEN title=site AND ?<>'' THEN ? ELSE title END WHERE owner=? AND id=?",
+                        (snap, page["author"], page["publisher"], page["published"], original, page["title"], page["title"], owner, row["id"]))
+            con.commit()
+        finally:
+            con.close()
+    got = sum(1 for k in kinds if k)
+    return {"ok": True, "message": f"Offline copy saved: {page['words']} words, {got} picture(s), no adverts.",
+            "google_news": _google_news(original)}
+
+
+def article(owner, iid):
+    owner = _owner(owner)
+    with _lock:
+        con = _connect()
+        try:
+            r = con.execute("SELECT * FROM items WHERE owner=? AND id=?", (owner, int(iid))).fetchone()
+        finally:
+            con.close()
+    if not r:
+        return {"ok": False, "message": "That item is not in your list."}
+    try:
+        snap = json.loads(r["snapshot"]) if r["snapshot"] else None
+    except ValueError:
+        snap = None
+    out = _item(r)
+    out.update({"ok": True, "original_url": r["original_url"] or r["url"], "published": r["published_at"] or ""})
+    if snap:
+        out.update({"html": snap.get("html", ""), "words": snap.get("words", 0), "saved": snap.get("saved"),
+                    "images": [bool(k) for k in snap.get("images", [])]})
+    return out
+
+
+def image(owner, iid, n):
+    """(bytes, content type) of picture n of an article the owner saved, or None."""
+    a = article(owner, iid)
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        return None
+    if not a.get("ok") or not a.get("html"):
+        return None
+    for ext, ctype in ((v, k) for k, v in IMAGE_TYPES.items()):
+        p = os.path.join(files_dir(a["id"]), f"{n}.{ext}")
+        if os.path.isfile(p):
+            with open(p, "rb") as f:
+                return f.read(), ctype
+    return None

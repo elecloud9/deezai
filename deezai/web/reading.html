@@ -80,8 +80,9 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
     <select id="aCat" aria-label="Slat to save it in"></select>
     <button class="btn p" type="submit">Save</button>
   </form>
+  <label class="sub row" style="margin-top:8px;gap:6px"><input type="checkbox" id="aCopy" checked> Also save a clean offline copy (words and pictures, no adverts). Needs Online lookups on.</label>
   <div class="msg" id="aMsg" role="status" aria-live="polite"></div>
-  <div class="sub">This keeps the link, headline and your notes. Clean offline copies without adverts, PDFs and sharing from your phone come next.</div>
+  <div class="sub">The page is fetched once, only when you save it, without your browser's sign-ins. Paywalled pages keep just the link.</div>
 </section>
 
 <div class="row" style="justify-content:space-between">
@@ -151,7 +152,7 @@ function render() {
   catOptions($('aCat'), (tops().find(s => s.name === 'Unsorted') || {}).id);
   catOptions($('bulkMove'), null, 'Choose a slat');
   const q = $('find').value.trim().toLowerCase();
-  const match = i => !q || (i.title + ' ' + i.site + ' ' + i.note + ' ' + i.tags.join(' ')).toLowerCase().includes(q);
+  const match = i => !q || (i.title + ' ' + i.site + ' ' + i.note + ' ' + i.tags.join(' ') + ' ' + i.excerpt + ' ' + i.author + ' ' + i.publisher).toLowerCase().includes(q);
   $('totals').textContent = `${D.items.length} saved · ${D.unread} unread`;
   $('blinds').replaceChildren(...tops().map(s => slat(s, D.items.filter(i => i.category === s.id && match(i)), q)));
   bin(); bulk();
@@ -211,16 +212,19 @@ function row(i, s) {
   li.addEventListener('dragstart', e => { if (e.target.closest('input,select,button')) { e.preventDefault(); return; } e.dataTransfer.setData('text/dz-item', String(i.id)); e.dataTransfer.effectAllowed = 'move'; li.classList.add('dragging'); });
   li.addEventListener('dragend', () => li.classList.remove('dragging'));
   const cb = el('input', {type: 'checkbox', 'aria-label': 'Select ' + i.title, checked: SEL.has(i.id) ? '' : null, onchange: e => { e.target.checked ? SEL.add(i.id) : SEL.delete(i.id); bulk(); }});
-  const link = el('a', {class: 't', href: i.url, target: '_blank', rel: 'noopener noreferrer', onclick: () => { if (i.status === 'unread') post('status', {ids: [i.id], status: 'read'}).then(load); }}, i.title);
+  const link = i.has_copy ? el('a', {class: 't', href: withK('/read?id=' + i.id), title: 'Read the offline copy'}, i.title)
+    : el('a', {class: 't', href: i.url, target: '_blank', rel: 'noopener noreferrer', onclick: () => { if (i.status === 'unread') post('status', {ids: [i.id], status: 'read'}).then(load); }}, i.title);
   const mv = el('select', {class: 'btn s', 'aria-label': 'Move ' + i.title + ' to', onchange: e => { if (e.target.value) post('move', {ids: [i.id], category: +e.target.value}).then(load); }});
   catOptions(mv, null, 'Move to…');
   const acts = el('div', {class: 'acts'},
+    i.has_copy ? el('a', {class: 'btn s', href: withK('/read?id=' + i.id)}, '📖 Read')
+               : el('button', {class: 'btn s', type: 'button', title: 'Fetch the page once and keep the words and pictures, without adverts', onclick: e => saveCopy(i, e.currentTarget)}, 'Save offline copy'),
     i.status === 'unread' ? el('button', {class: 'btn s', type: 'button', onclick: () => post('status', {ids: [i.id], status: 'read'}).then(load)}, 'Mark read')
                           : el('button', {class: 'btn s', type: 'button', onclick: () => post('status', {ids: [i.id], status: 'unread'}).then(load)}, 'Mark unread'),
     i.status !== 'kept' ? el('button', {class: 'btn s', type: 'button', onclick: () => post('status', {ids: [i.id], status: 'kept'}).then(load)}, 'Keep') : null,
     el('button', {class: 'btn s', type: 'button', 'aria-label': 'Remove ' + i.title, onclick: () => post('status', {ids: [i.id], status: 'removed'}).then(load)}, 'Remove'),
     mv);
-  li.append(cb, el('div', {}, link, el('div', {class: 'm'}, i.site, ' · ', when(i.added), ' ', i.status !== 'unread' ? el('span', {class: 'chip'}, STATUS[i.status]) : null),
+  li.append(cb, el('div', {}, link, el('div', {class: 'm'}, i.publisher || i.site, i.author ? ' · ' + i.author : '', ' · ', when(i.added), i.has_copy ? ' · offline' : '', ' ', i.status !== 'unread' ? el('span', {class: 'chip'}, STATUS[i.status]) : null),
     i.note ? el('div', {class: 'n'}, i.note) : null), acts);
   return li;
 }
@@ -242,12 +246,20 @@ $('bulkMove').onchange = e => { if (e.target.value) post('move', {ids: [...SEL],
 $('bulkClear').onclick = () => { SEL.clear(); render(); };
 $('find').oninput = render;
 
+const withK = u => K ? u + (u.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K) : u;
+async function saveCopy(i, btn) {
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const r = await post('copy', {id: i.id});
+  $('aMsg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('aMsg').textContent = i.title + ': ' + r.message;
+  load();
+}
 function alertMsg(r) { $('aMsg').className = 'msg bad'; $('aMsg').textContent = r.message || 'That did not work.'; $('aMsg').scrollIntoView({block: 'nearest'}); }
 function confirmDel(s) { return confirm(`Delete the ${s.name} slat? Its ${s.count} item(s) move to Unsorted; nothing is lost.`); }
 $('addSlat').onclick = () => { const n = prompt('Name for the new slat'); if (n) post('slat-add', {name: n}).then(r => r.ok ? load() : alertMsg(r)); };
 $('addForm').onsubmit = async e => {
   e.preventDefault();
-  const r = await post('add', {url: $('aUrl').value, title: $('aTitle').value, category: +$('aCat').value || null});
+  $('aMsg').className = 'msg'; $('aMsg').textContent = $('aCopy').checked ? 'Saving and fetching a clean copy…' : 'Saving…';
+  const r = await post('add', {url: $('aUrl').value, title: $('aTitle').value, category: +$('aCat').value || null, copy: $('aCopy').checked});
   $('aMsg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('aMsg').textContent = r.message;
   if (r.ok) { $('aUrl').value = ''; $('aTitle').value = ''; OPEN[+$('aCat').value] = true; saveOpen(); load(); } else $('aUrl').focus();
 };

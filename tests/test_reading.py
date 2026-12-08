@@ -151,3 +151,99 @@ def test_titles_are_stored_as_text():
 
 def teardown_module():
     shutil.rmtree(os.environ.get("DEEZAI_READING_DIR", "/nonexistent"), ignore_errors=True)
+
+
+# ---------------- offline copies ----------------
+from deezai import cleanpage, core  # noqa: E402
+
+PAGE = b"""<html><head><title>Lanes</title><meta property="og:title" content="Council approves cycle lanes">
+<meta property="og:site_name" content="Example News"><meta name="author" content="Jo Bloggs">
+<meta property="article:published_time" content="2026-12-01T09:00:00Z"><link rel="canonical" href="https://example.org/news/lanes">
+<script>steal()</script></head><body class="has-cookie-banner"><nav>Menu</nav><div class="cookie-banner">Cookies <button>OK</button></div>
+<div class="ad-slot"><img src="https://ads.example.net/a.gif">Buy now</div><article><h1>Council approves cycle lanes</h1>
+<p>The council voted on Tuesday to approve <a href="/plans">new cycle lanes</a> across the city centre, after a long consultation.</p>
+<img data-src="/img/lane.jpg" alt="A new lane"><img src="/px.gif" width="1" height="1"><img src="/logo.svg">
+<p onclick="evil()" style="color:red">Work starts in March and should take <b>six months</b>, the council said in a statement this morning.</p>
+<div class="share-tools">Share on X</div><iframe src="https://example.net/frame"></iframe>
+<p>Some residents <a href="javascript:alert(1)">objected</a> to the loss of parking spaces near the station and the busy market square.</p>
+<div class="related-stories"><p>Another story that should not be part of this article at all, however long it is.</p></div></article>
+<footer>Copyright</footer></body></html>"""
+JPEG = b"\xff\xd8\xff\xe0fake-jpeg"
+
+
+def fake_fetch(calls):
+    def f(url, limit, accept):
+        calls.append(url)
+        if url.endswith("lane.jpg"):
+            return JPEG, "image/jpeg", url, None
+        if url.endswith(".svg"):
+            return b"<svg onload=alert(1)>", "image/svg+xml", url, None
+        if "paywall" in url:
+            return b"<html><body><p>Subscribe to read.</p></body></html>", "text/html", url, "utf-8"
+        if url.endswith(".pdf"):
+            return b"%PDF-1.7", "application/pdf", url, None
+        return PAGE, "text/html", url, "utf-8"
+    return f
+
+
+def test_clean_copy_keeps_the_article_and_drops_everything_else():
+    r = cleanpage.clean(PAGE.decode(), "https://example.org/news/lanes?utm=1")
+    h = r["html"]
+    assert "six months" in h and "<strong>six months</strong>" in h and 'href="https://example.org/plans"' in h
+    for bad in ("<script", "steal", "onclick", "style=", "iframe", "Buy now", "Cookies", "Share on X", "Another story", "Menu",
+                "Copyright", "javascript:", "ads.example.net", "px.gif", "<h1"):
+        assert bad not in h, bad
+    assert r["images"] == ["https://example.org/img/lane.jpg", "https://example.org/logo.svg"]
+    assert (r["title"], r["author"], r["publisher"]) == ("Council approves cycle lanes", "Jo Bloggs", "Example News")
+
+
+def test_offline_copy_needs_online_lookups_and_keeps_the_link_otherwise(monkeypatch):
+    rl.add("alex", "https://example.org/news/lanes")
+    iid = rl.overview("alex")["items"][0]["id"]
+    monkeypatch.setattr(core, "ONLINE", False)
+    calls = []
+    r = rl.save_copy("alex", iid, fetch=fake_fetch(calls))
+    assert not r["ok"] and not calls and "Online lookups" in r["message"]
+
+
+def test_offline_copy_saved_with_local_pictures_and_never_svg(monkeypatch):
+    monkeypatch.setattr(core, "ONLINE", True)
+    rl.add("alex", "https://example.org/news/lanes")
+    iid = rl.overview("alex")["items"][0]["id"]
+    r = rl.save_copy("alex", iid, fetch=fake_fetch([]))
+    assert r["ok"]
+    a = rl.article("alex", iid)
+    assert a["has_copy"] and a["images"] == [True, False] and a["author"] == "Jo Bloggs" and a["title"] == "Council approves cycle lanes"
+    assert rl.image("alex", iid, 0) == (JPEG, "image/jpeg")
+    assert rl.image("alex", iid, 1) is None and rl.image("sam", iid, 0) is None       # no SVG; nobody else's pictures
+    assert "six months" in rl.overview("alex")["items"][0]["excerpt"]
+
+
+def test_paywalls_and_files_keep_just_the_link(monkeypatch):
+    monkeypatch.setattr(core, "ONLINE", True)
+    for u in ("https://example.org/paywall/story", "https://example.org/manual.pdf"):
+        rl.add("alex", u)
+    for i in rl.overview("alex")["items"]:
+        r = rl.save_copy("alex", i["id"], fetch=fake_fetch([]))
+        assert not r["ok"] and "link is kept" in r["message"]
+    assert all(not i["has_copy"] for i in rl.overview("alex")["items"])
+
+
+def test_private_addresses_are_never_fetched(monkeypatch):
+    monkeypatch.setattr(core, "ONLINE", True)
+    for u in ("http://127.0.0.1/admin", "http://192.168.1.1/", "http://169.254.169.254/latest/meta-data/"):
+        rl.add("alex", u)
+    for i in rl.overview("alex")["items"]:
+        r = rl.save_copy("alex", i["id"])                     # the real fetcher
+        assert not r["ok"]
+
+
+def test_deleting_from_the_bin_removes_the_saved_pictures(monkeypatch):
+    monkeypatch.setattr(core, "ONLINE", True)
+    rl.add("alex", "https://example.org/news/lanes")
+    iid = rl.overview("alex")["items"][0]["id"]
+    rl.save_copy("alex", iid, fetch=fake_fetch([]))
+    assert os.path.isdir(rl.files_dir(iid))
+    rl.set_status("alex", [iid], "removed")
+    rl.delete_now("alex", [iid])
+    assert not os.path.exists(rl.files_dir(iid))
