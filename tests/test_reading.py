@@ -283,9 +283,10 @@ def test_slat_by_name_for_shortcuts():
 
 
 def test_version_one_lists_upgrade_to_add_tokens(monkeypatch):
+    now = rl.SCHEMA_VERSION
     monkeypatch.setattr(rl, "SCHEMA_VERSION", 1)
     rl.add("alex", URL, "Old list")
-    monkeypatch.setattr(rl, "SCHEMA_VERSION", 2)
+    monkeypatch.setattr(rl, "SCHEMA_VERSION", now)
     assert rl.new_token("alex", "Phone")["ok"] and rl.overview("alex")["items"][0]["title"] == "Old list"
     assert os.path.exists(rl.db_path() + ".bak-v1")
 
@@ -405,3 +406,98 @@ def test_pdf_without_pypdf_is_still_kept(monkeypatch):
     monkeypatch.setattr(rl, "_pdf_read", lambda data: ("", 0, ""))
     r = rl.add_pdf("alex", make_pdf(), "scan.pdf")
     assert r["ok"] and rl.overview("alex")["items"][0]["title"] == "scan.pdf"
+
+
+# ---------------- the phone app: sync ----------------
+
+def test_token_scopes_shortcut_tokens_cannot_read():
+    add = rl.new_token("alex", "Shortcut")["token"]
+    app = rl.new_token("alex", "Pixel", "sync")["token"]
+    assert rl.token_owner(add) == "alex" and rl.token_owner(add, need="sync") is None
+    assert rl.token_owner(app, need="sync") == "alex" and rl.token_owner(app) == "alex"     # the app may add links too
+    assert {t["label"]: t["scope"] for t in rl.tokens("alex")} == {"Shortcut": "add", "Pixel": "sync"}
+    assert rl.new_token("alex", "odd", "admin")["scope"] == "add"
+
+
+def test_sync_list_sends_only_changes_and_deletions():
+    rl.add("alex", "https://example.org/1", "One")
+    rl.add("alex", "https://example.org/2", "Two")
+    first = rl.sync_list("alex", 0)
+    assert {i["title"] for i in first["items"]} == {"One", "Two"} and len(first["slats"]) == 8 and not first["deleted"]
+    assert set(first["items"][0]) >= {"id", "title", "kind", "category", "status", "updated", "original_url"}
+    time.sleep(0.05)
+    two = next(i["id"] for i in first["items"] if i["title"] == "Two")
+    rl.set_status("alex", [two], "read")
+    second = rl.sync_list("alex", first["now"])
+    assert [i["title"] for i in second["items"]] == ["Two"] and second["items"][0]["status"] == "read"
+    time.sleep(0.05)
+    rl.set_status("alex", [two], "removed")
+    rl.delete_now("alex", [two])
+    third = rl.sync_list("alex", second["now"])
+    assert third["deleted"] == [two] and not third["items"]
+    assert rl.sync_list("sam", 0)["items"] == []                       # nobody else's
+
+
+def test_version_two_lists_upgrade_to_sync(monkeypatch):
+    now = rl.SCHEMA_VERSION
+    monkeypatch.setattr(rl, "SCHEMA_VERSION", 2)
+    rl.add("alex", URL, "Before the app")
+    con = sqlite3.connect(rl.db_path())                     # a token made by the version-2 code (no scope column yet)
+    con.execute("INSERT INTO tokens (owner, label, hash, created) VALUES ('alex', 'Old shortcut', 'x', 1)")
+    con.commit()
+    con.close()
+    monkeypatch.setattr(rl, "SCHEMA_VERSION", now)
+    s = rl.sync_list("alex", 0)
+    assert s["items"][0]["title"] == "Before the app" and s["items"][0]["updated"]
+    assert rl.tokens("alex")[0]["scope"] == "add" and os.path.exists(rl.db_path() + ".bak-v2")
+
+
+def test_sync_routes_need_an_app_token(tmp_path):
+    import json
+    import socket
+    import subprocess
+    import urllib.error
+    import urllib.request
+    os.environ["DEEZAI_READING_DIR"] = str(tmp_path / "ud")
+    rl.add("tester", "https://example.org/a", "Article A")
+    add_tok = rl.new_token("tester", "Shortcut")["token"]
+    app_tok = rl.new_token("tester", "Pixel", "sync")["token"]
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    proc = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), "..", "deezai.py"), "--ui", "--ui-port", str(port),
+                             "--logdir", str(tmp_path / "log"), "--reportdir", str(tmp_path / "r"), "--no-agent-notice"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=dict(os.environ))
+    base = f"http://127.0.0.1:{port}"
+
+    def call(path, tok=None, body=None, headers=None):
+        h = dict(headers or {}, **({"Authorization": "Bearer " + tok} if tok else {}), **({"Content-Type": "application/json"} if body else {}))
+        req = urllib.request.Request(base + path, data=body, method="POST" if body is not None else "GET", headers=h)
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read()
+    try:
+        for _ in range(60):
+            try:
+                call("/signin")
+                break
+            except OSError:
+                time.sleep(0.25)
+        assert call("/api/sync/list")[0] == 401
+        assert call("/api/sync/list", add_tok)[0] == 401                     # a Shortcut token can't read
+        assert call("/api/sync/list", app_tok, headers={"Host": "evil.example"})[0] == 403
+        st, out = call("/api/sync/list?since=0", app_tok)
+        d = json.loads(out)
+        assert st == 200 and [i["title"] for i in d["items"]] == ["Article A"]
+        iid = d["items"][0]["id"]
+        st, out = call("/api/sync/status", app_tok, json.dumps({"ids": [iid], "status": "kept"}).encode())
+        assert st == 200 and json.loads(out)["changed"] == 1
+        assert call("/api/sync/pdf?id=%d" % iid, app_tok)[0] == 404          # not a PDF
+        assert call("/api/sync/nope", app_tok)[0] == 404
+        assert call("/api/reading", app_tok)[0] in (401, 403)                # a token opens nothing else
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)
+    assert rl.overview("tester")["items"][0]["status"] == "kept"
