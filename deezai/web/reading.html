@@ -85,6 +85,9 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
     <select id="aCat" aria-label="Slat to save it in"></select>
     <button class="btn p" type="submit">Save</button>
   </form>
+  <div class="row" style="margin-top:10px"><label class="btn s" for="aPdf" style="cursor:pointer">📄 Upload a PDF manual</label>
+    <input type="file" id="aPdf" accept="application/pdf,.pdf" style="position:absolute;left:-9999px" aria-label="Upload a PDF manual">
+    <span class="sub">Manuals and instructions, up to 50 MB. Kept in your data folder and searchable.</span></div>
   <label class="sub row" style="margin-top:8px;gap:6px"><input type="checkbox" id="aCopy" checked> Also save a clean offline copy (words and pictures, no adverts). Needs Online lookups on.</label>
   <div class="msg" id="aMsg" role="status" aria-live="polite"></div>
   <div class="sub">The page is fetched once, only when you save it, without your browser's sign-ins. Paywalled pages keep just the link.</div>
@@ -230,11 +233,14 @@ function row(i, s) {
   li.addEventListener('dragstart', e => { if (e.target.closest('input,select,button')) { e.preventDefault(); return; } e.dataTransfer.setData('text/dz-item', String(i.id)); e.dataTransfer.effectAllowed = 'move'; li.classList.add('dragging'); });
   li.addEventListener('dragend', () => li.classList.remove('dragging'));
   const cb = el('input', {type: 'checkbox', 'aria-label': 'Select ' + i.title, checked: SEL.has(i.id) ? '' : null, onchange: e => { e.target.checked ? SEL.add(i.id) : SEL.delete(i.id); bulk(); }});
-  const link = i.has_copy ? el('a', {class: 't', href: withK('/read?id=' + i.id), title: 'Read the offline copy'}, i.title)
+  const pdfUrl = withK(`/api/reading/pdf?id=${i.id}&t=${encodeURIComponent(TOKEN)}`);
+  const link = i.kind === 'pdf' ? el('a', {class: 't', href: pdfUrl, target: '_blank', rel: 'noopener', onclick: () => { if (i.status === 'unread') post('status', {ids: [i.id], status: 'read'}).then(load); }}, i.title)
+    : i.has_copy ? el('a', {class: 't', href: withK('/read?id=' + i.id), title: 'Read the offline copy'}, i.title)
     : el('a', {class: 't', href: i.url, target: '_blank', rel: 'noopener noreferrer', onclick: () => { if (i.status === 'unread') post('status', {ids: [i.id], status: 'read'}).then(load); }}, i.title);
   const mv = el('select', {class: 'btn s', 'aria-label': 'Move ' + i.title + ' to', onchange: e => { if (e.target.value) post('move', {ids: [i.id], category: +e.target.value}).then(load); }});
   catOptions(mv, null, 'Move to…');
   const acts = el('div', {class: 'acts'},
+    i.kind === 'pdf' ? el('a', {class: 'btn s', href: pdfUrl, target: '_blank', rel: 'noopener'}, '📄 Open') :
     i.has_copy ? el('a', {class: 'btn s', href: withK('/read?id=' + i.id)}, '📖 Read')
                : el('button', {class: 'btn s', type: 'button', title: 'Fetch the page once and keep the words and pictures, without adverts', onclick: e => saveCopy(i, e.currentTarget)}, 'Save offline copy'),
     i.status === 'unread' ? el('button', {class: 'btn s', type: 'button', onclick: () => post('status', {ids: [i.id], status: 'read'}).then(load)}, 'Mark read')
@@ -242,7 +248,7 @@ function row(i, s) {
     i.status !== 'kept' ? el('button', {class: 'btn s', type: 'button', onclick: () => post('status', {ids: [i.id], status: 'kept'}).then(load)}, 'Keep') : null,
     el('button', {class: 'btn s', type: 'button', 'aria-label': 'Remove ' + i.title, onclick: () => post('status', {ids: [i.id], status: 'removed'}).then(load)}, 'Remove'),
     mv);
-  li.append(cb, el('div', {}, link, el('div', {class: 'm'}, i.publisher || i.site, i.author ? ' · ' + i.author : '', ' · ', when(i.added), i.has_copy ? ' · offline' : '', ' ', i.status !== 'unread' ? el('span', {class: 'chip'}, STATUS[i.status]) : null),
+  li.append(cb, el('div', {}, link, el('div', {class: 'm'}, i.kind === 'pdf' ? 'Manual' : i.publisher || i.site, i.author ? ' · ' + i.author : '', ' · ', when(i.added), i.has_copy ? ' · offline' : '', i.kind === 'pdf' ? ` · PDF${i.pages ? ' · ' + i.pages + ' pages' : ''}` : '', ' ', i.status !== 'unread' ? el('span', {class: 'chip'}, STATUS[i.status]) : null),
     i.note ? el('div', {class: 'n'}, i.note) : null), acts);
   return li;
 }
@@ -271,6 +277,15 @@ async function saveCopy(i, btn) {
   $('aMsg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('aMsg').textContent = i.title + ': ' + r.message;
   load();
 }
+$('aPdf').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('aMsg').className = 'msg'; $('aMsg').textContent = 'Uploading ' + f.name + '…';
+  const r = await fetch('/api/reading/upload', {method: 'POST', headers: Object.assign({'X-AIW-Token': TOKEN, 'Content-Type': 'application/pdf', 'X-File-Name': encodeURIComponent(f.name),
+    'X-Title': encodeURIComponent($('aTitle').value)}, ($('aCat').value && $('aCat').selectedOptions[0].text !== 'Unsorted') ? {'X-Category': $('aCat').value} : {}, K ? {'X-Key': K} : {}), body: f})
+    .then(x => x.ok ? x.json() : {ok: false, message: x.status === 413 ? 'That PDF is too large (50 MB at most).' : 'Upload failed.'}).catch(() => ({ok: false, message: 'Upload failed.'}));
+  $('aMsg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('aMsg').textContent = r.message; e.target.value = '';
+  if (r.ok) { $('aTitle').value = ''; load(); }
+};
 function alertMsg(r) { $('aMsg').className = 'msg bad'; $('aMsg').textContent = r.message || 'That did not work.'; $('aMsg').scrollIntoView({block: 'nearest'}); }
 function confirmDel(s) { return confirm(`Delete the ${s.name} slat? Its ${s.count} item(s) move to Unsorted; nothing is lost.`); }
 $('addSlat').onclick = () => { const n = prompt('Name for the new slat'); if (n) post('slat-add', {name: n}).then(r => r.ok ? load() : alertMsg(r)); };
@@ -301,8 +316,8 @@ $('phone').addEventListener('toggle', () => { if ($('phone').open) tokensLoad();
 // links shared while DeezAI could not be reached wait on the phone (see sw.js); send them now
 function flushQueue() {
   if (!('indexedDB' in window)) return;
-  const req = indexedDB.open('dz-share', 1);
-  req.onupgradeneeded = () => req.result.createObjectStore('queue', {autoIncrement: true});
+  const req = indexedDB.open('dz-share', 2);
+  req.onupgradeneeded = () => { const db = req.result; ['queue', 'files'].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, {autoIncrement: true}); }); };
   req.onsuccess = () => {
     const db = req.result, items = [];
     const cur = db.transaction('queue').objectStore('queue').openCursor();
@@ -312,8 +327,10 @@ function flushQueue() {
       for (const [key, v] of items) {
         const url = v.url || ((v.text || '').match(/https?:\/\/[^\s<>"']+/i) || [''])[0];
         try {
-          const r = url ? await post('add', {url, title: v.title || '', copy: true}) : {ok: true};
-          if (r.ok || !url) { db.transaction('queue', 'readwrite').objectStore('queue').delete(key); sent++; }
+          const file = v.file ? await new Promise(ok => { const g = db.transaction('files').objectStore('files').get(v.file); g.onsuccess = () => ok(g.result); g.onerror = () => ok(null); }) : null;
+          const r = file ? await fetch('/api/reading/upload', {method: 'POST', headers: {'X-AIW-Token': TOKEN, 'Content-Type': 'application/pdf', 'X-File-Name': encodeURIComponent(file.name), 'X-Title': encodeURIComponent(v.title || '')}, body: file.blob}).then(x => x.json())
+                  : url ? await post('add', {url, title: v.title || '', copy: true}) : {ok: true};
+          if (r.ok || (!url && !file)) { db.transaction('queue', 'readwrite').objectStore('queue').delete(key); if (file) db.transaction('files', 'readwrite').objectStore('files').delete(v.file); sent++; }
         } catch (e) { break; }
       }
       if (sent) { $('aMsg').className = 'msg good'; $('aMsg').textContent = `Added ${sent} link(s) you shared while away.`; load(); }
