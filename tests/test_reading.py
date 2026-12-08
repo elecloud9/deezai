@@ -3,6 +3,7 @@ import os
 import shutil
 import sqlite3
 import sys
+import json
 import time
 
 import pytest
@@ -549,3 +550,160 @@ def test_long_texts_keep_their_start_and_end():
     text = "\n".join(f"Paragraph {n} " + "word " * 60 for n in range(200))
     p = rl._summary_prompt("Long", text)
     assert "[1] Paragraph 0" in p and "[200] Paragraph 199" in p and "[...]" in p and len(p) < 14000
+
+
+# ---------------- import and export ----------------
+BOOKMARKS = """<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+<TITLE>Bookmarks</TITLE><H1>Bookmarks</H1>
+<DL><p>
+    <DT><H3 ADD_DATE="1" PERSONAL_TOOLBAR_FOLDER="true">Bookmarks bar</H3>
+    <DL><p>
+        <DT><A HREF="https://example.org/news/1" ADD_DATE="1700000000">News one</A>
+        <DT><H3>Recipes</H3>
+        <DL><p>
+            <DT><A HREF="https://example.org/stew" ADD_DATE="1700000100">Beef stew</A>
+            <DT><A HREF="javascript:alert(1)">Bookmarklet</A>
+        </DL><p>
+    </DL><p>
+    <DT><A HREF="https://example.org/news/1">News one again</A>
+</DL><p>"""
+
+
+def test_chrome_bookmarks_import_into_unsorted_with_folder_tags():
+    r = rl.import_bookmarks("alex", BOOKMARKS)
+    assert r["ok"] and r["added"] == 2 and r["again"] == 1 and r["skipped"] == 1 and r["folders"] == {"recipes": 1}
+    items = {i["title"]: i for i in rl.overview("alex")["items"]}
+    unsorted = slat(rl.overview("alex"), "Unsorted")["id"]
+    assert items["Beef stew"]["tags"] == ["recipes"] and items["Beef stew"]["category"] == unsorted
+    assert items["Beef stew"]["source"] == "import" and items["Beef stew"]["added"] == 1700000100
+    assert not rl.import_bookmarks("alex", "<html>nothing</html>")["ok"]
+
+
+def test_export_and_import_round_trip_with_files(monkeypatch, tmp_path):
+    monkeypatch.setattr(core, "ONLINE", True)
+    news = slat(rl.overview("alex"), "News")["id"]
+    r = rl.add("alex", "https://example.org/news/lanes", category=news)
+    rl.save_copy("alex", r["id"], fetch=fake_fetch([]))
+    rl.edit("alex", r["id"], note="Read before the meeting")
+    rl.set_status("alex", [r["id"]], "kept")
+    rl.new_token("alex", "Phone")
+    data = rl.export_zip("alex")
+    import io
+    import zipfile
+    z = zipfile.ZipFile(io.BytesIO(data))
+    meta = json.loads(z.read("reading.json"))
+    assert "tokens" not in json.dumps(meta) and "dz_" not in json.dumps(meta)
+    assert any(n.endswith("/0.jpg") for n in z.namelist())
+    got = rl.import_zip("sam", data)                    # into another account (single-account export)
+    assert got["ok"] and got["added"] == 1
+    it = rl.overview("sam")["items"][0]
+    assert it["status"] == "kept" and it["note"] == "Read before the meeting" and it["category"] == slat(rl.overview("sam"), "News")["id"]
+    assert rl.image("sam", it["id"], 0) == (JPEG, "image/jpeg")
+    again = rl.import_zip("sam", data)
+    assert again["added"] == 0 and again["kept"] == 1     # already there: left as it is
+    assert not rl.import_zip("sam", b"not a zip")["ok"]
+
+
+def test_import_refuses_odd_file_names_inside_an_export():
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("reading.json", json.dumps({"format": "deezai-reading-list", "accounts": {"alex": {"items": [
+            {"url": "https://example.org/x", "title": "X", "files": ["files/alex/1/../../evil.py", "files/alex/1/0.jpg"]}]}}}))
+        z.writestr("files/alex/1/../../evil.py", "print(1)")
+        z.writestr("files/alex/1/0.jpg", JPEG)
+    r = rl.import_zip("alex", buf.getvalue())
+    iid = rl.overview("alex")["items"][0]["id"]
+    assert r["ok"] and sorted(os.listdir(rl.files_dir(iid))) == ["0.jpg"]
+
+
+def test_book_is_one_page_with_pictures_inside_and_no_scripts(monkeypatch):
+    monkeypatch.setattr(core, "ONLINE", True)
+    news = slat(rl.overview("alex"), "News")["id"]
+    r = rl.add("alex", "https://example.org/news/lanes", category=news)
+    rl.save_copy("alex", r["id"], fetch=fake_fetch([]))
+    page = rl.book_html("alex", news)
+    assert "six months" in page and "data:image/jpeg;base64," in page and "<script" not in page.lower()
+    assert rl.book_html("alex", 99999) is None
+
+
+def test_backup_can_include_the_reading_list(tmp_path):
+    import zipfile
+    from deezai import reports
+    rl.add("alex", URL, "Backed up")
+    core.LOG_DIR = str(tmp_path / "log")
+    os.makedirs(core.LOG_DIR, exist_ok=True)
+    out = reports.export_data(str(tmp_path / "b.zip"), groups=["reading"])
+    assert "reading_list/DeezAI-reading-list.zip" in zipfile.ZipFile(out).namelist()
+    assert not any(g["on"] for g in reports.DATA_GROUPS if g["id"] == "reading")      # off unless ticked
+
+
+# ---------------- weekly news sift ----------------
+RSS = b"""<?xml version="1.0"?><rss version="2.0"><channel><title>Example News</title>
+<item><title>Council approves cycle lanes</title><link>https://example.org/news/lanes</link><pubDate>Mon, 07 Dec 2026 09:00:00 GMT</pubDate>
+<description>&lt;p&gt;Work starts in &lt;b&gt;March&lt;/b&gt;.&lt;/p&gt;</description></item>
+<item><title>Rates held</title><link>https://example.org/news/rates</link></item>
+<item><title>No link</title></item></channel></rss>"""
+ATOM = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Tech Blog</title>
+<entry><title>Small models</title><link rel="alternate" href="https://example.net/slm"/><updated>2026-12-06T10:00:00Z</updated><summary>On a Pi.</summary></entry>
+<entry><title>Same story again</title><link href="https://example.org/news/rates"/></entry></feed>"""
+OPML = b"""<?xml version="1.0"?><opml version="1.0"><body><outline text="News" title="News">
+<outline type="rss" text="Example News" xmlUrl="https://example.org/feed.xml"/></outline>
+<outline type="rss" text="Tech Blog" xmlUrl="https://example.net/atom.xml"/></body></opml>"""
+
+
+def feed_fetch(url, limit, accept):
+    if url.endswith("feed.xml"):
+        return RSS, "application/rss+xml", url, None
+    if url.endswith("atom.xml"):
+        return ATOM, "application/atom+xml", url, None
+    if url == "https://example.com/":
+        return b'<html><head><link rel="alternate" type="application/rss+xml" href="/feed.xml"></head></html>', "text/html", url, "utf-8"
+    raise OSError("offline")
+
+
+def test_opml_import_and_safe_parsing():
+    r = rl.import_opml("alex", OPML)
+    assert r["ok"] and r["added"] == 2
+    feeds = {f["title"]: f for f in rl.rss_settings("alex")["feeds"]}
+    assert feeds["Example News"]["folder"] == "News" and feeds["Tech Blog"]["folder"] == ""
+    bomb = b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;&a;">]><rss><channel><title>&b;</title></channel></rss>'
+    with pytest.raises(ValueError):
+        rl.parse_feed(bomb)
+    assert not rl.import_opml("alex", bomb)["ok"]
+    title, items = rl.parse_feed(RSS)
+    assert title == "Example News" and [i["title"] for i in items] == ["Council approves cycle lanes", "Rates held"]
+    assert "March" in items[0]["snippet"] and "<" not in items[0]["snippet"]
+
+
+def test_weekly_collection_dedupes_caps_and_clears_last_week(monkeypatch):
+    rl.import_opml("alex", OPML)
+    rl.add_feed("alex", "https://example.com/")                 # a site address: its feed is found on the page
+    monkeypatch.setattr(core, "ONLINE", False)
+    assert not rl.collect("alex", fetch=feed_fetch)["ok"]       # nothing is fetched with Online lookups off
+    monkeypatch.setattr(core, "ONLINE", True)
+    rl.add("alex", "https://example.org/news/lanes")            # already saved: not offered again
+    r = rl.collect("alex", fetch=feed_fetch)
+    links = [i["link"] for i in rl.sift_list("alex")]
+    assert r["ok"] and sorted(links) == ["https://example.net/slm", "https://example.org/news/rates"]   # deduped across feeds
+    assert rl.web_summary("alex")["sift"] == 2
+    kept = rl.sift_keep("alex", rl.sift_list("alex")[0]["id"])
+    assert kept["ok"] and any(i["source"] == "rss" for i in rl.overview("alex")["items"])
+    assert rl.sift_count("alex") == 1
+    rl.collect("alex", fetch=feed_fetch)                        # next week: the unsifted one is cleared, then refilled
+    assert rl.sift_count("alex") == 1
+    rl.sift_skip("alex")
+    assert rl.sift_count("alex") == 0 and rl.sift_list("sam") == []
+
+
+def test_schedule_is_off_by_default_and_catches_up_after_a_missed_slot():
+    assert not rl.rss_settings("alex")["enabled"] and rl.due_owners() == []
+    st = rl.rss_settings("alex", enabled=True, day=0, hour=7)
+    assert st["enabled"] and rl.due_owners() == []              # turning it on waits for the next slot
+    con = sqlite3.connect(rl.db_path())
+    con.execute("UPDATE rss_settings SET last_dump=?", (time.time() - 8 * 86400,))   # the computer was off last week
+    con.commit()
+    con.close()
+    assert rl.due_owners() == ["alex"]

@@ -285,6 +285,7 @@ DATA_GROUPS = [
     {"id": "servers", "label": "Watched servers", "help": "Server addresses you added", "match": r"servers\.json$", "on": True},
     {"id": "signatures", "label": "Your own AI list additions", "help": "", "match": r"signatures_local\.json$", "on": True},
     {"id": "notes", "label": "Notes", "help": "Your private notepad: off unless you tick it", "match": r"notes\.json$", "on": False},
+    {"id": "reading", "label": "Reading list", "help": "Every account's saved links, articles and PDFs: off unless you tick it", "match": r"(?!)", "on": False},
 ]
 NEVER = ("vault.bin", "datakey.bin", "hub.json", "hub_client.json", "security.json")
 
@@ -313,6 +314,12 @@ def export_data(zip_path, groups=None, spreadsheet=False):
                 continue
             if any(re.match(g["match"], name) for g in want):
                 z.write(os.path.join(core.LOG_DIR, name), arcname=f"deezai_data/{name}")
+        if any(g["id"] == "reading" for g in want):          # kept in each person's own data folder, not here
+            from . import readinglist
+            try:
+                z.writestr("reading_list/DeezAI-reading-list.zip", readinglist.export_zip(None))
+            except (OSError, RuntimeError) as e:
+                z.writestr("reading_list/NOT-INCLUDED.txt", f"The reading list could not be read: {e}\n")
         if spreadsheet:
             out = write_spreadsheet(new_report_path(), core.load_logs(core.LOG_DIR))
             z.write(out, arcname=f"deezai_data/{os.path.basename(out)}")

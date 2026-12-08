@@ -11,6 +11,7 @@ sign-ins, never from a local or private address. The copy keeps the words and pi
 """
 import hashlib
 import json
+import re
 import os
 import secrets
 import shutil
@@ -22,7 +23,7 @@ from urllib.parse import urlparse
 
 from . import cleanpage, core
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 MAX_URL = 2048
 BIN_DAYS = 30
 MIN_SLATS, MAX_SLATS = 6, 8
@@ -74,6 +75,17 @@ MIGRATIONS = {
         BEGIN UPDATE items SET updated_at = (julianday('now') - 2440587.5) * 86400.0 WHERE id = NEW.id; END;
     CREATE TRIGGER IF NOT EXISTS items_gone AFTER DELETE ON items
         BEGIN INSERT INTO deleted (id, owner, at) VALUES (OLD.id, OLD.owner, (julianday('now') - 2440587.5) * 86400.0); END;
+    """,
+    # the optional weekly news sift (RSS and Atom feeds)
+    4: """
+    CREATE TABLE IF NOT EXISTS feeds (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, url TEXT NOT NULL, title TEXT NOT NULL DEFAULT '',
+        folder TEXT NOT NULL DEFAULT '', added REAL NOT NULL, last_fetch REAL, last_error TEXT, UNIQUE(owner, url));
+    CREATE TABLE IF NOT EXISTS sift (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, feed_id INTEGER, feed TEXT NOT NULL DEFAULT '',
+        title TEXT NOT NULL, link TEXT NOT NULL, published TEXT NOT NULL DEFAULT '', snippet TEXT NOT NULL DEFAULT '',
+        dump_at REAL NOT NULL, state TEXT NOT NULL DEFAULT 'new');
+    CREATE INDEX IF NOT EXISTS sift_owner ON sift(owner, state);
+    CREATE TABLE IF NOT EXISTS rss_settings (owner TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0, day INTEGER NOT NULL DEFAULT 6,
+        hour INTEGER NOT NULL DEFAULT 7, last_dump REAL);
     """,
 }
 
@@ -448,7 +460,7 @@ def web_summary(owner):
     for i in o["items"]:
         if i["status"] == "unread":
             newest.setdefault(i["category"], []).append({"id": i["id"], "title": i["title"]})
-    return {"unread": o["unread"], "slats": [{"id": s["id"], "name": s["name"], "colour": s["colour"], "unread": s["unread"],
+    return {"unread": o["unread"], "sift": sift_count(owner), "slats": [{"id": s["id"], "name": s["name"], "colour": s["colour"], "unread": s["unread"],
                                               "drops": newest.get(s["id"], [])[:4]} for s in top]}
 
 
@@ -881,3 +893,503 @@ def summarise(owner, iid, ask=None):
         finally:
             con.close()
     return {"ok": True, "summary": summary, "model": str(who)[:80], "at": now}
+
+
+# ---------------- import and export ----------------
+IMPORT_LIMIT = 5000                   # links in one bookmarks file
+EXPORT_FIELDS = ("url", "title", "site", "added_at", "source", "kind", "note", "tags", "status", "read_at", "snapshot", "author",
+                 "publisher", "published_at", "original_url", "archive_url", "summary", "summary_model", "summary_at")
+
+
+def import_bookmarks(owner, page_html):
+    """Bookmarks exported from Chrome (or Edge, Firefox): the 'Netscape bookmark' HTML file. Every http/https link goes into
+    Unsorted with its folder as a tag, so you can search by folder and drag them into slats. Nothing is fetched."""
+    from html.parser import HTMLParser
+    owner = _owner(owner)
+
+    class P(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.folders, self.pending, self.links, self.a, self.h3 = [], None, [], None, None
+
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if tag == "h3":
+                self.h3 = ""
+            elif tag == "dl":
+                self.folders.append(self.pending or "")
+                self.pending = None
+            elif tag == "a" and a.get("href"):
+                self.a = {"url": a.get("href"), "title": "", "added": a.get("add_date"), "folder": next((f for f in reversed(self.folders) if f), "")}
+
+        def handle_endtag(self, tag):
+            if tag == "h3":
+                self.pending, self.h3 = (self.h3 or "").strip(), None
+            elif tag == "dl" and self.folders:
+                self.folders.pop()
+            elif tag == "a" and self.a:
+                self.links.append(self.a)
+                self.a = None
+
+        def handle_data(self, d):
+            if self.h3 is not None:
+                self.h3 += d
+            elif self.a is not None:
+                self.a["title"] += d
+    p = P()
+    try:
+        p.feed(str(page_html or ""))
+    except Exception:      # noqa: BLE001 - a damaged file still gives what was read before the damage
+        pass
+    if not p.links:
+        return {"ok": False, "message": "No bookmarks found. In Chrome: Bookmarks manager › ⋮ › Export bookmarks, then upload that file."}
+    added = again = skipped = 0
+    folders = {}
+    for b in p.links[:IMPORT_LIMIT]:
+        url, err = check_url(b["url"])
+        if err:
+            skipped += 1
+            continue
+        r = add(owner, url, b["title"], "", None, "import")
+        if not r.get("ok"):
+            skipped += 1
+            continue
+        again += r["again"]
+        added += not r["again"]
+        tag = _clean(b["folder"], 30).lower()
+        if tag and tag not in ("bookmarks bar", "bookmarks", "other bookmarks", "mobile bookmarks"):
+            edit(owner, r["id"], tags=[tag])
+            folders[tag] = folders.get(tag, 0) + 1
+        if str(b.get("added") or "").isdigit():                 # keep when it was bookmarked, so 'newest' stays true
+            with _lock:
+                con = _connect()
+                try:
+                    con.execute("UPDATE items SET added_at=? WHERE owner=? AND id=? AND source='import'", (float(b["added"]), owner, r["id"]))
+                    con.commit()
+                finally:
+                    con.close()
+    msg = f"Imported {added} bookmark(s) into Unsorted" + (f", {again} already there" if again else "") + (f", {skipped} skipped (not web links)" if skipped else "") + "."
+    if folders:
+        msg += " Their Chrome folders are tags: search for one, tick them and use Move to."
+    return {"ok": True, "added": added, "again": again, "skipped": skipped, "folders": folders, "message": msg}
+
+
+def _rows(owner):
+    with _lock:
+        con = _connect()
+        try:
+            slats = [dict(r) for r in con.execute("SELECT id, name, parent_id, position, colour, sort FROM categories WHERE owner=? ORDER BY position", (owner,))]
+            items = [dict(r) for r in con.execute("SELECT * FROM items WHERE owner=? ORDER BY added_at", (owner,))]
+        finally:
+            con.close()
+    return slats, items
+
+
+def export_zip(owner=None):
+    """A ZIP of one account's reading list (or every account's, for a backup): reading.json plus the saved pictures and
+    PDFs. Phone tokens are never included."""
+    import io
+    import zipfile
+    owners = [_owner(owner)] if owner is not None else _all_owners()
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        data = {"format": "deezai-reading-list", "version": 1, "exported": time.time(), "accounts": {}}
+        for o in owners:
+            slats, items = _rows(o)
+            names = {s["id"]: s["name"] for s in slats}
+            out = []
+            for it in items:
+                d = {k: it.get(k) for k in EXPORT_FIELDS}
+                d["slat"] = names.get(it["category_id"], UNSORTED)
+                d["files"] = []
+                folder = files_dir(it["id"])
+                if os.path.isdir(folder):
+                    for f in sorted(os.listdir(folder)):
+                        arc = f"files/{o}/{it['id']}/{f}"
+                        z.write(os.path.join(folder, f), arcname=arc)
+                        d["files"].append(arc)
+                out.append(d)
+            data["accounts"][o] = {"slats": [{k: s[k] for k in ("name", "position", "colour", "sort")} for s in slats if s["parent_id"] is None], "items": out}
+        z.writestr("reading.json", json.dumps(data, indent=1))
+        z.writestr("README.txt", "DeezAI reading list export.\nreading.json has your slats and items (notes, statuses, summaries, references);\n"
+                                 "files/ has the saved pictures and PDFs. Import it on the Reading list page. Phone tokens are not included.\n")
+    return buf.getvalue()
+
+
+def _all_owners():
+    with _lock:
+        con = _connect()
+        try:
+            return [r["owner"] for r in con.execute("SELECT DISTINCT owner FROM categories UNION SELECT DISTINCT owner FROM items")]
+        finally:
+            con.close()
+
+
+def import_zip(owner, data):
+    """Bring a DeezAI reading-list export into this account. Items already here (same address) are left as they are, so
+    nothing newer is overwritten; new ones keep their slat (by name, else Unsorted), notes, status, summaries and files."""
+    import io
+    import zipfile
+    owner = _owner(owner)
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+        meta = json.loads(z.read("reading.json"))
+    except (zipfile.BadZipFile, KeyError, ValueError):
+        return {"ok": False, "message": "That isn't a DeezAI reading-list export (no reading.json inside)."}
+    if meta.get("format") != "deezai-reading-list":
+        return {"ok": False, "message": "That isn't a DeezAI reading-list export."}
+    accounts = meta.get("accounts") or {}
+    src = accounts.get(owner) or (next(iter(accounts.values())) if len(accounts) == 1 else None)
+    if src is None:
+        return {"ok": False, "message": "That export has several accounts and none with your name. Export from your own account."}
+    overview(owner)                                            # makes the starting slats if this account has none yet
+    added = kept = 0
+    for it in src.get("items", [])[:IMPORT_LIMIT * 4]:
+        url = str(it.get("url") or "")
+        if not (url.startswith(("http://", "https://")) or url.startswith("deezai:pdf/")):
+            continue
+        with _lock:
+            con = _connect()
+            try:
+                if con.execute("SELECT 1 FROM items WHERE owner=? AND url=?", (owner, url)).fetchone():
+                    kept += 1
+                    continue
+                cat = con.execute("SELECT id FROM categories WHERE owner=? AND lower(name)=lower(?) AND parent_id IS NULL", (owner, str(it.get("slat") or ""))).fetchone()
+                cid = cat["id"] if cat else _unsorted_id(con, owner)
+                vals = {k: it.get(k) for k in EXPORT_FIELDS}
+                vals["status"] = vals["status"] if vals["status"] in STATUSES else "unread"
+                vals["kind"] = vals["kind"] if vals["kind"] in ("article", "pdf", "link-only") else "link-only"
+                vals["title"] = _clean(vals["title"], 300) or site_of(url) or url[:300]
+                vals["site"] = _clean(vals["site"], 120)
+                vals["added_at"] = float(vals["added_at"] or time.time())
+                vals["source"] = "import"
+                vals["note"] = str(vals["note"] or "")[:2000]
+                vals["tags"] = str(vals["tags"] or "")[:300]
+                cols = list(vals) + ["owner", "category_id"]
+                cur = con.execute(f"INSERT INTO items ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",   # nosec B608 - fixed column names
+                                  [vals[k] for k in EXPORT_FIELDS] + [owner, cid])
+                iid = cur.lastrowid
+                con.commit()
+            finally:
+                con.close()
+        for arc in it.get("files") or []:
+            name = os.path.basename(str(arc))
+            if not re.fullmatch(r"(manual\.pdf|\d+\.(jpg|png|gif|webp|avif))", name):     # only the file names DeezAI itself writes
+                continue
+            try:
+                blob = z.read(arc)
+            except KeyError:
+                continue
+            os.makedirs(files_dir(iid), exist_ok=True)
+            with open(os.path.join(files_dir(iid), name), "wb") as f:
+                f.write(blob)
+        added += 1
+    return {"ok": True, "added": added, "kept": kept, "message": f"Imported {added} item(s)" + (f"; {kept} were already in your list and were left as they are" if kept else "") + "."}
+
+
+def book_html(owner, slat_id):
+    """One slat as a single readable HTML page: the saved articles with their pictures inside, no scripts, for keeping,
+    printing or reading anywhere."""
+    import base64
+    import html as h
+    owner = _owner(owner)
+    o = overview(owner)
+    s = next((x for x in o["slats"] if x["id"] == int(slat_id)), None)
+    if not s:
+        return None
+    parts = []
+    for i in sorted((x for x in o["items"] if x["category"] == s["id"]), key=lambda x: -x["added"]):
+        a = article(owner, i["id"])
+        body = a.get("html") or ""
+        for n, ok in enumerate(a.get("images") or []):
+            got = image(owner, i["id"], n) if ok else None
+            src = f'data:{got[1]};base64,{base64.b64encode(got[0]).decode()}' if got else ""
+            body = body.replace(f'<img data-dz="{n}"', f'<img src="{src}"' if src else "<img")
+        if not body:
+            body = f'<p><a href="{h.escape(a.get("original_url", ""))}">{h.escape(a.get("original_url", ""))}</a> (link only, or a PDF kept separately)</p>'
+        parts.append(f'<article><h2>{h.escape(i["title"])}</h2><p class="m">{h.escape(i["publisher"] or i["site"])}'
+                     f'{" · " + h.escape(i["author"]) if i["author"] else ""} · <a href="{h.escape(a.get("original_url", ""))}">original</a></p>{body}</article>')
+    return ('<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">'
+            f'<title>{h.escape(s["name"])} · DeezAI reading list</title><style>body{{max-width:760px;margin:0 auto;padding:24px;font:18px/1.65 Georgia,serif}}'
+            'article{border-top:1px solid #ccc;padding-top:18px;margin-top:28px}img{max-width:100%;height:auto}.m{font:14px sans-serif;color:#555}</style></head>'
+            f'<body><h1>{h.escape(s["name"])}</h1><p class="m">{len(parts)} item(s) from your DeezAI reading list. Private: don\'t share or publish.</p>'
+            + "".join(parts) + "</body></html>")
+
+
+# ---------------- the weekly news sift (optional; no notifications of any kind) ----------------
+FEED_LIMIT = 2 * 1024 * 1024
+PER_FEED, PER_WEEK = 20, 200
+DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+def rss_settings(owner, enabled=None, day=None, hour=None):
+    """Off unless the person turns it on. Default: Sunday 07:00 (local time on the DeezAI computer)."""
+    owner = _owner(owner)
+    with _lock:
+        con = _connect()
+        try:
+            con.execute("INSERT OR IGNORE INTO rss_settings (owner) VALUES (?)", (owner,))
+            if enabled is not None:
+                con.execute("UPDATE rss_settings SET enabled=? WHERE owner=?", (1 if enabled else 0, owner))
+                # turning it on waits for the next chosen day and time (use Collect now for a dump straight away)
+                con.execute("UPDATE rss_settings SET last_dump=? WHERE owner=? AND last_dump IS NULL", (time.time(), owner))
+            if day is not None and str(day).isdigit() and 0 <= int(day) <= 6:
+                con.execute("UPDATE rss_settings SET day=? WHERE owner=?", (int(day), owner))
+            if hour is not None and str(hour).isdigit() and 0 <= int(hour) <= 23:
+                con.execute("UPDATE rss_settings SET hour=? WHERE owner=?", (int(hour), owner))
+            con.commit()
+            r = dict(con.execute("SELECT enabled, day, hour, last_dump FROM rss_settings WHERE owner=?", (owner,)).fetchone())
+            r["feeds"] = [dict(x) for x in con.execute("SELECT id, url, title, folder, last_fetch, last_error FROM feeds WHERE owner=? ORDER BY folder, title", (owner,))]
+        finally:
+            con.close()
+    r["enabled"] = bool(r["enabled"])
+    r["next"] = _next_due(r)
+    return r
+
+
+def _last_slot(st, now):
+    """The most recent scheduled collection time at or before now (the chosen weekday and hour, local time)."""
+    lt = time.localtime(now)
+    back = (lt.tm_wday - st["day"]) % 7
+    slot = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday - back, st["hour"], 0, 0, 0, 0, -1))
+    return slot - 7 * 86400 if slot > now else slot
+
+
+def _next_due(st, now=None):
+    """When the next weekly collection is due. A slot missed while the computer was off is due straight away."""
+    now = now or time.time()
+    last = _last_slot(st, now)
+    return last if (st.get("last_dump") or 0) < last else last + 7 * 86400
+
+
+def due_owners(now=None):
+    """Accounts whose weekly collection is due (including a missed one while the computer was off)."""
+    now = now or time.time()
+    with _lock:
+        con = _connect()
+        try:
+            rows = [dict(r) for r in con.execute("SELECT owner, enabled, day, hour, last_dump FROM rss_settings WHERE enabled=1")]
+        finally:
+            con.close()
+    return [r["owner"] for r in rows if _next_due(r, now) <= now]
+
+
+def add_feed(owner, url, title="", folder=""):
+    owner = _owner(owner)
+    url, err = check_url(url)
+    if err:
+        return {"ok": False, "message": err}
+    with _lock:
+        con = _connect()
+        try:
+            if con.execute("SELECT COUNT(*) AS n FROM feeds WHERE owner=?", (owner,)).fetchone()["n"] >= 200:
+                return {"ok": False, "message": "200 feeds at most."}
+            cur = con.execute("INSERT OR IGNORE INTO feeds (owner, url, title, folder, added) VALUES (?,?,?,?,?)",
+                              (owner, url, _clean(title, 120) or site_of(url), _clean(folder, 40), time.time()))
+            con.commit()
+        finally:
+            con.close()
+    return {"ok": True, "message": "Feed added." if cur.rowcount else "That feed is already in your list."}
+
+
+def remove_feed(owner, fid):
+    owner = _owner(owner)
+    with _lock:
+        con = _connect()
+        try:
+            n = con.execute("DELETE FROM feeds WHERE owner=? AND id=?", (owner, int(fid))).rowcount
+            con.commit()
+        finally:
+            con.close()
+    return {"ok": bool(n)}
+
+
+def _xml(raw):
+    """Parse feed or OPML XML safely: anything with a DOCTYPE or ENTITY declaration is refused (no entity expansion)."""
+    import xml.etree.ElementTree as ET   # nosec B405 - declarations are refused before parsing
+    head = raw[:4096] if isinstance(raw, bytes) else raw[:4096].encode("utf-8", "replace")
+    if b"<!DOCTYPE" in head.upper() or b"<!ENTITY" in (raw if isinstance(raw, bytes) else raw.encode("utf-8", "replace")).upper():
+        raise ValueError("refused: DOCTYPE or ENTITY in XML")
+    return ET.fromstring(raw)            # nosec B314 - see above
+
+
+def _local(tag):
+    return tag.rsplit("}", 1)[-1].lower() if isinstance(tag, str) else ""
+
+
+def import_opml(owner, raw):
+    """Feeds from an OPML file (Inoreader: Preferences › Import/Export › Export OPML). Folders are kept with each feed."""
+    try:
+        root = _xml(raw)
+    except Exception:      # noqa: BLE001 - any bad file gets the same plain answer
+        return {"ok": False, "message": "That isn't an OPML file DeezAI can read."}
+    added = 0
+
+    def walk(node, folder):
+        nonlocal added
+        for o in node:
+            if _local(o.tag) != "outline":
+                continue
+            x = o.get("xmlUrl") or o.get("xmlurl")
+            if x:
+                added += add_feed(owner, x, o.get("title") or o.get("text") or "", folder).get("message") == "Feed added."
+            walk(o, o.get("title") or o.get("text") or folder if not x else folder)
+    walk(root.find("body") if root.find("body") is not None else root, "")
+    return {"ok": added > 0, "added": added, "message": f"Added {added} feed(s)." if added else "No new feeds found in that file."}
+
+
+def parse_feed(raw):
+    """(title, [ {title, link, published, snippet} ]) from RSS 2.0, RSS 1.0 or Atom."""
+    import html as h
+    root = _xml(raw)
+    items, title = [], ""
+    for el in root.iter():
+        t = _local(el.tag)
+        if t == "title" and not title:
+            title = (el.text or "").strip()
+        if t not in ("item", "entry"):
+            continue
+        d = {"title": "", "link": "", "published": "", "snippet": ""}
+        for c in el:
+            ct = _local(c.tag)
+            if ct == "title":
+                d["title"] = " ".join((c.text or "").split())
+            elif ct == "link":
+                href = c.get("href")
+                if href and c.get("rel", "alternate") == "alternate":
+                    d["link"] = href
+                elif not href and c.text:
+                    d["link"] = c.text.strip()
+            elif ct in ("pubdate", "published", "updated", "date") and not d["published"]:
+                d["published"] = (c.text or "").strip()[:40]
+            elif ct in ("description", "summary", "content") and not d["snippet"]:
+                txt = re.sub(r"<[^>]+>", " ", h.unescape(c.text or ""))
+                d["snippet"] = " ".join(txt.split())[:240]
+            elif ct == "guid" and not d["link"] and (c.text or "").startswith("http"):
+                d["link"] = c.text.strip()
+        if d["link"].startswith(("http://", "https://")) and d["title"]:
+            items.append(d)
+    return " ".join(title.split())[:120], items
+
+
+def _discover(page, base):
+    m = re.search(r"""<link[^>]+type=["']application/(?:rss|atom)\+xml["'][^>]*>""", page, re.I)
+    href = m and re.search(r"""href=["']([^"']+)""", m.group(0), re.I)
+    from urllib.parse import urljoin
+    return urljoin(base, href.group(1)) if href else None
+
+
+def collect(owner, fetch=None):
+    """This week's dump: once, only with Online lookups on. Unsifted items from last time are cleared first."""
+    owner, fetch = _owner(owner), fetch or _fetch
+    if not core.ONLINE:
+        return {"ok": False, "message": "Switch Online lookups on to collect your feeds."}
+    st = rss_settings(owner)
+    with _lock:
+        con = _connect()
+        try:
+            con.execute("DELETE FROM sift WHERE owner=? AND state='new'", (owner,))
+            have = {r["url"] for r in con.execute("SELECT url FROM items WHERE owner=?", (owner,))}
+            con.commit()
+        finally:
+            con.close()
+    found, now = [], time.time()
+    for f in st["feeds"]:
+        url, err, title = f["url"], None, f["title"]
+        try:
+            raw, ctype, final, _ = fetch(url, FEED_LIMIT, "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, text/html;q=0.5")
+            if ctype == "text/html" or raw.lstrip()[:15].lower().startswith((b"<!doctype html", b"<html")):
+                found_url = _discover(raw.decode("utf-8", "replace"), final)
+                if not found_url:
+                    raise ValueError("no feed found on that page")
+                raw, ctype, final, _ = fetch(found_url, FEED_LIMIT, "application/rss+xml, application/atom+xml, application/xml;q=0.9")
+                url = found_url
+            t, entries = parse_feed(raw)
+            title = f["title"] if f["title"] and f["title"] != site_of(f["url"]) else (t or f["title"])
+            for e in entries[:PER_FEED]:
+                found.append(dict(e, feed=title, feed_id=f["id"]))
+        except Exception as e:      # noqa: BLE001 - one broken feed never stops the others
+            err = f"{type(e).__name__}: {e}"[:200]
+        with _lock:
+            con = _connect()
+            try:
+                con.execute("UPDATE feeds SET url=?, title=?, last_fetch=?, last_error=? WHERE id=?", (url, title, now, err, f["id"]))
+                con.commit()
+            finally:
+                con.close()
+    seen, keep = set(have), []
+    for e in found:
+        if e["link"] in seen:
+            continue
+        seen.add(e["link"])
+        keep.append(e)
+    keep = keep[:PER_WEEK]
+    with _lock:
+        con = _connect()
+        try:
+            for e in keep:
+                con.execute("INSERT INTO sift (owner, feed_id, feed, title, link, published, snippet, dump_at) VALUES (?,?,?,?,?,?,?,?)",
+                            (owner, e["feed_id"], e["feed"], e["title"][:300], e["link"][:MAX_URL], e["published"], e["snippet"], now))
+            con.execute("UPDATE rss_settings SET last_dump=? WHERE owner=?", (now, owner))
+            con.commit()
+        finally:
+            con.close()
+    return {"ok": True, "count": len(keep), "message": f"This week's sift: {len(keep)} headline(s) from {len(st['feeds'])} feed(s)."}
+
+
+def sift_list(owner):
+    owner = _owner(owner)
+    with _lock:
+        con = _connect()
+        try:
+            return [dict(r) for r in con.execute("SELECT id, feed, title, link, published, snippet, dump_at FROM sift WHERE owner=? AND state='new' ORDER BY feed, id", (owner,))]
+        finally:
+            con.close()
+
+
+def sift_count(owner):
+    with _lock:
+        con = _connect()
+        try:
+            return con.execute("SELECT COUNT(*) AS n FROM sift WHERE owner=? AND state='new'", (_owner(owner),)).fetchone()["n"]
+        finally:
+            con.close()
+
+
+def sift_keep(owner, sid, category=None):
+    owner = _owner(owner)
+    with _lock:
+        con = _connect()
+        try:
+            r = con.execute("SELECT id, title, link FROM sift WHERE owner=? AND id=? AND state='new'", (owner, int(sid))).fetchone()
+        finally:
+            con.close()
+    if not r:
+        return {"ok": False, "message": "That headline isn't in this week's sift any more."}
+    a = add(owner, r["link"], r["title"], "", category, "rss")
+    if a.get("ok"):
+        with _lock:
+            con = _connect()
+            try:
+                con.execute("UPDATE sift SET state='kept' WHERE id=?", (r["id"],))
+                con.commit()
+            finally:
+                con.close()
+    return a
+
+
+def sift_skip(owner, ids=None):
+    """Skip some headlines, or all that are left (ids=None)."""
+    owner = _owner(owner)
+    with _lock:
+        con = _connect()
+        try:
+            if ids is None:
+                n = con.execute("UPDATE sift SET state='skipped' WHERE owner=? AND state='new'", (owner,)).rowcount
+            else:
+                n = sum(con.execute("UPDATE sift SET state='skipped' WHERE owner=? AND id=? AND state='new'", (owner, i)).rowcount for i in _ids(ids))
+            con.commit()
+        finally:
+            con.close()
+    return {"ok": True, "skipped": n}
