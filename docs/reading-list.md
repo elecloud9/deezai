@@ -63,6 +63,42 @@ the next time you open the Reading list on your home Wi-Fi.
 A token saves links into your account only; it cannot read your list or anything else in DeezAI. Each token can send
 30 links a minute. Lost the phone? Press **Revoke** next to its token.
 
+## The DeezAI app (Android)
+
+The app keeps your articles, recipes and manuals on the phone, so you can read them anywhere, even with no signal.
+
+1. **Install it.** On the phone, open DeezAI's latest release on GitHub and download **DeezAI-vX.Y.Z.apk**. Open it; Android
+   asks you to allow installs from your browser or Files app once. To check it is genuine, compare its SHA-256 with the
+   `.sha256` file next to it.
+2. **Make an app token.** On your computer: Reading list › **Phone and tablet** › choose **DeezAI app: can also read your
+   list** › **Make a phone token**. Copy it (it is shown once).
+3. **Connect.** In the app, type your DeezAI address (for example `https://my-pi.local`) and paste the token. For a
+   Windows-hosted DeezAI, use the `http://…?k=…` address from the Host & accounts page and tick the plain http box.
+   The phone must trust DeezAI's certificate first (above).
+4. **Read.** The app syncs when you open it and every few hours, on Wi-Fi only unless you change it in Settings. Tap an
+   article to read it (pictures included, no adverts, links open in your browser); tap a PDF to read the manual. **Keep**,
+   **Remove** and **Mark unread** are sent home on the next sync. **Share › DeezAI** in other apps saves links, even when
+   you're out.
+5. **Lost the phone?** Revoke its app token on the Reading list page. In the app, **Settings › Forget this DeezAI** removes
+   the token and everything it downloaded.
+
+An app token can read your whole list, so only put it in the app on your own phone. Shortcut tokens can only add links.
+
+### For the owner: signing the APK (once)
+
+GitHub builds the APK when you publish a release. To sign it (so updates install over the old version), make a keystore
+once and add it as repository secrets:
+
+1. On your computer (Java installed): `keytool -genkeypair -v -keystore deezai.keystore -alias deezai -keyalg RSA -keysize 4096 -validity 10000`
+   and choose two passwords. Keep this file and the passwords safe and private: never put them in the repo.
+2. Turn it into text: `base64 -w0 deezai.keystore > deezai.keystore.txt` (on Windows PowerShell:
+   `[Convert]::ToBase64String([IO.File]::ReadAllBytes("deezai.keystore")) > deezai.keystore.txt`).
+3. On GitHub: repository › Settings › Secrets and variables › Actions › New repository secret, four times:
+   `ANDROID_KEYSTORE_B64` (the text from step 2), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`deezai`) and
+   `ANDROID_KEY_PASSWORD`.
+
+Without these secrets the release APK is built unsigned and the build says so.
+
 ## Staying safe
 
 - Keep DeezAI on your home network. Never forward a port on your router to it.
