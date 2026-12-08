@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
+     Trust the phone's own certificates plus ones the user installed (Caddy's local root for DeezAI at home, see
+     docs/reading-list.md). Plain http is only used when the user ticks it for a Windows-hosted DeezAI on home Wi-Fi;
+     the app refuses http otherwise. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

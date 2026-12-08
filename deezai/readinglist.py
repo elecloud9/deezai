@@ -22,7 +22,7 @@ from urllib.parse import urlparse
 
 from . import cleanpage, core
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MAX_URL = 2048
 BIN_DAYS = 30
 MIN_SLATS, MAX_SLATS = 6, 8
@@ -60,6 +60,20 @@ MIGRATIONS = {
     CREATE TABLE IF NOT EXISTS tokens (
         id INTEGER PRIMARY KEY, owner TEXT NOT NULL, label TEXT NOT NULL, hash TEXT NOT NULL UNIQUE,
         created REAL NOT NULL, last_used REAL);
+    """,
+    # phone app sync: what a token may do, when each item last changed, and which items were deleted
+    3: """
+    ALTER TABLE tokens ADD COLUMN scope TEXT NOT NULL DEFAULT 'add';
+    ALTER TABLE items ADD COLUMN updated_at REAL;
+    UPDATE items SET updated_at = added_at;
+    CREATE TABLE IF NOT EXISTS deleted (id INTEGER NOT NULL, owner TEXT NOT NULL, at REAL NOT NULL);
+    CREATE INDEX IF NOT EXISTS deleted_owner ON deleted(owner, at);
+    CREATE TRIGGER IF NOT EXISTS items_new AFTER INSERT ON items WHEN NEW.updated_at IS NULL
+        BEGIN UPDATE items SET updated_at = (julianday('now') - 2440587.5) * 86400.0 WHERE id = NEW.id; END;
+    CREATE TRIGGER IF NOT EXISTS items_touch AFTER UPDATE ON items WHEN NEW.updated_at IS OLD.updated_at
+        BEGIN UPDATE items SET updated_at = (julianday('now') - 2440587.5) * 86400.0 WHERE id = NEW.id; END;
+    CREATE TRIGGER IF NOT EXISTS items_gone AFTER DELETE ON items
+        BEGIN INSERT INTO deleted (id, owner, at) VALUES (OLD.id, OLD.owner, (julianday('now') - 2440587.5) * 86400.0); END;
     """,
 }
 
@@ -577,19 +591,24 @@ def _hash(tok):
     return hashlib.sha256(str(tok).encode()).hexdigest()
 
 
-def new_token(owner, label):
+SCOPES = ("add", "sync")          # add: a Shortcut that only adds links; sync: the DeezAI app, which also reads the list
+SYNC_PER_MINUTE = 600             # the app downloads pictures and PDFs, so it may ask more often
+
+
+def new_token(owner, label, scope="add"):
     owner, label = _owner(owner), _clean(label, 40) or "My phone"
+    scope = scope if scope in SCOPES else "add"
     tok = "dz_" + secrets.token_urlsafe(24)
     with _lock:
         con = _connect()
         try:
             if con.execute("SELECT COUNT(*) AS n FROM tokens WHERE owner=?", (owner,)).fetchone()["n"] >= MAX_TOKENS:
                 return {"ok": False, "message": f"You already have {MAX_TOKENS} phone tokens. Revoke one you no longer use."}
-            con.execute("INSERT INTO tokens (owner, label, hash, created) VALUES (?,?,?,?)", (owner, label, _hash(tok), time.time()))
+            con.execute("INSERT INTO tokens (owner, label, hash, created, scope) VALUES (?,?,?,?,?)", (owner, label, _hash(tok), time.time(), scope))
             con.commit()
         finally:
             con.close()
-    return {"ok": True, "token": tok, "label": label, "message": "Copy it now: it is shown only once."}
+    return {"ok": True, "token": tok, "label": label, "scope": scope, "message": "Copy it now: it is shown only once."}
 
 
 def tokens(owner):
@@ -597,7 +616,7 @@ def tokens(owner):
     with _lock:
         con = _connect()
         try:
-            return [dict(r) for r in con.execute("SELECT id, label, created, last_used FROM tokens WHERE owner=? ORDER BY created", (owner,))]
+            return [dict(r) for r in con.execute("SELECT id, label, created, last_used, scope FROM tokens WHERE owner=? ORDER BY created", (owner,))]
         finally:
             con.close()
 
@@ -614,8 +633,8 @@ def revoke_token(owner, tid):
     return {"ok": bool(n), "message": "Revoked: that phone can no longer save here." if n else "No such token."}
 
 
-def token_owner(tok):
-    """The account a token belongs to, or None. Also None when it has been used too often in the last minute."""
+def token_owner(tok, need="add"):
+    """The account a token belongs to, or None (unknown, or not allowed to do this). False when used too often."""
     tok = str(tok or "").strip()
     if not tok.startswith("dz_") or len(tok) > 80:
         return None
@@ -623,11 +642,12 @@ def token_owner(tok):
     with _lock:
         con = _connect()
         try:
-            r = con.execute("SELECT id, owner FROM tokens WHERE hash=?", (h,)).fetchone()
-            if not r:
+            r = con.execute("SELECT id, owner, scope FROM tokens WHERE hash=?", (h,)).fetchone()
+            if not r or (need == "sync" and r["scope"] != "sync"):
                 return None
+            limit = SYNC_PER_MINUTE if r["scope"] == "sync" else CLIP_PER_MINUTE
             seen = [t for t in _recent.get(h, []) if now - t < 60]
-            if len(seen) >= CLIP_PER_MINUTE:
+            if len(seen) >= limit:
                 _recent[h] = seen
                 return False
             _recent[h] = seen + [now]
@@ -757,3 +777,38 @@ def pdf_file(owner, iid):
         return None
     p = os.path.join(files_dir(r["id"]), "manual.pdf")
     return p if os.path.isfile(p) else None
+
+
+# ---------------- the phone app: changes since the last sync ----------------
+SYNC_FIELDS = ("id", "title", "site", "kind", "category", "status", "added", "author", "publisher", "note", "tags",
+               "has_copy", "pages", "has_summary", "excerpt")
+
+
+def sync_list(owner, since=0.0):
+    """Everything the app needs to catch up: all slats (a handful), items changed after `since` (including removed
+    ones, so the phone can drop them), ids deleted after `since`, and `now` to send as `since` next time."""
+    owner = _owner(owner)
+    try:
+        since = float(since or 0)
+    except (TypeError, ValueError):
+        since = 0.0
+    with _lock:
+        con = _connect()
+        try:
+            _ensure_slats(con, owner)
+            _empty_bin(con, owner)
+            con.commit()
+            now = con.execute("SELECT (julianday('now') - 2440587.5) * 86400.0 AS t").fetchone()["t"]
+            slats = [dict(r) for r in con.execute("SELECT id, name, parent_id, position, colour, sort FROM categories WHERE owner=? ORDER BY position, id", (owner,))]
+            rows = con.execute("SELECT * FROM items WHERE owner=? AND updated_at > ? ORDER BY updated_at", (owner, since)).fetchall()
+            gone = [r["id"] for r in con.execute("SELECT DISTINCT id FROM deleted WHERE owner=? AND at > ?", (owner, since))]
+        finally:
+            con.close()
+    items = []
+    for r in rows:
+        i = _item(r)
+        d = {k: i[k] for k in SYNC_FIELDS}
+        d.update({"original_url": r["original_url"] or (r["url"] if not r["url"].startswith("deezai:") else ""),
+                  "published": r["published_at"] or "", "updated": r["updated_at"]})
+        items.append(d)
+    return {"ok": True, "now": now, "slats": slats, "items": items, "deleted": gone}
