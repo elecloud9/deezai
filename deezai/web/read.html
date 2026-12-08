@@ -26,6 +26,8 @@ h1{font-size:calc(var(--fs) * 1.7);line-height:1.2;margin:0 0 10px}
 .body blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid var(--line);color:var(--ink2)}
 .body pre{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:.8em}
 .body table{border-collapse:collapse;width:100%;font-size:.85em;display:block;overflow:auto}.body td,.body th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.sum{margin:0 0 22px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid #FECC02;border-radius:0 10px 10px 0;background:var(--panel);font-size:15px;line-height:1.55}
+.sum h2{font-size:14px;margin:0 0 6px;color:var(--quiet);font-weight:700}.sum .txt{white-space:pre-wrap}.sum .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .end{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .note{padding:12px 14px;border-radius:10px;background:var(--teal-t);font-size:15px;line-height:1.5}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -43,6 +45,8 @@ h1{font-size:calc(var(--fs) * 1.7);line-height:1.2;margin:0 0 10px}
   <p class="meta" id="meta"></p>
   <h1 id="title">Loading…</h1>
   <div class="cite" id="cite" hidden></div>
+  <div class="sum" id="sum" hidden aria-live="polite"><h2 id="sumH">AI summary</h2><div class="txt" id="sumT"></div>
+    <div class="row"><button class="btn" type="button" id="sumGo">✨ Summarise</button><button class="btn" type="button" id="sumCopy" hidden>Copy summary with reference</button></div></div>
   <div class="body" id="body"></div>
   <div class="end" id="end" hidden>
     <span id="endMsg" class="meta" style="flex:1"></span>
@@ -106,6 +110,7 @@ async function load() {
     return;
   }
   $('cite').hidden = false; $('cite').textContent = 'Reference: ' + citeLine(a);
+  showSummary(a);
   const doc = new DOMParser().parseFromString(a.html, 'text/html');     // inert: nothing in it runs or loads
   const frag = document.createDocumentFragment(); rebuild(doc.body, frag, a.images || []);
   const norm = t => (t || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -115,6 +120,25 @@ async function load() {
   // reaching the end marks it read
   if (a.status === 'unread') new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); post('status', {ids: [ID], status: 'read'}); } }).observe($('end'));
 }
+let ART = null;
+function showSummary(a) {
+  ART = a; $('sum').hidden = false;
+  if (a.summary) {
+    $('sumH').textContent = `AI summary by ${a.summary_model || 'the helper'}: check it against the article`;
+    $('sumT').textContent = a.summary; $('sumGo').textContent = 'Summarise again'; $('sumCopy').hidden = false;
+  } else { $('sumH').textContent = 'AI summary'; $('sumT').textContent = 'Ask the helper for 3 to 5 key points, each with the paragraph it came from.'; }
+}
+$('sumGo').onclick = async () => {
+  $('sumGo').disabled = true; $('sumT').textContent = 'The helper is reading the saved copy…';
+  const r = await post('summarise', {id: ID});
+  $('sumGo').disabled = false;
+  if (r.ok) showSummary(Object.assign(ART, {summary: r.summary, summary_model: r.model}));
+  else { $('sumT').textContent = r.message; if (r.setup) $('sumT').append(' ', Object.assign(document.createElement('a'), {href: withK(r.setup), textContent: 'Open Helper’s brain'})); }
+};
+$('sumCopy').onclick = () => {
+  const t = `AI summary (${ART.summary_model}, check against the original):\n${ART.summary}\n\nReference: ${citeLine(ART)}`;
+  navigator.clipboard && navigator.clipboard.writeText(t).then(() => { $('sumCopy').textContent = 'Copied'; });
+};
 const after = st => post('status', {ids: [ID], status: st}).then(() => { location.href = $('back').href; });
 $('keep').onclick = () => after('kept'); $('remove').onclick = () => after('removed'); $('unread').onclick = () => after('unread');
 if (K) $('back').href = withK('/reading');
