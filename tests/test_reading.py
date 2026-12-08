@@ -181,8 +181,8 @@ def fake_fetch(calls):
             return b"<svg onload=alert(1)>", "image/svg+xml", url, None
         if "paywall" in url:
             return b"<html><body><p>Subscribe to read.</p></body></html>", "text/html", url, "utf-8"
-        if url.endswith(".pdf"):
-            return b"%PDF-1.7", "application/pdf", url, None
+        if url.endswith(".zip"):
+            return b"PK\x03\x04", "application/zip", url, None
         return PAGE, "text/html", url, "utf-8"
     return f
 
@@ -222,7 +222,7 @@ def test_offline_copy_saved_with_local_pictures_and_never_svg(monkeypatch):
 
 def test_paywalls_and_files_keep_just_the_link(monkeypatch):
     monkeypatch.setattr(core, "ONLINE", True)
-    for u in ("https://example.org/paywall/story", "https://example.org/manual.pdf"):
+    for u in ("https://example.org/paywall/story", "https://example.org/files.zip"):
         rl.add("alex", u)
     for i in rl.overview("alex")["items"]:
         r = rl.save_copy("alex", i["id"], fetch=fake_fetch([]))
@@ -321,7 +321,7 @@ def test_phone_route_needs_a_token_not_a_sign_in(tmp_path):
                 time.sleep(0.25)
         st, man, _ = call("/manifest.webmanifest")                      # installable without signing in, nothing private in it
         m = json.loads(man)
-        assert st == 200 and m["share_target"]["action"] == "/share" and m["display"] == "standalone"
+        assert st == 200 and m["share_target"]["action"] == "/share-in" and m["share_target"]["params"]["files"][0]["accept"][0] == "application/pdf" and m["display"] == "standalone"
         st, sw, h = call("/sw.js")
         assert st == 200 and b"indexedDB" in sw and "javascript" in h.get("Content-Type")
         assert call("/icon-192.png")[0] == 200 and call("/share")[0] in (303, 200) and b"TOKEN" not in call("/share")[1]
@@ -349,3 +349,59 @@ def test_phone_route_needs_a_token_not_a_sign_in(tmp_path):
     item = rl.overview("tester")["items"][0]
     assert item["title"] == "From my phone" and item["source"] in ("phone-ios", "phone-android")
     assert item["category"] == rl.slat_by_name("tester", "News")
+
+
+# ---------------- manuals (PDF) ----------------
+
+def make_pdf(text="Router reset: hold the button for 10 seconds.", pages=2, title="Router manual"):
+    import io
+    from reportlab.pdfgen import canvas
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf)
+    c.setTitle(title)
+    for n in range(pages):
+        c.drawString(72, 720, f"Page {n + 1}. {text}")
+        c.showPage()
+    c.save()
+    return buf.getvalue()
+
+
+def test_pdf_manual_is_kept_searchable_and_goes_to_manuals():
+    pytest.importorskip("pypdf")
+    pytest.importorskip("reportlab")
+    data = make_pdf()
+    r = rl.add_pdf("alex", data, "router.pdf")
+    assert r["ok"] and "2 pages" in r["message"] and "searchable" in r["message"]
+    o = rl.overview("alex")
+    item = o["items"][0]
+    assert item["kind"] == "pdf" and item["pages"] == 2 and item["title"] == "Router manual"
+    assert item["category"] == slat(o, "Manuals")["id"] and "hold the button" in item["excerpt"]
+    with open(rl.pdf_file("alex", item["id"]), "rb") as f:
+        assert f.read() == data
+    assert rl.pdf_file("sam", item["id"]) is None                       # nobody else's
+    again = rl.add_pdf("alex", data, "router-copy.pdf")
+    assert again["again"] and len(rl.overview("alex")["items"]) == 1   # same file: no copy
+
+
+def test_only_real_pdfs_are_accepted(monkeypatch):
+    assert not rl.add_pdf("alex", b"<html>not a pdf</html>", "x.pdf")["ok"]
+    assert not rl.add_pdf("alex", b"", "x.pdf")["ok"]
+    monkeypatch.setattr(rl, "PDF_LIMIT", 10)
+    assert not rl.add_pdf("alex", b"%PDF-1.7 " + b"x" * 20, "big.pdf")["ok"]
+
+
+def test_a_link_to_a_pdf_saves_the_pdf(monkeypatch):
+    pytest.importorskip("reportlab")
+    monkeypatch.setattr(core, "ONLINE", True)
+    data = make_pdf(pages=1)
+    rl.add("alex", "https://example.org/files/manual.pdf")
+    iid = rl.overview("alex")["items"][0]["id"]
+    r = rl.save_copy("alex", iid, fetch=lambda url, limit, accept: (data, "application/pdf", url, None))
+    assert r["ok"] and rl.overview("alex")["items"][0]["kind"] == "pdf" and rl.pdf_file("alex", iid)
+
+
+def test_pdf_without_pypdf_is_still_kept(monkeypatch):
+    pytest.importorskip("reportlab")
+    monkeypatch.setattr(rl, "_pdf_read", lambda data: ("", 0, ""))
+    r = rl.add_pdf("alex", make_pdf(), "scan.pdf")
+    assert r["ok"] and rl.overview("alex")["items"][0]["title"] == "scan.pdf"

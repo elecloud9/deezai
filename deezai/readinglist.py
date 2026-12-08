@@ -35,6 +35,8 @@ UNSORTED = "Unsorted"
 PAGE_LIMIT = 3 * 1024 * 1024           # the page itself
 IMAGE_LIMIT = 3 * 1024 * 1024          # each picture
 IMAGE_BUDGET = 25                      # seconds for all the pictures of one article
+PDF_LIMIT = 50 * 1024 * 1024           # a manual
+PDF_PAGES_READ = 300                   # pages whose text is kept for search
 IMAGE_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp", "image/avif": "avif"}  # never SVG: it can carry script
 _lock = threading.Lock()
 
@@ -179,8 +181,15 @@ def _item(r):
     return {"id": r["id"], "url": r["url"], "title": r["title"], "site": r["site"], "added": r["added_at"], "source": r["source"],
             "kind": r["kind"], "category": r["category_id"], "note": r["note"], "tags": [t for t in r["tags"].split(",") if t],
             "status": r["status"], "read_at": r["read_at"], "removed_at": r["removed_at"], "has_summary": bool(r["summary"]),
-            "has_copy": r["kind"] == "article" and bool(r["snapshot"]), "excerpt": _excerpt(r["snapshot"]),
+            "has_copy": r["kind"] == "article" and bool(r["snapshot"]), "pages": _pages(r["snapshot"]) if r["kind"] == "pdf" else 0, "excerpt": _excerpt(r["snapshot"]),
             "author": r["author"] or "", "publisher": r["publisher"] or ""}
+
+
+def _pages(snap):
+    try:
+        return int(json.loads(snap).get("pages") or 0) if snap else 0
+    except (ValueError, TypeError):
+        return 0
 
 
 def _excerpt(snap):
@@ -472,11 +481,15 @@ def save_copy(owner, iid, fetch=None):
     if not row:
         return {"ok": False, "message": "That item is not in your list."}
     try:
-        raw, ctype, final, charset = fetch(row["url"], PAGE_LIMIT, "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5")
+        raw, ctype, final, charset = fetch(row["url"], PDF_LIMIT, "text/html,application/xhtml+xml;q=0.9,application/pdf;q=0.8,*/*;q=0.5")
     except Exception as e:      # noqa: BLE001 - any network failure: keep the link and say why in plain words
         return {"ok": False, "message": f"Could not fetch the page ({type(e).__name__}). The link is kept; try again later."}
+    if ctype == "application/pdf" or raw[:5] == b"%PDF-":
+        return _store_pdf(owner, row["id"], raw, final)
     if ctype not in ("text/html", "application/xhtml+xml"):
-        return {"ok": False, "message": "That link is not a web page (it may be a PDF or a file). The link is kept."}
+        return {"ok": False, "message": "That link is not a web page or a PDF. The link is kept."}
+    if len(raw) > PAGE_LIMIT:
+        return {"ok": False, "message": "That page is too large to keep (3 MB at most). The link is kept."}
     page = cleanpage.clean(raw.decode(charset or "utf-8", "replace"), final)
     if page["words"] < 40:
         return {"ok": False, "message": "Could not find an article on that page (it may be behind a paywall or need a sign-in). The link is kept."}
@@ -632,3 +645,115 @@ def slat_by_name(owner, name):
         return None
     o = overview(owner)
     return next((s["id"] for s in o["slats"] if s["name"].lower() == name), None)
+
+
+# ---------------- manuals (PDF files) ----------------
+
+def _pdf_read(data):
+    """(title, pages, text) from a PDF, or ("", 0, "") if pypdf is not installed or the file can't be read.
+    Only the words are read: nothing in the PDF is run."""
+    try:
+        import io
+        from pypdf import PdfReader
+    except ImportError:
+        return "", 0, ""
+    try:
+        r = PdfReader(io.BytesIO(data))
+        title = ""
+        try:
+            title = str((r.metadata or {}).get("/Title") or "")
+        except Exception:      # noqa: BLE001 - broken metadata is common in manuals
+            title = ""
+        words = []
+        for page in r.pages[:PDF_PAGES_READ]:
+            try:
+                words.append(page.extract_text() or "")
+            except Exception:  # noqa: BLE001 - one unreadable page never stops the rest
+                continue
+            if sum(len(w) for w in words) > 200000:
+                break
+        return " ".join(title.split())[:300], len(r.pages), " ".join(" ".join(words).split())[:200000]
+    except Exception:          # noqa: BLE001 - a damaged PDF is still kept, just not searchable
+        return "", 0, ""
+
+
+def _store_pdf(owner, iid, data, source_url=""):
+    if len(data) > PDF_LIMIT:
+        return {"ok": False, "message": "That PDF is too large (50 MB at most)."}
+    if data[:5] != b"%PDF-":
+        return {"ok": False, "message": "That file is not a PDF."}
+    title, pages, text = _pdf_read(data)
+    folder = files_dir(iid)
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "manual.pdf"), "wb") as f:
+        f.write(data)
+    snap = json.dumps({"text": text, "pages": pages, "bytes": len(data), "saved": time.time(), "fetched_from": source_url})
+    with _lock:
+        con = _connect()
+        try:
+            con.execute("UPDATE items SET kind='pdf', snapshot=?, title=CASE WHEN (title=site OR title LIKE '%.pdf') AND ?<>'' THEN ? ELSE title END "
+                        "WHERE owner=? AND id=?", (snap, title, title, _owner(owner), iid))
+            con.commit()
+        finally:
+            con.close()
+    searchable = "searchable" if text else "kept (install pypdf to search its words)" if not pages else "kept (no text to search: it may be scanned pictures)"
+    return {"ok": True, "id": iid, "message": f"PDF saved: {pages or 'unknown number of'} pages, {searchable}."}
+
+
+def add_pdf(owner, data, filename="", title="", category=None, source="upload"):
+    """Keep an uploaded PDF (a manual or instructions). Same file twice: no copy, it moves back to the top."""
+    owner = _owner(owner)
+    if not data or data[:5] != b"%PDF-":
+        return {"ok": False, "message": "That file is not a PDF."}
+    if len(data) > PDF_LIMIT:
+        return {"ok": False, "message": "That PDF is too large (50 MB at most)."}
+    digest = hashlib.sha256(data).hexdigest()
+    name = os.path.basename(str(filename or ""))[:200] or "manual.pdf"
+    r = _add_raw(owner, f"deezai:pdf/{digest}", _clean(title, 300) or name, category, source, site="PDF file", default_slat="Manuals")
+    if not r["ok"]:
+        return r
+    s = _store_pdf(owner, r["id"], data)
+    s["again"] = r["again"]
+    return s
+
+
+def _add_raw(owner, key, title, category, source, site, default_slat=None):
+    """Add an item whose address is DeezAI's own (an uploaded file), not a web link."""
+    source = source if source in ("upload", "phone-ios", "phone-android", "import") else "upload"
+    with _lock:
+        con = _connect()
+        try:
+            _ensure_slats(con, owner)
+            cid = _cat_ok(con, owner, category)
+            if not cid and default_slat:
+                r = con.execute("SELECT id FROM categories WHERE owner=? AND name=? AND parent_id IS NULL", (owner, default_slat)).fetchone()
+                cid = r["id"] if r else None
+            cid = cid or _unsorted_id(con, owner)
+            old = con.execute("SELECT id FROM items WHERE owner=? AND url=?", (owner, key)).fetchone()
+            if old:
+                con.execute("UPDATE items SET added_at=?, status='unread', removed_at=NULL, category_id=? WHERE id=?", (time.time(), cid, old["id"]))
+                iid, again = old["id"], True
+            else:
+                cur = con.execute("INSERT INTO items (owner, url, title, site, added_at, source, category_id, kind) VALUES (?,?,?,?,?,?,?,'pdf')",
+                                  (owner, key, title, site, time.time(), source, cid))
+                iid, again = cur.lastrowid, False
+            con.commit()
+        finally:
+            con.close()
+    return {"ok": True, "id": iid, "again": again}
+
+
+def pdf_file(owner, iid):
+    """Path of a PDF the owner saved, or None."""
+    owner = _owner(owner)
+    with _lock:
+        con = _connect()
+        try:
+            r = con.execute("SELECT id, kind FROM items WHERE owner=? AND id=?", (owner, int(iid))).fetchone()
+        finally:
+            con.close()
+    if not r or r["kind"] != "pdf":
+        return None
+    p = os.path.join(files_dir(r["id"]), "manual.pdf")
+    return p if os.path.isfile(p) else None

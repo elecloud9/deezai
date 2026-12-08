@@ -35,6 +35,7 @@ Only install the certificate from your own DeezAI server.
 2. Chrome menu ⋮ › **Add to Home screen** or **Install app**.
 3. In Google News, Chrome or any app, tap **Share** › **DeezAI**. Pick a slat, leave **Also save a clean offline copy**
    ticked if you want it, and tap **Save**.
+4. PDFs too: in Files, Drive or a downloads list, share a PDF › **DeezAI**. It goes into **Manuals** unless you choose.
 
 If DeezAI can't be reached (you are out, or the computer is asleep), the phone keeps the link and says so. It is added
 the next time you open the Reading list on your home Wi-Fi.

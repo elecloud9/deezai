@@ -4,4 +4,5 @@ openpyxl>=3.1
 cryptography>=42
 python-docx>=1.1     # Word reports
 reportlab>=4.0       # PDF reports
+pypdf>=4.0           # text of saved PDF manuals, so they can be searched (optional: without it PDFs are kept, not searched)
 # optional: pyserial (USB/serial devices), bleak (Bluetooth)

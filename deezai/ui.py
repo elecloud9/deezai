@@ -242,7 +242,8 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
         "background_color": "#0F1719", "theme_color": "#16606B", "description": "Your DeezAI reading list",
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
                   {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
-        "share_target": {"action": "/share", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}}})
+        "share_target": {"action": "/share-in", "method": "POST", "enctype": "multipart/form-data",       # sw.js turns it into /share
+                         "params": {"title": "title", "text": "text", "url": "url", "files": [{"name": "file", "accept": ["application/pdf", ".pdf"]}]}}})
     VIEWER_OK = {"/api/sec/lock", "/api/crypto/keycheck", "/api/ask"}   # the only changes a view-only account may send (plus signing in and out)
 
     class H(BaseHTTPRequestHandler):
@@ -586,6 +587,18 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                         self._json(400, {"ok": False, "message": "Which article?"})
                 else:
                     self._ok(json.dumps(readinglist.web_summary(who) if path.endswith("/web") else readinglist.overview(who)))
+            elif path == "/api/reading/pdf":                   # one of this account's saved PDF manuals, shown in the browser
+                from . import readinglist
+                q = parse_qs(urlparse(self.path).query)
+                try:
+                    pdf = readinglist.pdf_file((self._sess or {}).get("user", ""), int(q.get("id", ["0"])[0]))
+                except ValueError:
+                    pdf = None
+                if pdf:
+                    with open(pdf, "rb") as fh:
+                        self._ok(fh.read(), "application/pdf", {"Content-Disposition": 'inline; filename="manual.pdf"'})
+                else:
+                    self._deny(404, "No such PDF")
             elif path == "/api/reading/file":                  # a picture from one of this account's saved articles
                 from . import readinglist
                 q = parse_qs(urlparse(self.path).query)
@@ -876,6 +889,28 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 except (ValueError, TypeError, KeyError, ZeroDivisionError) as e:
                     r = {"error": str(e) or "That did not work with this data."}
                 self._ok(json.dumps(r, default=str))
+                return
+            if urlparse(self.path).path == "/share-in":                 # only reached if the phone's service worker is missing
+                self.send_response(303)
+                self.send_header("Location", "/reading")
+                self._sec_headers()
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if urlparse(self.path).path == "/api/reading/upload":       # a PDF manual (up to 50 MB), kept for this account
+                from . import readinglist
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    n = -1
+                if not 0 < n <= readinglist.PDF_LIMIT:
+                    self._deny(413, "File too large (50 MB at most)")
+                    return
+                data = self.rfile.read(n)
+                cat = self.headers.get("X-Category") or ""
+                r = readinglist.add_pdf((self._sess or {}).get("user", ""), data, unquote(self.headers.get("X-File-Name", "")),
+                                        unquote(self.headers.get("X-Title", "")), int(cat) if cat.isdigit() else None)
+                self._ok(json.dumps(r))
                 return
             if urlparse(self.path).path == "/api/clip":                 # a phone or Shortcut saving a link with its token
                 self._clip()

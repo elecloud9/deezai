@@ -32,7 +32,7 @@ select option{background:var(--panel);color:var(--ink)}
 <main>
   <div><div class="sub">DeezAI</div><h1>Save to your Reading list</h1></div>
   <div class="rcard" id="form">
-    <div class="sub">Link</div>
+    <div class="sub" id="linkH">Link</div>
     <div class="link" id="link"></div>
     <label for="title">Headline</label>
     <input type="text" id="title" maxlength="300">
@@ -43,7 +43,7 @@ select option{background:var(--panel);color:var(--ink)}
   </div>
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
   <div class="row" id="after" hidden><a class="btn" id="open" href="/reading">Open Reading list</a></div>
-  <p class="sub" id="nolink" hidden>Nothing to save: no web link came with this share. Share a page from Google News, Chrome or another app.</p>
+  <p class="sub" id="nolink" hidden>Nothing to save: no web link or PDF came with this share. Share a page from Google News, Chrome or another app.</p>
 </main>
 <script>
 const TOKEN = '__AIW_TOKEN__';
@@ -58,21 +58,37 @@ const URL_ = P.get('url') || firstUrl(P.get('text'));
 const TITLE = (P.get('title') || (P.get('text') || '').replace(URL_, '')).replace(/\s+/g, ' ').trim().slice(0, 300);
 const post = (p, b) => fetch('/api/reading/' + p, {method: 'POST', headers: H, body: JSON.stringify(b || {})}).then(r => r.json());
 
+const FILEKEY = +P.get('file') || 0;
+let FILE = null;
+// a PDF shared from another app: the service worker kept it on this phone for a moment (see sw.js)
+function sharedFile(key) {
+  return new Promise(ok => { const r = indexedDB.open('dz-share', 2);
+    r.onupgradeneeded = () => { const db = r.result; ['queue', 'files'].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, {autoIncrement: true}); }); };
+    r.onerror = () => ok(null);
+    r.onsuccess = () => { const q = r.result.transaction('files').objectStore('files').get(key); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }; });
+}
+function forgetFile(key) { const r = indexedDB.open('dz-share', 2); r.onsuccess = () => r.result.transaction('files', 'readwrite').objectStore('files').delete(key); }
 async function start() {
-  if (!URL_) { $('form').hidden = true; $('nolink').hidden = false; return; }
-  $('link').textContent = URL_; $('title').value = TITLE;
+  if (FILEKEY) FILE = await sharedFile(FILEKEY);
+  if (!URL_ && !FILE) { $('form').hidden = true; $('nolink').hidden = false; return; }
+  if (FILE) { $('linkH').textContent = 'PDF'; $('link').textContent = `${FILE.name} (${Math.round(FILE.blob.size / 1024)} KB)`; $('copy').closest('label').hidden = true; }
+  else $('link').textContent = URL_;
+  $('title').value = TITLE || (FILE ? FILE.name.replace(/\.pdf$/i, '') : '');
   try {
     const d = await (await fetch('/api/reading', {headers: H})).json();
     const tops = (d.slats || []).filter(s => s.parent_id == null);
     let last = null; try { last = +localStorage.getItem('dz-share-slat'); } catch (e) {}
-    $('cat').replaceChildren(...tops.map(s => Object.assign(document.createElement('option'), {value: s.id, textContent: s.name, selected: last ? s.id === last : s.name === 'News'})));
+    $('cat').replaceChildren(...tops.map(s => Object.assign(document.createElement('option'), {value: s.id, textContent: s.name, selected: FILE ? s.name === 'Manuals' : last ? s.id === last : s.name === 'News'})));
   } catch (e) { $('msg').className = 'msg bad'; $('msg').textContent = 'Could not reach DeezAI. Check you are on your home Wi-Fi.'; }
 }
 $('save').onclick = async () => {
   $('save').disabled = true; $('msg').className = 'msg'; $('msg').textContent = $('copy').checked ? 'Saving and fetching a clean copy…' : 'Saving…';
   try { localStorage.setItem('dz-share-slat', $('cat').value); } catch (e) {}
   try {
-    const r = await post('add', {url: URL_, title: $('title').value, category: +$('cat').value || null, copy: $('copy').checked});
+    const r = FILE ? await fetch('/api/reading/upload', {method: 'POST', headers: {'X-AIW-Token': TOKEN, 'Content-Type': 'application/pdf', 'X-File-Name': encodeURIComponent(FILE.name),
+                       'X-Title': encodeURIComponent($('title').value), 'X-Category': $('cat').value}, body: FILE.blob}).then(x => x.json())
+                   : await post('add', {url: URL_, title: $('title').value, category: +$('cat').value || null, copy: $('copy').checked});
+    if (r.ok && FILE) forgetFile(FILEKEY);
     $('msg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('msg').textContent = r.message;
     if (r.ok) { $('form').hidden = true; $('after').hidden = false; } else $('save').disabled = false;
   } catch (e) { $('msg').className = 'msg bad'; $('msg').textContent = 'Could not reach DeezAI. Check you are on your home Wi-Fi, then share again.'; $('save').disabled = false; }
