@@ -209,6 +209,10 @@ body:has(#prog:not([hidden])) .toast{bottom:124px}
 @media (prefers-reduced-motion:reduce){#dial .rotor,#dial .hole.active{animation:none}}
 #dial .hole span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding:0 5px;overflow-wrap:anywhere}
 @media(max-width:700px){#dial{width:228px}#dial .face2{width:228px;height:228px}}
+/* tidy button: shown pressed while things are docked */
+.qa .tidy{display:flex;align-items:center;justify-content:center;padding:0}.qa .tidy[aria-pressed=true]{background:#FECC02!important;color:#00205B!important;border-color:#C99A00!important}
+#dial.docking,#nweb.docking{transition:left .35s ease,top .35s ease}
+@media (prefers-reduced-motion:reduce){#dial.docking,#nweb.docking{transition:none}}
 /* ---- news web: the Reading list's door, built like the dial; starts shrunk, bottom-left ---- */
 #nweb{position:fixed;z-index:43;width:256px;touch-action:none;user-select:none;-webkit-user-select:none}
 #nweb .whead{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
@@ -656,6 +660,7 @@ nav[aria-label=Main] .brand{justify-content:center}
 <div class="qa" aria-label="Quick actions">
   <div class="menu" id="qmenu" hidden role="menu" aria-label="Quick actions"></div>
   <button class="hb" id="qhelp" aria-label="Ask the helper" aria-expanded="false" aria-controls="helper" title="Ask the helper"><svg width="64" height="64" aria-hidden="true"><use href="#spiral"/></svg></button>
+  <button class="more tidy" id="qtidy" type="button" aria-pressed="false" aria-label="Tidy: shrink the web and the AI dial into a column here and fold the sections" title="Tidy: shrink and dock the web and the AI dial, fold the sections"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 15l3 3-3 3"/></svg></button>
   <button class="more" id="qmore" aria-label="More quick actions" aria-expanded="false" aria-controls="qmenu">⋯</button>
   <button class="go" id="qgo" aria-label="Spot check now (Alt+Shift+S)" title="Spot check now (Alt+Shift+S)">
     <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
@@ -1462,6 +1467,9 @@ try { if (localStorage.getItem('aiw-helper') === 'open') openHelper(); } catch (
   $('dialMin').onclick = () => setMin(true, true);
   $('dialMini').addEventListener('click', () => { if (!d.dataset.dragged) setMin(false, true); });
   try { if (localStorage.getItem('aiw-dial-min') === '1') setMin(true); } catch (e) {}
+  // for the tidy button: shrink, place and read the dial from outside
+  (window.DZW = window.DZW || {}).dial = {el: d, min: m => setMin(m, false), place: (x, y) => { pos = {x, y}; apply(true); },
+    state: () => ({pos: Object.assign({}, pos), min: d.classList.contains('min')})};
 })();
 
 // ---- Quick-action menu closes itself after a short time ----
@@ -2316,6 +2324,8 @@ load(); setInterval(load, 5000);
   $('webMini').addEventListener('click', () => { if (!w.dataset.dragged) setMin(false, true); });
   let startMin = true; try { startMin = localStorage.getItem('aiw-web-min') !== '0'; } catch (e) {}
   setMin(startMin); apply(false); addEventListener('resize', () => apply(false));
+  (window.DZW = window.DZW || {}).web = {el: w, min: m => setMin(m, false), place: (x, y) => { pos = {x, y}; apply(true); },
+    state: () => ({pos: Object.assign({}, pos), min: w.classList.contains('min')})};
 })();
 </script>
 <script>
@@ -2328,6 +2338,48 @@ load(); setInterval(load, 5000);
   });
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
   fit();
+})();
+</script>
+<script>
+// ---- Tidy: shrink the web and the AI dial, dock them in a column on the right just above the quick-action buttons, and fold
+// every section that can fold. Press again to put everything back as it was. ----
+(function () {
+  const KEY = 'aiw-tidy', b = $('qtidy');
+  const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+  const set = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} };
+  const W = () => window.DZW || {};
+  function dockSpots() {
+    const qa = document.querySelector('.qa').getBoundingClientRect(), go = $('qgo').getBoundingClientRect(), gap = 14, out = {};
+    const mid = go.left + go.width / 2;                // one column, centred over the ⚡ button
+    let bottom = qa.top - gap;
+    for (const k of ['web', 'dial']) {                 // the web nearest the buttons, the dial above it
+      const el = W()[k] && W()[k].el; if (!el) continue;
+      const r = el.getBoundingClientRect();
+      out[k] = {x: Math.max(0, Math.min(innerWidth - r.width, mid - r.width / 2)), y: Math.max(0, bottom - r.height)};
+      bottom = out[k].y - gap;
+    }
+    return out;
+  }
+  function animate(on) { ['web', 'dial'].forEach(k => { const el = W()[k] && W()[k].el; if (el) el.classList.toggle('docking', on); }); }
+  function tidy() {
+    const keep = {widgets: {}, folded: []};
+    for (const k of ['web', 'dial']) { const x = W()[k]; if (x) { keep.widgets[k] = x.state(); x.min(true); } }
+    document.querySelectorAll('.dz-foldable:not(.dz-folded)').forEach(s => { const f = s.querySelector(':scope > .dz-fold'); if (f && s.id) { f.click(); keep.folded.push(s.id); } });
+    animate(true);
+    requestAnimationFrame(() => { const spots = dockSpots(); for (const k in spots) W()[k].place(spots[k].x, spots[k].y); setTimeout(() => animate(false), 400); });
+    set(keep); b.setAttribute('aria-pressed', 'true');
+  }
+  function untidy() {
+    const keep = get() || {widgets: {}, folded: []};
+    animate(true);
+    for (const k in keep.widgets) { const x = W()[k], st = keep.widgets[k]; if (!x || !st) continue; x.min(st.min); if (st.pos) x.place(st.pos.x, st.pos.y); }
+    (keep.folded || []).forEach(id => { const s = document.getElementById(id), f = s && s.querySelector(':scope > .dz-fold'); if (s && f && s.classList.contains('dz-folded')) f.click(); });
+    setTimeout(() => animate(false), 400);
+    set(null); b.setAttribute('aria-pressed', 'false');
+  }
+  b.addEventListener('click', () => (get() ? untidy() : tidy()));
+  if (get()) b.setAttribute('aria-pressed', 'true');
+  addEventListener('resize', () => { if (!get()) return; const spots = dockSpots(); for (const k in spots) W()[k].place(spots[k].x, spots[k].y); });
 })();
 </script>
 </body>
