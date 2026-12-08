@@ -4,6 +4,9 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Changed
+- Side menu: extra-large speckles in a contrasting colour on the margin (navy and teal on white, yellow and cyan in dark mode) and on the menu tabs (yellow and navy); tabs sit on a solid base so the text stays clear. The small section labels (Node-RED, Firewall lab, …) now start at the tabs' left edge and are only as wide as their words plus a tenth.
+
 Draft release notes: [docs/release-notes/v1.2.0.md](docs/release-notes/v1.2.0.md).
 
 ### Added
