@@ -638,3 +638,72 @@ def test_backup_can_include_the_reading_list(tmp_path):
     out = reports.export_data(str(tmp_path / "b.zip"), groups=["reading"])
     assert "reading_list/DeezAI-reading-list.zip" in zipfile.ZipFile(out).namelist()
     assert not any(g["on"] for g in reports.DATA_GROUPS if g["id"] == "reading")      # off unless ticked
+
+
+# ---------------- weekly news sift ----------------
+RSS = b"""<?xml version="1.0"?><rss version="2.0"><channel><title>Example News</title>
+<item><title>Council approves cycle lanes</title><link>https://example.org/news/lanes</link><pubDate>Mon, 07 Dec 2026 09:00:00 GMT</pubDate>
+<description>&lt;p&gt;Work starts in &lt;b&gt;March&lt;/b&gt;.&lt;/p&gt;</description></item>
+<item><title>Rates held</title><link>https://example.org/news/rates</link></item>
+<item><title>No link</title></item></channel></rss>"""
+ATOM = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Tech Blog</title>
+<entry><title>Small models</title><link rel="alternate" href="https://example.net/slm"/><updated>2026-12-06T10:00:00Z</updated><summary>On a Pi.</summary></entry>
+<entry><title>Same story again</title><link href="https://example.org/news/rates"/></entry></feed>"""
+OPML = b"""<?xml version="1.0"?><opml version="1.0"><body><outline text="News" title="News">
+<outline type="rss" text="Example News" xmlUrl="https://example.org/feed.xml"/></outline>
+<outline type="rss" text="Tech Blog" xmlUrl="https://example.net/atom.xml"/></body></opml>"""
+
+
+def feed_fetch(url, limit, accept):
+    if url.endswith("feed.xml"):
+        return RSS, "application/rss+xml", url, None
+    if url.endswith("atom.xml"):
+        return ATOM, "application/atom+xml", url, None
+    if url == "https://example.com/":
+        return b'<html><head><link rel="alternate" type="application/rss+xml" href="/feed.xml"></head></html>', "text/html", url, "utf-8"
+    raise OSError("offline")
+
+
+def test_opml_import_and_safe_parsing():
+    r = rl.import_opml("alex", OPML)
+    assert r["ok"] and r["added"] == 2
+    feeds = {f["title"]: f for f in rl.rss_settings("alex")["feeds"]}
+    assert feeds["Example News"]["folder"] == "News" and feeds["Tech Blog"]["folder"] == ""
+    bomb = b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;&a;">]><rss><channel><title>&b;</title></channel></rss>'
+    with pytest.raises(ValueError):
+        rl.parse_feed(bomb)
+    assert not rl.import_opml("alex", bomb)["ok"]
+    title, items = rl.parse_feed(RSS)
+    assert title == "Example News" and [i["title"] for i in items] == ["Council approves cycle lanes", "Rates held"]
+    assert "March" in items[0]["snippet"] and "<" not in items[0]["snippet"]
+
+
+def test_weekly_collection_dedupes_caps_and_clears_last_week(monkeypatch):
+    rl.import_opml("alex", OPML)
+    rl.add_feed("alex", "https://example.com/")                 # a site address: its feed is found on the page
+    monkeypatch.setattr(core, "ONLINE", False)
+    assert not rl.collect("alex", fetch=feed_fetch)["ok"]       # nothing is fetched with Online lookups off
+    monkeypatch.setattr(core, "ONLINE", True)
+    rl.add("alex", "https://example.org/news/lanes")            # already saved: not offered again
+    r = rl.collect("alex", fetch=feed_fetch)
+    links = [i["link"] for i in rl.sift_list("alex")]
+    assert r["ok"] and sorted(links) == ["https://example.net/slm", "https://example.org/news/rates"]   # deduped across feeds
+    assert rl.web_summary("alex")["sift"] == 2
+    kept = rl.sift_keep("alex", rl.sift_list("alex")[0]["id"])
+    assert kept["ok"] and any(i["source"] == "rss" for i in rl.overview("alex")["items"])
+    assert rl.sift_count("alex") == 1
+    rl.collect("alex", fetch=feed_fetch)                        # next week: the unsifted one is cleared, then refilled
+    assert rl.sift_count("alex") == 1
+    rl.sift_skip("alex")
+    assert rl.sift_count("alex") == 0 and rl.sift_list("sam") == []
+
+
+def test_schedule_is_off_by_default_and_catches_up_after_a_missed_slot():
+    assert not rl.rss_settings("alex")["enabled"] and rl.due_owners() == []
+    st = rl.rss_settings("alex", enabled=True, day=0, hour=7)
+    assert st["enabled"] and rl.due_owners() == []              # turning it on waits for the next slot
+    con = sqlite3.connect(rl.db_path())
+    con.execute("UPDATE rss_settings SET last_dump=?", (time.time() - 8 * 86400,))   # the computer was off last week
+    con.commit()
+    con.close()
+    assert rl.due_owners() == ["alex"]

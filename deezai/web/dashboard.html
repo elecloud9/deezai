@@ -2306,6 +2306,14 @@ load(); setInterval(load, 5000);
       hub.addEventListener('click', e => { e.preventDefault(); if (!w.dataset.dragged) go(); });
       sv(hub, 'circle', {cx: c, cy: c, r: 24, fill: '#061418', stroke: '#3FB4C2', 'stroke-width': 2.5});
       sv(hub, 'text', {x: c, y: c + 5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 15, 'font-weight': 800}, String(data.unread));
+      if (data.sift) {                                     // a weekly sift is waiting: a small spider on the hub, nothing else
+        const sp = sv(hub, 'g', {transform: `translate(${c + 15},${c - 17})`});
+        sv(sp, 'title', {}, `${data.sift} headline(s) to sift this week`);
+        for (const [x1, y1, x2, y2] of [[-3, -1, -8, -6], [-3, 0, -9, 0], [-3, 1, -8, 6], [-2, 2, -5, 8], [3, -1, 8, -6], [3, 0, 9, 0], [3, 1, 8, 6], [2, 2, 5, 8]])
+          sv(sp, 'line', {x1, y1, x2, y2, stroke: '#FECC02', 'stroke-width': 1.4, 'stroke-linecap': 'round'});
+        sv(sp, 'circle', {cx: 0, cy: 0, r: 3.6, fill: '#FECC02'}); sv(sp, 'circle', {cx: 0, cy: -4.5, r: 2.2, fill: '#FECC02'});
+        hub.setAttribute('aria-label', `Open the reading list: ${data.unread} unread, ${data.sift} headlines to sift`);
+      }
     }
   }
   function draw() { web($('webFace'), 128, 112, 5, true); web($('webMiniSvg'), 32, 27, 3, false); $('webMiniN').textContent = data.unread ? String(data.unread) : ''; }

@@ -55,6 +55,9 @@ select option{background:var(--panel);color:var(--ink)}
 details.bin summary{cursor:pointer;font-weight:700}
 .tok{font:13px/1.5 ui-monospace,Consolas,monospace;word-break:break-all;background:var(--teal-t);border-radius:8px;padding:8px 10px}
 details.phone summary{cursor:pointer;font-weight:700}details.phone ol{padding-left:20px;font-size:14px;line-height:1.6}
+#sift{border:2px solid #FECC02;border-radius:14px;background:var(--panel);padding:12px 14px}
+#sift h2{margin:0;font-size:17px}#sift .feed{font-size:12px;font-weight:700;color:var(--quiet);text-transform:none;margin:12px 0 2px}
+#sift .it{grid-template-columns:minmax(0,1fr) auto}#sift .snip{font-size:13px;color:var(--ink2);margin-top:2px}
 .slatmenu{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 2px;border-top:1px dashed var(--line);margin-top:6px}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media(max-width:640px){.wrap{padding:16px 12px 70px}.it{grid-template-columns:auto minmax(0,1fr)}.it .acts{grid-column:1/-1;justify-content:flex-start;padding-left:28px}
@@ -107,6 +110,13 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <button class="btn s" type="button" id="bulkClear">Clear selection</button>
 </div>
 
+<div id="sift" hidden role="region" aria-labelledby="siftH">
+  <div class="row" style="justify-content:space-between"><h2 id="siftH">This week's news to sift</h2>
+    <div class="row"><label class="sub"><input type="checkbox" id="siftCopy" checked> clean copy when kept</label><button class="btn s" type="button" id="siftAll">Skip the rest</button></div></div>
+  <p class="sub">Keep the ones you want in a slat; skip the rest. Anything not sifted is cleared when next week's arrives.</p>
+  <div id="siftList"></div>
+</div>
+
 <div id="blinds" aria-label="Your slats. Drag an item onto a slat to move it; drag a slat's bar to reorder."></div>
 <p class="sub">Drag an article onto another slat to move it (a closed slat drops open when you hover over it). Drag a slat by its ⋮⋮ grip to reorder. Without a mouse, use “Move to” on each item.</p>
 
@@ -124,6 +134,18 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <p class="sub" id="tokScopeNote" hidden>An app token can read your whole reading list (titles, saved copies, PDFs). Only put it in the DeezAI app on your own phone, and revoke it if the phone is lost.</p>
   <div id="tokNew" hidden><p class="sub" id="tokNewMsg"></p><div class="tok" id="tokVal"></div><button class="btn s" type="button" id="tokCopy" style="margin-top:6px">Copy</button></div>
   <ul class="items" id="tokList"></ul>
+</details>
+
+<details class="rcard phone" id="feeds"><summary>Weekly news from your feeds (optional)</summary>
+  <p class="sub">Once a week DeezAI collects the headlines from your RSS feeds into one tray to sift. No notifications. Needs Online lookups on.</p>
+  <div class="row"><label class="row" style="gap:6px"><input type="checkbox" id="rssOn"> Collect my feeds every</label>
+    <select id="rssDay" aria-label="Day"></select><label class="sub" for="rssHour">at</label><select id="rssHour"></select>
+    <button class="btn s" type="button" id="rssNow">Collect now</button></div>
+  <p class="sub" id="rssNext"></p>
+  <form class="row" id="feedForm"><input type="url" id="feedUrl" placeholder="https://example.org/feed (or the site's address)" aria-label="Feed address" style="flex:1"><button class="btn s" type="submit">Add feed</button>
+    <label class="btn s" for="opml" style="cursor:pointer">⬆ Import OPML (Inoreader)</label><input type="file" id="opml" accept=".opml,.xml,text/xml" style="position:absolute;left:-9999px" aria-label="Import feeds from an OPML file"></form>
+  <ul class="items" id="feedList"></ul>
+  <div class="msg" id="rssMsg" role="status" aria-live="polite"></div>
 </details>
 
 <details class="rcard phone" id="io"><summary>Import and export</summary>
@@ -324,6 +346,45 @@ $('addForm').onsubmit = async e => {
   if (r.ok) { $('aUrl').value = ''; $('aTitle').value = ''; OPEN[+$('aCat').value] = true; saveOpen(); load(); } else $('aUrl').focus();
 };
 
+// ---------- weekly news sift ----------
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+$('rssDay').replaceChildren(...DAYS.map((d, n) => el('option', {value: n}, d)));
+$('rssHour').replaceChildren(...[...Array(24).keys()].map(h => el('option', {value: h}, String(h).padStart(2, '0') + ':00')));
+function rssShow(r) {
+  $('rssOn').checked = r.enabled; $('rssDay').value = r.day; $('rssHour').value = r.hour;
+  $('rssNext').textContent = r.enabled ? `Next collection: ${new Date(r.next * 1000).toLocaleString('en-GB', {weekday: 'long', hour: '2-digit', minute: '2-digit'})}.` : 'Off.';
+  $('feedList').replaceChildren(...(r.feeds || []).map(f => el('li', {class: 'it'}, el('span'), el('div', {}, el('span', {class: 't'}, f.title || f.url),
+    el('div', {class: 'm'}, (f.folder ? f.folder + ' · ' : '') + f.url + (f.last_error ? ' · last try failed: ' + f.last_error : f.last_fetch ? ' · collected ' + when(f.last_fetch) : ''))),
+    el('div', {class: 'acts'}, el('button', {class: 'btn s', type: 'button', onclick: () => post('feed-remove', {id: f.id}).then(rssLoad)}, 'Remove')))));
+}
+const rssLoad = () => post('rss').then(rssShow);
+const rssSave = () => post('rss', {enabled: $('rssOn').checked, day: +$('rssDay').value, hour: +$('rssHour').value}).then(rssShow);
+$('rssOn').onchange = rssSave; $('rssDay').onchange = rssSave; $('rssHour').onchange = rssSave;
+$('feeds').addEventListener('toggle', () => { if ($('feeds').open) rssLoad(); });
+$('feedForm').onsubmit = async e => { e.preventDefault(); const r = await post('feed-add', {url: $('feedUrl').value}); $('rssMsg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('rssMsg').textContent = r.message; if (r.ok) { $('feedUrl').value = ''; rssLoad(); } };
+$('opml').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = await fetch('/api/reading/import-opml', {method: 'POST', headers: Object.assign({'X-AIW-Token': TOKEN, 'Content-Type': 'text/xml'}, K ? {'X-Key': K} : {}), body: f}).then(x => x.json()).catch(() => ({ok: false, message: 'Import failed.'}));
+  $('rssMsg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('rssMsg').textContent = r.message; e.target.value = ''; rssLoad();
+};
+$('rssNow').onclick = async () => { $('rssMsg').className = 'msg'; $('rssMsg').textContent = 'Collecting…'; const r = await post('collect'); $('rssMsg').className = 'msg ' + (r.ok ? 'good' : 'bad'); $('rssMsg').textContent = r.message; rssLoad(); siftLoad(); };
+async function siftLoad() {
+  const r = await post('sift'), items = r.items || [];
+  $('sift').hidden = !items.length; if (!items.length) return;
+  $('siftH').textContent = `This week's news to sift · ${items.length}`;
+  const out = []; let feed = null;
+  for (const i of items) {
+    if (i.feed !== feed) { feed = i.feed; out.push(el('div', {class: 'feed'}, feed)); }
+    const mv = el('select', {class: 'btn s', 'aria-label': 'Slat for ' + i.title}); catOptions(mv, (tops().find(s => s.name === 'News') || {}).id);
+    out.push(el('div', {class: 'it'}, el('div', {}, el('a', {class: 't', href: i.link, target: '_blank', rel: 'noopener noreferrer'}, i.title),
+      el('div', {class: 'm'}, (d => isNaN(d) ? i.published : d.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}))(new Date(i.published))), i.snippet ? el('div', {class: 'snip'}, i.snippet) : null),
+      el('div', {class: 'acts'}, mv, el('button', {class: 'btn s', type: 'button', onclick: () => post('sift-keep', {id: i.id, category: +mv.value, copy: $('siftCopy').checked}).then(x => { $('aMsg').className = 'msg ' + (x.ok ? 'good' : 'bad'); $('aMsg').textContent = x.message; siftLoad(); load(); })}, 'Keep'),
+        el('button', {class: 'btn s', type: 'button', onclick: () => post('sift-skip', {ids: [i.id]}).then(siftLoad)}, 'Skip'))));
+  }
+  $('siftList').replaceChildren(...out);
+}
+$('siftAll').onclick = () => { if (confirm('Skip all the headlines left in this week\'s sift?')) post('sift-skip').then(siftLoad); };
+
 // ---------- import and export ----------
 $('ioExport').href = withK(`/api/reading/export.zip?t=${encodeURIComponent(TOKEN)}`);
 async function ioUpload(input, path, what) {
@@ -382,7 +443,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', {sc
 flushQueue();
 
 // opened from a spoke of the dashboard's news web: drop that slat and bring it into view
-load().then(() => { const m = /^#slat-(\d+)$/.exec(location.hash); if (m) { OPEN[+m[1]] = true; render(); const s = $('slat-' + m[1]); s && s.scrollIntoView({block: 'start'}); } });
+load().then(() => { siftLoad(); const m = /^#slat-(\d+)$/.exec(location.hash); if (m) { OPEN[+m[1]] = true; render(); const s = $('slat-' + m[1]); s && s.scrollIntoView({block: 'start'}); } });
 </script>
 </body>
 </html>
