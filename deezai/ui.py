@@ -350,7 +350,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 self._deny(403, "Key needed")
                 return False
             path = urlparse(self.path).path
-            if path == "/api/clip":                      # phones and Shortcuts: a personal token instead of a sign-in (checked in _clip)
+            if path == "/api/clip" or path.startswith("/api/sync/"):   # phones, Shortcuts and the app: a personal token instead of a sign-in (checked in _clip / _sync)
                 from . import place as _plc
                 if not self._local() and _plc.off("sharing"):
                     self._deny(403, "Airplane mode: DeezAI is only open on its own computer right now.")
@@ -443,6 +443,44 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 r["copy"], r["message"] = c, (r["message"] + " " + c["message"]).strip()
             return r
 
+        def _sync(self, act):
+            """The phone app: catch up, fetch saved copies, pictures and PDFs, and send back what was read, kept or moved.
+            Only with an app token (scope "sync"), only for that token's own account."""
+            from . import readinglist as rl
+            auth = self.headers.get("Authorization") or ""
+            who = rl.token_owner(auth[7:].strip() if auth.lower().startswith("bearer ") else "", need="sync")
+            if who is False:
+                self._json(429, {"ok": False, "message": "Too many requests in one minute. The app will try again shortly."})
+                return
+            if not who:
+                self._json(401, {"ok": False, "message": "That app token is not valid, or it can only add links. Make an app token on the Reading list page."})
+                return
+            q = parse_qs(urlparse(self.path).query)
+            num = lambda k: int((q.get(k) or ["0"])[0]) if (q.get(k) or ["0"])[0].isdigit() else 0
+            try:
+                if self.command == "GET" and act == "list":
+                    self._ok(json.dumps(rl.sync_list(who, (q.get("since") or ["0"])[0])))
+                elif self.command == "GET" and act == "article":
+                    self._ok(json.dumps(rl.article(who, num("id"))))
+                elif self.command == "GET" and act == "file":
+                    got = rl.image(who, num("id"), (q.get("n") or ["x"])[0])
+                    self._ok(got[0], got[1], csp="default-src 'none'; sandbox") if got else self._json(404, {"ok": False, "message": "No such picture."})
+                elif self.command == "GET" and act == "pdf":
+                    pdf = rl.pdf_file(who, num("id"))
+                    if pdf:
+                        with open(pdf, "rb") as fh:
+                            self._ok(fh.read(), "application/pdf")
+                    else:
+                        self._json(404, {"ok": False, "message": "No such PDF."})
+                elif self.command == "POST" and act in ("status", "move"):
+                    b = self._body()
+                    r = rl.set_status(who, b.get("ids"), str(b.get("status", ""))) if act == "status" else rl.move(who, b.get("ids"), b.get("category"))
+                    self._json(200 if r.get("ok") else 400, r)
+                else:
+                    self._json(404, {"ok": False, "message": "Unknown request."})
+            except (OSError, RuntimeError) as e:
+                self._json(500, {"ok": False, "message": f"The reading list could not be opened: {e}"})
+
         def _clip(self):
             from . import readinglist as rl
             auth = self.headers.get("Authorization") or ""
@@ -477,7 +515,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 "slat-edit": lambda: rl.edit_slat(who, b.get("id"), b.get("name"), b.get("colour"), b.get("sort")),
                 "slat-order": lambda: rl.order_slats(who, b.get("ids")),
                 "slat-delete": lambda: rl.delete_slat(who, b.get("id")),
-                "token-new": lambda: rl.new_token(who, b.get("label")),
+                "token-new": lambda: rl.new_token(who, b.get("label"), b.get("scope", "add")),
                 "token-list": lambda: {"ok": True, "tokens": rl.tokens(who)},
                 "token-revoke": lambda: rl.revoke_token(who, b.get("id")),
             }
@@ -508,6 +546,8 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
             if path == "/signin/check":                # open windows ask this to lock themselves; it never extends a session
                 from . import signin
                 self._ok(json.dumps({"ok": signin.ok(signin.cookie_from(self.headers.get("Cookie")), touch=False)}))
+            elif path.startswith("/api/sync/"):
+                self._sync(path[len("/api/sync/"):])
             elif path in pages:
                 self._page(path)
             elif path == "/api/token":
@@ -911,6 +951,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 r = readinglist.add_pdf((self._sess or {}).get("user", ""), data, unquote(self.headers.get("X-File-Name", "")),
                                         unquote(self.headers.get("X-Title", "")), int(cat) if cat.isdigit() else None)
                 self._ok(json.dumps(r))
+                return
+            if urlparse(self.path).path.startswith("/api/sync/"):       # the DeezAI app on a phone, with its app token
+                self._sync(urlparse(self.path).path[len("/api/sync/"):])
                 return
             if urlparse(self.path).path == "/api/clip":                 # a phone or Shortcut saving a link with its token
                 self._clip()

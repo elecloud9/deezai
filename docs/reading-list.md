@@ -84,6 +84,10 @@ The app keeps your articles, recipes and manuals on the phone, so you can read t
 
 An app token can read your whole list, so only put it in the app on your own phone. Shortcut tokens can only add links.
 
+What the app uses (for developers): `GET /api/sync/list?since=<time>`, `GET /api/sync/article?id=`,
+`GET /api/sync/file?id=&n=`, `GET /api/sync/pdf?id=`, `POST /api/sync/status` `{ids, status}` and
+`POST /api/sync/move` `{ids, category}`, each with `Authorization: Bearer <app token>`.
+
 ### For the owner: signing the APK (once)
 
 GitHub builds the APK when you publish a release. To sign it (so updates install over the old version), make a keystore
