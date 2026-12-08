@@ -397,6 +397,9 @@ nav .pagelink{background:color-mix(in srgb,var(--c) 14%,#fff)}nav .pagelink:hove
 .navlinks a{background:color-mix(in srgb,var(--c) 13%,#fff)}.navlinks a:hover,.navlinks a:focus-visible{background:color-mix(in srgb,var(--c) 26%,#fff)}
 [data-theme=dark] .navlinks a{background:color-mix(in srgb,var(--c) 22%,#11181A)}[data-theme=dark] .navlinks a:hover,[data-theme=dark] .navlinks a:focus-visible{background:color-mix(in srgb,var(--c) 34%,#11181A)}
 .navlinks a.on{background:color-mix(in srgb,var(--c) 82%,#3a3a3a)}[data-theme=dark] .navlinks a.on{background:color-mix(in srgb,var(--c) 62%,#10181a)}
+/* edges too: the coloured left edges are mixed with the margin colour, not see-through, so no spot shows through them */
+nav .pagelink{border-left-color:color-mix(in srgb,var(--c) 65%,#fff)}.navlinks a{border-left-color:color-mix(in srgb,var(--c) 70%,#fff)}
+[data-theme=dark] nav .pagelink{border-left-color:color-mix(in srgb,var(--c) 65%,#11181A)}[data-theme=dark] .navlinks a{border-left-color:color-mix(in srgb,var(--c) 70%,#11181A)}
 /* the small section labels under a page link start at the tabs' left edge and are as wide as their words plus a tenth
    (the tenth is set in the script below, from each label's own width) */
 /* the main screen gets the same big speckles as the margin, over its own background (and over the deep-dive shading) */
@@ -408,8 +411,8 @@ html[data-theme=dark] body.dz-deep{background:var(--dz-xl-dark) 0 0/180px 180px,
 [data-theme=dark] #cubeView{background:var(--dz-xl-dark) 0 0/180px 180px var(--bg)}
 .pagesubs{margin:-1px 0 6px 0;border-left:0;padding-left:0;align-items:flex-start;gap:2px}
 .pagesubs a{width:fit-content;max-width:100%;text-align:left;padding:3px 0;border-radius:8px 0 0 8px;color:var(--ink);
-  border-left:3px solid color-mix(in srgb,#006AA7 55%,transparent);background:color-mix(in srgb,#006AA7 12%,#fff)}
-[data-theme=dark] .pagesubs a{background:color-mix(in srgb,#006AA7 24%,#11181A)}
+  border-left:3px solid color-mix(in srgb,#006AA7 55%,#fff);background:color-mix(in srgb,#006AA7 12%,#fff)}
+[data-theme=dark] .pagesubs a{background:color-mix(in srgb,#006AA7 24%,#11181A);border-left-color:color-mix(in srgb,#006AA7 55%,#11181A)}
 nav[aria-label=Main] .brand{justify-content:center}
 .navlinks a,nav .pagelink{text-align:center}
 .navlinks a{padding:9px 18px}nav .pagelink{padding:8px 18px}
