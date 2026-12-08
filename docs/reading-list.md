@@ -63,6 +63,17 @@ the next time you open the Reading list on your home Wi-Fi.
 A token saves links into your account only; it cannot read your list or anything else in DeezAI. Each token can send
 30 links a minute. Lost the phone? Press **Revoke** next to its token.
 
+## The DeezAI app (Android, coming)
+
+The DeezAI Android app keeps your articles and manuals on the phone, so you can read them anywhere. It talks to DeezAI at
+home with an **app token**: on the Reading list's **Phone and tablet** panel choose **DeezAI app: can also read your
+list** and press **Make a phone token**. An app token can read your whole list, so only put it in the app on your own
+phone, and revoke it if the phone is lost. Shortcut tokens can only add links.
+
+What the app uses (for developers): `GET /api/sync/list?since=<time>`, `GET /api/sync/article?id=`,
+`GET /api/sync/file?id=&n=`, `GET /api/sync/pdf?id=`, `POST /api/sync/status` `{ids, status}` and
+`POST /api/sync/move` `{ids, category}`, each with `Authorization: Bearer <app token>`.
+
 ## Staying safe
 
 - Keep DeezAI on your home network. Never forward a port on your router to it.

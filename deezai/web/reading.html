@@ -118,7 +118,10 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <ol><li>Make a phone token below and copy it.</li><li>In the Shortcuts app, make a shortcut that receives URLs from the Share Sheet and sends them to the address below (steps in the guide).</li><li>Tap <b>Share</b> › your shortcut.</li></ol>
   <div class="sub">Address for the shortcut: <span class="tok" id="clipUrl"></span></div>
   <h3 style="font-size:15px;margin:14px 0 4px">Phone tokens</h3>
-  <form class="row" id="tokForm"><label class="sub" for="tokLabel">Name</label><input type="text" id="tokLabel" maxlength="40" placeholder="My iPhone" aria-label="Name for the new phone token"><button class="btn s" type="submit">Make a phone token</button></form>
+  <form class="row" id="tokForm"><label class="sub" for="tokLabel">Name</label><input type="text" id="tokLabel" maxlength="40" placeholder="My iPhone" aria-label="Name for the new phone token">
+    <select id="tokScope" aria-label="What the token may do"><option value="add">Shortcut: can only add links</option><option value="sync">DeezAI app: can also read your list</option></select>
+    <button class="btn s" type="submit">Make a phone token</button></form>
+  <p class="sub" id="tokScopeNote" hidden>An app token can read your whole reading list (titles, saved copies, PDFs). Only put it in the DeezAI app on your own phone, and revoke it if the phone is lost.</p>
   <div id="tokNew" hidden><p class="sub" id="tokNewMsg"></p><div class="tok" id="tokVal"></div><button class="btn s" type="button" id="tokCopy" style="margin-top:6px">Copy</button></div>
   <ul class="items" id="tokList"></ul>
 </details>
@@ -302,15 +305,16 @@ $('clipUrl').textContent = location.origin + '/api/clip' + (K ? '?k=' + encodeUR
 async function tokensLoad() {
   const r = await post('token-list');
   $('tokList').replaceChildren(...(r.tokens || []).map(t => el('li', {class: 'it'}, el('span'), el('div', {}, el('span', {class: 't'}, t.label),
-    el('div', {class: 'm'}, 'made ', when(t.created), ' · ', t.last_used ? 'last used ' + when(t.last_used) : 'not used yet')),
+    el('div', {class: 'm'}, t.scope === 'sync' ? 'app: reads your list · ' : 'adds links only · ', 'made ', when(t.created), ' · ', t.last_used ? 'last used ' + when(t.last_used) : 'not used yet')),
     el('div', {class: 'acts'}, el('button', {class: 'btn s', type: 'button', onclick: () => { if (confirm(`Revoke "${t.label}"? That phone can no longer save here.`)) post('token-revoke', {id: t.id}).then(tokensLoad); }}, 'Revoke')))));
 }
 $('tokForm').onsubmit = async e => {
   e.preventDefault();
-  const r = await post('token-new', {label: $('tokLabel').value});
+  const r = await post('token-new', {label: $('tokLabel').value, scope: $('tokScope').value});
   $('tokNew').hidden = !r.ok; if (!r.ok) { alertMsg(r); return; }
   $('tokNewMsg').textContent = `Token for "${r.label}". ${r.message}`; $('tokVal').textContent = r.token; $('tokLabel').value = ''; tokensLoad();
 };
+$('tokScope').onchange = () => { $('tokScopeNote').hidden = $('tokScope').value !== 'sync'; };
 $('tokCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText($('tokVal').textContent).then(() => { $('tokCopy').textContent = 'Copied'; }); };
 $('phone').addEventListener('toggle', () => { if ($('phone').open) tokensLoad(); });
 // links shared while DeezAI could not be reached wait on the phone (see sw.js); send them now
