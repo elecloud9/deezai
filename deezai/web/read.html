@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Reader</title>
+<style>
+:root{--ink:#1B2524;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--bg:#FBFAF7;--panel:#fff;--teal:#16606B;--teal-t:#E4F0F1;--fs:19px}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;--teal-t:#123238;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:760px;margin:0 auto;padding:10px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:14px}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}[data-theme=dark] .btn.p{color:#06242A}
+article{max-width:760px;margin:0 auto;padding:26px 18px 120px}
+.meta{font-size:14px;color:var(--quiet);margin:0 0 6px}
+h1{font-size:calc(var(--fs) * 1.7);line-height:1.2;margin:0 0 10px}
+.cite{font-size:13px;color:var(--quiet);border-left:3px solid var(--teal);padding:4px 10px;margin:14px 0 22px;background:var(--teal-t);border-radius:0 8px 8px 0}
+.body{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:var(--fs);line-height:1.7;overflow-wrap:break-word}
+.body h2{font-family:Inter,system-ui,sans-serif;font-size:1.25em;margin:1.6em 0 .5em}.body h3,.body h4,.body h5,.body h6{font-family:Inter,system-ui,sans-serif;font-size:1.08em}
+.body img{display:block;max-width:100%;height:auto;margin:1.2em auto;border-radius:8px}
+.body figure{margin:1.2em 0}.body figcaption{font-size:.8em;color:var(--quiet);text-align:center}
+.body blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid var(--line);color:var(--ink2)}
+.body pre{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:.8em}
+.body table{border-collapse:collapse;width:100%;font-size:.85em;display:block;overflow:auto}.body td,.body th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.end{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{padding:12px 14px;border-radius:10px;background:var(--teal-t);font-size:15px;line-height:1.5}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="top"><div class="bar">
+  <a class="btn" id="back" href="/reading">← Back to blinds</a>
+  <span style="flex:1"></span>
+  <button class="btn" type="button" id="smaller" aria-label="Smaller text">A−</button>
+  <button class="btn" type="button" id="bigger" aria-label="Bigger text">A+</button>
+  <a class="btn" id="orig" href="#" target="_blank" rel="noopener noreferrer">Original ↗</a>
+</div></div>
+<article id="art" aria-live="polite">
+  <p class="meta" id="meta"></p>
+  <h1 id="title">Loading…</h1>
+  <div class="cite" id="cite" hidden></div>
+  <div class="body" id="body"></div>
+  <div class="end" id="end" hidden>
+    <span id="endMsg" class="meta" style="flex:1"></span>
+    <button class="btn p" type="button" id="keep">Keep</button>
+    <button class="btn" type="button" id="remove">Remove</button>
+    <button class="btn" type="button" id="unread">Mark unread</button>
+  </div>
+</article>
+
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+const ID = +new URLSearchParams(location.search).get('id');
+const H = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {});
+const $ = id => document.getElementById(id);
+const withK = u => K ? u + (u.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K) : u;
+let th = null; try { th = localStorage.getItem('aiw-theme'); } catch (e) {}
+document.documentElement.dataset.theme = th || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+let fs = 19; try { fs = +localStorage.getItem('dz-read-size') || 19; } catch (e) {}
+const setFs = v => { fs = Math.min(28, Math.max(14, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); try { localStorage.setItem('dz-read-size', fs); } catch (e) {} };
+setFs(fs); $('smaller').onclick = () => setFs(fs - 1); $('bigger').onclick = () => setFs(fs + 1);
+const post = (p, b) => fetch('/api/reading/' + p, {method: 'POST', headers: H, body: JSON.stringify(b || {})}).then(r => r.json());
+
+// The copy was cleaned when it was saved; it is rebuilt here a second time from the same allow-list, so even a damaged
+// or hand-edited copy can never add scripts, frames, styles, event handlers or outside pictures to this page.
+const OK = new Set(['P', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'PRE', 'CODE', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TH', 'TD',
+  'CAPTION', 'FIGURE', 'FIGCAPTION', 'IMG', 'A', 'STRONG', 'EM', 'U', 'BR', 'HR', 'SUP', 'SUB', 'DL', 'DT', 'DD', 'MARK', 'SMALL', 'S', 'Q', 'CITE', 'ABBR', 'TIME', 'KBD']);
+function rebuild(src, dst, imgs) {
+  for (const n of src.childNodes) {
+    if (n.nodeType === 3) { dst.append(document.createTextNode(n.nodeValue)); continue; }
+    if (n.nodeType !== 1) continue;
+    if (!OK.has(n.tagName)) { rebuild(n, dst, imgs); continue; }
+    if (n.tagName === 'IMG') {
+      const i = +n.getAttribute('data-dz');
+      if (Number.isInteger(i) && imgs[i]) dst.append(Object.assign(document.createElement('img'), {src: withK(`/api/reading/file?id=${ID}&n=${i}&t=${encodeURIComponent(TOKEN)}`), alt: n.getAttribute('alt') || '', loading: 'lazy'}));
+      continue;
+    }
+    const e = document.createElement(n.tagName.toLowerCase());
+    if (n.tagName === 'A') { const h = n.getAttribute('href') || ''; if (/^https?:\/\//i.test(h)) { e.href = h; e.target = '_blank'; e.rel = 'noopener noreferrer'; } }
+    if (n.tagName === 'TD' || n.tagName === 'TH') ['colspan', 'rowspan'].forEach(k => { const v = n.getAttribute(k); if (/^\d{1,2}$/.test(v || '')) e.setAttribute(k, v); });
+    rebuild(n, e, imgs); dst.append(e);
+  }
+}
+function citeLine(a) {
+  const d = a.published ? new Date(a.published) : null, acc = new Date((a.saved || a.added) * 1000);
+  const fmt = x => x.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'});
+  // OSCOLA-style: Author, 'Title' (Publisher, date) <URL> accessed date
+  return `${a.author ? a.author + ', ' : ''}‘${a.title}’ (${a.publisher || a.site}${d && !isNaN(d) ? ', ' + fmt(d) : ''}) <${a.original_url}> accessed ${fmt(acc)}`;
+}
+async function load() {
+  if (!ID) { $('title').textContent = 'No article chosen.'; return; }
+  const a = await (await fetch(withK('/api/reading/article?id=' + ID), {headers: H})).json();
+  if (!a.ok) { $('title').textContent = a.message || 'That article is not in your list.'; return; }
+  document.title = 'DeezAI · ' + a.title;
+  $('title').textContent = a.title; $('orig').href = a.original_url;
+  const mins = a.words ? Math.max(1, Math.round(a.words / 230)) : 0;
+  $('meta').textContent = [a.publisher || a.site, a.author, mins ? mins + ' min read' : ''].filter(Boolean).join(' · ');
+  $('back').href = withK('/reading' + (a.category ? '#slat-' + a.category : ''));
+  if (!a.html) {
+    $('body').replaceChildren(Object.assign(document.createElement('p'), {className: 'note', textContent: 'There is no offline copy of this one yet. Use “Save offline copy” in the Reading list (with Online lookups on), or open the original.'}));
+    return;
+  }
+  $('cite').hidden = false; $('cite').textContent = 'Reference: ' + citeLine(a);
+  const doc = new DOMParser().parseFromString(a.html, 'text/html');     // inert: nothing in it runs or loads
+  const frag = document.createDocumentFragment(); rebuild(doc.body, frag, a.images || []);
+  const norm = t => (t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const first = frag.firstElementChild; if (first && /^H[2-3]$/.test(first.tagName) && norm(first.textContent) === norm(a.title)) first.remove();   // the title is already at the top
+  $('body').replaceChildren(frag);
+  $('end').hidden = false; $('endMsg').textContent = a.status === 'kept' ? 'You kept this one.' : 'Finished? Keep it, or remove it.';
+  // reaching the end marks it read
+  if (a.status === 'unread') new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); post('status', {ids: [ID], status: 'read'}); } }).observe($('end'));
+}
+const after = st => post('status', {ids: [ID], status: st}).then(() => { location.href = $('back').href; });
+$('keep').onclick = () => after('kept'); $('remove').onclick = () => after('removed'); $('unread').onclick = () => after('unread');
+if (K) $('back').href = withK('/reading');
+load();
+</script>
+</body>
+</html>

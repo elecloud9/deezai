@@ -9,6 +9,7 @@ Draft release notes: [docs/release-notes/v1.2.0.md](docs/release-notes/v1.2.0.md
 ### Added
 - **Reading list** (`/reading`): save links to articles, recipes and manuals into 6 to 8 category slats per account. Empty slats stay a thin bar and filled ones drop open like a venetian blind. Drag articles between slats (a closed slat opens on hover), drag or arrow-key slats to reorder, Move to for people who cannot drag, select several to move, mark read, keep or remove. Removed items wait 30 days in a bin. Stored in your own data folder (not the app folder) with backed-up upgrades, so DeezAI updates never touch it. Only http/https links; nothing is fetched from the web yet.
 - **News web** on the dashboard: a spider web built like the AI dial (256 px open, 64 px shrunk), one spoke per slat with unread articles as dew drops. Starts shrunk at the bottom left; the hub opens the Reading list and a spoke opens that slat.
+- **Offline copies without adverts**: save a clean copy of an article (words and pictures only) to read with no internet, in a new Reader view with text size, reading time and a ready-made reference (OSCOLA style) for citing it. Fetched once, only when you ask and Online lookups is on, without your browser's sign-ins, never from a private address; paywalled pages keep just the link. Built with Python's standard library only.
 
 ## 1.1.1 (8 December 2026)
 

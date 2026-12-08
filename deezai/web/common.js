@@ -22,7 +22,7 @@
   /* ---------------- the run log ---------------- */
   const STORE = 'deezai-runs', DURS = 'deezai-durations', SECS = 'deezai-runs-sec', MAXRUNS = 150, MAXRES = 60000;
   // never kept: polling, passcodes, vault, keys, notes and chats
-  const SKIP = /^\/api\/(token|state|progress|net-progress|sec\/(status|set|unlock|lock|data)|vault\/|brain$|brain-save|brain-test|notes|chats|chat-|place-|abacus|usage|meter$|hub$|tracker$|report-count|report-options|data-groups|editors|stats$|servers$|cloud$)/;
+  const SKIP = /^\/api\/(token|state|progress|net-progress|sec\/(status|set|unlock|lock|data)|vault\/|brain$|brain-save|brain-test|notes|reading|chats|chat-|place-|abacus|usage|meter$|hub$|tracker$|report-count|report-options|data-groups|editors|stats$|servers$|cloud$)/;
   const SECURE = /^\/api\/(sec\/|secmine\/|ctf\/)/;          // results stay in this tab only, like the Security lab passcode
   const CATS = [[/^\/api\/spot/, 'Spot checks'], [/^\/api\/check$/, 'Full checks'], [/^\/api\/datalab\//, 'Data lab'], [/^\/api\/secmine\//, 'Security analytics'],
     [/^\/api\/(scan-network|scan-nearby|ports|router|isp|unifi|vpn|containers)/, 'Network'], [/^\/api\/ctf\//, 'CTF corner'], [/^\/api\/sec\/cve/, 'Security lab'],
