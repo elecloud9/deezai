@@ -196,6 +196,21 @@ def _allowed_hosts(host):
     return names
 
 
+def _rss_loop(every=900):
+    """The weekly news sift, for accounts that turned it on: checked every 15 minutes, collected only when due and only
+    with Online lookups on. No notifications: the Reading list's tray and a small spider on the dashboard web, nothing else."""
+    from . import readinglist
+    while True:
+        time.sleep(every)
+        if not core.ONLINE:
+            continue
+        try:
+            for who in readinglist.due_owners():
+                readinglist.collect(who)
+        except Exception:      # noqa: BLE001 - never let the sift stop DeezAI; it tries again next time
+            pass
+
+
 def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
     """public_url: DeezAI is hosted behind a web server (Caddy, nginx) at that address. It then listens on this
     computer only, treats every visitor as remote (no "this computer" shortcuts), accepts that host name, and marks
@@ -221,6 +236,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
     threading.Thread(target=_dw.loop, daemon=True).start()      # what AI programs take (folder kinds, never file names)
     from . import servers as _servers
     threading.Thread(target=_servers.loop, daemon=True).start()
+    threading.Thread(target=_rss_loop, daemon=True).start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
                                 ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/cloud", "cloud.html"), ("/trust", "trust.html"),
@@ -501,6 +517,13 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 r = {"ok": False, "message": f"The reading list could not be opened: {e}"}
             self._json(200 if r.get("ok") else 400, r)
 
+        def _sift_keep(self, rl, who, b):
+            r = rl.sift_keep(who, b.get("id"), b.get("category"))
+            if r.get("ok") and b.get("copy") and core.ONLINE:
+                c = rl.save_copy(who, r["id"])
+                r["message"] = (r["message"] + " " + c["message"]).strip()
+            return r
+
         def _reading(self, act):
             from . import readinglist as rl
             b, who = self._body(), (self._sess or {}).get("user", "")
@@ -517,6 +540,13 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 "slat-order": lambda: rl.order_slats(who, b.get("ids")),
                 "slat-delete": lambda: rl.delete_slat(who, b.get("id")),
                 "token-new": lambda: rl.new_token(who, b.get("label"), b.get("scope", "add")),
+                "rss": lambda: rl.rss_settings(who, b.get("enabled"), b.get("day"), b.get("hour")),
+                "feed-add": lambda: rl.add_feed(who, b.get("url"), b.get("title", ""), b.get("folder", "")),
+                "feed-remove": lambda: rl.remove_feed(who, b.get("id")),
+                "collect": lambda: rl.collect(who),
+                "sift": lambda: {"ok": True, "items": rl.sift_list(who)},
+                "sift-keep": lambda: self._sift_keep(rl, who, b),
+                "sift-skip": lambda: rl.sift_skip(who, b.get("ids") if b.get("ids") is not None else None),
                 "token-list": lambda: {"ok": True, "tokens": rl.tokens(who)},
                 "token-revoke": lambda: rl.revoke_token(who, b.get("id")),
             }
@@ -952,6 +982,17 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 self._sec_headers()
                 self.send_header("Content-Length", "0")
                 self.end_headers()
+                return
+            if urlparse(self.path).path == "/api/reading/import-opml":        # a feed list (OPML) the owner uploads
+                from . import readinglist
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    n = -1
+                if not 0 < n <= 2 * 1024 * 1024:
+                    self._deny(413, "File too large (2 MB at most)")
+                    return
+                self._ok(json.dumps(readinglist.import_opml((self._sess or {}).get("user", ""), self.rfile.read(n))))
                 return
             if urlparse(self.path).path in ("/api/reading/import-bookmarks", "/api/reading/import-zip"):   # files the owner uploads
                 from . import readinglist
