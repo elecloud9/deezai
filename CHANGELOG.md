@@ -4,26 +4,27 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
-### Changed
-- The big speckles now sit behind the side menu's buttons (solid buttons hide them and keep their own small light-blue flecks; the helper links keep their pink), show behind the main screen and the function cube, and in the dark side menu, which an older rule had painted plain.
+## 1.2.0 (8 December 2026)
 
-### Changed
-- Side menu and main screen: extra-large speckles in a contrasting colour on the margin and behind the main screen and function cube (navy and teal on light, yellow and cyan in dark mode) and on the menu tabs (yellow and navy); tabs sit on a solid base so the text stays clear. The small section labels (Node-RED, Firewall lab, …) now start at the tabs' left edge and are only as wide as their words plus a tenth.
-
-Draft release notes: [docs/release-notes/v1.2.0.md](docs/release-notes/v1.2.0.md).
+Release notes: [docs/release-notes/v1.2.0.md](docs/release-notes/v1.2.0.md).
 
 ### Added
 - **Reading list** (`/reading`): save links to articles, recipes and manuals into 6 to 8 category slats per account. Empty slats stay a thin bar and filled ones drop open like a venetian blind. Drag articles between slats (a closed slat opens on hover), drag or arrow-key slats to reorder, Move to for people who cannot drag, select several to move, mark read, keep or remove. Removed items wait 30 days in a bin. Stored in your own data folder (not the app folder) with backed-up upgrades, so DeezAI updates never touch it. Only http/https links; nothing is fetched from the web yet.
 - **News web** on the dashboard: a spider web built like the AI dial (256 px open, 64 px shrunk), one spoke per slat with unread articles as dew drops. Starts shrunk at the bottom left; the hub opens the Reading list and a spoke opens that slat.
-- **Tidy button** (bottom right, above ⋯): shrinks the Reading list web and the AI dial and docks them in a column above the quick-action buttons, and folds every section that can fold. Press again to put everything back.
 - **Offline copies without adverts**: save a clean copy of an article (words and pictures only) to read with no internet, in a new Reader view with text size, reading time and a ready-made reference (OSCOLA style) for citing it. Fetched once, only when you ask and Online lookups is on, without your browser's sign-ins, never from a private address; paywalled pages keep just the link. Built with Python's standard library only.
+- **Manuals and instructions (PDF)**: upload a PDF on the Reading list, share one from an Android app, or save a link that turns out to be a PDF. Kept in your data folder (in Manuals unless you choose), opened in your browser, searchable with `pypdf` (now in requirements.txt), up to 50 MB.
 - **Summaries with a reference**: ✨ Summarise in the reader (and for PDF manuals) asks the helper for 3 to 5 key points from your saved copy, each with the paragraph it came from, labelled with which AI wrote it; Copy summary with reference for quoting or citing. Local model by default.
+- **Share from your phone or tablet**: on Android, install DeezAI from Chrome and pick **DeezAI** in the Share menu (needs HTTPS hosting); on iPhone and iPad, a **Send to DeezAI** Shortcut with a personal phone token (shown once, stored hashed, revocable, 30 links a minute). Links shared while DeezAI can't be reached wait on the phone and are added when you are home. Guide: [docs/reading-list.md](docs/reading-list.md).
+- **Phone app sync** (for the DeezAI Android app): app tokens that can also read your list, and `/api/sync/*` to fetch changes since the last sync, saved copies, pictures and PDFs, and send back read/kept/removed/moved. Shortcut tokens stay add-only.
+- **DeezAI Android app** (`android/`): your Reading list on the phone, readable anywhere, synced with DeezAI at home over your own network: blinds, search, offline articles and PDFs, Keep/Remove, Share › DeezAI. Built by GitHub and attached to each release as an APK.
 - **Import and export**: bring in your Chrome bookmarks (folders become tags), export your whole reading list as a ZIP and import it again, and download any slat as one readable page. The data export gains an off-by-default Reading list group.
 - **Weekly news sift** (optional, off by default): add RSS feeds or import them from Inoreader (OPML); once a week DeezAI collects the headlines into one tray to Keep or Skip. No notifications, just a small spider on the dashboard web while a sift is waiting.
-- **Share from your phone or tablet**: on Android, install DeezAI from Chrome and pick **DeezAI** in the Share menu (needs HTTPS hosting); on iPhone and iPad, a **Send to DeezAI** Shortcut with a personal phone token (shown once, stored hashed, revocable, 30 links a minute). Links shared while DeezAI can't be reached wait on the phone and are added when you are home. Guide: [docs/reading-list.md](docs/reading-list.md).
-- **Phone app sync** (for the coming DeezAI Android app): app tokens that can also read your list, and `/api/sync/*` to fetch changes since the last sync, saved copies, pictures and PDFs, and send back read/kept/removed/moved. Shortcut tokens stay add-only.
-- **DeezAI Android app** (`android/`): your Reading list on the phone, readable anywhere, synced with DeezAI at home over your own network: blinds, search, offline articles and PDFs, Keep/Remove, Share › DeezAI. Built by GitHub and attached to each release as an APK.
-- **Manuals and instructions (PDF)**: upload a PDF on the Reading list, share one from an Android app, or save a link that turns out to be a PDF. Kept in your data folder (in Manuals unless you choose), opened in your browser, searchable with `pypdf` (now in requirements.txt), up to 50 MB.
+- **Tidy button** (bottom right, above ⋯): shrinks the Reading list web and the AI dial and docks them in a column above the quick-action buttons, and folds every section that can fold. Press again to put everything back.
+
+### Changed
+- Side menu and main screen: extra-large speckles in a contrasting colour behind the margin, the main screen and the function cube (navy and teal in light mode; yellow, cyan and white in dark). The menu buttons are solid and hide the big speckles, keeping their own small light-blue flecks; the helper links keep their pink.
+- The small section labels in the side menu (Node-RED, Firewall lab, …) start at the tabs' left edge and are only as wide as their words plus a tenth.
+- `pypdf` added to requirements.txt (searching PDF manuals).
 
 ## 1.1.1 (8 December 2026)
 
