@@ -259,3 +259,7 @@ html{scroll-padding-top:calc(var(--dz-labs-h,0px) + 10px)}
 #dzPowerMenu .dz-note{padding:0 4px;opacity:.8;font-size:11.5px;line-height:1.35}
 /* phones: the bottom bar wraps onto two rows clear of the helper button, instead of running under it */
 @media (max-width:640px){#dzDock{flex-wrap:wrap;max-width:calc(100vw - 104px)}#dzDock button{padding:0 9px}body #dzLive{bottom:104px}}
+/* full screen: the pill that offers to go back in after you open another page */
+#dzFullAgain{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;height:36px;padding:0 16px;border-radius:999px;border:1px solid #DFA86C;background:#1B1030f2;color:#F7E3C6;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px #0006}
+#dzFullAgain:hover,#dzFullAgain:focus-visible{background:#3A2614;outline:2px solid #DFA86C;outline-offset:2px}
+@media print{#dzFullAgain{display:none!important}}

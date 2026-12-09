@@ -109,3 +109,17 @@ def test_power_button_offers_the_screensaver_and_the_screensaver_has_ways_to_pla
     assert "if (modesBox && !modesBox.hidden) showModes(false); else stop();" in js
     # a one-player side keeps its player; only Automatic hands an idle side back to the machine
     assert "G.mode === 'auto' && b.human && now - b.seen > 20000" in js and "if (machineOnly(b.side)) up = down = false;" in js
+
+
+def test_full_screen_from_the_power_menu_with_a_way_back_after_opening_another_page():
+    js = _read("deezai", "web", "common.js")
+    css = _read("deezai", "web", "common.css")
+    # in the ⏻ menu and on Alt+Shift+F, using the browser's own full-screen mode
+    assert "DZ.fullScreen()" in js and "e.code === 'KeyF'" in js and "requestFullscreen" in js
+    # browsers drop full screen on a new page: remembered here, and one tap or key press goes back in (touch counts on release)
+    assert "FS_KEY = 'deezai-fullscreen'" in js and "id: 'dzFullAgain'" in js and "'pointerup'" in js
+    # Esc is respected: leaving by Esc (not by navigating away) turns the memory off
+    assert "pageGone" in js and "fullscreenchange" in js
+    # browsers that cannot (iPhone Safari) are told so, not left with a dead button
+    assert "FS_OK" in js and "Home Screen" in js
+    assert "#dzFullAgain" in css
