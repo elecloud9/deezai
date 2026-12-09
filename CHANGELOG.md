@@ -11,6 +11,7 @@ All notable changes to DeezAI. Dates are UK time.
 ### Fixed
 - On a phone the bottom bar wraps onto two rows instead of running under the helper button.
 - The Android release APK installs even when the signing secrets aren't set: it falls back to the build's debug key instead of being unsigned, which Android refuses.
+- The AI dial no longer jumps towards the middle of the screen when you come back to the dashboard from another page (Hardware lab, Security lab and so on), shrunk or tidied.
 
 ## 1.2.0 (8 December 2026)
 
