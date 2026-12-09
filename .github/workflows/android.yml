@@ -27,9 +27,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-      - name: Unit tests and debug APK
+      - name: Unit tests, debug APK, and a check that the release APK is signed
         working-directory: android
-        run: gradle --no-daemon testDebugUnitTest assembleDebug
+        run: |
+          gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease
+          f=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          case "$f" in *unsigned*) echo "::error::The release APK is unsigned: Android would refuse to install it."; exit 1;; esac
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify "$f" && echo "Release APK signature: OK" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: DeezAI-android-debug
@@ -49,7 +53,7 @@ jobs:
             export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/deezai.keystore"
             echo "Signing the release APK with the keystore from the repository secrets." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "No keystore secrets: the release APK is **unsigned** (see docs/reading-list.md to add them)." >> "$GITHUB_STEP_SUMMARY"
+            echo "No keystore secrets: the release APK is signed with this build's **debug key** (installs, but each release needs the old app uninstalled first). Add the secrets: see docs/reading-list.md." >> "$GITHUB_STEP_SUMMARY"
           fi
           gradle --no-daemon assembleRelease
           mkdir -p out

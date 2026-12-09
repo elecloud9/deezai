@@ -7,6 +7,9 @@ All notable changes to DeezAI. Dates are UK time.
 ### Added
 - **Tennis screensaver**: after 5 minutes without use (change it, or turn it off, from the game's own bar), an old-style tennis game in CRT green with yellow bats and ball plays itself. Join either side with W/S, the arrow keys, or by dragging; Esc to go back. Alt+Shift+T starts it straight away.
 
+### Fixed
+- The Android release APK installs even when the signing secrets aren't set: it falls back to the build's debug key instead of being unsigned, which Android refuses.
+
 ## 1.2.0 (8 December 2026)
 
 Release notes: [docs/release-notes/v1.2.0.md](docs/release-notes/v1.2.0.md).
