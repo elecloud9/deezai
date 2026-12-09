@@ -83,6 +83,9 @@ you are on lights up; each **▾** opens a menu of its sections. **Ctrl+K** sear
     read it later with no internet and no adverts, with a reference for citing it and a ✨ Summarise button. Mark it read, then **Keep** it or **Remove** it (the bin empties
     after 30 days). Upload PDF manuals with **📄 Upload a PDF manual**; bring in your Chrome bookmarks, or export everything, under **Import and export**; and, if you like, collect your RSS feeds once a week into a tray to sift. Send links from your phone with the Share button: see [reading-list.md](reading-list.md). Your list is yours alone and lives in your own data folder, so DeezAI updates never touch it.
 
+Away for a few minutes? DeezAI's screensaver is a game of tennis from the old days: join in with W/S or the arrow
+keys, or press Esc to come back (Alt+Shift+T starts it any time; change the wait or turn it off from its own bar).
+
 Busy screen? The **Tidy** button (bottom right, above ⋯) docks the web and the AI dial in a column and folds the long
 sections; press it again to put everything back.
 
