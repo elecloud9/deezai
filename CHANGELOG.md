@@ -9,6 +9,7 @@ All notable changes to DeezAI. Dates are UK time.
 - **Tennis screensaver**: after 5 minutes without use (change it, or turn it off, from the game's own bar), an old-style tennis game in CRT green with yellow bats and ball plays itself. Join either side with W/S, the arrow keys, or by dragging; Esc to go back. Alt+Shift+T starts it straight away.
 
 ### Fixed
+- The page numbers under the side menu (1 to 4) are solid with orange numbers, so the speckled background no longer hides one (the 4 when page 3 is open).
 - On a phone the bottom bar wraps onto two rows instead of running under the helper button.
 - The Android release APK installs even when the signing secrets aren't set: it falls back to the build's debug key instead of being unsigned, which Android refuses.
 
