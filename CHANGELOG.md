@@ -4,6 +4,12 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Added
+- Favourites: ☆ beside a window's pop-out button stars it; the window, its tab and its lab-menu button light up with small stars in the Dashboard button's gold, names still readable. ★ in the bottom bar opens the Favourites menu (open, remove, add this page). Kept in this browser only.
+
+### Fixed
+- On a phone the bottom bar wraps onto two rows instead of running under the helper button.
+
 ## 1.2.0 (8 December 2026)
 
 Release notes: [docs/release-notes/v1.2.0.md](docs/release-notes/v1.2.0.md).
