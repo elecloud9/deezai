@@ -7,7 +7,7 @@ All notable changes to DeezAI. Dates are UK time.
 ### Added
 - Favourites: ☆ beside a window's pop-out button stars it; the window, its tab and its lab-menu button light up with small stars in the Dashboard button's gold, names still readable. ★ in the bottom bar opens the Favourites menu (open, remove, add this page). Kept in this browser only.
 - **Tennis screensaver**: after 5 minutes without use (change it, or turn it off, from the game's own bar), an old-style tennis game in CRT green with yellow bats and ball plays itself. Join either side with W/S, the arrow keys, or by dragging; Esc to go back. Alt+Shift+T starts it straight away.
-- **Screensaver from the ⏻ button, with players**: ⏻ in the bottom bar now opens a small menu: start the tennis screensaver (handy for showing it off) or sign out. In the game, scroll (or press M, or Players) to choose how to play: A automatic, L one player on the left, R one player on the right, 2 two players (left W/S, right ↑/↓).
+- **Screensaver from the ⏻ button, with players**: ⏻ in the bottom bar now opens a small menu: start the tennis screensaver (handy for showing it off), switch it starting by itself on or off and choose the wait, or sign out. In the game, scroll (or press M, or Players) to choose how to play: A automatic, L one player on the left, R one player on the right, 2 two players (left W/S, right ↑/↓).
 
 ### Fixed
 - On a phone the bottom bar wraps onto two rows instead of running under the helper button.

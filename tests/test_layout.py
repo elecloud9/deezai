@@ -95,8 +95,12 @@ def test_power_button_offers_the_screensaver_and_the_screensaver_has_ways_to_pla
     js = _read("deezai", "web", "common.js")
     css = _read("deezai", "web", "common.css")
     # the power button opens a menu instead of signing out at once, and sign out is still there
-    assert "id: 'dzPower'" in js and "'aria-haspopup': 'menu'" in js and "() => DZ.signOut()" in js
+    assert "id: 'dzPower'" in js and "'aria-haspopup': 'dialog'" in js and "() => DZ.signOut()" in js
     assert "window.DZSaver.start()" in js and "#dzPowerMenu" in css
+    # it can be switched on or off there (the same setting as in the game), with the wait, and says it is not a lock
+    assert "role: 'switch'" in js and "S.setMinutes(on ? 0 : S.lastOn())" in js and "[2, 5, 10, 15].map" in js
+    assert "Not a lock: anyone can press Esc to come back." in js
+    assert "if (v > 0) localStorage.setItem(LAST, String(v))" in js      # switching on again goes back to the last wait
     # four ways to play, each with its key
     for mode, key in (("auto", "A"), ("left", "L"), ("right", "R"), ("two", "2")):
         assert f"{{id: '{mode}', key: '{key}'" in js

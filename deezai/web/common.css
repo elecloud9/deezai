@@ -251,5 +251,11 @@ html{scroll-padding-top:calc(var(--dz-labs-h,0px) + 10px)}
 #dzPowerMenu button small{display:block;font-weight:500;opacity:.75;font-size:11.5px}
 #dzPowerMenu button:hover,#dzPowerMenu button:focus-visible{background:#3B2366;outline:2px solid #A78BFA;outline-offset:1px}
 #dzPowerMenu .dz-pi{font-size:18px;width:24px;text-align:center;flex:none}
+#dzPowerMenu .dz-saverset{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:10px;border:1px dashed #ffffff33}
+#dzPowerMenu .dz-sw[aria-checked=true]{border-color:#7CFF95aa}
+#dzPowerMenu .dz-wait{display:flex;align-items:center;gap:8px;padding:0 4px;font-weight:600}
+#dzPowerMenu select{flex:1;height:30px;border-radius:8px;border:1px solid #ffffff33;background:#2A1A47;color:#F3EEFF;font:600 13px Inter,system-ui,sans-serif}
+#dzPowerMenu select:focus-visible{outline:2px solid #A78BFA;outline-offset:1px}
+#dzPowerMenu .dz-note{padding:0 4px;opacity:.8;font-size:11.5px;line-height:1.35}
 /* phones: the bottom bar wraps onto two rows clear of the helper button, instead of running under it */
 @media (max-width:640px){#dzDock{flex-wrap:wrap;max-width:calc(100vw - 104px)}#dzDock button{padding:0 9px}body #dzLive{bottom:104px}}

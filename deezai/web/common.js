@@ -241,26 +241,42 @@
   }
   // ⏻ opens a small menu: the tennis screensaver (to show it off, or to step away) or sign out
   function powerButton() {
-    const b = mk('button', {type: 'button', id: 'dzPower', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': 'Power: screensaver or sign out', title: 'Start the tennis screensaver, or sign out'}, '⏻');
-    const box = mk('div', {id: 'dzPowerMenu', role: 'menu', 'aria-label': 'Power', hidden: ''});
-    const item = (icon, txt, sub, fn) => mk('button', {type: 'button', role: 'menuitem', onclick: () => { show(false); fn(); }},
+    const b = mk('button', {type: 'button', id: 'dzPower', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Power: screensaver or sign out', title: 'Start the tennis screensaver, switch it on or off, or sign out'}, '⏻');
+    const box = mk('div', {id: 'dzPowerMenu', role: 'dialog', 'aria-label': 'Power', hidden: ''});
+    const item = (icon, txt, sub, fn) => mk('button', {type: 'button', onclick: () => { show(false); fn(); }},
       mk('span', {class: 'dz-pi', 'aria-hidden': 'true'}, icon), mk('span', {}, txt, mk('small', {}, sub)));
-    function show(on) {
+    // switch the screensaver starting by itself on or off, and choose the wait; the same setting as the list in the game
+    function saverSwitch() {
+      const S = window.DZSaver, m = S.minutes(), on = m > 0;
+      const sw = mk('button', {type: 'button', class: 'dz-sw', role: 'switch', 'aria-checked': String(on), id: 'dzSaverOn',
+        onclick: () => { S.setMinutes(on ? 0 : S.lastOn()); show(true, 'dzSaverOn'); }},
+        mk('span', {class: 'dz-pi', 'aria-hidden': 'true'}, on ? '🟢' : '⚪'),
+        mk('span', {}, 'Start by itself: ' + (on ? 'on' : 'off'), mk('small', {}, on ? `After ${m} minutes without use` : 'Only when you start it')));
+      const kids = [sw];
+      if (on) {
+        const sel = mk('select', {id: 'dzSaverWait', 'aria-label': 'Wait before the screensaver starts', onchange: e => { S.setMinutes(+e.target.value); show(true, 'dzSaverWait'); }},
+          ...[2, 5, 10, 15].map(v => mk('option', {value: String(v), ...(v === m ? {selected: ''} : {})}, `After ${v} minutes`)));
+        kids.push(mk('label', {class: 'dz-wait'}, 'Wait ', sel));
+      }
+      kids.push(mk('small', {class: 'dz-note'}, 'Not a lock: anyone can press Esc to come back.'));
+      return mk('div', {class: 'dz-saverset', role: 'group', 'aria-label': 'Screensaver'}, ...kids);
+    }
+    function show(on, keep) {
       box.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (!on) return;
       box.replaceChildren(
-        ...(window.DZSaver ? [item('🎾', 'Screensaver: tennis', 'Scroll on it to choose 1 or 2 players', () => window.DZSaver.start())] : []),
+        ...(window.DZSaver ? [item('🎾', 'Screensaver: tennis', 'Start it now · scroll on it to choose 1 or 2 players', () => window.DZSaver.start()), saverSwitch()] : []),
         item('⏻', 'Sign out', 'Off: sign out of DeezAI in this browser', () => DZ.signOut()));
       const r = b.getBoundingClientRect();                       // just above the bottom bar, lined up with the button
       box.style.bottom = (innerHeight - r.top + 8) + 'px';
       box.style.left = Math.max(10, Math.min(r.right - box.offsetWidth, innerWidth - box.offsetWidth - 10)) + 'px';
-      box.querySelector('button').focus();
+      (keep && $c(keep) || box.querySelector('button')).focus();
     }
     b.onclick = e => { e.stopPropagation(); show(box.hidden); };
     box.addEventListener('click', e => e.stopPropagation());
     box.addEventListener('keydown', e => {
-      const items = [...box.querySelectorAll('button')], i = items.indexOf(document.activeElement);
+      const items = [...box.querySelectorAll('button, select')], i = items.indexOf(document.activeElement);
       if (e.key === 'Escape') { e.preventDefault(); show(false); b.focus(); }
-      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+      else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && document.activeElement.tagName !== 'SELECT') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
     });
     document.addEventListener('click', () => { if (!box.hidden) show(false); });
     document.body.append(box);
@@ -747,9 +763,11 @@
   if (P === '/signin' || P === '/mini' || P === '/share' || Q.get('win')) return;      // not on sign-in, mini window, share or pop-outs
   const KEY = 'dz-saver-min', reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const get = () => { try { const v = localStorage.getItem(KEY); return v === null ? (reduced ? 0 : 5) : +v; } catch (e) { return 5; } };
-  const set = v => { try { localStorage.setItem(KEY, String(v)); } catch (e) {} };
+  const LAST = 'dz-saver-last';                              // the wait to go back to when it is switched on again
+  const set = v => { try { localStorage.setItem(KEY, String(v)); if (v > 0) localStorage.setItem(LAST, String(v)); } catch (e) {} };
+  const lastOn = () => { try { return +localStorage.getItem(LAST) || 5; } catch (e) { return 5; } };
   let last = Date.now(), on = false, raf = 0, el = null;
-  const S = window.DZSaver = {start: m => start(m), stop: () => stop(), minutes: get, mode: m => setMode(m)};
+  const S = window.DZSaver = {start: m => start(m), stop: () => stop(), minutes: get, setMinutes: v => set(v), lastOn, mode: m => setMode(m)};
 
   ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(t => addEventListener(t, () => { if (!on) last = Date.now(); }, {passive: true, capture: true}));
   addEventListener('keydown', e => { if (!on && e.altKey && e.shiftKey && (e.key === 'T' || e.key === 't')) { e.preventDefault(); start(); } });
