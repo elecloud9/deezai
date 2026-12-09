@@ -4,6 +4,9 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Fixed
+- The Android release APK installs even when the signing secrets aren't set: it falls back to the build's debug key instead of being unsigned, which Android refuses.
+
 ## 1.2.0 (8 December 2026)
 
 Release notes: [docs/release-notes/v1.2.0.md](docs/release-notes/v1.2.0.md).
