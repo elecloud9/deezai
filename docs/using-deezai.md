@@ -89,6 +89,11 @@ keys, or press Esc to come back (Alt+Shift+T starts it any time; change the wait
 Busy screen? The **Tidy** button (bottom right, above ⋯) docks the web and the AI dial in a column and folds the long
 sections; press it again to put everything back.
 
+Use some windows a lot? Press **☆** at the top right of any window (beside ⧉) to make it a favourite. The window, its
+tab and its button in the lab menus get small gold stars, and **★** in the bottom bar (next to Screenshot and Airplane
+mode) lists your favourites to jump straight to them. It can also add the whole page. Favourites are kept in this
+browser only.
+
 ---
 
 ## 4. What DeezAI will and will not do

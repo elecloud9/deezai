@@ -35,7 +35,7 @@ html{background:var(--dz-deep1,transparent)}
 .dz-pophost:hover>.dz-pop,.dz-pop:focus-within{opacity:1}
 .dz-pop button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line,#ccd);background:var(--panel,transparent);color:var(--quiet,#667);cursor:pointer;font-size:13px;line-height:1;padding:0}
 .dz-pop button:hover,.dz-pop button:focus-visible{color:var(--ink,#111);border-color:#8B5CF6;outline:none}
-.dz-pophost>h2:first-of-type,.dz-pophost>div:nth-child(2){padding-right:104px}
+.dz-pophost>h2:first-of-type,.dz-pophost>div:nth-child(2){padding-right:136px}
 /* one section in its own window */
 [data-dz-hide]{display:none!important}
 body.dz-win .dz-pop{display:none}
@@ -48,7 +48,7 @@ body.dz-win .shell{display:block!important}
 .dz-plum{background:var(--dz-c)!important;border-color:color-mix(in srgb,var(--dz-c) 70%,#000)!important;color:var(--dz-ink)!important;font-weight:600;text-decoration:none!important;
   box-shadow:0 2px 8px color-mix(in srgb,var(--dz-c) 45%,transparent)}
 .dz-plum:hover,.dz-plum:focus-visible{filter:brightness(1.08);transform:translateY(-1px);outline:2px solid color-mix(in srgb,var(--dz-c) 60%,#fff);outline-offset:1px}
-@media print{#dzDock,#dzLive,#dzToast,.dz-pop,#dzWinBar{display:none!important}}
+@media print{#dzDock,#dzLive,#dzToast,.dz-pop,#dzWinBar,#dzFavs,.dz-stars{display:none!important}}
 /* a section moved to its own window: a slim stub stays here */
 .dz-moved{padding-top:12px!important;padding-bottom:12px!important;min-height:0!important}
 .dz-moved>:not(.dz-stub):not(.dz-pop){display:none!important}.dz-moved>.dz-pop{display:none}
@@ -215,3 +215,33 @@ html{scroll-padding-top:calc(var(--dz-labs-h,0px) + 10px)}
 #dzDock #dzAir{min-width:38px;justify-content:center;font-size:16px}
 #dzDock #dzAir.is-on{background:#F59E0B;color:#1A1405;border-color:#F59E0B;box-shadow:0 0 0 2px #F59E0B55}
 #dzLabs a.dz-lab.dz-dash{color:#4A2A10!important}#dzLabs a.dz-lab.dz-sec{color:#FFE3E5!important}#dzLabs a.dz-lab.dz-hw{color:#EFFFF3!important}
+/* favourites: small stars in the Dashboard button's caramel gold; the name always sits above them and stays readable */
+.dz-pop .dz-favbtn{font-size:14px}
+.dz-pop .dz-favbtn[aria-pressed=true]{color:#8A4418;background:#F7E3C6;border-color:#DFA86C}
+.dz-pophost.dz-fav>.dz-pop{opacity:1}
+.dz-fav-win{outline:2px solid #DFA86C;outline-offset:2px}
+.dz-fav-win>.dz-stars{position:absolute;top:4px;left:20px;width:82px;height:19px;background:var(--dz-stars) no-repeat;pointer-events:none;z-index:4}
+.dz-fav-tab,.dz-fav-menu{position:relative;isolation:isolate;box-shadow:inset 0 0 0 2px #DFA86C}
+/* a strip of stars along the top and bottom edges only, so the middle (the name) is clear */
+.dz-fav-tab>.dz-stars,.dz-fav-menu>.dz-stars,#dzLabs .dz-lab.dz-fav-lab>.dz-stars{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:var(--dz-stars) 0 1px/120px 9px repeat-x,var(--dz-stars) 55px calc(100% - 1px)/120px 9px repeat-x}
+#dzLabs .dz-lab.dz-fav-lab{isolation:isolate;box-shadow:inset 0 0 0 2px #DFA86C}
+#dzLabs .dz-lmore{position:relative}
+#dzLabs .dz-lmore.dz-hasfav::before{content:'★';position:absolute;top:1px;right:1px;font-size:11px;line-height:1;color:#F2C27A;-webkit-text-stroke:.6px #8A4418;z-index:1}
+#dzDock #dzFav{color:#EBC58E;font-size:15px}
+#dzDock #dzFav.is-on{background:#3A2614;border-color:#DFA86C}
+#dzFavs{position:fixed;left:14px;bottom:62px;z-index:61;width:min(360px,calc(100vw - 20px));max-height:min(60vh,520px);overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;
+  background:#1B1030f2;border:1px solid #DFA86C;box-shadow:0 10px 30px #0007;color:#F3EEFF;font:13px Inter,system-ui,sans-serif}
+#dzFavs .dz-fhead{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 4px;color:#F2C27A;font-size:14px}
+#dzFavs ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+#dzFavs li{display:flex;gap:6px;align-items:stretch}
+#dzFavs li a{flex:1;display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:9px;background:#2A1A47;color:#F3EEFF;text-decoration:none;font-weight:600}
+#dzFavs li a small{font-weight:500;opacity:.75;font-size:11.5px}
+#dzFavs li a:hover,#dzFavs li a:focus-visible{background:#3B2366;outline:2px solid #DFA86C;outline-offset:1px}
+#dzFavs .dz-fx{width:30px;flex:none;border-radius:8px;border:1px solid #ffffff22;background:#2A1A47;color:#F3EEFF;cursor:pointer}
+#dzFavs .dz-fx:hover,#dzFavs .dz-fx:focus-visible{background:#3B2366;outline:2px solid #A78BFA}
+#dzFavs .dz-fnone{margin:4px;line-height:1.45;opacity:.9}
+#dzFavs .dz-foot button{width:100%;height:34px;border-radius:9px;border:1px solid #DFA86C88;background:#3A2614;color:#F7E3C6;font:600 13px Inter,system-ui;cursor:pointer}
+#dzFavs .dz-foot button:hover,#dzFavs .dz-foot button:focus-visible{background:#4A3119;outline:2px solid #DFA86C}
+/* phones: the bottom bar wraps onto two rows clear of the helper button, instead of running under it */
+@media (max-width:640px){#dzDock{flex-wrap:wrap;max-width:calc(100vw - 104px)}#dzDock button{padding:0 9px}body #dzLive{bottom:104px}}

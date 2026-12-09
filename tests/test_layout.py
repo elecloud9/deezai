@@ -61,6 +61,25 @@ def test_every_element_the_pages_look_up_exists():
         assert not used - ids, (page, sorted(used - ids))
 
 
+def test_favourites_star_windows_tabs_and_menu_buttons_and_open_from_the_bottom_bar():
+    js = _read("deezai", "web", "common.js")
+    css = _read("deezai", "web", "common.css")
+    # a star beside the pop-out button in every window, and in a window opened on its own
+    assert "class: 'dz-favbtn'" in js and "id: 'dzWinFav'" in js
+    # one address lights up the window, its tab (#id or data-p) and its lab-bar menu button
+    assert "PAGE + '#' + s.id" in js and ".tabs [role=tab][data-p]" in js and "#dzLabs .dz-lgrp" in js
+    # the favourites button sits in the bottom bar, before light/dark, and opens its own menu
+    assert "id: 'dzFav'" in js and "dk.insertBefore(fb, $c('dzTheme'))" in js and "id: 'dzFavs'" in js
+    # kept in this browser only, shared between open windows
+    assert "FAVS = 'deezai-favs'" in js and "e.key === FAVS" in js
+    # stars in the Dashboard button's colours, kept to the edges so names stay readable; not by colour alone
+    assert "#DFA86C" in js and "#8A4418" in js and "repeat-x" in css and "aria-description" in js
+    # the yellow menu arrow keeps its ::after; the favourite badge uses ::before
+    assert ".dz-lmore.dz-hasfav::before" in css and ".dz-lmore.dz-hasfav::after" not in css
+    # on a phone the bottom bar wraps rather than running under the helper button
+    assert "#dzDock{flex-wrap:wrap" in css
+
+
 def test_tennis_screensaver_is_on_every_page_but_not_sign_in_or_small_windows():
     """The screensaver lives in common.js (every page) and keeps away from sign-in, the mini window, the share screen
     and pop-outs; it can be closed with Esc and turned off."""

@@ -243,7 +243,7 @@
     if (MINI || PAGE === '/outputs') return;
     dock = mk('div', {id: 'dzDock', role: 'region', 'aria-label': 'Activity and screenshots'},
       mk('button', {type: 'button', id: 'dzAct', 'aria-expanded': 'false', title: 'Activity: everything you started, with live progress (Alt+Shift+O opens Outputs)',
-        onclick: () => { if (openList) DZ.seen(shown); openList = !openList; $c('dzAct').setAttribute('aria-expanded', String(openList)); live(); }}, '⚡ Activity ', mk('span', {id: 'dzCount', class: 'dz-count'})),
+        onclick: () => { if (openList) DZ.seen(shown); openList = !openList; if (openList) showFavs(false); $c('dzAct').setAttribute('aria-expanded', String(openList)); live(); }}, '⚡ Activity ', mk('span', {id: 'dzCount', class: 'dz-count'})),
       mk('button', {type: 'button', title: 'Outputs window: every result you ran, with a side menu', onclick: () => DZ.openOutputs()}, 'Outputs ↗'),
       mk('button', {type: 'button', id: 'dzSnap', title: 'Screenshot of this page or another window (Alt+Shift+P)', 'aria-label': 'Take a screenshot', onclick: () => DZ.snap()}, '📷'),
       airButton(),
@@ -323,11 +323,13 @@
       if (s.querySelector(':scope > .dz-pop')) return;
       const t = headText(s) || s.id;
       const box = mk('div', {class: 'dz-pop'});
+      box.append(mk('button', {type: 'button', class: 'dz-favbtn', 'aria-pressed': 'false', onclick: () => { const k = PAGE + '#' + s.id; setFav(k, headText(s) || s.id, !isFav(k)); }}, '☆'));
       if (!(PAGE === '/' && s.querySelector('.popout'))) box.append(mk('button', {type: 'button', title: 'Open in its own window', 'aria-label': 'Open ' + t + ' in its own window', onclick: () => DZ.popOut(s.id, t)}, '⧉'));
       box.append(mk('button', {type: 'button', title: 'Show only in its own window (folds away here to tidy the page)', 'aria-label': 'Move ' + t + ' to its own window', onclick: () => DZ.moveOut(s.id, t)}, '⇱'));
       box.append(mk('button', {type: 'button', title: 'Screenshot of this section', 'aria-label': 'Screenshot of ' + t, onclick: () => DZ.snap(s, t)}, '📷'));
       s.classList.add('dz-pophost'); s.prepend(box);
     });
+    paintFavs();
   }
   DZ.refreshPops = popButtons;
   function winMode() {
@@ -343,9 +345,106 @@
     const barEl = mk('div', {id: 'dzWinBar'}, mk('span', {}, mk('small', {}, PAGES[PAGE] || ''), mk('b', {}, t)),
       mk('button', {type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(tgt.innerText); DZ.toast('Copied the text of this window.'); } catch (e) { DZ.toast('Select the text and press Ctrl+C.'); } }}, 'Copy text'),
       mk('button', {type: 'button', onclick: () => DZ.snap(tgt, t)}, '📷 Screenshot'),
+      mk('button', {type: 'button', id: 'dzWinFav', 'aria-pressed': 'false', onclick: () => { const k = PAGE + '#' + id; setFav(k, t, !isFav(k)); }}, '☆'),
       mk('label', {class: 'dz-only'}, mk('input', {type: 'checkbox', ...(moved().includes(id) ? {checked: ''} : {}), onchange: e => setMoved(id, e.target.checked)}), 'Only in this window (tidy the main page)'),
       mk('a', {href: withK(PAGE) + '#' + id, target: '_blank', rel: 'opener'}, 'Open the whole page ↗'));
     document.body.prepend(barEl);
+  }
+
+  /* ---------------- favourites: star a window; it, its tab and its menu button light up with stars ---------------- */
+  // A favourite is a page (/lab) or a window on a page (/hardware#xr). Its tab (#xr) and its lab-bar menu button
+  // (/hardware#xr) share that address, so one star lights up all three. Kept in this browser only: just the names
+  // and addresses of DeezAI's own pages, nothing about you.
+  const FAVS = 'deezai-favs', GOLD = ['#DFA86C', '#EBC58E', '#F2C27A'], GOLD_INK = '#8A4418';   // the Dashboard button's colours
+  let favBox = null;
+  const favs = () => { const f = ls.get(FAVS, []); return Array.isArray(f) ? f.filter(x => x && typeof x.k === 'string' && typeof x.n === 'string') : []; };
+  const isFav = k => favs().some(f => f.k === k);
+  const pageName = p => PAGES[p] || (p === PAGE ? clean(document.title.split('·')[0]) : '') || p;
+  function setFav(k, n, on) {
+    const l = favs().filter(f => f.k !== k);
+    if (on) l.push({k, n: clean(n) || k, p: pageName(k.split('#')[0])});
+    ls.set(FAVS, l.slice(-60)); paintFavs();
+    DZ.toast && DZ.toast(on ? `★ ${clean(n)} added to your favourites (★ in the bottom bar).` : `${clean(n)} removed from your favourites.`);
+  }
+  DZ.favs = favs; DZ.setFav = setFav;
+  function keyOf(href) { try { const u = new URL(href, location.href); return u.origin === location.origin ? u.pathname + (u.hash.length > 1 ? u.hash : '') : ''; } catch (e) { return ''; } }
+  function star(cx, cy, r, fill) { let d = '';
+    for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(1) + ' ' + (cy + q * Math.sin(a)).toFixed(1); }
+    return `<path d='${d}Z' fill='${fill}' stroke='${GOLD_INK}' stroke-width='.7' stroke-linejoin='round'/>`; }
+  const svgUrl = (w, h, c) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${c}</svg>`)}")`;
+  // a strip of small stars, drawn along the top and bottom edges of a tab or menu button (the CSS keeps the name clear)
+  function starField(seed) { let x = seed * 7919 + 104729; const rnd = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+    let c = ''; for (let i = 0; i < 5; i++) c += star(8 + i * 24 + rnd() * 10, 4.5, 2.6 + rnd() * 1.6, GOLD[i % 3]); return svgUrl(120, 9, c); }
+  // a row of stars that sits on a window's top edge, clear of its title
+  const TIARA = svgUrl(82, 19, [[9, 9.5, 7], [25, 10, 5], [41, 9.5, 8], [57, 10, 5], [73, 9.5, 7]].map(([x, y, r], i) => star(x, y, r, GOLD[i % 3])).join(''));
+  function decorate(el, on, kind, seed) {
+    if (!el) return;
+    el.classList.toggle('dz-fav', on); el.classList.toggle('dz-fav-' + kind, on);
+    let s = el.querySelector(':scope > .dz-stars');
+    if (on && !s) { s = mk('i', {class: 'dz-stars', 'aria-hidden': 'true'}); s.style.setProperty('--dz-stars', kind === 'win' ? TIARA : starField(seed || 1)); el.append(s); }
+    if (!on && s) s.remove();
+    if (on) el.setAttribute('aria-description', 'Favourite'); else el.removeAttribute('aria-description');   // not by colour alone
+  }
+  function starBtn(b, on, name) { if (!b) return; b.textContent = on ? '★' : '☆'; b.setAttribute('aria-pressed', String(on));
+    b.title = on ? 'A favourite: press to remove it' : 'Add to favourites (★ in the bottom bar)';
+    b.setAttribute('aria-label', on ? `Remove ${name} from favourites` : `Add ${name} to favourites`); }
+  function paintFavs() {
+    const keys = new Set(favs().map(f => f.k));
+    document.querySelectorAll('.dz-pophost[id]').forEach(s => { const on = keys.has(PAGE + '#' + s.id); decorate(s, on, 'win');
+      starBtn(s.querySelector(':scope > .dz-pop > .dz-favbtn'), on, headText(s) || s.id); });
+    const w = Q.get('win') || (PAGE === '/' && Q.get('only'));
+    if (w && $c('dzWinFav')) { const tgt = document.getElementById(w); starBtn($c('dzWinFav'), keys.has(PAGE + '#' + w), headText(tgt) || w); }
+    document.querySelectorAll('.tabs a[href^="#"], .tabs [role=tab][data-p]').forEach((t, i) => decorate(t, keys.has(PAGE + '#' + (t.dataset.p || t.getAttribute('href').slice(1))), 'tab', i + 3));
+    document.querySelectorAll('#dzLabs .dz-lgrp').forEach((g, i) => {
+      const items = [...g.querySelectorAll('.dz-lmenu a')];
+      items.forEach((a, j) => decorate(a, keys.has(keyOf(a.href)), 'menu', i * 20 + j + 5));
+      const main = g.querySelector('.dz-lab'); decorate(main, !!main && keys.has(keyOf(main.href)), 'lab', i + 2);
+      const more = g.querySelector('.dz-lmore'); if (more) more.classList.toggle('dz-hasfav', items.some(a => keys.has(keyOf(a.href))));   // a favourite inside this menu
+    });
+    const fb = $c('dzFav'); if (fb) { fb.classList.toggle('is-on', keys.size > 0); fb.querySelector('.dz-count').textContent = keys.size ? String(keys.size) : ''; }
+    if (favBox && !favBox.hidden) drawFavs();
+  }
+  DZ.paintFavs = paintFavs;
+  function drawFavs() {
+    const l = favs().sort((a, b) => (a.p || '').localeCompare(b.p || '') || a.n.localeCompare(b.n));
+    const here = isFav(PAGE), name = pageName(PAGE);
+    favBox.replaceChildren(
+      mk('div', {class: 'dz-fhead'}, mk('b', {}, '★ Favourites'), mk('button', {type: 'button', class: 'dz-fx', 'aria-label': 'Close favourites', title: 'Close (Esc)', onclick: () => showFavs(false)}, '✕')),
+      l.length ? mk('ul', {}, ...l.map((f, i) => { const [path, id] = f.k.split('#');
+        const a = mk('a', {href: withK(path) + (id ? '#' + id : ''), class: 'dz-nok'}, mk('span', {}, f.n), f.n !== f.p ? mk('small', {}, f.p || '') : null);
+        a.addEventListener('click', () => showFavs(false)); decorate(a, true, 'menu', i + 40);
+        return mk('li', {}, a, mk('button', {type: 'button', class: 'dz-fx', title: 'Remove from favourites', 'aria-label': `Remove ${f.n} from favourites`, onclick: () => setFav(f.k, f.n, false)}, '✕')); }))
+        : mk('p', {class: 'dz-fnone'}, 'No favourites yet. Press ☆ at the top right of any window, beside ⧉, to add it. Its tab and menu button light up too.'),
+      mk('div', {class: 'dz-foot'}, mk('button', {type: 'button', onclick: () => setFav(PAGE, name, !here)}, here ? `★ Remove ${name}` : `☆ Add ${name} (this page)`)));
+  }
+  function showFavs(on) {
+    if (!favBox) return; const fb = $c('dzFav');
+    if (on && !favBox.hidden) on = false;
+    favBox.hidden = !on; fb && fb.setAttribute('aria-expanded', String(on));
+    if (!on) return;
+    if ($c('dzAct') && $c('dzAct').getAttribute('aria-expanded') === 'true') $c('dzAct').click();      // one panel at a time
+    drawFavs();
+    // open just above the bottom bar, on whichever side it sits
+    const r = $c('dzDock').getBoundingClientRect();
+    favBox.style.bottom = (innerHeight - r.top + 8) + 'px';
+    favBox.style.left = Math.max(10, Math.min(r.left, innerWidth - favBox.offsetWidth - 10)) + 'px';
+    (favBox.querySelector('ul a') || favBox.querySelector('.dz-foot button')).focus();
+  }
+  DZ.showFavs = showFavs;
+  function favourites() {
+    const dk = $c('dzDock');
+    if (dk) {
+      const fb = mk('button', {type: 'button', id: 'dzFav', 'aria-expanded': 'false', 'aria-haspopup': 'dialog', 'aria-label': 'Favourites',
+        title: 'Favourites: the windows and pages you starred', onclick: e => { e.stopPropagation(); showFavs(true); }}, '★', mk('span', {class: 'dz-count'}));
+      dk.insertBefore(fb, $c('dzTheme'));
+      favBox = mk('div', {id: 'dzFavs', role: 'dialog', 'aria-label': 'Favourites', hidden: ''});
+      favBox.addEventListener('click', e => e.stopPropagation());
+      favBox.addEventListener('keydown', e => { if (e.key === 'Escape') { showFavs(false); fb.focus(); } });
+      document.addEventListener('click', () => { if (!favBox.hidden) showFavs(false); });
+      document.body.append(favBox);
+    }
+    addEventListener('storage', e => { if (e.key === FAVS) paintFavs(); });    // starred in another window
+    paintFavs();
   }
 
   /* ---------------- long sections fold to a few lines, with Show all ---------------- */
@@ -603,7 +702,7 @@
     scan(document.body);
     deep(); new MutationObserver(deep).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     document.body.classList.add('dz-p-' + (PAGE.replace(/\W/g, '') || 'dash'));
-    labBar(); barSpeckles(); labTabs(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); folds(); helperEverywhere(); eggs();
+    labBar(); barSpeckles(); labTabs(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); favourites(); folds(); helperEverywhere(); eggs();
     if (KEY) document.querySelectorAll('a[href^="/"]:not([href*="k="])').forEach(a => { if (!a.classList.contains('dz-nok')) a.setAttribute('href', withK(a.getAttribute('href').split('#')[0]) + (a.getAttribute('href').includes('#') ? '#' + a.getAttribute('href').split('#')[1] : '')); });
   }
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();
