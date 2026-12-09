@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val appVersion = (System.getenv("DEEZAI_VERSION") ?: "1.2.0").removePrefix("v")
+val appVersion = (System.getenv("DEEZAI_VERSION") ?: "1.2.1").removePrefix("v")
 
 android {
     namespace = "io.github.elecloud9.deezai"

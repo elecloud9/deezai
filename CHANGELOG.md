@@ -4,6 +4,10 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+## 1.2.1 (9 December 2026)
+
+Release notes: [docs/release-notes/v1.2.1.md](docs/release-notes/v1.2.1.md).
+
 ### Added
 - Favourites: ☆ beside a window's pop-out button stars it; the window, its tab and its lab-menu button light up with small stars in the Dashboard button's gold, names still readable. ★ in the bottom bar opens the Favourites menu (open, remove, add this page). Kept in this browser only.
 - **Tennis screensaver**: after 5 minutes without use (change it, or turn it off, from the game's own bar), an old-style tennis game in CRT green with yellow bats and ball plays itself. Join either side with W/S, the arrow keys, or by dragging; Esc to go back. Alt+Shift+T starts it straight away.
