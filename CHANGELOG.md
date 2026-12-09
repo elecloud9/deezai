@@ -4,6 +4,9 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Added
+- **Sign-in backdrop**: a big faint spiral turns slowly behind the sign-in box, and the DeezAI logo bounces round the screen leaving a fading trail over it. Still if your browser asks for reduced motion.
+
 ## 1.2.1 (9 December 2026)
 
 Release notes: [docs/release-notes/v1.2.1.md](docs/release-notes/v1.2.1.md).

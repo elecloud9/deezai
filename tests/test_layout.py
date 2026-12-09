@@ -109,3 +109,17 @@ def test_power_button_offers_the_screensaver_and_the_screensaver_has_ways_to_pla
     assert "if (modesBox && !modesBox.hidden) showModes(false); else stop();" in js
     # a one-player side keeps its player; only Automatic hands an idle side back to the machine
     assert "G.mode === 'auto' && b.human && now - b.seen > 20000" in js and "if (machineOnly(b.side)) up = down = false;" in js
+
+
+def test_signin_backdrop_is_a_spiral_and_a_bouncing_logo_that_never_gets_in_the_way():
+    html = _read("deezai", "web", "signin.html")
+    ui = _read("deezai", "ui.py")
+    # a canvas behind the box that takes no clicks or keys, so typing and the password manager are untouched
+    assert 'id="bg"' in html and "pointer-events:none" in html and "aria-hidden" in html
+    # the spiral under the logo's trail, and the logo bouncing off the edges
+    assert "PHI_B" in html and "trail" in html and "vx = -Math.abs(vx)" in html and "vy = -Math.abs(vy)" in html
+    # still when the browser asks for reduced motion
+    assert "prefers-reduced-motion: reduce" in html
+    # the logo is a public file (nothing to sign in for), and the page loads no other file
+    assert "logo.src = '/icon-192.png'" in html and '"/icon-192.png"' in ui
+    assert "http://" not in html and "https://" not in html

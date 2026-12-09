@@ -27,6 +27,7 @@ SITE = [
     ("Helper's brain (offline helper in 5 steps)", "/#brain", "Dashboard, side menu › Helper's brain", "Choose the helper's AI: built in, Ollama, LM Studio or a cloud AI; set up an offline model; pick a cloud AI for step-by-step instructions to get its API key", "brain ollama model lm studio gemini claude openai grok backup offline api key cloud"),
     ("Cookies and site permissions", "/#cookies", "Dashboard, side menu › Cookies", "Cookies and which sites may use camera, microphone, location", "cookies camera microphone location"),
     ("Permissions log", "/#permlog", "Dashboard, side menu › Permissions log", "Every permission you gave DeezAI", "permission log consent"),
+    ("Sign-in screen", "/signin", "The page you sign in on", "A faint spiral and the bouncing DeezAI logo with a fading trail behind the box; still with reduce motion", "sign in login screen logo bounce spiral trail"),
     ("Favourites", "/", "Bottom bar on every page (★), and ☆ beside ⧉ on each window", "Star the windows you use most; they, their tabs and menu buttons get gold stars", "favourites favorites star bookmark pin"),
     ("Airplane mode", "/#airplane", "Dashboard, top bar", "School, university, work and exam rules: choose what is switched off", "airplane exam school university away"),
     ("Outputs", "/outputs", f"{D} › Outputs", "Everything you ran: spot checks, analyses, screenshots", "outputs reports runs screenshots"),
