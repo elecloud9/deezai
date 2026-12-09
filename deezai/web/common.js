@@ -265,6 +265,7 @@
       box.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (!on) return;
       box.replaceChildren(
         ...(window.DZSaver ? [item('🎾', 'Screensaver: tennis', 'Start it now · scroll on it to choose 1 or 2 players', () => window.DZSaver.start()), saverSwitch()] : []),
+        item('⛶', DZ.isFull() ? 'Leave full screen' : 'Full screen', FS_OK ? 'Hide the browser bars · Alt+Shift+F · Esc leaves' : 'This browser cannot: add DeezAI to the Home Screen or install the app', () => DZ.fullScreen()),
         item('⏻', 'Sign out', 'Off: sign out of DeezAI in this browser', () => DZ.signOut()));
       const r = b.getBoundingClientRect();                       // just above the bottom bar, lined up with the button
       box.style.bottom = (innerHeight - r.top + 8) + 'px';
@@ -300,7 +301,35 @@
     addEventListener('storage', e => { if (e.key === STORE) live(); });
   }
   addEventListener('keydown', e => { if (!e.altKey || !e.shiftKey) return;
-    if (e.code === 'KeyP') { e.preventDefault(); DZ.snap(); } else if (e.code === 'KeyO') { e.preventDefault(); DZ.openOutputs(); } });
+    if (e.code === 'KeyP') { e.preventDefault(); DZ.snap(); } else if (e.code === 'KeyO') { e.preventDefault(); DZ.openOutputs(); } else if (e.code === 'KeyF') { e.preventDefault(); DZ.fullScreen(); } });
+
+  /* ---------------- full screen: hide the browser's bars ---------------- */
+  // A page can ask for full screen only when you press something, and the browser always drops it when you open another
+  // page. So once you have asked, DeezAI remembers (in this browser) and offers to go back in on the next page: the next
+  // tap or key press does it. F11 (Ctrl+Cmd+F on a Mac) keeps full screen across pages with no help from us, and an
+  // installed DeezAI app has no browser bars at all; iPhone Safari allows neither, so we say so.
+  const FS_KEY = 'deezai-fullscreen', de = document.documentElement;
+  const FS_OK = !!(de.requestFullscreen || de.webkitRequestFullscreen);
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  let pageGone = false; addEventListener('pagehide', () => { pageGone = true; });
+  DZ.isFull = () => !!fsEl();
+  DZ.fullScreen = function () {
+    if (!FS_OK) { DZ.toast('This browser cannot hide its bars from a page. Add DeezAI to the Home Screen, or install it as an app, to get rid of them.'); return; }
+    if (fsEl()) { try { ls.set(FS_KEY, false); } catch (e) {} (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    try { ls.set(FS_KEY, true); } catch (e) {}
+    const p = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (p && p.catch) p.catch(() => DZ.toast('The browser did not allow full screen just now. Try the button again.'));
+    DZ.toast('Full screen. Esc leaves it.');
+  };
+  function fullAgain() {                                       // this page was opened while you had full screen on
+    if (!FS_OK || !ls.get(FS_KEY, false) || fsEl()) return;
+    const pill = mk('button', {type: 'button', id: 'dzFullAgain', 'aria-label': 'Return to full screen', title: 'Return to full screen (or press any key)'}, '⛶ Tap to return to full screen');
+    const go = () => { pill.remove(); removeEventListener('pointerup', go, true); removeEventListener('keydown', go, true); DZ.fullScreen(); };
+    pill.addEventListener('click', e => { e.stopPropagation(); go(); });
+    addEventListener('pointerup', go, {capture: true, once: true}); addEventListener('keydown', go, {capture: true, once: true});    // touch only counts as a press on release
+    document.body.append(pill);
+    document.addEventListener('fullscreenchange', () => pill.remove(), {once: true});
+  }
+  document.addEventListener('fullscreenchange', () => { if (!fsEl() && !pageGone) { try { ls.set(FS_KEY, false); } catch (e) {} } });   // Esc: stay out
 
   /* ---------------- toasts ---------------- */
   DZ.toast = (msg, kids) => { let t = $c('dzToast'); if (!t) { t = mk('div', {id: 'dzToast', role: 'status'}); document.body.append(t); }
@@ -745,7 +774,7 @@
     scan(document.body);
     deep(); new MutationObserver(deep).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     document.body.classList.add('dz-p-' + (PAGE.replace(/\W/g, '') || 'dash'));
-    labBar(); barSpeckles(); labTabs(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); favourites(); folds(); helperEverywhere(); eggs();
+    labBar(); barSpeckles(); labTabs(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); favourites(); fullAgain(); folds(); helperEverywhere(); eggs();
     if (KEY) document.querySelectorAll('a[href^="/"]:not([href*="k="])').forEach(a => { if (!a.classList.contains('dz-nok')) a.setAttribute('href', withK(a.getAttribute('href').split('#')[0]) + (a.getAttribute('href').includes('#') ? '#' + a.getAttribute('href').split('#')[1] : '')); });
   }
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();
