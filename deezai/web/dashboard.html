@@ -1456,6 +1456,9 @@ try { if (localStorage.getItem('aiw-helper') === 'open') openHelper(); } catch (
   const home = () => ({x: Math.max(8, innerWidth - 272 - 130), y: Math.max(8, innerHeight - 290 - 26)});
   const clamp = p => ({x: Math.min(Math.max(pad(), p.x), Math.max(0, innerWidth - d.offsetWidth - pad())), y: Math.min(Math.max(0, p.y), Math.max(0, innerHeight - d.offsetHeight - pad()))});
   const apply = (save) => { pos = clamp(pos || home()); d.style.left = pos.x + 'px'; d.style.top = pos.y + 'px'; if (save) try { localStorage.setItem('aiw-dial', JSON.stringify(pos)); } catch (e) {} };
+  // shrink first if it was shrunk: a saved spot is checked against the dial's size, and checking a shrunk dial's spot
+  // against the open dial's size pushed it up and left towards the middle every time a page opened
+  try { if (localStorage.getItem('aiw-dial-min') === '1') { d.classList.add('min'); $('dialMin').setAttribute('aria-expanded', 'false'); } } catch (e) {}
   apply(false); place(); addEventListener('resize', () => { apply(false); place(); renderDock.sig = null; if (lastState) renderDock(lastState); });
   d.addEventListener('pointerdown', e => {
     if (e.button || e.target.closest('.hole,.dmin')) return;
@@ -2399,6 +2402,9 @@ load(); setInterval(load, 5000);
   }
   b.addEventListener('click', () => (get() ? untidy() : tidy()));
   if (get()) b.setAttribute('aria-pressed', 'true');
+  // coming back to the dashboard with Tidy on: dock again once the page has its final layout (the bottom bar and the
+  // lab bar are added after this script runs), so the dial and the web sit above the buttons, not where they last were
+  addEventListener('load', () => requestAnimationFrame(() => { if (!get()) return; const spots = dockSpots(); for (const k in spots) W()[k].place(spots[k].x, spots[k].y); }));
   addEventListener('resize', () => { if (!get()) return; const spots = dockSpots(); for (const k in spots) W()[k].place(spots[k].x, spots[k].y); });
 })();
 </script>
