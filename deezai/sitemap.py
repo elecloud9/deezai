@@ -37,7 +37,7 @@ SITE = [
     ("Cryptography and encryption standards", "/crypto", f"{D} › Cryptography & encryption standards", "Post-quantum, RSA-4096, P-384, SHA-384; check a public key", "crypto encryption rsa aes sha quantum key certificate"),
     ("Host and accounts", "/hosting", f"{D} › Host & accounts", "Share DeezAI: accounts, roles, hosting on a Pi, VM or server", "host hosting accounts users roles share server"),
     ("Is DeezAI safe?", "/trust", f"{D} › Is DeezAI safe?", "DeezAI checks its own code and files", "trust safe self check code"),
-    ("Screensaver (tennis)", "/", "Any page: wait a few minutes, or press Alt+Shift+T", "An old-style tennis game; join with W/S or the arrow keys, Esc to close; change the wait or turn it off from its bar", "screensaver tennis pong game idle play retro arcade"),
+    ("Screensaver (tennis)", "/", "Any page: wait a few minutes, press Alt+Shift+T, or ⏻ › Screensaver in the bottom bar", "An old-style tennis game; scroll or press M to choose automatic, 1 player (left or right) or 2 players; Esc to close; turn it on or off, or change the wait, from ⏻ in the bottom bar or its own bar", "screensaver tennis pong game idle play retro arcade power two player 1 player showcase"),
     ("Reading list", "/reading", f"{D} › Reading list, or the spider web on the dashboard", "Articles, recipes and manuals you saved, sorted into slats (venetian blinds); read, keep or remove", "reading list read later articles news recipes manuals saved bookmarks slats blinds web"),
     ("Notepad and safe paste", "/notes", "Dashboard, side menu › Notepad & safe paste", "Private notes; cover personal data before pasting", "notes notepad paste"),
     # Security lab

@@ -48,7 +48,7 @@ body.dz-win .shell{display:block!important}
 .dz-plum{background:var(--dz-c)!important;border-color:color-mix(in srgb,var(--dz-c) 70%,#000)!important;color:var(--dz-ink)!important;font-weight:600;text-decoration:none!important;
   box-shadow:0 2px 8px color-mix(in srgb,var(--dz-c) 45%,transparent)}
 .dz-plum:hover,.dz-plum:focus-visible{filter:brightness(1.08);transform:translateY(-1px);outline:2px solid color-mix(in srgb,var(--dz-c) 60%,#fff);outline-offset:1px}
-@media print{#dzDock,#dzLive,#dzToast,.dz-pop,#dzWinBar,#dzFavs,.dz-stars{display:none!important}}
+@media print{#dzDock,#dzLive,#dzToast,.dz-pop,#dzWinBar,#dzFavs,#dzPowerMenu,.dz-stars{display:none!important}}
 /* a section moved to its own window: a slim stub stays here */
 .dz-moved{padding-top:12px!important;padding-bottom:12px!important;min-height:0!important}
 .dz-moved>:not(.dz-stub):not(.dz-pop){display:none!important}.dz-moved>.dz-pop{display:none}
@@ -243,5 +243,19 @@ html{scroll-padding-top:calc(var(--dz-labs-h,0px) + 10px)}
 #dzFavs .dz-fnone{margin:4px;line-height:1.45;opacity:.9}
 #dzFavs .dz-foot button{width:100%;height:34px;border-radius:9px;border:1px solid #DFA86C88;background:#3A2614;color:#F7E3C6;font:600 13px Inter,system-ui;cursor:pointer}
 #dzFavs .dz-foot button:hover,#dzFavs .dz-foot button:focus-visible{background:#4A3119;outline:2px solid #DFA86C}
+/* ⏻ power menu in the bottom bar: the tennis screensaver, or sign out */
+#dzPowerMenu{position:fixed;z-index:61;width:min(300px,calc(100vw - 20px));display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;
+  background:#1B1030f2;border:1px solid #A78BFA;box-shadow:0 10px 30px #0007;color:#F3EEFF;font:13px Inter,system-ui,sans-serif}
+#dzPowerMenu[hidden]{display:none}
+#dzPowerMenu button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:9px;border:1px solid #ffffff22;background:#2A1A47;color:#F3EEFF;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+#dzPowerMenu button small{display:block;font-weight:500;opacity:.75;font-size:11.5px}
+#dzPowerMenu button:hover,#dzPowerMenu button:focus-visible{background:#3B2366;outline:2px solid #A78BFA;outline-offset:1px}
+#dzPowerMenu .dz-pi{font-size:18px;width:24px;text-align:center;flex:none}
+#dzPowerMenu .dz-saverset{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:10px;border:1px dashed #ffffff33}
+#dzPowerMenu .dz-sw[aria-checked=true]{border-color:#7CFF95aa}
+#dzPowerMenu .dz-wait{display:flex;align-items:center;gap:8px;padding:0 4px;font-weight:600}
+#dzPowerMenu select{flex:1;height:30px;border-radius:8px;border:1px solid #ffffff33;background:#2A1A47;color:#F3EEFF;font:600 13px Inter,system-ui,sans-serif}
+#dzPowerMenu select:focus-visible{outline:2px solid #A78BFA;outline-offset:1px}
+#dzPowerMenu .dz-note{padding:0 4px;opacity:.8;font-size:11.5px;line-height:1.35}
 /* phones: the bottom bar wraps onto two rows clear of the helper button, instead of running under it */
 @media (max-width:640px){#dzDock{flex-wrap:wrap;max-width:calc(100vw - 104px)}#dzDock button{padding:0 9px}body #dzLive{bottom:104px}}
