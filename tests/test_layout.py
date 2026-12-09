@@ -88,3 +88,20 @@ def test_tennis_screensaver_is_on_every_page_but_not_sign_in_or_small_windows():
     assert "window.DZSaver" in js and "'Escape'" in js and "never (off)" in js
     assert "P === '/signin' || P === '/mini' || P === '/share' || Q.get('win')" in js
     assert "prefers-reduced-motion" in js                     # off by default for people who asked for less motion
+
+
+def test_power_button_offers_the_screensaver_and_the_screensaver_has_ways_to_play():
+    """⏻ opens a menu (screensaver or sign out); in the game, scrolling or M shows automatic, 1 player left/right and 2 players."""
+    js = _read("deezai", "web", "common.js")
+    css = _read("deezai", "web", "common.css")
+    # the power button opens a menu instead of signing out at once, and sign out is still there
+    assert "id: 'dzPower'" in js and "'aria-haspopup': 'menu'" in js and "() => DZ.signOut()" in js
+    assert "window.DZSaver.start()" in js and "#dzPowerMenu" in css
+    # four ways to play, each with its key
+    for mode, key in (("auto", "A"), ("left", "L"), ("right", "R"), ("two", "2")):
+        assert f"{{id: '{mode}', key: '{key}'" in js
+    # scrolling, M or the Players button shows them; Esc hides the panel before closing the game
+    assert "el.addEventListener('wheel'" in js and "k === 'M'" in js and "Players (M)" in js
+    assert "if (modesBox && !modesBox.hidden) showModes(false); else stop();" in js
+    # a one-player side keeps its player; only Automatic hands an idle side back to the machine
+    assert "G.mode === 'auto' && b.human && now - b.seen > 20000" in js and "if (machineOnly(b.side)) up = down = false;" in js

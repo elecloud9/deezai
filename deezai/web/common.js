@@ -239,6 +239,33 @@
     fetch(withK('/api/airplane'), {headers: HDR}).then(r => r.json()).then(show).catch(() => show(null));
     return b;
   }
+  // ⏻ opens a small menu: the tennis screensaver (to show it off, or to step away) or sign out
+  function powerButton() {
+    const b = mk('button', {type: 'button', id: 'dzPower', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': 'Power: screensaver or sign out', title: 'Start the tennis screensaver, or sign out'}, '⏻');
+    const box = mk('div', {id: 'dzPowerMenu', role: 'menu', 'aria-label': 'Power', hidden: ''});
+    const item = (icon, txt, sub, fn) => mk('button', {type: 'button', role: 'menuitem', onclick: () => { show(false); fn(); }},
+      mk('span', {class: 'dz-pi', 'aria-hidden': 'true'}, icon), mk('span', {}, txt, mk('small', {}, sub)));
+    function show(on) {
+      box.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (!on) return;
+      box.replaceChildren(
+        ...(window.DZSaver ? [item('🎾', 'Screensaver: tennis', 'Scroll on it to choose 1 or 2 players', () => window.DZSaver.start())] : []),
+        item('⏻', 'Sign out', 'Off: sign out of DeezAI in this browser', () => DZ.signOut()));
+      const r = b.getBoundingClientRect();                       // just above the bottom bar, lined up with the button
+      box.style.bottom = (innerHeight - r.top + 8) + 'px';
+      box.style.left = Math.max(10, Math.min(r.right - box.offsetWidth, innerWidth - box.offsetWidth - 10)) + 'px';
+      box.querySelector('button').focus();
+    }
+    b.onclick = e => { e.stopPropagation(); show(box.hidden); };
+    box.addEventListener('click', e => e.stopPropagation());
+    box.addEventListener('keydown', e => {
+      const items = [...box.querySelectorAll('button')], i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); show(false); b.focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+    });
+    document.addEventListener('click', () => { if (!box.hidden) show(false); });
+    document.body.append(box);
+    return b;
+  }
   function buildDock() {
     if (MINI || PAGE === '/outputs') return;
     dock = mk('div', {id: 'dzDock', role: 'region', 'aria-label': 'Activity and screenshots'},
@@ -249,7 +276,7 @@
       airButton(),
       mk('button', {type: 'button', id: 'dzTheme', onclick: () => DZ.toggleTheme()}),
       mk('button', {type: 'button', id: 'dzSide', onclick: () => DZ.dockSide(!document.body.classList.contains('dz-dock-right'))}, '⇄'),
-      mk('button', {type: 'button', title: 'Sign out of DeezAI in this browser', 'aria-label': 'Sign out', onclick: () => DZ.signOut()}, '⏻'));
+      powerButton());
     liveBox = mk('div', {id: 'dzLive', 'aria-live': 'polite', hidden: ''});
     document.body.append(liveBox, dock);
     themeIcon(); let side = 'left'; try { side = localStorage.getItem('deezai-dock-side') || 'left'; } catch (e) {} DZ.dockSide(side === 'right');
@@ -711,7 +738,9 @@
 /* ---------------- screensaver: tennis from the old days ----------------
    After a few minutes without use, a CRT-green screen with two yellow bats about an inch from each side and a yellow ball.
    The machine plays both sides at random; a person can join either side (left: W and S, right: arrow keys, or drag up and
-   down on that half of the screen). Esc or "Back to DeezAI" closes it. Settings are kept in this browser only. */
+   down on that half of the screen). Scrolling (or M, or the Players button) shows the ways to play: automatic, one player on
+   the left or right against the machine, or two players. Esc or "Back to DeezAI" closes it. Settings are kept in this
+   browser only. It can also be started from the ⏻ button in the bottom bar. */
 (function () {
   if (window.DZSaver) return;
   const P = location.pathname, Q = new URLSearchParams(location.search);
@@ -720,14 +749,22 @@
   const get = () => { try { const v = localStorage.getItem(KEY); return v === null ? (reduced ? 0 : 5) : +v; } catch (e) { return 5; } };
   const set = v => { try { localStorage.setItem(KEY, String(v)); } catch (e) {} };
   let last = Date.now(), on = false, raf = 0, el = null;
-  const S = window.DZSaver = {start: () => start(), stop: () => stop(), minutes: get};
+  const S = window.DZSaver = {start: m => start(m), stop: () => stop(), minutes: get, mode: m => setMode(m)};
 
   ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(t => addEventListener(t, () => { if (!on) last = Date.now(); }, {passive: true, capture: true}));
   addEventListener('keydown', e => { if (!on && e.altKey && e.shiftKey && (e.key === 'T' || e.key === 't')) { e.preventDefault(); start(); } });
   setInterval(() => { const m = get(); if (!on && m > 0 && !document.hidden && Date.now() - last > m * 60000) start(); }, 5000);
 
   // the game
-  const G = {w: 0, h: 0, inset: 96, len: 144, thick: 14, r: 9, ball: null, bats: null, score: [0, 0], server: 0, pause: 0, keys: {}};
+  const G = {w: 0, h: 0, inset: 96, len: 144, thick: 14, r: 9, ball: null, bats: null, score: [0, 0], server: 0, pause: 0, keys: {}, mode: 'auto'};
+  // the ways to play, with the key that picks each one
+  const MODES = [
+    {id: 'auto', key: 'A', name: 'Automatic', how: 'The machine plays both sides (anyone can join in)'},
+    {id: 'left', key: 'L', name: '1 player, left side', how: 'You on the left: W/S or ↑/↓ · the machine on the right'},
+    {id: 'right', key: 'R', name: '1 player, right side', how: 'You on the right: ↑/↓ or W/S · the machine on the left'},
+    {id: 'two', key: '2', name: '2 players', how: 'Left: W and S · Right: ↑ and ↓'}];
+  const mine = side => (G.mode === 'left' && side === 0) || (G.mode === 'right' && side === 1);        // the one-player side
+  const machineOnly = side => (G.mode === 'left' && side === 1) || (G.mode === 'right' && side === 0);
   function size(c) {
     const d = Math.min(devicePixelRatio || 1, 2);
     G.w = innerWidth; G.h = innerHeight; c.width = G.w * d; c.height = G.h * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
@@ -744,7 +781,8 @@
     G.bats.forEach(x => { x.err = (Math.random() - 0.5) * G.len * (0.4 + Math.random() * 1.1); });   // each rally the machine aims a bit differently
     G.pause = 0.7;
   }
-  function reset() { G.bats = [bat(0), bat(1)]; G.score = [0, 0]; G.server = Math.random() < 0.5 ? 0 : 1; serve(); }
+  function reset() { G.bats = [bat(0), bat(1)]; G.score = [0, 0]; G.server = Math.random() < 0.5 ? 0 : 1;
+    G.bats.forEach(b => { b.human = G.mode === 'two' || mine(b.side); }); serve(); }
   function machine(b, dt) {
     const ball = G.ball, coming = (b.side === 0 && ball.vx < 0) || (b.side === 1 && ball.vx > 0);
     let target = G.h / 2;
@@ -757,8 +795,10 @@
   function step(dt) {
     const ball = G.ball, now = Date.now();
     G.bats.forEach(b => {
-      if (b.human && now - b.seen > 20000) b.human = false;   // a player who walks away hands the side back to the machine
-      const up = b.side === 0 ? G.keys.w : G.keys.ArrowUp, down = b.side === 0 ? G.keys.s : G.keys.ArrowDown;
+      if (G.mode === 'auto' && b.human && now - b.seen > 20000) b.human = false;   // in Automatic, a player who walks away hands back
+      let up = b.side === 0 ? G.keys.w : G.keys.ArrowUp, down = b.side === 0 ? G.keys.s : G.keys.ArrowDown;
+      if (mine(b.side)) { up = G.keys.w || G.keys.ArrowUp; down = G.keys.s || G.keys.ArrowDown; }   // one player: either set of keys
+      if (machineOnly(b.side)) up = down = false;
       if (up || down) { b.human = true; b.seen = now; b.y += (down ? 1 : -1) * G.h * 1.1 * dt; }
       else if (!b.human) machine(b, dt);
       b.y = Math.max(G.len / 2, Math.min(G.h - G.len / 2, b.y));
@@ -799,7 +839,8 @@
     ctx.textAlign = 'center'; ctx.shadowColor = '#3CFF6A'; ctx.shadowBlur = 12;
     ctx.fillText(String(G.score[0]), w / 2 - w * 0.12, h * 0.13); ctx.fillText(String(G.score[1]), w / 2 + w * 0.12, h * 0.13);
     ctx.font = `600 ${Math.round(Math.min(16, h * 0.025))}px ui-monospace, Consolas, monospace`;
-    ctx.fillText(G.bats[0].human ? 'YOU' : 'MACHINE', w / 2 - w * 0.12, h * 0.13 + 26); ctx.fillText(G.bats[1].human ? 'YOU' : 'MACHINE', w / 2 + w * 0.12, h * 0.13 + 26);
+    const who = i => G.mode === 'two' ? 'PLAYER ' + (i + 1) : G.bats[i].human ? 'YOU' : 'MACHINE';
+    ctx.fillText(who(0), w / 2 - w * 0.12, h * 0.13 + 26); ctx.fillText(who(1), w / 2 + w * 0.12, h * 0.13 + 26);
     ctx.fillStyle = '#FECC02'; ctx.shadowColor = '#FECC02'; ctx.shadowBlur = 16;
     ctx.fillRect(G.inset, G.bats[0].y - G.len / 2, G.thick, G.len);
     ctx.fillRect(w - G.inset - G.thick, G.bats[1].y - G.len / 2, G.thick, G.len);
@@ -808,15 +849,52 @@
     ctx.fillStyle = 'rgba(0,0,0,0.22)';                       // scan lines, like an old monitor
     for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
   }
-  function start() {
-    if (on) return; on = true;
+  // the Players panel: shown by scrolling, M or the Players button; hides itself after a few seconds without use
+  let modesBox = null, modesT = 0;
+  function showModes(show) {
+    if (!modesBox) return; clearTimeout(modesT);
+    modesBox.hidden = !show; if (!show) return;
+    modesBox.querySelectorAll('button[data-mode]').forEach(b => { const cur = b.dataset.mode === G.mode; b.setAttribute('aria-pressed', String(cur)); b.style.background = cur ? '#FECC02' : '#021a08'; b.style.color = cur ? '#00205B' : '#7CFF95'; });
+    if (!modesBox.contains(document.activeElement)) modesT = setTimeout(() => showModes(false), 6000);
+  }
+  function setMode(m) {
+    if (!MODES.some(x => x.id === m)) return;
+    G.mode = m; G.keys = {}; if (on) reset();
+    if (on) { showModes(false); const n = MODES.find(x => x.id === m); flash(n.name + ' · ' + n.how); }
+  }
+  let flashT = 0;
+  function flash(t) { const f = el && el.querySelector('[data-flash]'); if (!f) return; f.textContent = t; f.style.opacity = '1'; clearTimeout(flashT); flashT = setTimeout(() => { f.style.opacity = '0'; }, 3500); }
+  function modesPanel() {
+    const box = document.createElement('div'); box.hidden = true; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Choose how to play');
+    box.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;cursor:default;font:600 14px ui-monospace,Consolas,monospace;color:#7CFF95;background:rgba(0,16,5,.92);border:2px solid #2E8B45;border-radius:14px;box-shadow:0 0 30px rgba(60,255,106,.25)';
+    const h = document.createElement('div'); h.textContent = 'How do you want to play?'; h.style.cssText = 'font-size:16px;text-align:center;margin-bottom:2px';
+    box.append(h);
+    MODES.forEach(m => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.mode = m.id;
+      b.style.cssText = 'display:flex;gap:12px;align-items:center;text-align:left;padding:9px 12px;border:1px solid #2E8B45;border-radius:10px;font:inherit;cursor:pointer';
+      const k = document.createElement('kbd'); k.textContent = m.key; k.style.cssText = 'min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:2px solid currentColor;font:800 15px ui-monospace,Consolas,monospace';
+      const t = document.createElement('span'); t.textContent = m.name; const s = document.createElement('small'); s.textContent = m.how; s.style.cssText = 'display:block;font-weight:500;opacity:.85;font-size:12px';
+      t.append(s); b.append(k, t); b.setAttribute('aria-label', `${m.name} (key ${m.key}). ${m.how}`);
+      b.onclick = () => setMode(m.id); box.append(b);
+    });
+    const foot = document.createElement('div'); foot.textContent = 'Press a key, or click. Esc hides this.'; foot.style.cssText = 'font-size:12px;text-align:center;opacity:.8';
+    box.append(foot);
+    box.addEventListener('pointerenter', () => clearTimeout(modesT));
+    box.addEventListener('pointerleave', () => { modesT = setTimeout(() => showModes(false), 6000); });
+    return box;
+  }
+  function start(mode) {
+    if (on) return; on = true; G.mode = MODES.some(x => x.id === mode) ? mode : 'auto';
     el = document.createElement('div');
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Screensaver: tennis. Esc to close.');
     el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#020a04;cursor:none;touch-action:none;opacity:0;transition:opacity .8s';
     const c = document.createElement('canvas'); c.style.cssText = 'display:block;width:100%;height:100%';
     const bar = document.createElement('div');
     bar.style.cssText = 'position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center;display:flex;gap:10px;align-items:center;font:600 13px ui-monospace,Consolas,monospace;color:#7CFF95;background:rgba(0,20,6,.75);border:1px solid #2E8B45;border-radius:10px;padding:6px 10px;cursor:default';
-    const hint = document.createElement('span'); hint.textContent = innerWidth < 600 ? 'Drag a side to play' : 'Play: W/S (left) · ↑/↓ (right) · or drag on a side';
+    const hint = document.createElement('span'); hint.textContent = innerWidth < 600 ? 'Drag a side to play' : 'Scroll or press M to choose 1 or 2 players';
+    const players = document.createElement('button'); players.type = 'button'; players.textContent = 'Players (M)';
+    players.style.cssText = 'background:#021a08;color:#7CFF95;border:1px solid #2E8B45;border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer';
+    players.onclick = () => { showModes(modesBox.hidden); if (!modesBox.hidden) modesBox.querySelector('[aria-pressed=true]').focus(); };
     const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Start the screensaver after');
     sel.style.cssText = 'background:#021a08;color:#7CFF95;border:1px solid #2E8B45;border-radius:6px;font:inherit';
     [[2, 'after 2 min'], [5, 'after 5 min'], [10, 'after 10 min'], [15, 'after 15 min'], [0, 'never (off)']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = 'Screensaver ' + t; if (v === get()) o.selected = true; sel.append(o); });
@@ -824,27 +902,39 @@
     const back = document.createElement('button'); back.type = 'button'; back.textContent = 'Back to DeezAI (Esc)';
     back.style.cssText = 'background:#FECC02;color:#00205B;border:0;border-radius:6px;padding:5px 10px;font:inherit;font-weight:800;cursor:pointer';
     back.onclick = stop;
-    bar.append(hint, sel, back); el.append(c, bar); document.body.append(el);
+    const fl = document.createElement('div'); fl.dataset.flash = ''; fl.setAttribute('aria-live', 'polite');
+    fl.style.cssText = 'position:absolute;left:50%;top:22%;transform:translateX(-50%);max-width:calc(100% - 24px);text-align:center;font:700 15px ui-monospace,Consolas,monospace;color:#FECC02;text-shadow:0 0 10px #FECC02;opacity:0;transition:opacity .6s;pointer-events:none';
+    modesBox = modesPanel();
+    bar.append(hint, players, sel, back); el.append(c, fl, modesBox, bar); document.body.append(el);
+    // scrolling (a mouse wheel or two fingers on a touchpad) brings up the ways to play
+    el.addEventListener('wheel', e => { e.preventDefault(); el.style.cursor = 'default'; showModes(true); }, {passive: false});
     bar.addEventListener('pointermove', () => { el.style.cursor = 'default'; });
     requestAnimationFrame(() => { el.style.opacity = '1'; });
-    size(c); reset();
+    size(c); reset(); if (G.mode !== 'auto') flash(MODES.find(x => x.id === G.mode).how);
     const ctx = c.getContext('2d'); let t0 = performance.now();
     const loop = t => { const dt = Math.min(0.05, (t - t0) / 1000); t0 = t; step(dt); draw(ctx); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
     S._resize = () => size(c); addEventListener('resize', S._resize);
     S._key = e => {
-      if (e.key === 'Escape') { e.preventDefault(); stop(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); if (modesBox && !modesBox.hidden) showModes(false); else stop(); return; }
+      if (e.type === 'keydown' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const k = e.key.toUpperCase();
+        if (k === 'M') { e.preventDefault(); showModes(modesBox.hidden); return; }
+        const m = MODES.find(x => x.key === k); if (m) { e.preventDefault(); setMode(m.id); return; }
+      }
       if (['w', 'W', 's', 'S', 'ArrowUp', 'ArrowDown'].includes(e.key)) { e.preventDefault(); G.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = e.type === 'keydown'; }
     };
     addEventListener('keydown', S._key, true); addEventListener('keyup', S._key, true);
     c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); move(e); });
     c.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') move(e); else el.style.cursor = 'default'; });
-    function move(e) { const b = G.bats[e.clientX < G.w / 2 ? 0 : 1]; b.human = true; b.seen = Date.now(); b.y = e.clientY; }
+    function move(e) {                                         // one player: drag anywhere moves your bat; otherwise the half you touch
+      const side = G.mode === 'left' ? 0 : G.mode === 'right' ? 1 : e.clientX < G.w / 2 ? 0 : 1, b = G.bats[side];
+      b.human = true; b.seen = Date.now(); b.y = e.clientY; }
     back.focus();
   }
   function stop() {
     if (!on) return; on = false; last = Date.now();
     cancelAnimationFrame(raf); removeEventListener('resize', S._resize); removeEventListener('keydown', S._key, true); removeEventListener('keyup', S._key, true);
-    G.keys = {}; if (el) el.remove(); el = null;
+    G.keys = {}; clearTimeout(modesT); modesBox = null; if (el) el.remove(); el = null;
   }
 })();
