@@ -101,7 +101,7 @@ once and add it as repository secrets:
    `ANDROID_KEYSTORE_B64` (the text from step 2), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`deezai`) and
    `ANDROID_KEY_PASSWORD`.
 
-Without these secrets the release APK is built unsigned and the build says so.
+Without these secrets the release APK is signed with the build's own test (debug) key: it installs, but each new release then needs the old app uninstalled first (your saved items come back on the next sync). With the secrets, updates install over the old version.
 
 ## Staying safe
 

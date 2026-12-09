@@ -6,9 +6,11 @@ All notable changes to DeezAI. Dates are UK time.
 
 ### Added
 - Favourites: ☆ beside a window's pop-out button stars it; the window, its tab and its lab-menu button light up with small stars in the Dashboard button's gold, names still readable. ★ in the bottom bar opens the Favourites menu (open, remove, add this page). Kept in this browser only.
+- **Tennis screensaver**: after 5 minutes without use (change it, or turn it off, from the game's own bar), an old-style tennis game in CRT green with yellow bats and ball plays itself. Join either side with W/S, the arrow keys, or by dragging; Esc to go back. Alt+Shift+T starts it straight away.
 
 ### Fixed
 - On a phone the bottom bar wraps onto two rows instead of running under the helper button.
+- The Android release APK installs even when the signing secrets aren't set: it falls back to the build's debug key instead of being unsigned, which Android refuses.
 
 ## 1.2.0 (8 December 2026)
 

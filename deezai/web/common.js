@@ -707,3 +707,144 @@
   }
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();
 })();
+
+/* ---------------- screensaver: tennis from the old days ----------------
+   After a few minutes without use, a CRT-green screen with two yellow bats about an inch from each side and a yellow ball.
+   The machine plays both sides at random; a person can join either side (left: W and S, right: arrow keys, or drag up and
+   down on that half of the screen). Esc or "Back to DeezAI" closes it. Settings are kept in this browser only. */
+(function () {
+  if (window.DZSaver) return;
+  const P = location.pathname, Q = new URLSearchParams(location.search);
+  if (P === '/signin' || P === '/mini' || P === '/share' || Q.get('win')) return;      // not on sign-in, mini window, share or pop-outs
+  const KEY = 'dz-saver-min', reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const get = () => { try { const v = localStorage.getItem(KEY); return v === null ? (reduced ? 0 : 5) : +v; } catch (e) { return 5; } };
+  const set = v => { try { localStorage.setItem(KEY, String(v)); } catch (e) {} };
+  let last = Date.now(), on = false, raf = 0, el = null;
+  const S = window.DZSaver = {start: () => start(), stop: () => stop(), minutes: get};
+
+  ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(t => addEventListener(t, () => { if (!on) last = Date.now(); }, {passive: true, capture: true}));
+  addEventListener('keydown', e => { if (!on && e.altKey && e.shiftKey && (e.key === 'T' || e.key === 't')) { e.preventDefault(); start(); } });
+  setInterval(() => { const m = get(); if (!on && m > 0 && !document.hidden && Date.now() - last > m * 60000) start(); }, 5000);
+
+  // the game
+  const G = {w: 0, h: 0, inset: 96, len: 144, thick: 14, r: 9, ball: null, bats: null, score: [0, 0], server: 0, pause: 0, keys: {}};
+  function size(c) {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    G.w = innerWidth; G.h = innerHeight; c.width = G.w * d; c.height = G.h * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+    G.inset = Math.min(96, Math.max(24, G.w * 0.08));         // about an inch from each side (96 CSS px), less on a phone
+    G.len = Math.min(144, Math.max(60, G.h * 0.22));          // about an inch and a half long
+    G.thick = Math.max(8, Math.min(14, G.w * 0.012)); G.r = Math.max(6, Math.min(10, G.w * 0.008));
+  }
+  function bat(side) { return {y: G.h / 2, human: false, seen: 0, err: 0, side}; }
+  function serve() {
+    const s = G.server, dir = s === 0 ? 1 : -1, b = G.bats[s];
+    const speed = G.w / 2.4;
+    const ang = (Math.random() - 0.5) * 0.9;
+    G.ball = {x: s === 0 ? G.inset + G.thick + G.r + 2 : G.w - G.inset - G.thick - G.r - 2, y: b.y, vx: dir * speed * Math.cos(ang), vy: speed * Math.sin(ang), speed};
+    G.bats.forEach(x => { x.err = (Math.random() - 0.5) * G.len * (0.4 + Math.random() * 1.1); });   // each rally the machine aims a bit differently
+    G.pause = 0.7;
+  }
+  function reset() { G.bats = [bat(0), bat(1)]; G.score = [0, 0]; G.server = Math.random() < 0.5 ? 0 : 1; serve(); }
+  function machine(b, dt) {
+    const ball = G.ball, coming = (b.side === 0 && ball.vx < 0) || (b.side === 1 && ball.vx > 0);
+    let target = G.h / 2;
+    if (coming) {                                             // follow the ball, a little late and a little off: it can miss
+      target = ball.y + b.err * Math.min(1, Math.abs((b.side === 0 ? ball.x - G.inset : G.w - G.inset - ball.x) / G.w) * 3);
+    }
+    const max = G.h * (coming ? 0.9 : 0.4) * dt, d = target - b.y;
+    b.y += Math.max(-max, Math.min(max, d));
+  }
+  function step(dt) {
+    const ball = G.ball, now = Date.now();
+    G.bats.forEach(b => {
+      if (b.human && now - b.seen > 20000) b.human = false;   // a player who walks away hands the side back to the machine
+      const up = b.side === 0 ? G.keys.w : G.keys.ArrowUp, down = b.side === 0 ? G.keys.s : G.keys.ArrowDown;
+      if (up || down) { b.human = true; b.seen = now; b.y += (down ? 1 : -1) * G.h * 1.1 * dt; }
+      else if (!b.human) machine(b, dt);
+      b.y = Math.max(G.len / 2, Math.min(G.h - G.len / 2, b.y));
+    });
+    if (G.pause > 0) { G.pause -= dt; const sb = G.bats[G.server]; ball.y = sb.y; return; }
+    ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+    if (ball.y < G.r) { ball.y = G.r; ball.vy = Math.abs(ball.vy); }
+    if (ball.y > G.h - G.r) { ball.y = G.h - G.r; ball.vy = -Math.abs(ball.vy); }
+    for (const b of G.bats) {
+      const face = b.side === 0 ? G.inset + G.thick : G.w - G.inset - G.thick;
+      const hit = b.side === 0 ? ball.vx < 0 && ball.x - G.r <= face && ball.x - G.r >= face - G.thick - 12
+                               : ball.vx > 0 && ball.x + G.r >= face && ball.x + G.r <= face + G.thick + 12;
+      if (hit && Math.abs(ball.y - b.y) <= G.len / 2 + G.r) {
+        const off = (ball.y - b.y) / (G.len / 2), ang = off * 0.95;     // hit near the end of the bat for a sharper angle
+        ball.speed = Math.min(ball.speed * 1.05, G.w * 1.3);
+        const dir = b.side === 0 ? 1 : -1;
+        ball.vx = dir * ball.speed * Math.cos(ang); ball.vy = ball.speed * Math.sin(ang);
+        ball.x = b.side === 0 ? face + G.r : face - G.r;
+        G.bats.forEach(x => { x.err = (Math.random() - 0.5) * G.len * (0.4 + Math.random() * 1.2); });
+      }
+    }
+    if (ball.x < -G.r * 2 || ball.x > G.w + G.r * 2) {        // a point: the one who missed serves next
+      const winner = ball.x < 0 ? 1 : 0;
+      G.score[winner]++;
+      if (G.score[winner] >= 11 && G.score[winner] - G.score[1 - winner] >= 2) G.score = [0, 0];
+      G.server = 1 - winner; serve();
+    }
+  }
+  function draw(ctx) {
+    const {w, h} = G;
+    ctx.fillStyle = '#020a04'; ctx.fillRect(0, 0, w, h);
+    const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.1, w / 2, h / 2, Math.max(w, h) * 0.75);
+    g.addColorStop(0, 'rgba(40,140,60,0.30)'); g.addColorStop(1, 'rgba(0,0,0,0.85)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(90,255,120,0.55)'; ctx.lineWidth = 3; ctx.setLineDash([14, 14]);
+    ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(110,255,140,0.9)'; ctx.font = `bold ${Math.round(Math.min(64, h * 0.09))}px ui-monospace, Consolas, monospace`;
+    ctx.textAlign = 'center'; ctx.shadowColor = '#3CFF6A'; ctx.shadowBlur = 12;
+    ctx.fillText(String(G.score[0]), w / 2 - w * 0.12, h * 0.13); ctx.fillText(String(G.score[1]), w / 2 + w * 0.12, h * 0.13);
+    ctx.font = `600 ${Math.round(Math.min(16, h * 0.025))}px ui-monospace, Consolas, monospace`;
+    ctx.fillText(G.bats[0].human ? 'YOU' : 'MACHINE', w / 2 - w * 0.12, h * 0.13 + 26); ctx.fillText(G.bats[1].human ? 'YOU' : 'MACHINE', w / 2 + w * 0.12, h * 0.13 + 26);
+    ctx.fillStyle = '#FECC02'; ctx.shadowColor = '#FECC02'; ctx.shadowBlur = 16;
+    ctx.fillRect(G.inset, G.bats[0].y - G.len / 2, G.thick, G.len);
+    ctx.fillRect(w - G.inset - G.thick, G.bats[1].y - G.len / 2, G.thick, G.len);
+    ctx.beginPath(); ctx.arc(G.ball.x, G.ball.y, G.r, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';                       // scan lines, like an old monitor
+    for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
+  }
+  function start() {
+    if (on) return; on = true;
+    el = document.createElement('div');
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Screensaver: tennis. Esc to close.');
+    el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#020a04;cursor:none;touch-action:none;opacity:0;transition:opacity .8s';
+    const c = document.createElement('canvas'); c.style.cssText = 'display:block;width:100%;height:100%';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center;display:flex;gap:10px;align-items:center;font:600 13px ui-monospace,Consolas,monospace;color:#7CFF95;background:rgba(0,20,6,.75);border:1px solid #2E8B45;border-radius:10px;padding:6px 10px;cursor:default';
+    const hint = document.createElement('span'); hint.textContent = innerWidth < 600 ? 'Drag a side to play' : 'Play: W/S (left) · ↑/↓ (right) · or drag on a side';
+    const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Start the screensaver after');
+    sel.style.cssText = 'background:#021a08;color:#7CFF95;border:1px solid #2E8B45;border-radius:6px;font:inherit';
+    [[2, 'after 2 min'], [5, 'after 5 min'], [10, 'after 10 min'], [15, 'after 15 min'], [0, 'never (off)']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = 'Screensaver ' + t; if (v === get()) o.selected = true; sel.append(o); });
+    sel.onchange = () => set(+sel.value);
+    const back = document.createElement('button'); back.type = 'button'; back.textContent = 'Back to DeezAI (Esc)';
+    back.style.cssText = 'background:#FECC02;color:#00205B;border:0;border-radius:6px;padding:5px 10px;font:inherit;font-weight:800;cursor:pointer';
+    back.onclick = stop;
+    bar.append(hint, sel, back); el.append(c, bar); document.body.append(el);
+    bar.addEventListener('pointermove', () => { el.style.cursor = 'default'; });
+    requestAnimationFrame(() => { el.style.opacity = '1'; });
+    size(c); reset();
+    const ctx = c.getContext('2d'); let t0 = performance.now();
+    const loop = t => { const dt = Math.min(0.05, (t - t0) / 1000); t0 = t; step(dt); draw(ctx); raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    S._resize = () => size(c); addEventListener('resize', S._resize);
+    S._key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); stop(); return; }
+      if (['w', 'W', 's', 'S', 'ArrowUp', 'ArrowDown'].includes(e.key)) { e.preventDefault(); G.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = e.type === 'keydown'; }
+    };
+    addEventListener('keydown', S._key, true); addEventListener('keyup', S._key, true);
+    c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); move(e); });
+    c.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') move(e); else el.style.cursor = 'default'; });
+    function move(e) { const b = G.bats[e.clientX < G.w / 2 ? 0 : 1]; b.human = true; b.seen = Date.now(); b.y = e.clientY; }
+    back.focus();
+  }
+  function stop() {
+    if (!on) return; on = false; last = Date.now();
+    cancelAnimationFrame(raf); removeEventListener('resize', S._resize); removeEventListener('keydown', S._key, true); removeEventListener('keyup', S._key, true);
+    G.keys = {}; if (el) el.remove(); el = null;
+  }
+})();

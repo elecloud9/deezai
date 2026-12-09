@@ -78,3 +78,13 @@ def test_favourites_star_windows_tabs_and_menu_buttons_and_open_from_the_bottom_
     assert ".dz-lmore.dz-hasfav::before" in css and ".dz-lmore.dz-hasfav::after" not in css
     # on a phone the bottom bar wraps rather than running under the helper button
     assert "#dzDock{flex-wrap:wrap" in css
+
+
+def test_tennis_screensaver_is_on_every_page_but_not_sign_in_or_small_windows():
+    """The screensaver lives in common.js (every page) and keeps away from sign-in, the mini window, the share screen
+    and pop-outs; it can be closed with Esc and turned off."""
+    import pathlib
+    js = (pathlib.Path(__file__).resolve().parent.parent / "deezai" / "web" / "common.js").read_text(encoding="utf-8")
+    assert "window.DZSaver" in js and "'Escape'" in js and "never (off)" in js
+    assert "P === '/signin' || P === '/mini' || P === '/share' || Q.get('win')" in js
+    assert "prefers-reduced-motion" in js                     # off by default for people who asked for less motion

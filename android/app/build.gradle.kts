@@ -18,7 +18,7 @@ android {
         versionName = appVersion
         versionCode = appVersion.split(".").map { it.toIntOrNull() ?: 0 }.let { (it.getOrElse(0) { 0 } * 10000) + (it.getOrElse(1) { 0 } * 100) + it.getOrElse(2) { 0 } }
     }
-    // Release signing comes from GitHub secrets (see docs/reading-list.md); without them the release APK is unsigned.
+    // Release signing comes from GitHub secrets (see docs/reading-list.md); without them it falls back to the debug key.
     val ks = System.getenv("ANDROID_KEYSTORE_FILE")
     if (ks != null && file(ks).exists()) {
         signingConfigs {
@@ -33,7 +33,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfigs.findByName("release")?.let { signingConfig = it }
+            // the owner's keystore when the secrets are set; otherwise the build's own debug key, because Android refuses
+            // to install an unsigned APK (updates signed with a different key need the old app uninstalled first)
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {
