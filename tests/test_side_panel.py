@@ -38,7 +38,7 @@ def test_the_widgets_come_with_the_logo_one_page_at_a_time():
 
 
 def test_logo_colour_follows_the_lab():
-    assert "sec: ['#FF6B76', 164], hw: ['#2BB55A', -51], other: ['#3FB4C2', 0]" in JS
+    assert "sec: ['#FF6B76', 164], hw: ['#2BB55A', -51], idx: ['#9FB0FF', 40], other: ['#3FB4C2', 0]" in JS
     assert "DZ.labOf = p => (LABS.find(L => L.on(p)) || {}).id || 'other';" in COMMON    # the lab bar's own idea of which lab a page is in
     assert "#dzDialBtn{position:fixed;right:0;bottom:100px" in CSS and "opacity:.45" in CSS      # faded, just above the helper
     assert "@media print{#dzDialBtn,#dzWidgets{display:none!important}}" in CSS
