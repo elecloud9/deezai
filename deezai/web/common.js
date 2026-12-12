@@ -8,7 +8,7 @@
   const Q = new URLSearchParams(location.search), KEY = Q.get('k');
   const PAGE = location.pathname;
   const PAGES = {'/': 'Dashboard', '/security': 'Security lab', '/secmine': 'Security analytics', '/lab': 'Data lab', '/stats': 'Computer statistics',
-    '/crypto': 'Cryptography & quantum', '/hardware': 'Hardware lab', '/cloud': 'VMs, containers & cloud', '/trust': 'Is DeezAI safe?', '/code': 'Code editors & agent managers', '/notes': 'Notepad & safe paste', '/reading': 'Reading list', '/router': 'Router, provider & VPN',
+    '/crypto': 'Cryptography & quantum', '/hardware': 'Hardware lab', '/cloud': 'VMs, containers & cloud', '/trust': 'Is DeezAI safe?', '/index': 'Index', '/code': 'Code editors & agent managers', '/notes': 'Notepad & safe paste', '/reading': 'Reading list', '/router': 'Router, provider & VPN',
     '/ctf': 'CTF corner & cyber awareness', '/mini': 'Mini window', '/outputs': 'Outputs'};
   DZ.PAGES = PAGES;
   const MINI = PAGE === '/mini';
@@ -578,11 +578,13 @@
       ['Firewall lab (OPNsense, pfSense, Suricata, Wazuh)', '/hardware#fw'], ['IoT & ICS: how they get hacked', '/hardware#iothack']]},
     {id: 'hw', name: 'Hardware lab', href: '/hardware', on: p => p === '/hardware' || p === '/cloud', items: [['XR headsets', '/hardware#xr'], ['Compute silicon & AI limits', '/hardware#silicon'],
       ['AI limits calculator', '/hardware#calc'], ['Small models & guard rails', '/hardware#slm'], ['Pi, Pico & HATs', '/hardware#boards'], ['Node-RED: flows, dashboards, remote', '/hardware#nodered'], ['RF & everyday IoT', '/hardware#iot'], ['IoT & ICS: who, what, why, how they get hacked', '/hardware#iothack'],
-      ['ICS, SCADA & PLCs', '/hardware#ics'], ['VMs, ISOs & Proxmox lab', '/cloud#vm'], ['Containers (Docker) tutorial', '/cloud#containers'], ['Cloud computing tutorial', '/cloud#cloud'], ['Firewall lab', '/hardware#fw'], ['Pentest hardware field guide', '/hardware#hak5']]}];
+      ['ICS, SCADA & PLCs', '/hardware#ics'], ['VMs, ISOs & Proxmox lab', '/cloud#vm'], ['Containers (Docker) tutorial', '/cloud#containers'], ['Cloud computing tutorial', '/cloud#cloud'], ['Firewall lab', '/hardware#fw'], ['Pentest hardware field guide', '/hardware#hak5']]},
+    {id: 'idx', name: 'Index', href: '/index', on: p => p === '/index', items: [['Index: sphere and rolodex', '/index'], ['Web links from every page', '/index#links']]}];
   const ICON = {
     dash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
     sec: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11"/></svg>',
-    hw: '<span class="dz-ram" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'};
+    hw: '<span class="dz-ram" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
+    idx: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>'};
   function labBar() {
     if (MINI || PAGE === '/signin' || document.getElementById('dzLabs') || document.body.classList.contains('dz-win')) return;
     const bar = mk('div', {id: 'dzLabs', role: 'navigation', 'aria-label': 'DeezAI labs'});
@@ -665,7 +667,7 @@
   }
   function barSpeckles() {
     const b = document.getElementById('dzLabs'); if (!b) return;
-    [['.dz-dash', '#8A4418', 1], ['.dz-sec', '#FF6B76', 2], ['.dz-hw', '#F2C94C', 3]].forEach(([q, c, k]) =>
+    [['.dz-dash', '#8A4418', 1], ['.dz-sec', '#FF6B76', 2], ['.dz-hw', '#F2C94C', 3], ['.dz-idx', '#9FB0FF', 4]].forEach(([q, c, k]) =>
       b.querySelectorAll(q).forEach(e => e.style.setProperty('--spk', speckle(c, 90, 40, 22, k))));
   }
 

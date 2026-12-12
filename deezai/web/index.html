@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeezAI · Index</title>
+<style>
+:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;
+--idx:#2F3E9E;--idx-t:#E8EBFA;--gold:#B7791F;--sph:#F7F8FF;--grat:#B9C0E6}
+[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;
+--idx:#9FB0FF;--idx-t:#1C2350;--gold:#F2C94C;--sph:#101636;--grat:#34408A;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 90px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:17px}.sub{font-size:13.5px;color:var(--quiet);line-height:1.5}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+/* the sphere */
+#sphere{display:block;width:100%;max-width:440px;margin:0 auto;touch-action:none;cursor:grab;border-radius:50%}
+#sphere:active{cursor:grabbing}#sphere:focus-visible{outline:3px solid var(--idx);outline-offset:4px}
+.ball{fill:var(--sph);stroke:var(--grat);stroke-width:1.2}.grat{fill:none;stroke:var(--grat);stroke-width:.7;opacity:.8}
+.pt{cursor:pointer}.pt circle{stroke:var(--panel);stroke-width:1.4}.pt.on circle{stroke:var(--ink);stroke-width:2.4}
+.pt text{font-size:9px;fill:var(--ink);paint-order:stroke;stroke:var(--sph);stroke-width:3px;pointer-events:none}
+.readout{text-align:center;font-size:14px;margin:8px 0 2px;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:12.5px;color:var(--quiet);margin-top:4px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.nudge{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.nudge button,.chip{height:34px;min-width:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+/* the vertical rolodex */
+.rolo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wheel{position:relative;height:236px;overflow:hidden;border-radius:14px;background:var(--idx-t);perspective:520px;touch-action:none;outline:none}
+.wheel:focus-visible{box-shadow:0 0 0 3px var(--idx)}
+.wheel::before{content:'';position:absolute;left:6px;right:6px;top:50%;height:38px;transform:translateY(-50%);border-radius:10px;border:2px solid var(--idx);pointer-events:none;z-index:2}
+.wheel button{position:absolute;left:8px;right:8px;top:50%;height:36px;border:0;background:none;color:var(--ink);text-align:left;padding:0 12px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:14px;transition:transform .18s,opacity .18s}
+.wlab{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--quiet);margin:0 0 5px 4px}
+.query{margin-top:12px;border:1px dashed var(--idx);border-radius:12px;padding:12px 14px}
+.query b{font-size:16px}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none;font-weight:600;font-size:14px}
+.btn.p{background:var(--idx);border-color:var(--idx);color:#fff}[data-theme=dark] .btn.p{color:#0B1030}
+/* types */
+.types{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.types button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font-weight:600;font-size:14px}
+.types button[aria-pressed=true]{background:var(--idx);border-color:var(--idx);color:#fff}[data-theme=dark] .types button[aria-pressed=true]{color:#0B1030}
+.item{padding:11px 0;border-top:1px solid var(--line2)}.item:first-child{border-top:0}
+.item b{font-size:15px}.item .m{font-size:13.5px;color:var(--ink2);line-height:1.5;margin-top:2px}.item .w{font-size:12.5px;color:var(--quiet);margin-top:2px}
+.grp{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--idx);margin:16px 0 2px}
+input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:500 15px Inter,system-ui}
+.empty{color:var(--quiet);font-size:14px;padding:8px 0}
+@media (prefers-reduced-motion:reduce){.wheel button{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Index</h1>
+    <p class="sub" style="margin:4px 0 0">Everything DeezAI says, in one place. Spin the sphere, or the rolodex, to a <b>subject</b> and a <b>type of information</b>.
+      Latitude is the subject; longitude is the type. Built only from DeezAI's own pages and guides.</p>
+  </header>
+
+  <div class="top">
+    <section class="card" aria-labelledby="sphH">
+      <h2 id="sphH">The sphere</h2>
+      <svg id="sphere" viewBox="0 0 340 340" role="application" tabindex="0"
+           aria-label="Index sphere. Drag, or use the arrow keys, to turn it. Points are subjects by type of information. The rolodex and the list below do the same job."></svg>
+      <div class="readout" id="readout" aria-live="polite"></div>
+      <div class="key" id="key"></div>
+      <div class="nudge"><button type="button" id="nUp" aria-label="Turn the sphere up">▲</button><button type="button" id="nLeft" aria-label="Turn the sphere left">◀</button>
+        <button type="button" id="nRight" aria-label="Turn the sphere right">▶</button><button type="button" id="nDown" aria-label="Turn the sphere down">▼</button></div>
+    </section>
+
+    <div class="panel" id="rolodex" role="group" aria-labelledby="roloH">
+      <h2 id="roloH">The rolodex</h2>
+      <div class="rolo">
+        <div><div class="wlab" id="wlabS">1 · Subject</div><div class="wheel" id="wheelS" role="listbox" aria-labelledby="wlabS" tabindex="0"></div></div>
+        <div><div class="wlab" id="wlabW">2 · Word</div><div class="wheel" id="wheelW" role="listbox" aria-labelledby="wlabW" tabindex="0"></div></div>
+      </div>
+      <div class="query" aria-live="polite"><div class="wlab" style="margin:0 0 3px">3 · Query</div><b id="qText">…</b>
+        <div class="row"><a class="btn p" id="qOpen" href="#">Open in DeezAI</a><button class="btn" type="button" id="qMore">Find more information</button></div>
+        <div id="qHits"></div></div>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="typesH">
+    <h2 id="typesH">Types of information</h2>
+    <p class="sub" id="typesFor" style="margin:0"></p>
+    <div class="types" id="types" role="group" aria-label="Type of information"></div>
+    <div id="list"></div>
+  </section>
+
+  <div class="panel" id="links" role="group" aria-labelledby="allH">
+    <h2 id="allH">Web links from every page</h2>
+    <p class="sub" style="margin:0 0 10px">Every free web page DeezAI points to, gathered in one list. They open in a new tab and DeezAI does not send anything to them.</p>
+    <input type="search" id="linkFind" placeholder="Filter the links" aria-label="Filter the web links">
+    <div id="allLinks"></div>
+  </div>
+</main>
+<script>
+const TOKEN = '__AIW_TOKEN__';
+const K = new URLSearchParams(location.search).get('k');
+let TOK = null; try { TOK = sessionStorage.getItem('deezai-sec'); } catch (e) {}   // this tab only; the Security lab's passcode token
+const hdr = () => Object.assign({'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {}, TOK ? {'X-Sec': TOK} : {});
+const $ = id => document.getElementById(id);
+const D = Math.PI / 180, NS = 'http://www.w3.org/2000/svg', TYPE_COL = {places: '#6C7BE8', links: '#E0A526'};
+const go = u => { if (!K || u.includes('k=')) return u; const [p, h] = u.split('#'); return p + (p.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K) + (h ? '#' + h : ''); };
+const h = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); kids.forEach(c => e.append(c)); return e; };
+const sv = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); return e; };
+const ext = (u, text) => h('a', {href: u, target: '_blank', rel: 'noopener noreferrer'}, text);
+
+let DATA = {subjects: [], types: []}, S = 0, W = 0, T = 'places', rot = 0, tilt = 12;
+
+/* ---------- the sphere: an orthographic globe, subjects on latitude, types on longitude ---------- */
+function proj(lat, lon) {
+  const p = lat * D, l = (lon - rot) * D, p0 = tilt * D, c = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l);
+  return {x: 170 + 150 * Math.cos(p) * Math.sin(l), y: 170 - 150 * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l)), v: c > 0};
+}
+function line(pts) {          // only the part of a line facing us
+  let d = '', pen = false;
+  pts.forEach(q => { const r = proj(q[0], q[1]); if (r.v) { d += (pen ? 'L' : 'M') + r.x.toFixed(1) + ' ' + r.y.toFixed(1); pen = true; } else pen = false; });
+  return d;
+}
+function drawSphere() {
+  const svg = $('sphere'); svg.replaceChildren(sv('circle', {class: 'ball', cx: 170, cy: 170, r: 150}));
+  let d = '';
+  for (let lat = -60; lat <= 60; lat += 30) d += line(Array.from({length: 61}, (_, i) => [lat, -180 + i * 6]));
+  for (let lon = -180; lon < 180; lon += 30) d += line(Array.from({length: 31}, (_, i) => [-90 + i * 6, lon]));
+  svg.append(sv('path', {class: 'grat', d}));
+  DATA.subjects.forEach((s, si) => DATA.types.forEach(t => {
+    const n = (s[t.id] || []).length, r = proj(s.lat, t.lon); if (!n || !r.v) return;
+    const on = si === S && t.id === T, g = sv('g', {class: 'pt' + (on ? ' on' : ''), transform: `translate(${r.x.toFixed(1)} ${r.y.toFixed(1)})`});
+    g.append(sv('title', {}), sv('circle', {r: 4 + Math.min(7, Math.sqrt(n)), fill: TYPE_COL[t.id] || '#888'}));
+    g.firstChild.textContent = `${s.name}: ${t.name} (${n})`;
+    if (on) { const tx = sv('text', {x: 9, y: -9}); tx.textContent = s.name; g.append(tx); }
+    g.addEventListener('click', () => { S = si; T = t.id; W = 0; refresh(true); });
+    svg.append(g);
+  }));
+  const s = DATA.subjects[S], t = DATA.types.find(x => x.id === T);
+  if (s && t) $('readout').textContent = `${s.name} · ${t.name} — ${Math.abs(s.lat).toFixed(0)}°${s.lat >= 0 ? 'N' : 'S'}, ${Math.abs(t.lon).toFixed(0)}°${t.lon >= 0 ? 'E' : 'W'}`;
+}
+function turn(dr, dt) { rot = ((rot + dr + 540) % 360) - 180; tilt = Math.max(-80, Math.min(80, tilt + dt)); drawSphere(); }
+(function () {
+  const svg = $('sphere'); let last = null;
+  svg.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointermove', e => { if (!last) return; turn(-(e.clientX - last[0]) * .5, (e.clientY - last[1]) * .5); last = [e.clientX, e.clientY]; });
+  svg.addEventListener('pointerup', () => { last = null; });
+  svg.addEventListener('keydown', e => { const m = {ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, 8], ArrowDown: [0, -8]}[e.key]; if (m) { e.preventDefault(); turn(m[0], m[1]); } });
+  [['nUp', 0, 8], ['nDown', 0, -8], ['nLeft', -10, 0], ['nRight', 10, 0]].forEach(([id, a, b]) => $(id).addEventListener('click', () => turn(a, b)));
+})();
+
+/* ---------- a vertical rolodex wheel ---------- */
+function wheel(host, items, index, pick) {
+  host.replaceChildren(); host.onkeydown = null;
+  if (!items.length) { host.append(h('div', {class: 'empty', style: 'padding:96px 14px;text-align:center'}, 'Nothing here yet')); return {set() {}}; }
+  const btns = items.map((label, i) => { const b = h('button', {type: 'button', role: 'option', tabindex: '-1'}, label); b.addEventListener('click', () => set(i, true)); host.append(b); return b; });
+  let cur = index, dragY = null, acc = 0;
+  function paint() {
+    btns.forEach((b, i) => { const d = i - cur, a = Math.abs(d), vis = a <= 3;
+      b.style.transform = `translateY(calc(-50% + ${d * 40}px)) rotateX(${-d * 17}deg) scale(${1 - a * .07})`;
+      b.style.opacity = vis ? String(1 - a * .24) : '0'; b.style.pointerEvents = vis ? 'auto' : 'none';
+      b.setAttribute('aria-selected', String(d === 0)); b.style.fontWeight = d === 0 ? '800' : '600'; });
+  }
+  function set(i, tell) { cur = Math.max(0, Math.min(items.length - 1, i)); paint(); if (tell) pick(cur); }
+  host.onkeydown = e => { const m = {ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5, Home: -1e9, End: 1e9}[e.key]; if (m) { e.preventDefault(); set(cur + m, true); } };
+  host.onwheel = e => { e.preventDefault(); set(cur + (e.deltaY > 0 ? 1 : -1), true); };
+  host.onpointerdown = e => { dragY = e.clientY; acc = 0; };
+  host.onpointermove = e => { if (dragY === null) return; acc += e.clientY - dragY; dragY = e.clientY; const st = Math.trunc(acc / 36); if (st) { acc -= st * 36; set(cur - st, true); } };
+  host.onpointerup = host.onpointercancel = () => { dragY = null; };
+  paint(); return {set};
+}
+
+/* ---------- putting it together ---------- */
+function curSubject() { return DATA.subjects[S]; }
+function refresh(centre) {
+  const s = curSubject(); if (!s) return;
+  if (centre) { tilt = Math.max(-70, Math.min(70, s.lat * .8)); const t = DATA.types.find(x => x.id === T); if (t) rot = t.lon * .5; }   // half way, so both columns stay in view
+  wheelS.set(S, false);
+  wheelW = wheel($('wheelW'), s.words.map(w => w.word), Math.min(W, s.words.length - 1), i => { W = i; showQuery(); });
+  showQuery(); drawSphere(); showTypes();
+}
+let wheelS = {set() {}}, wheelW = {set() {}};
+function showQuery() {
+  const s = curSubject(), w = s && s.words[W]; $('qHits').replaceChildren();
+  if (!w) { $('qText').textContent = 'Pick a subject'; $('qOpen').hidden = true; $('qMore').hidden = true; return; }
+  $('qOpen').hidden = false; $('qMore').hidden = false; $('qText').textContent = w.query; $('qOpen').href = go(w.url); $('qOpen').textContent = 'Open: ' + w.title;
+}
+$('qMore').addEventListener('click', async () => {
+  const w = curSubject().words[W], box = $('qHits'); box.replaceChildren(h('div', {class: 'empty'}, 'Looking…'));
+  try {
+    const r = await fetch('/api/appsearch?q=' + encodeURIComponent(w.word), {headers: hdr()}); const j = await r.json();
+    box.replaceChildren(...(j.hits.length ? j.hits.slice(0, 5).map(x => h('div', {class: 'item'}, h('b', {}, h('a', {href: go(x.url)}, x.title)), h('div', {class: 'm'}, x.snippet))) : [h('div', {class: 'empty'}, 'Nothing more in DeezAI for that word.')]));
+  } catch (e) { box.replaceChildren(h('div', {class: 'empty'}, 'DeezAI did not answer. Is it still running?')); }
+});
+function showTypes() {
+  const s = curSubject(); $('typesFor').textContent = s ? `For ${s.name}. Pick a type of information.` : '';
+  $('types').replaceChildren(...DATA.types.map(t => { const n = s ? s[t.id].length : 0, b = h('button', {type: 'button', 'aria-pressed': String(t.id === T)}, `${t.name} (${n})`);
+    b.title = t.what; b.addEventListener('click', () => { T = t.id; showTypes(); drawSphere(); }); return b; }));
+  const items = s ? s[T] : [];
+  $('list').replaceChildren(...(items.length ? items.map(it => T === 'links'
+    ? h('div', {class: 'item'}, h('b', {}, ext(it.url, it.title + ' ↗')), h('div', {class: 'm'}, it.what || ''), h('div', {class: 'w'}, new URL(it.url).hostname.replace(/^www\./, '')))
+    : h('div', {class: 'item'}, h('b', {}, h('a', {href: go(it.url)}, it.title)), h('div', {class: 'm'}, it.what), h('div', {class: 'w'}, it.where)))
+    : [h('div', {class: 'empty'}, 'Nothing of this type for this subject yet.')]));
+}
+function allLinks() {
+  const f = $('linkFind').value.trim().toLowerCase(), out = [];
+  DATA.subjects.forEach(s => { const ls = s.links.filter(l => !f || (l.title + ' ' + l.what + ' ' + l.url).toLowerCase().includes(f)); if (!ls.length) return;
+    out.push(h('div', {class: 'grp'}, `${s.name} (${ls.length})`));
+    ls.forEach(l => out.push(h('div', {class: 'item'}, h('b', {}, ext(l.url, l.title + ' ↗')), h('div', {class: 'm'}, l.what || '')))); });
+  $('allLinks').replaceChildren(...(out.length ? out : [h('div', {class: 'empty'}, 'No links match.')]));
+}
+$('linkFind').addEventListener('input', allLinks);
+
+(async function () {
+  try {
+    const r = await fetch('/api/infoindex', {headers: hdr()}); DATA = await r.json();
+  } catch (e) { $('typesFor').textContent = 'DeezAI did not answer. Is it still running?'; return; }
+  $('key').replaceChildren(...DATA.types.map(t => { const dot = h('i', {}); dot.style.background = TYPE_COL[t.id] || '#888'; return h('span', {}, dot, `${t.name}: ${t.count}`); }));
+  const i = Math.max(0, DATA.subjects.findIndex(s => s.page === '/')); S = i;
+  wheelS = wheel($('wheelS'), DATA.subjects.map(s => s.name), S, k => { S = k; W = 0; refresh(true); });
+  allLinks(); refresh(true);
+  if (location.hash === '#links') $('links').scrollIntoView();
+})();
+</script>
+</body>
+</html>

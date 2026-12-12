@@ -5,6 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- **Index**: a new Index lab and page. A sphere (subjects on latitude, types of information on longitude) and a vertical rolodex (subject, word, query) lead to where things are in DeezAI and to every web link from every page. Built only from DeezAI's own pages and guides; the Security lab stays hidden until unlocked. Diagrams, pictures and videos join the types later (#62).
 - **Full screen**: ⏻ › Full screen (or Alt+Shift+F) hides the browser's bars; Esc leaves. After opening another page a small pill offers to go back in with one tap. Where the browser cannot (iPhone Safari) it says so.
 
 ## 1.2.1 (9 December 2026)
