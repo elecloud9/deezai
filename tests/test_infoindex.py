@@ -82,11 +82,11 @@ def test_nothing_from_the_computer_goes_into_the_index():
 
 
 def test_the_page_follows_the_page_rules():
-    assert "__AIW_TOKEN__" in PAGE and "/api/infoindex" in PAGE and "/api/appsearch" in PAGE
+    assert "__AIW_TOKEN__" in PAGE and "/api/infoindex" in PAGE
     assert not re.search(r"\son(click|load|input|change)=", PAGE)                        # no inline handlers
     assert "<section id=" not in PAGE and 'class="card" id=' not in PAGE                  # these fold away in the shared page code
     assert "rel: 'noopener noreferrer'" in PAGE and "innerHTML" not in PAGE
-    for sel in ('id="sphere"', 'id="wheelS"', 'id="wheelW"', 'id="qMore"', 'id="linkFind"', 'id="letters"', 'id="goIn"', 'id="back"', 'id="crumbs"'):
+    for sel in ('id="sphere"', 'id="wheelS"', 'id="wheelW"', 'id="qOpen"', 'id="linkFind"', 'id="letters"', 'id="goIn"', 'id="back"', 'id="crumbs"'):
         assert sel in PAGE
 
 
@@ -171,3 +171,20 @@ def test_there_are_plenty_of_planets_to_choose_from():
     import json, re
     art = json.loads(re.search(r"^const ART = (\{.*\});", PAGE, re.M).group(1))
     assert len(art["p"]) >= 25 and all(p.startswith("data:image/webp;base64,") for p in art["p"])
+
+
+def test_the_rolodex_holds_real_words_only():
+    from deezai import infoindex
+    data = infoindex.build(True)
+    assert all(len(w["word"]) >= 2 and any(c.isalpha() for c in w["word"]) for s in data["subjects"] for w in s["words"])
+
+
+def test_sphere_fills_the_screen_and_a_picked_slice_lists_its_sub_menus():
+    assert ".card.hero{width:100vw" in PAGE and "function stageImg()" in PAGE and "maskImage" in PAGE
+    assert "class: 'sub-row'" in PAGE and "enterSphere(i)" in PAGE
+
+
+def test_the_query_goes_straight_to_the_information():
+    # no "find more" step: the button opens the place itself, and the sphere's top point says web links
+    assert "Find more information" not in PAGE and 'id="qMore"' not in PAGE and "/api/appsearch" not in PAGE
+    assert "'∞ web links'" in PAGE and "Go to: " in PAGE

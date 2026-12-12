@@ -80,6 +80,8 @@ def build(lab=False):
         s = subjects.setdefault(page, {"id": _slug(name), "name": name, "page": page, "lab": lab_of(page), "places": [], "links": [], "words": []})
         s["places"].append({"title": title, "url": url, "where": where, "what": what})
         for w in dict.fromkeys(words.split()):          # each word once per subject
+            if len(w) < 2 or not any(c.isalpha() for c in w):
+                continue                                # a lone number or symbol is not a word to look up
             s["words"].append({"word": w, "query": f"Where is {w}?", "url": url, "title": title})
     seen = set()
     for link in _reference_links():
