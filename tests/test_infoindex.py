@@ -159,3 +159,15 @@ def test_main_sections_open_a_sphere_and_sub_menus_open_the_solar_system():
     # slices are main sections; a sub-menu's planets are its sub-sub menus
     assert "k.kids.some(x => (x.kids || []).length)) { enterSphere(0); return; }" in PAGE
     assert "sub-sub menus" in PAGE
+
+
+def test_every_solar_system_has_its_own_look():
+    # sun colour, orbit size, tilt, squash and planet mix come from the system's name, so they differ and stay the same each time
+    assert "function flavour(name)" in PAGE and "const SUNS = [" in PAGE
+    assert "fl.sun" in PAGE and "fl.ring" in PAGE and "fl.tilt" in PAGE and "(fl.off + j * fl.step) % ART.p.length" in PAGE
+
+
+def test_there_are_plenty_of_planets_to_choose_from():
+    import json, re
+    art = json.loads(re.search(r"^const ART = (\{.*\});", PAGE, re.M).group(1))
+    assert len(art["p"]) >= 25 and all(p.startswith("data:image/webp;base64,") for p in art["p"])
