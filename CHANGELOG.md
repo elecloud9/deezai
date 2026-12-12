@@ -5,6 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- **Opens full screen as a program**: starting `DeezAI.exe` by double-click (or `--ui --window`) opens the dashboard in its own full-screen window with no browser header (Chrome or Edge; F11 leaves). Without them it opens the normal browser (#60).
 - **Full screen**: ⏻ › Full screen (or Alt+Shift+F) hides the browser's bars; Esc leaves. After opening another page a small pill offers to go back in with one tap. Where the browser cannot (iPhone Safari) it says so.
 
 ## 1.2.1 (9 December 2026)

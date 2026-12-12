@@ -93,6 +93,9 @@ internet, download the packages elsewhere and copy them across: see [Offline ins
      minute or two. Later starts are instant.
 3. Keep the black DeezAI window open while you use the dashboard; close it to stop DeezAI.
 
+Double-clicking `DeezAI.exe` opens the dashboard in its own full-screen window with no browser header (it uses Chrome or Edge;
+F11 leaves full screen, and without them it opens your normal browser). From a terminal, add `--window` to `--ui` for the same.
+
 If double-clicking `DeezAI.exe` only shows a text report in a black window (some downloads do), use
 `Start DeezAI.bat` or run `DeezAI.exe --ui`. No GitHub account is needed for any of this.
 
