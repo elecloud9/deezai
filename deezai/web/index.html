@@ -92,7 +92,7 @@ input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid va
 <main class="wrap">
   <header>
     <h1>Index</h1>
-    <p class="sub" style="margin:4px 0 0">Everything DeezAI says, in one place. The sphere is cut into slices, one for each section. Pick a slice to light it up, then go inside it: it opens as a solar system, and each planet opens its own sphere, down to the information itself. Built only from DeezAI's own pages and guides.</p>
+    <p class="sub" style="margin:4px 0 0">Everything DeezAI says, in one place. The sphere is cut into slices, one for each section. Pick a slice to light it up, then go inside it: a main section opens a smaller sphere of its sub-menus, and a sub-menu opens as a solar system whose planets are its sub-sub menus, down to the information itself. Built only from DeezAI's own pages and guides.</p>
   </header>
 
   <div class="top">
@@ -156,7 +156,7 @@ const ext = (u, text) => h('a', {href: u, target: '_blank', rel: 'noopener noref
 let DATA = {subjects: [], types: [], tree: null, palette: {}}, S = 0, W = 0;
 
 /* ---------- the sphere: a whole ball cut into slices, with a smaller ball inside each slice ----------
-   Every ring of slices is one sphere. Pick a slice to light it up; go inside it and it opens as a solar system, where each planet opens its own sphere.
+   Every ring of slices is one sphere. Pick a slice to light it up; go inside it: a main section opens a sphere of its sub-menus; a sub-menu opens as a solar system whose planets are its sub-sub menus.
    The more sections, the more (and thinner) the slices. levels[0] is the whole of DeezAI, the last level is the sphere you are in. */
 const REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const R0 = 97, SHRINK = .6, TAU = Math.PI * 2, CX = 320, CY = 180;
@@ -332,9 +332,10 @@ function spin(l, i) {                                                        // 
 }
 function pick(i) { const l = cur(), n = kidsOf(l).length; if (!n) return; l.sel = (i + n) % n; spin(l, l.sel); ui(); }
 const fade = () => tween('open', 450, u => { $('sphere').style.opacity = String(.2 + .8 * u); }, () => { $('sphere').style.opacity = ''; });
-function goIn() {                                                            // first press: the slice opens as a solar system. Then a planet opens its own sphere.
+function goIn() {                                                            // a main section opens a smaller sphere of its sub-menus; a sub-menu opens as a solar system whose planets are its sub-sub menus
   const k = inspected(); if (!k || !(k.kids || []).length) return;           // a leaf holds information, not another sphere
   const l = cur(); if (l.sys) { enterSphere(l.psel || 0); return; }
+  if (k.kids.some(x => (x.kids || []).length)) { enterSphere(0); return; }   // its kids have kids of their own: they are slices of the next sphere
   l.sys = true; l.psel = 0; ui(); fade(); draw();
 }
 function enterSphere(j) {
@@ -420,7 +421,7 @@ function ui() {                                                              // 
       ? h('div', {class: 'item'}, h('b', {}, ext(it.url, it.title + ' ↗')), h('div', {class: 'm'}, it.what || ''), h('div', {class: 'w'}, new URL(it.url).hostname.replace(/^www\./, '')))
       : h('div', {class: 'item'}, h('b', {}, h('a', {href: go(it.url)}, it.title)), h('div', {class: 'm'}, it.what), h('div', {class: 'w'}, it.where)))
     : [h('div', {class: 'empty'}, 'Nothing here yet.')])
-    : [h('div', {class: 'empty'}, k && (k.kids || []).length ? `${k.name} holds ${k.n} things in ${k.kids.length} ${k.kids.length === 1 ? 'slice' : 'slices'}. Press Go inside to open its solar system.` : 'Nothing here yet.')]));
+    : [h('div', {class: 'empty'}, k && (k.kids || []).length ? `${k.name} holds ${k.n} things in ${k.kids.length} ${k.kids.length === 1 ? 'slice' : 'slices'}. Press Go inside to open it.` : 'Nothing here yet.')]));
 }
 const curSubjectOf = k => DATA.subjects[k.subject];
 function showQuery() {

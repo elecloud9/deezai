@@ -153,3 +153,9 @@ def test_solar_system_view_gives_each_planet_its_own_ring_and_card():
     # one planet per ring, the names sit in cards down both sides so they never run over each other
     assert "class: 'card2'" in PAGE and "class: 'lead'" in PAGE and "j % 2" in PAGE
     assert "'orbit2'" in PAGE and "sides[j % 2].push(j)" in PAGE
+
+
+def test_main_sections_open_a_sphere_and_sub_menus_open_the_solar_system():
+    # slices are main sections; a sub-menu's planets are its sub-sub menus
+    assert "k.kids.some(x => (x.kids || []).length)) { enterSphere(0); return; }" in PAGE
+    assert "sub-sub menus" in PAGE
