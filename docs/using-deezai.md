@@ -98,9 +98,10 @@ sections; press it again to put everything back.
 
 **The AI dial and news web on every page.** On every page except the dashboard you will see a faded DeezAI logo on the right
 edge, just above the helper. Its colour matches the lab you are in (red in the Security lab, green in the Hardware lab, teal
-elsewhere). Press it and a panel slides in from the right with the AI dial and the Reading list news web, the same ones as on
-the dashboard. It stays open as you move from page to page. Press ✕ or Esc to close it. Pressing a spoke of the web takes you to
-that part of your Reading list.
+elsewhere). Press it and the same two floating widgets as on the dashboard come onto the page: the AI dial and the Reading list
+news web. Drag them anywhere, press − to shrink one to its small icon and the icon to open it again. They remember their place,
+so one you moved on one page is in the same place on the next. They are on one page at a time: go to another page and they stay
+behind until you press that page's logo. Press the logo again to hide them."
 
 Use some windows a lot? Press **☆** at the top right of any window (beside ⧉) to make it a favourite. The window, its
 tab and its button in the lab menus get small gold stars, and **★** in the bottom bar (next to Screenshot and Airplane

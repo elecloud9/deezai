@@ -242,8 +242,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                                 ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/cloud", "cloud.html"), ("/trust", "trust.html"),
                                 ("/outputs", "outputs.html"), ("/hosting", "hosting.html"), ("/reading", "reading.html"), ("/read", "read.html"), ("/share", "share.html"))}
     # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
-    _common = ("<style>" + pkgutil.get_data("deezai", "web/common.css").decode("utf-8") + "</style>\n<script>"
-               + pkgutil.get_data("deezai", "web/common.js").decode("utf-8") + "</script>\n</body>")
+    _web = lambda f: pkgutil.get_data("deezai", "web/" + f).decode("utf-8")
+    _common = ("<style>" + _web("common.css") + _web("widgets.css") + "</style>\n<script>" + _web("common.js") + "</script>\n"
+               "<script>" + _web("widgets.js") + "</script>\n</body>")      # widgets: the AI dial and news web on pages other than the dashboard
     pages = {p: h.replace("</body>", _common, 1) for p, h in pages.items()}
     pages["/signin"] = pkgutil.get_data("deezai", "web/signin.html").decode("utf-8")
     PUBLIC = {"/signin", "/signin/api", "/signin/check", "/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png",
@@ -271,22 +272,22 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
         def log_message(self, *a):
             pass
 
-        def _sec_headers(self, csp=None, frame=False):
+        def _sec_headers(self, csp=None):
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("X-Frame-Options", "SAMEORIGIN" if frame else "DENY")      # frame: only the side panel's own view (see _page)
+            self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Cross-Origin-Opener-Policy", "same-origin")
             self.send_header("Cross-Origin-Resource-Policy", "same-origin")
             if csp:
                 self.send_header("Content-Security-Policy", csp)
 
-        def _ok(self, body, ctype="application/json", extra=None, csp=None, frame=False):
+        def _ok(self, body, ctype="application/json", extra=None, csp=None):
             data = body if isinstance(body, bytes) else body.encode()
             self.send_response(200)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
-            self._sec_headers(csp, frame)
+            self._sec_headers(csp)
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
             self.end_headers()
@@ -343,14 +344,10 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 from . import signin
                 mode = "login" if signin.is_set() else ("setup" if self._local() else "remote-setup")
                 html = html.replace("__SIGNIN_MODE__", mode).replace("__AIW_TOKEN__", "")
-            # The side panel shows the dashboard's AI dial and news web in a frame (/?embed=1). That one view, and only for
-            # DeezAI's own pages (same address), may be framed; every other page still refuses to be framed by anyone.
-            frame = path == "/" and parse_qs(urlparse(self.path).query).get("embed") == ["1"]
             csp = (f"default-src 'self'; script-src 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; "
-                   "img-src 'self' data:" + (" blob:" if path == "/notes" else "") + "; connect-src 'self'; frame-ancestors "
-                   + ("'self'" if frame else "'none'") + "; base-uri 'none'; "
+                   "img-src 'self' data:" + (" blob:" if path == "/notes" else "") + "; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
                    "form-action 'self'; object-src 'none'; worker-src 'self'; manifest-src 'self'")
-            self._ok(html, "text/html; charset=utf-8", csp=csp, frame=frame)
+            self._ok(html, "text/html; charset=utf-8", csp=csp)
 
         def _guard(self):
             """Host allow-list (DNS rebinding), Origin check, optional network key, per-run API token."""

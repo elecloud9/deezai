@@ -11,8 +11,7 @@
     '/crypto': 'Cryptography & quantum', '/hardware': 'Hardware lab', '/cloud': 'VMs, containers & cloud', '/trust': 'Is DeezAI safe?', '/code': 'Code editors & agent managers', '/notes': 'Notepad & safe paste', '/reading': 'Reading list', '/router': 'Router, provider & VPN',
     '/ctf': 'CTF corner & cyber awareness', '/mini': 'Mini window', '/outputs': 'Outputs'};
   DZ.PAGES = PAGES;
-  const EMBED = PAGE === '/' && Q.get('embed') === '1';        // the side panel's frame of the dashboard: no bars, helper or screensaver in it
-  const MINI = PAGE === '/mini' || EMBED;
+  const MINI = PAGE === '/mini';
   const withK = u => KEY ? u + (u.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(KEY) : u;
   DZ.withK = withK;
   const mk = (tag, attrs, ...kids) => { const n = document.createElement(tag);
@@ -580,6 +579,7 @@
     {id: 'hw', name: 'Hardware lab', href: '/hardware', on: p => p === '/hardware' || p === '/cloud', items: [['XR headsets', '/hardware#xr'], ['Compute silicon & AI limits', '/hardware#silicon'],
       ['AI limits calculator', '/hardware#calc'], ['Small models & guard rails', '/hardware#slm'], ['Pi, Pico & HATs', '/hardware#boards'], ['Node-RED: flows, dashboards, remote', '/hardware#nodered'], ['RF & everyday IoT', '/hardware#iot'], ['IoT & ICS: who, what, why, how they get hacked', '/hardware#iothack'],
       ['ICS, SCADA & PLCs', '/hardware#ics'], ['VMs, ISOs & Proxmox lab', '/cloud#vm'], ['Containers (Docker) tutorial', '/cloud#containers'], ['Cloud computing tutorial', '/cloud#cloud'], ['Firewall lab', '/hardware#fw'], ['Pentest hardware field guide', '/hardware#hak5']]}];
+  DZ.labOf = p => (LABS.find(L => L.on(p)) || {}).id || 'other';          // 'dash', 'sec', 'hw' or 'other': the widgets' logo takes its colour from this
   const ICON = {
     dash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
     sec: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11"/></svg>',
@@ -664,37 +664,6 @@
       t.style.setProperty('--spk', speckle(c, 70, 34, 16, i + 3));
     });
   }
-  /* ---------------- the AI dial and the news web on every page ----------------
-     A faded DeezAI logo on the right edge, in the colour of the lab you are in. Press it and a panel snaps to the right with
-     the same AI dial and news web as the dashboard (the dashboard's own view of them, /?embed=1, shown in a frame, so there is
-     one copy of that code). It stays open as you move between pages, until you close it. */
-  const SIDE_COLOURS = {dash: ['#F2C27A', -146], sec: ['#FF6B76', 164], hw: ['#2BB55A', -51], other: ['#3FB4C2', 0]};   // ring colour, hue turn of the teal logo
-  function sideDial() {
-    if (MINI || ['/', '/signin', '/share', '/read'].includes(PAGE) || Q.get('win') || Q.get('only') || document.body.classList.contains('dz-win') || document.getElementById('dzDialBtn')) return;
-    const lab = (LABS.find(L => L.on(PAGE)) || {}).id || 'other', [ring, hue] = SIDE_COLOURS[lab] || SIDE_COLOURS.other;
-    const OPEN = 'deezai-side-open';
-    const btn = mk('button', {type: 'button', id: 'dzDialBtn', 'aria-expanded': 'false', 'aria-controls': 'dzDialPanel', 'aria-label': 'Open the AI dial and the news web', title: 'AI dial and news web'},
-      mk('img', {src: '/apple-touch-icon.png', alt: '', 'aria-hidden': 'true'}));
-    const frame = mk('iframe', {id: 'dzDialFrame', title: 'AI on this device, and the Reading list news web'});
-    const close = mk('button', {type: 'button', class: 'dz-sclose', 'aria-label': 'Close the AI dial and the news web', title: 'Close'}, '✕');
-    const panel = mk('aside', {id: 'dzDialPanel', 'aria-label': 'AI dial and news web', hidden: ''}, mk('div', {class: 'dz-shead'}, mk('span', {}, 'AI agents · news web'), close), frame);
-    [btn, panel].forEach(n => { n.style.setProperty('--sc', ring); n.style.setProperty('--sh', hue + 'deg'); });
-    const show = (on, focus) => {
-      panel.hidden = !on; btn.hidden = on; btn.setAttribute('aria-expanded', String(on));
-      frame.src = on ? withK('/?embed=1') : 'about:blank';            // closed means nothing is running in the frame
-      try { sessionStorage.setItem(OPEN, on ? '1' : '0'); } catch (e) {}
-      if (focus) (on ? close : btn).focus();
-    };
-    btn.onclick = () => show(true, true);
-    close.onclick = () => show(false, true);
-    // Esc closes it from anywhere on the page, unless a dialog, the helper or a lab menu is open and wants the key
-    document.addEventListener('keydown', e => { if (e.key !== 'Escape' || panel.hidden || e.defaultPrevented) return;
-      if (document.querySelector('dialog[open], #dzHelp:not([hidden]), .dz-lmenu:not([hidden])') && !panel.contains(document.activeElement)) return;
-      show(false, true); });
-    document.body.append(btn, panel);
-    try { if (sessionStorage.getItem(OPEN) === '1') show(true, false); } catch (e) {}
-  }
-
   function barSpeckles() {
     const b = document.getElementById('dzLabs'); if (!b) return;
     [['.dz-dash', '#8A4418', 1], ['.dz-sec', '#FF6B76', 2], ['.dz-hw', '#F2C94C', 3]].forEach(([q, c, k]) =>
@@ -806,7 +775,7 @@
     scan(document.body);
     deep(); new MutationObserver(deep).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     document.body.classList.add('dz-p-' + (PAGE.replace(/\W/g, '') || 'dash'));
-    labBar(); barSpeckles(); labTabs(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); favourites(); fullAgain(); folds(); helperEverywhere(); sideDial(); eggs();
+    labBar(); barSpeckles(); labTabs(); spectrum(); buildDock(); winMode(); popButtons(); applyMoved(); favourites(); fullAgain(); folds(); helperEverywhere(); eggs();
     if (KEY) document.querySelectorAll('a[href^="/"]:not([href*="k="])').forEach(a => { if (!a.classList.contains('dz-nok')) a.setAttribute('href', withK(a.getAttribute('href').split('#')[0]) + (a.getAttribute('href').includes('#') ? '#' + a.getAttribute('href').split('#')[1] : '')); });
   }
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();
@@ -821,7 +790,7 @@
 (function () {
   if (window.DZSaver) return;
   const P = location.pathname, Q = new URLSearchParams(location.search);
-  if (P === '/signin' || P === '/mini' || P === '/share' || Q.get('win') || (P === '/' && Q.get('embed') === '1')) return;      // not on sign-in, mini window, share, pop-outs or the side panel's frame
+  if (P === '/signin' || P === '/mini' || P === '/share' || Q.get('win')) return;      // not on sign-in, mini window, share or pop-outs
   const KEY = 'dz-saver-min', reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const get = () => { try { const v = localStorage.getItem(KEY); return v === null ? (reduced ? 0 : 5) : +v; } catch (e) { return 5; } };
   const LAST = 'dz-saver-last';                              // the wait to go back to when it is switched on again
