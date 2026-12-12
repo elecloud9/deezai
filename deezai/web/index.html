@@ -35,12 +35,13 @@ h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:17px}.sub{font-size:13.5p
 .ball{fill:var(--sph);stroke:var(--grat);stroke-width:1.2}.grat{fill:none;stroke:var(--grat);stroke-width:.7;opacity:.8}
 .pt{cursor:pointer}.pt.inf circle{stroke:var(--idx);stroke-width:1.4;fill:var(--c-pole,#FBFAF0)}.pt.inf text{font-size:9px;fill:var(--ink);font-weight:700}
 .fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.fhead h2{margin:0}.fold{flex:none}.fbody[hidden]{display:none}
-@media (max-width:560px){.pl{font-size:15px}.pn{font-size:12.5px}.sunl{font-size:14px}}
+@media (max-width:560px){.cn{font-size:21px}.cs{font-size:16px}}
 .stage{pointer-events:none}.hudt{text-align:center;margin:8px 0 2px}.hudt b{display:block;font-size:clamp(15px,3.6vw,24px);letter-spacing:.08em;text-transform:uppercase;color:#E6F4FF;text-shadow:0 0 14px rgba(111,224,240,.55);overflow-wrap:anywhere}.hudt span{display:block;font-size:clamp(11px,2.3vw,13px);letter-spacing:.14em;text-transform:uppercase;color:#7FB4D8;margin-top:2px}
 .halo{fill:none;stroke:url(#rim);stroke-width:5;stroke-opacity:.45;pointer-events:none}.gal{pointer-events:none}.hud path{fill:none;stroke:#7FB4D8;stroke-opacity:.28;stroke-width:1}.hud circle{fill:#9FD3F0;fill-opacity:.6}.hud{pointer-events:none}
 .lead{fill:none;stroke:#7FD3F0;stroke-opacity:.55;stroke-width:1;pointer-events:none}.node{fill:rgba(111,224,240,.22);stroke:#6FE0F0;stroke-width:1.6;cursor:pointer}.node.on{fill:#6FE0F0}.olab{font-size:12.5px;fill:#DCE9F5;cursor:pointer}.olab.on{font-weight:700;fill:#fff}
 .eq{fill:none;stroke:#6FE0F0;stroke-opacity:.45;stroke-width:1;pointer-events:none}.num{font-size:10px;fill:#9FD3F0;text-anchor:middle;pointer-events:none}.num.on{fill:#fff;font-weight:700}
-.orbit2{fill:none;stroke:#8FB6D8;stroke-opacity:.35;stroke-width:1;pointer-events:none}.ring2{fill:none;stroke:#E8D9B0;stroke-opacity:.6;stroke-width:1;pointer-events:none}.planet2{cursor:pointer}.pick{fill:none;stroke:#fff;stroke-width:1.8;pointer-events:none}.inner,.sunimg{pointer-events:none}
+.orbit2{fill:none;stroke:#6FB8D8;stroke-opacity:.45;stroke-width:1.1;pointer-events:none}.orbit2.warm{stroke:#E8B05A;stroke-opacity:.6}
+.card2{fill:rgba(12,32,54,.88);stroke:#4F8FB3;stroke-width:1;cursor:pointer}.card2.on{stroke:#fff;stroke-width:1.8}.cn{font-size:12.5px;font-weight:700;fill:#EAF4FF;cursor:pointer}.cs{font-size:10.5px;fill:#9FC4DD;cursor:pointer}.ring2{fill:none;stroke:#E8D9B0;stroke-opacity:.6;stroke-width:1;pointer-events:none}.planet2{cursor:pointer}.pick{fill:none;stroke:#fff;stroke-width:1.8;pointer-events:none}.inner,.sunimg{pointer-events:none}
 .pn,.pl,.sunl,.olab{paint-order:stroke;stroke:rgba(5,7,13,.85);stroke-width:3px;stroke-linejoin:round}
 .pn{font-size:10px;fill:#6FE0F0;font-weight:700;cursor:pointer}.pl{font-size:11.5px;fill:#DCE9F5;cursor:pointer}.pl.on{fill:#fff;font-weight:700}.sunl{font-size:12px;fill:#fff;text-anchor:middle;font-weight:700;pointer-events:none}
 .sl{cursor:pointer;transition:fill-opacity .2s}.sl:hover{fill-opacity:.5}
@@ -250,22 +251,31 @@ function labels(l, R, g) {                                                   // 
   ks.forEach((k, i) => { const c = pt(l, R * 1.02, -.1, slot(l, i) + TAU / N / 2); if (c.d < .2) return;
     const t = sv('text', {class: 'num' + (l.sel === i ? ' on' : ''), x: c.x.toFixed(1), y: (c.y + 11).toFixed(1)}); t.textContent = two(i); g.append(t); });
 }
-function drawSystem(l, svg, P) {                                             // inside a slice: its sun, and what it holds as planets on rings
-  const node = inspected(), all = node.kids || [], kids = all.slice(0, 12), n = kids.length, g = sv('g', {class: 'syst'}), rings = Math.min(3, Math.max(1, Math.ceil(n / 4))), tilt = -.14;
-  const at = (q, a) => { const rx = 66 + q * 46, ry = rx * .6, x = rx * Math.cos(a), y = ry * Math.sin(a); return [CX + x * Math.cos(tilt) - y * Math.sin(tilt), CY + x * Math.sin(tilt) + y * Math.cos(tilt)]; };
-  for (let q = 0; q < rings; q++) { let d = ''; for (let k = 0; k <= 72; k++) { const p = at(q, TAU * k / 72); d += (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); } g.append(sv('path', {class: 'orbit2', d})); }
+function drawSystem(l, svg, P) {                                             // inside a slice: its sun, one planet on each ring, and a card for each planet down the two sides
+  const node = inspected(), all = node.kids || [], kids = all.slice(0, 12), n = kids.length, g = sv('g', {class: 'syst'}), tilt = -.12, phone = narrow();
+  const minR = phone ? 34 : 50, maxR = phone ? 112 : 158, rx = j => (n > 1 ? minR + (maxR - minR) * j / (n - 1) : (minR + maxR) / 2), ry = j => rx(j) * .6;   // the rings stay between the two columns of cards
+  const at = (j, a) => { const x = rx(j) * Math.cos(a), y = ry(j) * Math.sin(a); return [CX + x * Math.cos(tilt) - y * Math.sin(tilt), CY + x * Math.sin(tilt) + y * Math.cos(tilt)]; };
+  g.append(sv('rect', {x: 0, y: 0, width: 640, height: 360, fill: '#050d18', 'fill-opacity': .62}));      // calms the picture's own rings so ours read clearly
+  for (let j = 0; j < n; j++) { let d = ''; for (let k = 0; k <= 72; k++) { const q = at(j, TAU * k / 72); d += (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); } g.append(sv('path', {class: 'orbit2' + (j < 3 ? ' warm' : ''), d})); }
   g.append(sv('circle', {cx: CX, cy: CY, r: 46, fill: 'url(#sunH)'}), sv('image', {class: 'sunimg', href: ART.sun, x: CX - 22, y: CY - 22, width: 44, height: 44}));
-  const perRing = Array.from({length: rings}, () => []); kids.forEach((k, j) => perRing[j % rings].push(j));
-  perRing.forEach((js, q) => js.forEach((j, m) => {
-    const a = TAU * m / js.length + q * .9 + .3, p = at(q, a), k = kids[j], r = 9 + Math.min(7, Math.log2(1 + (k.n || 1)) * 1.2), on = l.psel === j, go = () => enterSphere(j);
-    const right = p[0] >= CX, tx = p[0] + (right ? 1 : -1) * (r + 7);
-    if (j % 3 === 1) g.append(sv('ellipse', {class: 'ring2', cx: p[0].toFixed(1), cy: p[1].toFixed(1), rx: (r * 1.9).toFixed(1), ry: (r * .55).toFixed(1), transform: `rotate(-18 ${p[0].toFixed(1)} ${p[1].toFixed(1)})`}));
-    const pl = sv('image', {class: 'planet2', href: ART.p[j % ART.p.length], x: (p[0] - r).toFixed(1), y: (p[1] - r).toFixed(1), width: (2 * r).toFixed(1), height: (2 * r).toFixed(1)}), tt = sv('title', {}); tt.textContent = `${k.name} (${k.n})`; pl.append(tt);
-    if (on) g.append(sv('circle', {class: 'pick', cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: (r + 3).toFixed(1)}));
-    const nm = sv('text', {class: 'pn', x: tx.toFixed(1), y: (p[1] - 2).toFixed(1), 'text-anchor': right ? 'start' : 'end'}), pn = sv('text', {class: 'pl' + (on ? ' on' : ''), x: tx.toFixed(1), y: (p[1] + 9).toFixed(1), 'text-anchor': right ? 'start' : 'end'});
-    nm.textContent = two(j); pn.textContent = trunc(k.name, 16); [pl, nm, pn].forEach(e => e.addEventListener('click', go)); g.append(pl, nm, pn);
-  }));
-  if (all.length > kids.length) { const more = sv('text', {class: 'pl', x: 16, y: 344}); more.textContent = `+${all.length - kids.length} more, in the list below`; g.append(more); }
+  const sides = [[], []]; kids.forEach((k, j) => sides[j % 2].push(j));                  // even numbers on the left, odd on the right, so the planets spread out
+  const spot = {}; sides.forEach((js, si) => js.forEach((j, m) => { const t = (m + .5) / js.length, a = (si ? -62 + 124 * t : 118 + 124 * t) * Math.PI / 180; spot[j] = at(j, a); }));
+  const cw = phone ? 190 : 148, ch = phone ? 50 : 33, gap = 5;
+  sides.forEach((js, si) => {
+    js.sort((x, y) => spot[x][1] - spot[y][1]);                                           // cards run in the same order as the planets, top to bottom, so the lines do not cross
+    const total = js.length * ch + (js.length - 1) * gap, y0 = CY - total / 2;
+    js.forEach((j, m) => {
+      const k = kids[j], p = spot[j], r = 9 + Math.min(7, Math.log2(1 + (k.n || 1)) * 1.2) * (.55 + .45 * j / Math.max(1, n - 1)), on = l.psel === j, go = () => enterSphere(j);
+      const cx = si ? 640 - 10 - cw : 10, cy = y0 + m * (ch + gap), ex = si ? cx : cx + cw;
+      g.append(sv('path', {class: 'lead', d: `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${ex} ${(cy + ch / 2).toFixed(1)}`}));
+      const pl = sv('image', {class: 'planet2', href: ART.p[j % ART.p.length], x: (p[0] - r).toFixed(1), y: (p[1] - r).toFixed(1), width: (2 * r).toFixed(1), height: (2 * r).toFixed(1)}), tt = sv('title', {}); tt.textContent = `${k.name} (${k.n})`; pl.append(tt);
+      if (on) g.append(sv('circle', {class: 'pick', cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: (r + 3).toFixed(1)}));
+      const box = sv('rect', {class: 'card2' + (on ? ' on' : ''), x: cx, y: cy.toFixed(1), width: cw, height: ch, rx: 4}), t1 = sv('text', {class: 'cn', x: cx + 9, y: (cy + (phone ? 21 : 14)).toFixed(1)}), t2 = sv('text', {class: 'cs', x: cx + 9, y: (cy + (phone ? 41 : 27)).toFixed(1)});
+      t1.textContent = `${two(j)} • ${trunc(k.name, phone ? 13 : 15)}`; t2.textContent = `${k.n} ${k.n === 1 ? 'thing' : 'things'}`;
+      [pl, box, t1, t2].forEach(e => e.addEventListener('click', go)); g.append(pl, box, t1, t2);
+    });
+  });
+  if (all.length > kids.length) { const more = sv('text', {class: 'cs', x: CX, y: 350, 'text-anchor': 'middle'}); more.textContent = `+${all.length - kids.length} more, in the list below`; g.append(more); }
   svg.append(g);
 }
 function draw() {

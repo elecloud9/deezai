@@ -147,3 +147,9 @@ def test_helpers_used_by_the_drawing_code_are_defined():
         pytest.skip("Node is not installed")
     for name in ("narrow", "ART", "CX", "CY", "R0", "defsOf", "labels", "drawSystem", "systems", "starsOf", "enterSphere", "backOut", "foldable"):
         assert (f"const {name} " in PAGE or f"function {name}(" in PAGE or f"{name} = " in PAGE), name
+
+
+def test_solar_system_view_gives_each_planet_its_own_ring_and_card():
+    # one planet per ring, the names sit in cards down both sides so they never run over each other
+    assert "class: 'card2'" in PAGE and "class: 'lead'" in PAGE and "j % 2" in PAGE
+    assert "'orbit2'" in PAGE and "sides[j % 2].push(j)" in PAGE
