@@ -7,6 +7,9 @@ All notable changes to DeezAI. Dates are UK time.
 ### Added
 - **Full screen**: ⏻ › Full screen (or Alt+Shift+F) hides the browser's bars; Esc leaves. After opening another page a small pill offers to go back in with one tap. Where the browser cannot (iPhone Safari) it says so.
 
+### Changed
+- The yellow plus dot on the shrunk news web and the shrunk AI dial is lighter and more see-through, so it sits more quietly on the icon (#56).
+
 ## 1.2.1 (9 December 2026)
 
 Release notes: [docs/release-notes/v1.2.1.md](docs/release-notes/v1.2.1.md).
