@@ -1,0 +1,89 @@
+/* Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE. */
+/* The AI dial and news web on other pages: the dashboard's rules for #dial and #nweb, scoped to body.dz-wid (see widgets.js) */
+body.dz-wid #dial{position:fixed;z-index:44;width:272px;touch-action:none;user-select:none;-webkit-user-select:none}
+body.dz-wid #dial .dhead{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+body.dz-wid #dial .dgrip,body.dz-wid #dial .dmin{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:0;border-radius:999px;background:rgba(15,74,83,.78);color:#fff;font:600 12px Inter,system-ui;cursor:grab}
+body.dz-wid #dial .dmin{cursor:pointer;padding:0 9px}
+body.dz-wid #dial .face2{position:relative;width:272px;height:272px;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(38,84,92,.94),rgba(8,30,35,.96) 74%);border:2px solid rgba(63,180,194,.6);box-shadow:inset 0 2px 12px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:grab}
+body.dz-wid #dial.drag .face2,body.dz-wid #dial.drag .dgrip{cursor:grabbing}
+body.dz-wid #dial .rotor{position:absolute;inset:0;animation:dial 10s cubic-bezier(.45,0,.3,1) infinite}
+body.dz-wid #dial .hole{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 9.5px/1.08 Inter,system-ui;overflow:hidden;color:rgba(255,255,255,.95);background:rgba(15,74,83,.85);border:2px solid;cursor:pointer;padding:0}
+body.dz-wid #dial .hole.active{animation:holeglow 2.4s ease-in-out infinite}
+body.dz-wid #dial .hole:focus-visible{outline:3px solid #FECC02;outline-offset:2px}
+body.dz-wid #dial .hub2{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:#0b1f24;box-shadow:0 0 0 3px rgba(63,180,194,.35),0 2px 8px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;overflow:hidden}
+body.dz-wid #dial .hub2 img{width:100%;height:100%;object-fit:cover}
+body.dz-wid #dial .hub2 b{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:700 11px Inter,system-ui;color:#fff;text-shadow:0 1px 3px #000}
+body.dz-wid #dial .stop{position:absolute;width:30px;height:7px;border-radius:4px;background:linear-gradient(#eef2f3,#9aa6aa);box-shadow:0 1px 3px rgba(0,0,0,.45);transform-origin:0 50%}
+body.dz-wid #dial .none{position:absolute;left:18%;right:18%;top:66%;display:flex;align-items:center;justify-content:center;text-align:center;font:600 11.5px/1.3 Inter,system-ui;color:#DDEFF1}
+body.dz-wid #dial .hub2.more{cursor:pointer;box-shadow:0 0 0 3px #FECC02aa,0 2px 8px rgba(0,0,0,.5)}
+body.dz-wid #dial .hub2.more b{background:#0b1f24cc;border-radius:6px;bottom:22px;font-size:12px}
+body.dz-wid #dial .hole span{padding:0 3px;overflow-wrap:normal!important;word-break:normal!important;hyphens:none;letter-spacing:-.01em}
+body.dz-wid #dial .hole.cloud{border-style:dashed;background:rgba(20,40,90,.85)}
+body.dz-wid #dial.min .face2,body.dz-wid #dial.min .dgrip,body.dz-wid #dial.min .dhead{display:none}
+body.dz-wid #dial .dmini{display:none;position:relative;width:68px;height:68px;padding:0;border:0;border-radius:50%;cursor:pointer;background:none;
+  box-shadow:0 0 0 2px rgba(63,180,194,.55),0 6px 18px rgba(0,0,0,.35),0 0 18px rgba(63,180,194,.25);transition:transform .2s,box-shadow .2s}
+body.dz-wid #dial .dmini:hover{transform:scale(1.06);box-shadow:0 0 0 2px #3FB4C2,0 6px 18px rgba(0,0,0,.35),0 0 24px rgba(63,180,194,.45)}
+body.dz-wid #dial.min{width:auto}
+body.dz-wid #dial.min .dmini{display:block}
+body.dz-wid #dial.drag .dmini{cursor:grabbing}
+body.dz-wid #dial .dmini img{width:100%;height:100%;border-radius:50%;display:block;pointer-events:none}
+body.dz-wid #dial .dmini .plus{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#FECC02;color:#00205B;
+  font:800 17px/22px Inter,system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+body.dz-wid #dial .dmini .cnt{position:absolute;left:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#16606B;color:#fff;font:700 11px/20px Inter,system-ui;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+body.dz-wid #dial .dmini .cnt:empty{display:none}
+body.dz-wid #dial .dmini:focus-visible{outline:3px solid #FECC02;outline-offset:3px}
+body.dz-wid #dial .legend{display:flex;justify-content:center;gap:10px;margin-top:6px;font:600 11px Inter,system-ui;color:var(--ink2,#5A6867)}
+body.dz-wid #dial .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+body.dz-wid #dial.min .legend{display:none}
+body.dz-wid #dial .dlegend{position:absolute;left:-30px;top:-30px;width:calc(100% + 60px);height:calc(100% + 60px);overflow:visible;pointer-events:none}
+body.dz-wid #dial .dlegend text{font:700 10.5px Inter,system-ui;letter-spacing:.03em;fill:#DDEFF1;paint-order:stroke;stroke:rgba(4,16,19,.85);stroke-width:3px;stroke-linejoin:round}
+body.dz-wid #dial .dlegend .k{font-size:12px}
+[data-theme=light] body.dz-wid #dial .dlegend text{fill:#123B42;stroke:rgba(255,255,255,.9)}
+@keyframes dial{0%,34%{transform:rotate(0)}50%,54%{transform:rotate(42deg)}78%,100%{transform:rotate(0)}}
+@keyframes holeglow{0%,100%{box-shadow:0 0 0 0 rgba(63,180,194,0)}50%{box-shadow:0 0 16px 4px rgba(63,180,194,.85)}}
+@media (prefers-reduced-motion:reduce){body.dz-wid #dial .rotor,body.dz-wid #dial .hole.active{animation:none}}
+body.dz-wid #dial .hole span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding:0 5px;overflow-wrap:anywhere}
+@media(max-width:700px){body.dz-wid #dial{width:228px}body.dz-wid #dial .face2{width:228px;height:228px}}
+body.dz-wid #dial.docking,body.dz-wid #nweb.docking{transition:left .35s ease,top .35s ease}
+@media (prefers-reduced-motion:reduce){body.dz-wid #dial.docking,body.dz-wid #nweb.docking{transition:none}}
+body.dz-wid #nweb{position:fixed;z-index:43;width:256px;touch-action:none;user-select:none;-webkit-user-select:none}
+body.dz-wid #nweb .whead{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+body.dz-wid #nweb .wgrip,body.dz-wid #nweb .wmin{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:0;border-radius:999px;background:rgba(15,74,83,.78);color:#fff;font:600 12px Inter,system-ui;cursor:grab}
+body.dz-wid #nweb .wmin{cursor:pointer;padding:0 9px}
+body.dz-wid #nweb .wface{display:block;width:256px;height:256px;cursor:grab}
+body.dz-wid #nweb .wface .sw{animation:sway 9s ease-in-out infinite;transform-origin:128px 128px}
+body.dz-wid #nweb .wface a:focus-visible circle,body.dz-wid #nweb .wface a:focus-visible line{stroke:#FECC02;stroke-width:3}
+body.dz-wid #nweb .wface a{cursor:pointer}
+body.dz-wid #nweb .wmini{display:none;position:relative;width:64px;height:64px;padding:0;border:0;border-radius:50%;cursor:pointer;background:none;
+  box-shadow:0 0 0 2px rgba(63,180,194,.55),0 6px 18px rgba(0,0,0,.35),0 0 18px rgba(63,180,194,.25);transition:transform .2s}
+body.dz-wid #nweb .wmini:hover{transform:scale(1.06)}
+body.dz-wid #nweb .wmini svg{width:64px;height:64px;display:block;pointer-events:none}
+body.dz-wid #nweb .wmini .plus{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#FECC02;color:#00205B;font:800 17px/22px Inter,system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+body.dz-wid #nweb .wmini .cnt{position:absolute;left:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#16606B;color:#fff;font:700 11px/20px Inter,system-ui;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+body.dz-wid #nweb .wmini .cnt:empty{display:none}
+body.dz-wid #nweb.min{width:auto}
+body.dz-wid #nweb.min .wface,body.dz-wid #nweb.min .whead{display:none}
+body.dz-wid #nweb.min .wmini{display:block}
+body.dz-wid #nweb.drag .wface,body.dz-wid #nweb.drag .wgrip,body.dz-wid #nweb.drag .wmini{cursor:grabbing}
+@keyframes sway{0%,40%,100%{transform:rotate(0)}55%{transform:rotate(1.2deg)}70%{transform:rotate(-.8deg)}}
+@media (prefers-reduced-motion:reduce){body.dz-wid #nweb .wface .sw{animation:none}}
+@media(max-width:700px){body.dz-wid #nweb{width:216px}body.dz-wid #nweb .wface{width:216px;height:216px}}
+
+/* the details pop-up of a dial hole, and the faded logo that brings the widgets onto a page */
+body.dz-wid .dockpop{position:fixed;left:calc(50% + 120px);transform:translateX(-50%);bottom:110px;z-index:46;width:340px;max-width:calc(100vw - 32px);background:var(--panel,#fff);color:var(--ink,#172322);border:1px solid var(--line,#E1E6E6);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:16px 18px;font:14px/1.45 Inter,system-ui,sans-serif}
+body.dz-wid .dockpop[hidden]{display:none}
+[data-theme=dark] body.dz-wid .dockpop{background:#162124;color:#E6EEEE;border-color:#2A3A3E}
+body.dz-wid .dockpop .row{display:flex;flex-wrap:wrap;gap:6px}
+body.dz-wid .dockpop .sub{font-size:12.5px;color:var(--quiet,#5A6867)}
+[data-theme=dark] body.dz-wid .dockpop .sub{color:#9DB0B0}
+body.dz-wid .dockpop .btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line,#C9D3D3);background:transparent;color:inherit;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+body.dz-wid .dockpop .btn:hover,body.dz-wid .dockpop .btn:focus-visible{border-color:#3FB4C2}
+@media(max-width:700px){body.dz-wid .dockpop{left:16px;right:16px;width:auto;transform:none}}
+#dzDialBtn{position:fixed;right:0;bottom:100px;z-index:65;width:54px;height:54px;padding:0;border:2px solid var(--sc,#3FB4C2);border-right:0;border-radius:27px 0 0 27px;background:#0B1416;cursor:pointer;opacity:.45;overflow:hidden;
+  box-shadow:0 0 14px color-mix(in srgb,var(--sc,#3FB4C2) 45%,transparent);transition:opacity .2s,transform .2s}
+#dzDialBtn[aria-pressed=true]{opacity:.9}
+#dzDialBtn img{display:block;width:100%;height:100%;filter:hue-rotate(var(--sh,0deg));pointer-events:none}
+#dzDialBtn:hover,#dzDialBtn:focus-visible{opacity:1;transform:translateX(-3px)}
+#dzDialBtn:focus-visible{outline:3px solid #FECC02;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#dzDialBtn{transition:none}}
+@media print{#dzDialBtn,#dzWidgets{display:none!important}}
