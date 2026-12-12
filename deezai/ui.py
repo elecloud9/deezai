@@ -1611,6 +1611,8 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
     print("  Ctrl+C to stop.")
     if os.environ.get("AIW_OPEN_MINI"):
         _open_mini(url.split("?")[0] + "mini" + (f"?k={key}" if key else ""))
+    if os.environ.get("AIW_OPEN_WINDOW") and not proxied:       # a hosted copy has no screen of its own to open
+        _open_full(url)
     try:
         srv = ThreadingHTTPServer((host, port), H)
         _orig = srv.handle_error
@@ -1627,20 +1629,54 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
         print("\nDashboard stopped.")
 
 
-def _open_mini(url):
-    """Open the mini window as a small app window if Chrome/Edge is installed, else a normal tab."""
+_APP_BROWSERS = ("google-chrome", "chrome", "chromium", "chromium-browser", "msedge", "microsoft-edge",
+                 r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                 r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+                 r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+                 r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                 "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge")
+
+
+def _app_browser():
+    """Chrome or Edge, if installed: the two that can open a page as an app window with no address bar."""
     import shutil
-    import subprocess
-    import webbrowser
-    for b in ("google-chrome", "chrome", "chromium", "chromium-browser", "msedge", "microsoft-edge",
-              r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-              r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-              "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-              "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"):
+    for b in _APP_BROWSERS:
         exe = shutil.which(b) or (b if os.path.exists(b) else None)
         if exe:
-            subprocess.Popen([exe, f"--app={url}", "--window-size=360,520"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return exe
+    return None
+
+
+def _open_mini(url):
+    """Open the mini window as a small app window if Chrome/Edge is installed, else a normal tab."""
+    import subprocess
+    import webbrowser
+    exe = _app_browser()
+    if exe:
+        subprocess.Popen([exe, f"--app={url}", "--window-size=360,520"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    webbrowser.open(url)
+
+
+def _full_window_args(exe, url):
+    """The command that opens the dashboard full screen with no address bar or tabs (F11 leaves full screen).
+    A list of arguments, never a shell string."""
+    return [exe, f"--app={url}", "--start-fullscreen"]
+
+
+def _open_full(url):
+    """Open the dashboard in a full-screen app window, so it feels like a program. If Chrome or Edge is not
+    installed, or will not start, open the normal browser instead: the dashboard still opens."""
+    import subprocess
+    import webbrowser
+    exe = _app_browser()
+    if exe:
+        try:
+            subprocess.Popen(_full_window_args(exe, url), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return
+        except OSError:
+            pass
     webbrowser.open(url)
 
 

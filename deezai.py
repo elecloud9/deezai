@@ -7,7 +7,7 @@ from deezai.cli import main
 
 if __name__ == "__main__":
     # The built program (DeezAI.exe / DeezAI) opened by double-click has no options:
-    # open the dashboard in the browser instead of a one-off check that closes straight away.
+    # open the dashboard full screen, with no browser header, instead of a one-off check that closes straight away.
     if getattr(sys, "frozen", False) and len(sys.argv) == 1:
-        sys.argv.append("--ui")
+        sys.argv += ["--ui", "--window"]
     main()
