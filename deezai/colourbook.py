@@ -27,7 +27,8 @@ BY_NAME = {c[0]: c[3] for c in JAPANESE}
 
 # How the Index uses them: soft colours that stay quiet on a dark sky.
 INDEX = {"subject": "asagi-iro", "guide": "gin-nezumi", "pole": "kinari-iro",
-         "types": {"places": "fuji-iro", "links": "yamabuki-iro"}}
+         "types": {"places": "fuji-iro", "links": "yamabuki-iro"},
+         "slices": ["asagi-iro", "fuji-iro", "yamabuki-iro", "toki-iro", "ruri-iro", "wakakusa-iro", "shu-iro", "gin-nezumi"]}   # slices take these in turn
 
 # The solar system, picked by hand from how each body looks. Not sampled from photographs.
 SPACE = {"void": "#05070D", "deep": "#0A0F1E", "sun": "#FFC878", "venus": "#E8D9A8", "earth": "#346EBE", "mars": "#C1603E",
@@ -37,4 +38,5 @@ SPACE = {"void": "#05070D", "deep": "#0A0F1E", "sun": "#FFC878", "venus": "#E8D9
 def palette():
     """What the Index page needs: circle colours as hex values, and the space colours."""
     return {"subject": BY_NAME[INDEX["subject"]], "guide": BY_NAME[INDEX["guide"]], "pole": BY_NAME[INDEX["pole"]],
-            "types": {t: BY_NAME[n] for t, n in INDEX["types"].items()}, "space": dict(SPACE)}
+            "types": {t: BY_NAME[n] for t, n in INDEX["types"].items()}, "slices": [BY_NAME[n] for n in INDEX["slices"]],
+            "space": dict(SPACE)}

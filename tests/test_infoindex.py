@@ -1,5 +1,5 @@
 # Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
-"""The Index: subjects by type of information, built only from DeezAI's own pages and guides (FR-215)."""
+"""The Index: a sphere cut into slices, with a smaller sphere inside each slice, all in alphabetical order (FR-215)."""
 import json
 import pathlib
 import re
@@ -10,25 +10,53 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = (ROOT / "deezai" / "web" / "index.html").read_text(encoding="utf-8")
 
 
-def test_every_subject_has_a_place_and_the_coordinates_make_a_grid():
+def _names(nodes):
+    return [n["name"] for n in nodes]
+
+
+def _walk(node):
+    yield node
+    for k in node.get("kids", []):
+        yield from _walk(k)
+
+
+def test_everything_is_in_alphabetical_order():
     d = infoindex.build(lab=True)
-    assert d["subjects"] and [t["id"] for t in d["types"]] == ["places", "links"]
-    lats = [s["lat"] for s in d["subjects"]]
-    assert lats == sorted(lats, reverse=True) and all(-90 < x < 90 for x in lats)        # latitude: one row per subject, top to bottom
-    assert len({t["lon"] for t in d["types"]}) == len(d["types"])                        # longitude: one column per type
+    for names in (_names(d["subjects"]), _names(d["types"]), _names(d["tree"]["kids"])):
+        assert names == sorted(names, key=infoindex._key)
+    for node in _walk(d["tree"]):
+        assert _names(node.get("kids", [])) == sorted(_names(node.get("kids", [])), key=infoindex._key), node["name"]   # every ring of slices
     for s in d["subjects"]:
-        assert s["places"] and s["lab"] in ("dash", "sec", "hw")
-        for w in s["words"]:
-            assert w["query"] == f"Where is {w['word']}?" and w["url"].startswith("/")
+        words = [w["word"] for w in s["words"]]
+        assert words == sorted(words)
+    az = d["az"]
+    assert az and [infoindex._key(e["term"]) for e in az] == sorted(infoindex._key(e["term"]) for e in az)
+    assert all(e["letter"] == infoindex.letter_of(e["term"]) for e in az)
+    assert infoindex.letter_of("The Index") == "I" and infoindex.letter_of("3D printing") == "#" and infoindex.letter_of("(AI) agents") == "A"
+
+
+def test_the_slices_are_labs_then_subjects_then_types_and_point_at_their_items():
+    d = infoindex.build(lab=True)
+    tree = d["tree"]
+    assert tree["name"] == "DeezAI" and {"Dashboard", "Hardware lab"} <= set(_names(tree["kids"]))
+    seen = set()
+    for lab in tree["kids"]:
+        for sub in lab["kids"]:
+            assert d["subjects"][sub["subject"]]["name"] == sub["name"]
+            for leaf in sub["kids"]:
+                assert leaf["type"] in ("places", "links") and leaf["n"] == len(d["subjects"][leaf["subject"]][leaf["type"]]) > 0
+                seen.add(leaf["id"])
+    assert len(seen) > 20                                        # more categories, more slices
+    assert tree["n"] == sum(len(s["places"]) + len(s["links"]) for s in d["subjects"])
 
 
 def test_security_lab_is_left_out_until_it_is_unlocked():
     locked, unlocked = infoindex.build(lab=False), infoindex.build(lab=True)
     pages = lambda d: {s["page"] for s in d["subjects"]}
     assert not pages(locked) & {"/security", "/secmine", "/ctf"} and {"/security", "/ctf"} <= pages(unlocked)
-    blob = json.dumps(locked)
-    assert "ctf.html" not in blob and len(locked["subjects"]) < len(unlocked["subjects"])
-    assert locked["types"][1]["count"] < unlocked["types"][1]["count"]                   # the Security lab's links stay hidden too
+    assert "Security lab" not in _names(locked["tree"]["kids"]) and "Security lab" in _names(unlocked["tree"]["kids"])
+    assert len(locked["az"]) < len(unlocked["az"]) and locked["types"][0]["count"] < unlocked["types"][0]["count"]
+    assert "ctf.html" not in json.dumps(locked)
 
 
 def test_links_are_web_addresses_with_titles_and_not_repeated():
@@ -37,6 +65,15 @@ def test_links_are_web_addresses_with_titles_and_not_repeated():
     assert len(links) > 50
     assert all(l["url"].startswith(("https://", "http://")) and l["title"] for l in links)
     assert len({l["url"] for l in links}) == len(links)
+    for e in d["az"]:
+        assert e["kind"] != "link" or e["url"].startswith("http")
+
+
+def test_every_subject_can_be_reached_from_a_query():
+    for s in infoindex.build(lab=True)["subjects"]:
+        assert s["places"]
+        for w in s["words"]:
+            assert w["query"] == f"Where is {w['word']}?" and w["url"].startswith("/")
 
 
 def test_nothing_from_the_computer_goes_into_the_index():
@@ -49,8 +86,19 @@ def test_the_page_follows_the_page_rules():
     assert not re.search(r"\son(click|load|input|change)=", PAGE)                        # no inline handlers
     assert "<section id=" not in PAGE and 'class="card" id=' not in PAGE                  # these fold away in the shared page code
     assert "rel: 'noopener noreferrer'" in PAGE and "innerHTML" not in PAGE
-    for sel in ('id="sphere"', 'id="wheelS"', 'id="wheelW"', 'id="qMore"', 'id="linkFind"'):
+    for sel in ('id="sphere"', 'id="wheelS"', 'id="wheelW"', 'id="qMore"', 'id="linkFind"', 'id="letters"', 'id="goIn"', 'id="back"', 'id="crumbs"'):
         assert sel in PAGE
+
+
+def test_the_sphere_is_cut_into_slices_with_a_smaller_sphere_inside():
+    assert "function slicePath(" in PAGE and "SHRINK = .6" in PAGE and "const radius = d => R0 * Math.pow(SHRINK, d - zoomPos)" in PAGE
+    assert "function goIn()" in PAGE and "function backTo(depth)" in PAGE and "levels.push(mk(k, 0))" in PAGE        # go inside, and zoom back out
+    assert "kidsOf(l).length" in PAGE and "'sl'" in PAGE                                                            # the more categories, the more slices
+    assert "const lit = active ? l.sel === i : l.go === i" in PAGE                                                  # the slice being inspected lights up
+    assert "e.key === 'Escape' && levels.length > 1" in PAGE and "k === 'Enter'" in PAGE and "'ArrowLeft'" in PAGE      # keyboard works
+    assert "prefers-reduced-motion:reduce" in PAGE and "const REDUCED" in PAGE                                      # no animation for people who ask for none
+    assert "if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture" in PAGE                                 # a plain click must still reach the slice
+    assert "svg.setPointerCapture(e.pointerId); });" not in PAGE.split("pointerdown", 1)[1][:200]
 
 
 def test_it_is_a_lab_with_its_own_colour_and_is_found_by_search():
@@ -61,12 +109,3 @@ def test_it_is_a_lab_with_its_own_colour_and_is_found_by_search():
     assert '("/index", "index.html")' in ui and '"/api/infoindex"' in ui and "sec_ok" in ui.split('"/api/infoindex"', 1)[1][:200]
     from deezai import sitemap
     assert any(u == "/index" for _, u, *_ in sitemap.SITE)
-
-
-def test_the_sphere_folds_into_a_chart_and_zooms_into_a_section():
-    assert "Γ = (z − 1) / (z + 1)" in PAGE and "const q = a * a + b * b" in PAGE                 # one grid: flat chart and sphere, infinity at the top
-    assert 'id="fold"' in PAGE and "setFold(fold > .5 ? 0 : 1)" in PAGE
-    assert "const DELVE = 2.4" in PAGE and 'id="zoomOut"' in PAGE and "e.key === 'Escape' && zoom > 1.001" in PAGE
-    assert "prefers-reduced-motion:reduce" in PAGE and "const REDUCED" in PAGE                    # no animation for people who ask for none
-    assert "if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture" in PAGE               # a plain click must still reach the dot
-    assert "svg.setPointerCapture(e.pointerId); });" not in PAGE.split("pointerdown", 1)[1][:200]
