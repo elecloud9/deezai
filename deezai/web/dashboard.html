@@ -364,6 +364,12 @@ a.seclink:hover,a.seclink:focus-visible{transform:translateY(-1px);outline:none;
 .popout:hover,.popout:focus-visible{color:var(--ink);border-color:var(--teal)}
 .card{position:relative}.popout{margin-left:8px}
 body.only nav,body.only header,body.only .dock,body.only #cubeView,body.only .qa,body.only #dial,body.only #nweb,body.only footer{display:none!important}
+/* the side panel's frame (/?embed=1): just the AI dial and the news web, one under the other, nothing to drag or shrink */
+html.embed,html.embed body.embed,html.embed body.embed.dz-deep{background:transparent!important}   /* beats the deep-dive shading on body */
+body.embed{display:flex!important;flex-direction:column;align-items:center;gap:18px;margin:0;padding:6px 0 24px;min-height:0}
+body.embed > *:not(#dial):not(#nweb):not(#dockpop):not(#toast):not(dialog):not(script):not(style){display:none!important}
+body.embed #dial,body.embed #nweb{position:relative!important;inset:auto!important;margin:4px 30px 30px}
+body.embed .dmin,body.embed .wmin{display:none!important}body.embed .dgrip,body.embed .wgrip{pointer-events:none}
 body.only .only-hide{display:none!important}body.only main{max-width:none}body.only .only-keep{display:block!important;grid-column:1/-1}body.only .popout{display:none}
 
 .ckf{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}.ckf>summary{cursor:pointer;font-weight:600}
@@ -760,6 +766,15 @@ nav[aria-label=Main] .brand{justify-content:center}
   <div class="sub" style="padding:8px 14px;border-top:1px solid var(--line)">↑ ↓ to move · Enter to open · Esc to close</div>
 </dialog>
 <script>
+// The side panel on other pages shows this page in a frame as /?embed=1: only the AI dial and the news web, laid out in a column.
+// It reads the saved theme but writes nothing back, so it can never move the dial or web on the real dashboard.
+const EMBED = new URLSearchParams(location.search).get('embed') === '1';
+if (EMBED) {
+  const real = window.localStorage, mem = {}, fixed = {'aiw-dial-min': '0', 'aiw-web-min': '0', 'aiw-dial': null, 'aiw-web': null};
+  try { Object.defineProperty(window, 'localStorage', {configurable: true, value: {
+    getItem: k => k in mem ? mem[k] : (k in fixed ? fixed[k] : real.getItem(k)), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { mem[k] = null; }}}); } catch (e) {}
+  document.documentElement.classList.add('embed'); document.body.classList.add('embed');
+}
 (function () {                       // theme: saved choice, else the system setting
   let t = null; try { t = localStorage.getItem('aiw-theme'); } catch (e) {}
   if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -1373,8 +1388,8 @@ function openPop(a) {
     acts.append(el('button', {class: 'btn s', onclick: () => { choose(a.name, 'allow'); p.hidden = true; }}, 'Allow'),
       el('button', {class: 'btn s', onclick: () => { choose(a.name, 'hold'); p.hidden = true; }}, 'Hold back for now'));
   }
-  acts.append(el('button', {class: 'btn s', onclick: () => { p.hidden = true; openHelper(`Tell me about ${a.name}`); }}, 'Ask the helper'),
-    el('button', {class: 'btn s', onclick: () => { p.hidden = true; }}, 'Close'));
+  if (!EMBED) acts.append(el('button', {class: 'btn s', onclick: () => { p.hidden = true; openHelper(`Tell me about ${a.name}`); }}, 'Ask the helper'));
+  acts.append(el('button', {class: 'btn s', onclick: () => { p.hidden = true; }}, 'Close'));
   p.replaceChildren(...[el('b', {style: 'font-size:16px'}, a.name),
     el('div', {style: `margin-top:4px;font-size:13px;font-weight:600;color:${ring}`}, word + (a.choice ? ` · ${a.choice === 'allow' ? 'Allowed' : 'Held back'}` : '')),
     a.code && a.code !== 'Unknown' ? el('div', {style: 'margin-top:6px;font-size:13px'}, el('b', {}, 'Code: '), a.code + (a.code_detail ? ` · ${a.code_detail}` : '')) : null,
@@ -2284,7 +2299,7 @@ load(); setInterval(load, 5000);
 (function () {
   const w = $('nweb'), NS = 'http://www.w3.org/2000/svg';
   const sv = (p, t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
-  const go = h => location.href = (K ? '/reading?k=' + encodeURIComponent(K) : '/reading') + (h || '');
+  const go = h => (EMBED ? window.top : window).location.href = (K ? '/reading?k=' + encodeURIComponent(K) : '/reading') + (h || '');
   let data = {unread: 0, slats: []};
   function web(svg, c, R, rings, full) {
     svg.replaceChildren();
