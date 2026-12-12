@@ -30,17 +30,22 @@ h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:17px}.sub{font-size:13.5p
 .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
 @media (max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
 /* the sphere */
-#sphere{display:block;width:100%;max-width:440px;margin:0 auto;touch-action:none;cursor:grab;border-radius:50%}
+#sphere{display:block;width:100%;max-width:640px;margin:0 auto;touch-action:none;cursor:grab}
 #sphere:active{cursor:grabbing}#sphere:focus-visible{outline:3px solid var(--idx);outline-offset:4px}
 .ball{fill:var(--sph);stroke:var(--grat);stroke-width:1.2}.grat{fill:none;stroke:var(--grat);stroke-width:.7;opacity:.8}
 .pt{cursor:pointer}.pt.inf circle{stroke:var(--idx);stroke-width:1.4;fill:var(--c-pole,#FBFAF0)}.pt.inf text{font-size:9px;fill:var(--ink);font-weight:700}
 .fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.fhead h2{margin:0}.fold{flex:none}.fbody[hidden]{display:none}
+.halo{fill:none;stroke:url(#rim);stroke-width:5;stroke-opacity:.45;pointer-events:none}.gal{pointer-events:none}.hud path{fill:none;stroke:#7FB4D8;stroke-opacity:.28;stroke-width:1}.hud circle{fill:#9FD3F0;fill-opacity:.6}.hud{pointer-events:none}
+.lead{fill:none;stroke:#7FD3F0;stroke-opacity:.55;stroke-width:1;pointer-events:none}.node{fill:rgba(111,224,240,.22);stroke:#6FE0F0;stroke-width:1.6;cursor:pointer}.node.on{fill:#6FE0F0}.olab{font-size:10.5px;fill:#DCE9F5;cursor:pointer}.olab.on{font-weight:700;fill:#fff}
+.eq{fill:none;stroke:#6FE0F0;stroke-opacity:.45;stroke-width:1;pointer-events:none}.num{font-size:8.5px;fill:#9FD3F0;text-anchor:middle;pointer-events:none}.num.on{fill:#fff;font-weight:700}
+.orbit2{fill:none;stroke:#8FB6D8;stroke-opacity:.35;stroke-width:1;pointer-events:none}.ring2{fill:none;stroke:#E8D9B0;stroke-opacity:.6;stroke-width:1;pointer-events:none}.planet2{cursor:pointer;stroke:rgba(5,7,13,.5);stroke-width:.6}.planet2.on{stroke:#fff;stroke-width:1.8}
+.pn{font-size:9px;fill:#6FE0F0;font-weight:700;cursor:pointer}.pl{font-size:10px;fill:#DCE9F5;cursor:pointer}.pl.on{fill:#fff;font-weight:700}.sunl{font-size:10px;fill:#fff;text-anchor:middle;font-weight:700;pointer-events:none}
 .sl{cursor:pointer;transition:fill-opacity .2s}.sl:hover{fill-opacity:.5}
 .star{fill:none;stroke:#fff;stroke-width:1.1;stroke-linecap:round;stroke-opacity:.75;pointer-events:none}.star.back{stroke-opacity:.28}
 .sys,.sys *{pointer-events:none}.orbit{fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:.7}.planet{stroke:rgba(5,7,13,.6);stroke-width:.5}.sun{fill:#F6D98B}.glow{fill:#F6D98B;fill-opacity:.2}
 .gold{fill:none;stroke:#E3B341;stroke-width:1.5;stroke-opacity:.8;pointer-events:none}.gold-dot{fill:#FBE9B0;pointer-events:none}.gloss{fill:#fff;fill-opacity:.07;pointer-events:none}.ghost-ball{pointer-events:none}.ghost-ball .sl{pointer-events:none;cursor:default}
 .lab{font-size:9.5px;fill:var(--ink);paint-order:stroke;stroke:rgba(5,7,13,.85);stroke-width:3px;pointer-events:none;text-anchor:middle;font-weight:600}
-.edge{fill:none;stroke:var(--void,#05070D);stroke-width:1.1;pointer-events:none}.hot{fill:none;stroke:#fff;stroke-width:2.2;stroke-opacity:.9;pointer-events:none}
+.edge{fill:none;stroke:var(--void,#05070D);stroke-width:1.1;pointer-events:none}.edge.cy{stroke:#5FD3E8;stroke-opacity:.7}.edge.gd{stroke:#E3B341;stroke-opacity:.6}.hot{fill:none;stroke:#fff;stroke-width:1.5;stroke-opacity:.9;pointer-events:none}
 .limb{fill:rgba(8,12,30,.55);stroke:var(--grat);stroke-width:1.2}.ghost-ball .limb{fill:rgba(8,12,30,.08);stroke-opacity:.5}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:13px;margin:0 0 6px;min-height:24px}
 .crumbs button{border:0;background:none;color:var(--idx);font-weight:600;padding:2px 4px;border-radius:6px}.crumbs button:hover{background:var(--idx-t)}.crumbs span{color:var(--quiet)}
@@ -91,7 +96,7 @@ input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid va
     <section class="card" aria-labelledby="sphH">
       <h2 id="sphH">The sphere</h2>
       <nav class="crumbs" id="crumbs" aria-label="Where you are in the sphere"></nav>
-      <svg id="sphere" viewBox="0 0 340 340" role="application" tabindex="0"
+      <svg id="sphere" viewBox="0 0 440 340" role="application" tabindex="0"
            aria-label="Index sphere, cut into slices. Left and right arrows pick a slice, Enter goes inside it, Escape comes back out. The buttons and list below do the same job."></svg>
       <div class="readout" id="readout" aria-live="polite"></div>
       <div class="nudge"><button type="button" id="back" class="chip" hidden>‹ Back out</button><button type="button" id="prev" aria-label="Previous slice">◀</button>
@@ -150,7 +155,7 @@ let DATA = {subjects: [], types: [], tree: null, palette: {}}, S = 0, W = 0;
    Every ring of slices is one sphere. Pick a slice to light it up; go inside it and a smaller sphere opens with that section's own slices.
    The more sections, the more (and thinner) the slices. levels[0] is the whole of DeezAI, the last level is the sphere you are in. */
 const REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const R0 = 150, SHRINK = .6, TAU = Math.PI * 2;
+const R0 = 118, SHRINK = .6, TAU = Math.PI * 2, CX = 220, CY = 170;
 let levels = [], zoomPos = 0, anim = {};
 const mk = (node, sel) => { const n = Math.max(1, (node.kids || []).length); return {node, sel, go: null, yaw: -(sel + .5) * TAU / n, pitch: .32}; };
 const cur = () => levels[levels.length - 1];
@@ -163,7 +168,7 @@ function pt(l, R, lat, lon) {                                                // 
   const c = Math.cos(lat), X = c * Math.cos(lon), Y = c * Math.sin(lon), Z = Math.sin(lat);
   const x1 = X * Math.cos(l.yaw) - Y * Math.sin(l.yaw), y1 = X * Math.sin(l.yaw) + Y * Math.cos(l.yaw);
   const x2 = x1 * Math.cos(l.pitch) + Z * Math.sin(l.pitch), z2 = -x1 * Math.sin(l.pitch) + Z * Math.cos(l.pitch);
-  return {x: 170 + R * y1, y: 170 - R * z2, d: x2};
+  return {x: CX + R * y1, y: CY - R * z2, d: x2};
 }
 function slicePath(l, R, i) {                                                // the part of slice i facing us, as small flat tiles
   const N = Math.max(1, kidsOf(l).length), w = TAU / N, m = Math.max(1, Math.ceil(w / (8 * D))), rows = 18; let d = '';
@@ -195,7 +200,7 @@ function starsOf(l, R) {                                                     // 
 }
 function spiral(R) {                                                         // the golden spiral from the logo, at the heart of the ball
   const c = R * .17 / Math.pow(PHI, 6); let d = '';
-  for (let k = 0; k <= 90; k++) { const t = 3 * Math.PI * k / 90, r = c * Math.pow(PHI, 2 * t / Math.PI); d += (k ? 'L' : 'M') + (170 + r * Math.cos(t + 2.4)).toFixed(1) + ' ' + (170 + r * Math.sin(t + 2.4)).toFixed(1); }
+  for (let k = 0; k <= 90; k++) { const t = 3 * Math.PI * k / 90, r = c * Math.pow(PHI, 2 * t / Math.PI); d += (k ? 'L' : 'M') + (CX + r * Math.cos(t + 2.4)).toFixed(1) + ' ' + (CY + r * Math.sin(t + 2.4)).toFixed(1); }
   return d;
 }
 function systems(l, R, P, g) {
@@ -218,18 +223,81 @@ function systems(l, R, P, g) {
   });
   list.sort((x, y) => x[0] - y[0]).forEach(x => g.append(x[1]));              // far systems first, so near ones sit on top
 }
+const GAL = ['#F6E3B4', '#8E6BDB', '#3FB4C2', '#D77FA1'], trunc = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t), two = n => String(n + 1).padStart(2, '0');
+function defsOf(P) {                                                         // gradients shared by every view
+  const d = sv('defs', {}), grad = (id, stops, a) => { const g = sv('radialGradient', Object.assign({id}, a || {cx: '50%', cy: '50%', r: '50%'}));
+    stops.forEach(([o, c, op]) => g.append(sv('stop', {offset: o, 'stop-color': c, 'stop-opacity': op == null ? 1 : op}))); d.append(g); };
+  const rim = sv('linearGradient', {id: 'rim', x1: '0', y1: '0', x2: '1', y2: '1'});
+  [['0', '#6FE0F0'], ['.55', '#8E86E8'], ['1', '#B58BE0']].forEach(([o, c]) => rim.append(sv('stop', {offset: o, 'stop-color': c}))); d.append(rim);
+  const f = sv('filter', {id: 'soft', x: '-20%', y: '-20%', width: '140%', height: '140%'}); f.append(sv('feGaussianBlur', {stdDeviation: '3'})); d.append(f);
+  GAL.forEach((c, i) => grad('gx' + i, [['0', c, .6], ['.5', c, .18], ['1', c, 0]]));
+  P.forEach((c, i) => grad('pg' + i, [['0', '#fff', .9], ['.35', c, 1], ['1', '#05070D', 1]], {cx: '35%', cy: '30%', r: '75%'}));
+  grad('sunG', [['0', '#FFF6D0'], ['.4', '#F7B63A'], ['1', '#D9601A']]); grad('sunH', [['0', '#F6D98B', .5], ['1', '#F6D98B', 0]]);
+  return d;
+}
+function hud() {                                                             // thin arcs round the scene, like the instrument panel of a ship
+  const g = sv('g', {class: 'hud'});
+  [[1.32, .2, 1.1], [1.32, 3.4, 4.5], [1.52, 4.6, 6.0], [1.52, 1.3, 2.6], [1.72, 2.0, 3.0], [1.72, 5.2, 6.2]].forEach(([k, a0, a1]) => {
+    const r = R0 * k, X = a => (CX + r * Math.cos(a)).toFixed(1), Y = a => (CY + r * Math.sin(a)).toFixed(1);
+    g.append(sv('path', {d: `M${X(a0)} ${Y(a0)}A${r.toFixed(1)} ${r.toFixed(1)} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${X(a1)} ${Y(a1)}`}), sv('circle', {cx: X(a0), cy: Y(a0), r: 2.2}));
+  });
+  return g;
+}
+function galaxies(l, R) {                                                    // soft spiral glows hanging inside the glass
+  const r = rng(seedOf((l.node.name || 'DeezAI') + 'g')), out = [];
+  for (let i = 0; i < 5; i++) {
+    const p = pt(l, R * (.25 + r() * .5), Math.asin(2 * r() - 1) * .9, r() * TAU), s = R * (.14 + r() * .16), x = p.x.toFixed(1), y = p.y.toFixed(1);
+    out.push(sv('ellipse', {class: 'gal', cx: x, cy: y, rx: s.toFixed(1), ry: (s * .5).toFixed(1), fill: `url(#gx${i % 4})`, opacity: p.d > 0 ? '1' : '.35', transform: `rotate(${(r() * 180).toFixed(0)} ${x} ${y})`}));
+  }
+  return out;
+}
+function labels(l, R, g) {                                                   // few slices: names beside the sphere on leader lines. Many: numbers along the equator
+  const ks = kidsOf(l), N = Math.max(1, ks.length);
+  if (N <= 8) { ks.forEach((k, i) => {
+    const c = pt(l, R, ((i % 4) - 1.5) * .42, slot(l, i) + TAU / N / 2); if (c.d < .15) return;
+    const right = c.x >= CX, ex = CX + (right ? 1 : -1) * (R + 24), on = l.sel === i, go = () => (on ? goIn() : pick(i));
+    const nd = sv('circle', {class: 'node' + (on ? ' on' : ''), cx: c.x.toFixed(1), cy: c.y.toFixed(1), r: 4.5}), t = sv('text', {class: 'olab' + (on ? ' on' : ''), x: (ex + (right ? 6 : -6)).toFixed(1), y: (c.y + 3.5).toFixed(1), 'text-anchor': right ? 'start' : 'end'});
+    t.textContent = trunc(k.name, 22); nd.addEventListener('click', go); t.addEventListener('click', go);
+    g.append(sv('path', {class: 'lead', d: `M${c.x.toFixed(1)} ${c.y.toFixed(1)}L${ex.toFixed(1)} ${c.y.toFixed(1)}`}), nd, t);
+  }); return; }
+  let d = '', pen = false;
+  for (let k = 0; k <= 120; k++) { const q = pt(l, R * 1.02, 0, TAU * k / 120); if (q.d > 0) { d += (pen ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); pen = true; } else pen = false; }
+  g.append(sv('path', {class: 'eq', d}));
+  ks.forEach((k, i) => { const c = pt(l, R * 1.02, -.1, slot(l, i) + TAU / N / 2); if (c.d < .2) return;
+    const t = sv('text', {class: 'num' + (l.sel === i ? ' on' : ''), x: c.x.toFixed(1), y: (c.y + 11).toFixed(1)}); t.textContent = two(i); g.append(t); });
+}
+function drawSystem(l, svg, P) {                                             // inside a slice: its sun, and what it holds as planets on rings
+  const node = inspected(), all = node.kids || [], kids = all.slice(0, 12), n = kids.length, g = sv('g', {class: 'syst'}), rings = Math.min(3, Math.max(1, Math.ceil(n / 4))), tilt = -.14;
+  const at = (q, a) => { const rx = 56 + q * 32, ry = rx * .72, x = rx * Math.cos(a), y = ry * Math.sin(a); return [CX + x * Math.cos(tilt) - y * Math.sin(tilt), CY + x * Math.sin(tilt) + y * Math.cos(tilt)]; };
+  for (let q = 0; q < rings; q++) { let d = ''; for (let k = 0; k <= 72; k++) { const p = at(q, TAU * k / 72); d += (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); } g.append(sv('path', {class: 'orbit2', d})); }
+  g.append(sv('circle', {cx: CX, cy: CY, r: 34, fill: 'url(#sunH)'}), sv('circle', {cx: CX, cy: CY, r: 15, fill: 'url(#sunG)'}));
+  const sl = sv('text', {class: 'sunl', x: CX, y: CY + 32}); sl.textContent = trunc(node.name, 26); g.append(sl);
+  const perRing = Array.from({length: rings}, () => []); kids.forEach((k, j) => perRing[j % rings].push(j));
+  perRing.forEach((js, q) => js.forEach((j, m) => {
+    const a = TAU * m / js.length + q * .9 + .3, p = at(q, a), k = kids[j], r = 5.5 + Math.min(4.5, Math.log2(1 + (k.n || 1)) * .8), on = l.psel === j, go = () => enterSphere(j);
+    const right = p[0] >= CX, tx = p[0] + (right ? 1 : -1) * (r + 6);
+    if (j % 3 === 1) g.append(sv('ellipse', {class: 'ring2', cx: p[0].toFixed(1), cy: p[1].toFixed(1), rx: (r * 1.9).toFixed(1), ry: (r * .55).toFixed(1), transform: `rotate(-18 ${p[0].toFixed(1)} ${p[1].toFixed(1)})`}));
+    const pl = sv('circle', {class: 'planet2' + (on ? ' on' : ''), cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: r.toFixed(1), fill: `url(#pg${(j + 1) % P.length})`}), tt = sv('title', {}); tt.textContent = `${k.name} (${k.n})`; pl.append(tt);
+    const nm = sv('text', {class: 'pn', x: tx.toFixed(1), y: (p[1] - 2).toFixed(1), 'text-anchor': right ? 'start' : 'end'}), pn = sv('text', {class: 'pl' + (on ? ' on' : ''), x: tx.toFixed(1), y: (p[1] + 9).toFixed(1), 'text-anchor': right ? 'start' : 'end'});
+    nm.textContent = two(j); pn.textContent = trunc(k.name, 16); [pl, nm, pn].forEach(e => e.addEventListener('click', go)); g.append(pl, nm, pn);
+  }));
+  if (all.length > kids.length) { const more = sv('text', {class: 'pl', x: 14, y: 326}); more.textContent = `+${all.length - kids.length} more, in the list below`; g.append(more); }
+  svg.append(g);
+}
 function draw() {
   const svg = $('sphere'), P = (DATA.palette && DATA.palette.slices) || ['#00A3AF'], top = levels.length - 1;
-  svg.replaceChildren();
+  svg.replaceChildren(defsOf(P), hud());
+  if (levels[top].sys) { drawSystem(levels[top], svg, P); return; }
   levels.forEach((l, d) => {
     const R = radius(d); if (R > 900 || R < 6) return;
     const active = d === top, ks = kidsOf(l), N = Math.max(1, ks.length), g = sv('g', {class: active ? '' : 'ghost-ball'});
     if (active) {                                                             // obsidian: near black, with a soft light from the top left
-      const defs = sv('defs', {}), gr = sv('radialGradient', {id: 'ob' + d, cx: '36%', cy: '30%', r: '78%'});
-      [['0', '#262c47'], ['.45', '#0d1124'], ['1', '#04060d']].forEach(([o, c]) => gr.append(sv('stop', {offset: o, 'stop-color': c}))); defs.append(gr); g.append(defs);
+      const gr = sv('radialGradient', {id: 'ob' + d, cx: '36%', cy: '30%', r: '78%'});
+      [['0', '#262c47'], ['.45', '#0d1124'], ['1', '#04060d']].forEach(([o, c]) => gr.append(sv('stop', {offset: o, 'stop-color': c}))); const df = sv('defs', {}); df.append(gr); g.append(df);
+      g.append(sv('circle', {class: 'halo', cx: CX, cy: CY, r: R + 1, filter: 'url(#soft)'}));
     }
-    g.append(sv('circle', Object.assign({class: 'limb', cx: 170, cy: 170, r: R}, active ? {style: `fill:url(#ob${d})`} : {})));
-    if (active) starsOf(l, R).forEach(e => g.append(e));
+    g.append(sv('circle', Object.assign({class: 'limb', cx: CX, cy: CY, r: R}, active ? {style: `fill:url(#ob${d})`} : {})));
+    if (active) { galaxies(l, R).forEach(e => g.append(e)); starsOf(l, R).forEach(e => g.append(e)); }
     ks.forEach((k, i) => {
       const lit = active ? l.sel === i : l.go === i, col = P[i % P.length];
       const o = active ? (lit ? .22 : .08) : (lit ? .12 : .03);        // see-through, so the universe shows through every slice
@@ -237,17 +305,14 @@ function draw() {
       if (active) { path.addEventListener('click', () => (l.sel === i ? goIn() : pick(i))); const t = sv('title', {}); t.textContent = `${k.name} (${k.n})`; path.append(t); }
       g.append(path);
     });
-    if (N > 1) for (let i = 0; i < N; i++) g.append(sv('path', {class: 'edge', d: edge(l, R, i * TAU / N)}));
+    if (N > 1) for (let i = 0; i < N; i++) g.append(sv('path', {class: 'edge ' + (i % 2 ? 'gd' : 'cy'), d: edge(l, R, i * TAU / N)}));
     if (active) {
       systems(l, R, P, g);
-      g.append(sv('path', {class: 'gold', d: spiral(R)}), sv('circle', {class: 'gold-dot', cx: 170, cy: 170, r: 2.4}), sv('ellipse', {class: 'gloss', cx: 170 - R * .3, cy: 170 - R * .42, rx: R * .38, ry: R * .2, transform: `rotate(-28 ${170 - R * .3} ${170 - R * .42})`}));
+      g.append(sv('path', {class: 'gold', d: spiral(R)}), sv('circle', {class: 'gold-dot', cx: CX, cy: CY, r: 2.4}), sv('ellipse', {class: 'gloss', cx: CX - R * .3, cy: CY - R * .42, rx: R * .38, ry: R * .2, transform: `rotate(-28 ${CX - R * .3} ${CY - R * .42})`}));
     }
     const lit0 = active ? l.sel : l.go;                                       // the edges of the lit slice glow
     if (N > 1 && lit0 !== null) [lit0, lit0 + 1].forEach(i => g.append(sv('path', {class: 'hot', d: edge(l, R, (i % N) * TAU / N), opacity: active ? '1' : '.45'})));
-    if (active) ks.forEach((k, i) => {                                       // names on the slices facing us
-      const c = pt(l, R, -.72, slot(l, i) + TAU / N / 2); if (c.d < .2 || !(N <= 6 || l.sel === i || (c.d > .6 && N <= 14))) return;
-      const t = sv('text', {class: 'lab', x: c.x.toFixed(1), y: c.y.toFixed(1)}); t.textContent = k.name.length > 18 ? k.name.slice(0, 17) + '…' : k.name; g.append(t);
-    });
+    if (active) labels(l, R, g);
     if (active) { const pole = pt(l, R, Math.PI / 2, 0);                      // infinity: the top of the sphere is "find more"
       if (pole.d > 0) { const f = sv('g', {class: 'pt inf', transform: `translate(${pole.x.toFixed(1)} ${pole.y.toFixed(1)})`}); const ti = sv('title', {}); ti.textContent = 'Infinity: find more. Opens the web links from every page.';
         f.append(ti, sv('circle', {r: 5})); const tx = sv('text', {x: 8, y: -6}); tx.textContent = '∞ find more'; f.append(tx);
@@ -267,14 +332,22 @@ function spin(l, i) {                                                        // 
   tween('spin', 450, u => { l.yaw = from + dl * u; draw(); });
 }
 function pick(i) { const l = cur(), n = kidsOf(l).length; if (!n) return; l.sel = (i + n) % n; spin(l, l.sel); ui(); }
-function goIn() {
+const fade = () => tween('open', 450, u => { $('sphere').style.opacity = String(.2 + .8 * u); }, () => { $('sphere').style.opacity = ''; });
+function goIn() {                                                            // first press: the slice opens as a solar system. Then a planet opens its own sphere.
   const k = inspected(); if (!k || !(k.kids || []).length) return;           // a leaf holds information, not another sphere
-  const l = cur(); l.go = l.sel; levels.push(mk(k, 0)); zoomPos = levels.length - 2; ui();
+  const l = cur(); if (l.sys) { enterSphere(l.psel || 0); return; }
+  l.sys = true; l.psel = 0; ui(); fade(); draw();
+}
+function enterSphere(j) {
+  const k = inspected(); if (!k || !(k.kids || []).length) return;
+  const l = cur(); l.sys = false; l.go = l.sel; levels.push(mk(k, j)); zoomPos = levels.length - 2; ui();
   tween('zoom', 700, u => { zoomPos = levels.length - 2 + u; draw(); });
 }
+function closeSystem() { const l = cur(); if (!l.sys) return false; l.sys = false; ui(); fade(); draw(); return true; }
+function backOut() { if (!closeSystem() && levels.length > 1) backTo(levels.length - 2); }
 function backTo(depth) {                                                     // zoom back out to the sphere at this depth
   const from = zoomPos, last = levels.length - 1; if (depth >= last) return;
-  tween('zoom', 700, u => { zoomPos = from + (depth - from) * u; draw(); }, () => { levels.length = depth + 1; levels.forEach(l => { l.go = null; }); zoomPos = depth; ui(); draw(); });
+  tween('zoom', 700, u => { zoomPos = from + (depth - from) * u; draw(); }, () => { levels.length = depth + 1; levels.forEach(l => { l.go = null; l.sys = false; }); zoomPos = depth; ui(); draw(); });
 }
 function showSubject(i) {                                                    // the rolodex: open the sphere that holds this subject
   const root = DATA.tree, li = root.kids.findIndex(k => k.kids.some(x => x.subject === i)); if (li < 0) return;
@@ -291,13 +364,15 @@ function turn(dy, dp) { const l = cur(); l.yaw += dy; l.pitch = Math.max(-1.2, M
     if (moved < 6) return; if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId); turn(dx * .012, dy * .008); last = [e.clientX, e.clientY]; });
   svg.addEventListener('pointerup', () => { last = null; });
   svg.addEventListener('keydown', e => { const k = e.key;
-    if (k === 'ArrowLeft') { e.preventDefault(); pick(cur().sel - 1); } else if (k === 'ArrowRight') { e.preventDefault(); pick(cur().sel + 1); }
+    const l = cur(), np = Math.min(12, ((inspected() || {}).kids || []).length);
+    if (l.sys && (k === 'ArrowLeft' || k === 'ArrowRight')) { e.preventDefault(); l.psel = ((l.psel || 0) + (k === 'ArrowLeft' ? -1 : 1) + np) % Math.max(1, np); draw(); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); pick(cur().sel - 1); } else if (k === 'ArrowRight') { e.preventDefault(); pick(cur().sel + 1); }
     else if (k === 'ArrowUp') { e.preventDefault(); turn(0, -.1); } else if (k === 'ArrowDown') { e.preventDefault(); turn(0, .1); }
-    else if (k === 'Enter') { e.preventDefault(); goIn(); } else if (k === 'Backspace') { e.preventDefault(); backTo(levels.length - 2); } });
+    else if (k === 'Enter') { e.preventDefault(); goIn(); } else if (k === 'Backspace') { e.preventDefault(); backOut(); } });
   $('prev').addEventListener('click', () => pick(cur().sel - 1)); $('next').addEventListener('click', () => pick(cur().sel + 1));
-  $('goIn').addEventListener('click', goIn); $('back').addEventListener('click', () => backTo(levels.length - 2));
+  $('goIn').addEventListener('click', goIn); $('back').addEventListener('click', backOut);
   $('tiltUp').addEventListener('click', () => turn(0, -.12)); $('tiltDown').addEventListener('click', () => turn(0, .12));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && levels.length > 1) backTo(levels.length - 2); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && (cur().sys || levels.length > 1)) backOut(); });
 })();
 
 /* ---------- a vertical rolodex wheel ---------- */
@@ -326,11 +401,12 @@ function curSubject() { return DATA.subjects[S]; }
 let wheelS = {set() {}}, wheelW = {set() {}}, lastWords = -1;
 function ui() {                                                              // everything that is not the sphere itself
   const l = cur(), k = inspected(), P = (DATA.palette && DATA.palette.slices) || ['#00A3AF'];
-  $('crumbs').replaceChildren(...levels.flatMap((lv, d) => { const nm = d === 0 ? 'DeezAI' : lv.node.name, last = d === levels.length - 1;
-    const b = last ? h('span', {'aria-current': 'location'}, nm) : h('button', {type: 'button'}, nm); if (!last) b.addEventListener('click', () => backTo(d));
-    return d ? [h('span', {'aria-hidden': 'true'}, ' › '), b] : [b]; }));
+  const sysNode = l.sys ? k : null;
+  $('crumbs').replaceChildren(...levels.flatMap((lv, d) => { const nm = d === 0 ? 'DeezAI' : lv.node.name, last = d === levels.length - 1 && !sysNode;
+    const b = last ? h('span', {'aria-current': 'location'}, nm) : h('button', {type: 'button'}, nm); if (!last) b.addEventListener('click', () => (d === levels.length - 1 ? closeSystem() : backTo(d)));
+    return d ? [h('span', {'aria-hidden': 'true'}, ' › '), b] : [b]; }), ...(sysNode ? [h('span', {'aria-hidden': 'true'}, ' › '), h('span', {'aria-current': 'location'}, sysNode.name)] : []));
   $('readout').textContent = k ? `${k.name} · ${k.n} ${k.n === 1 ? 'thing' : 'things'}` : '';
-  $('back').hidden = levels.length < 2; $('goIn').hidden = !(k && (k.kids || []).length);
+  $('back').hidden = !(l.sys || levels.length > 1); $('back').textContent = l.sys ? '‹ Back to the slices' : '‹ Back out'; $('goIn').hidden = !!l.sys || !(k && (k.kids || []).length);
   $('typesFor').textContent = k ? `In ${l.node.name}: ${kidsOf(l).length} ${kidsOf(l).length === 1 ? 'slice' : 'slices'}. Pick one, then go inside it.` : '';
   $('types').replaceChildren(...kidsOf(l).map((c, i) => { const dot = h('i', {class: 'dot'}); dot.style.background = P[i % P.length];
     const b = h('button', {type: 'button', 'aria-pressed': String(i === l.sel)}, dot, `${c.name} (${c.n})`); b.addEventListener('click', () => (l.sel === i ? goIn() : pick(i))); return b; }));
@@ -341,7 +417,7 @@ function ui() {                                                              // 
       ? h('div', {class: 'item'}, h('b', {}, ext(it.url, it.title + ' ↗')), h('div', {class: 'm'}, it.what || ''), h('div', {class: 'w'}, new URL(it.url).hostname.replace(/^www\./, '')))
       : h('div', {class: 'item'}, h('b', {}, h('a', {href: go(it.url)}, it.title)), h('div', {class: 'm'}, it.what), h('div', {class: 'w'}, it.where)))
     : [h('div', {class: 'empty'}, 'Nothing here yet.')])
-    : [h('div', {class: 'empty'}, k && (k.kids || []).length ? `${k.name} holds ${k.n} things in ${k.kids.length} ${k.kids.length === 1 ? 'slice' : 'slices'}. Press Go inside to open its sphere.` : 'Nothing here yet.')]));
+    : [h('div', {class: 'empty'}, k && (k.kids || []).length ? `${k.name} holds ${k.n} things in ${k.kids.length} ${k.kids.length === 1 ? 'slice' : 'slices'}. Press Go inside to open its solar system.` : 'Nothing here yet.')]));
 }
 const curSubjectOf = k => DATA.subjects[k.subject];
 function showQuery() {

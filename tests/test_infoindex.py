@@ -92,10 +92,10 @@ def test_the_page_follows_the_page_rules():
 
 def test_the_sphere_is_cut_into_slices_with_a_smaller_sphere_inside():
     assert "function slicePath(" in PAGE and "SHRINK = .6" in PAGE and "const radius = d => R0 * Math.pow(SHRINK, d - zoomPos)" in PAGE
-    assert "function goIn()" in PAGE and "function backTo(depth)" in PAGE and "levels.push(mk(k, 0))" in PAGE        # go inside, and zoom back out
+    assert "function goIn()" in PAGE and "function backTo(depth)" in PAGE and "levels.push(mk(k, j))" in PAGE        # go inside, and zoom back out
     assert "kidsOf(l).length" in PAGE and "'sl'" in PAGE                                                            # the more categories, the more slices
     assert "const lit = active ? l.sel === i : l.go === i" in PAGE                                                  # the slice being inspected lights up
-    assert "e.key === 'Escape' && levels.length > 1" in PAGE and "k === 'Enter'" in PAGE and "'ArrowLeft'" in PAGE      # keyboard works
+    assert "e.key === 'Escape' && (cur().sys || levels.length > 1)" in PAGE and "k === 'Enter'" in PAGE and "'ArrowLeft'" in PAGE      # keyboard works
     assert "prefers-reduced-motion:reduce" in PAGE and "const REDUCED" in PAGE                                      # no animation for people who ask for none
     assert "if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture" in PAGE                                 # a plain click must still reach the slice
     assert "svg.setPointerCapture(e.pointerId); });" not in PAGE.split("pointerdown", 1)[1][:200]
@@ -119,3 +119,12 @@ def test_universe_sphere_and_foldaway_buttons():
     assert "localStorage.getItem('deezai-fold-'" in PAGE and PAGE.count("catch (e) {}") >= 2             # remembered, but works without storage
     for k in ("rolodex", "types", "az", "links"):
         assert f"['{k}'," in PAGE                                                                         # every long list can be folded
+
+
+def test_three_views_main_slices_and_solar_system():
+    assert "function drawSystem(" in PAGE and "function enterSphere(" in PAGE and "function backOut()" in PAGE   # a slice opens as a solar system
+    assert "function labels(" in PAGE and "N <= 8" in PAGE and "class: 'eq'" in PAGE                           # names on leader lines, or numbers on the equator
+    assert "function galaxies(" in PAGE and "function hud()" in PAGE and "id: 'rim'" in PAGE                    # glowing glass, galaxies, instrument arcs
+    assert "'‹ Back to the slices'" in PAGE and "l.sys" in PAGE                                                 # a clear way back from the system view
+    assert ".planet2{cursor:pointer" in PAGE and "rel: 'noopener noreferrer'" in PAGE                           # planets can be clicked; links stay safe
+    assert "border-radius:50%}" not in PAGE.split("#sphere{", 1)[1].split("}", 1)[0] + "}"                      # the wide scene is not clipped to a circle
