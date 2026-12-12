@@ -209,7 +209,7 @@ html{scroll-padding-top:calc(var(--dz-labs-h,0px) + 10px)}
 #dzLabs .dz-lmore[aria-expanded=true]::after{transform:rotate(180deg);background:#fff}
 #dzLabs .dz-lmore:focus-visible{outline:3px solid #FECC02;outline-offset:2px}
 .dz-lmenu{top:40px;border:2px solid #FECC02;box-shadow:0 18px 44px #000b,0 0 0 4px #FECC0230}
-.dz-lmenu a{font-weight:600;font-size:14.5px;border-left:3px solid transparent}
+.dz-lmenu a{font-weight:600;font-size:14.5px;border-left:3px solid transparent;border-right:3px solid transparent;text-align:center}   /* words centred; equal side borders keep them truly in the middle */
 .dz-lmenu a:hover,.dz-lmenu a:focus-visible{background:#26343F;border-left-color:#FECC02}
 /* Activity bar: airplane mode on every page, and a bigger camera */
 #dzDock #dzSnap{min-width:46px;font-size:21px;justify-content:center}
