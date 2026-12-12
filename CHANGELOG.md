@@ -5,6 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- **Bouncing logo behind sign-in**: the DeezAI logo drifts and bounces around behind the sign-in box, which is slightly frosted so it glows through. It is only decoration, and it stays still if your device is set to reduce motion (#54).
 - **Full screen**: ⏻ › Full screen (or Alt+Shift+F) hides the browser's bars; Esc leaves. After opening another page a small pill offers to go back in with one tap. Where the browser cannot (iPhone Safari) it says so.
 
 ## 1.2.1 (9 December 2026)
