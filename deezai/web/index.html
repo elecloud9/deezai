@@ -6,24 +6,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DeezAI · Index</title>
 <style>
-:root{--ink:#172322;--ink2:#3B4948;--quiet:#5A6867;--line:#E1E6E6;--line2:#EEF1F1;--bg:#F4F6F6;--panel:#fff;--teal:#16606B;
---idx:#2F3E9E;--idx-t:#E8EBFA;--gold:#B7791F;--sph:#F7F8FF;--grat:#B9C0E6}
-[data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--panel:#162124;--teal:#3FB4C2;
---idx:#9FB0FF;--idx-t:#1C2350;--gold:#F2C94C;--sph:#101636;--grat:#34408A;color-scheme:dark}
+/* The Index is always a night sky: deep space with the colours of the solar system (set by deezai/colourbook.py), so the soft circles stay quiet. */
+:root,[data-theme=light],[data-theme=dark]{--ink:#E9EEFB;--ink2:#C5CDE6;--quiet:#9AA6C8;--line:#2B3560;--line2:#1E2646;--bg:#0A0F1E;--panel:rgba(14,19,42,.74);--teal:#7FD3DC;
+--idx:#9FB0FF;--idx-t:rgba(40,52,110,.45);--gold:#00A3AF;--sph:rgba(22,32,72,.55);--grat:#3C4A8E;color-scheme:dark;
+--sun:#FFC878;--venus:#E8D9A8;--earth:#346EBE;--mars:#C1603E;--jupiter:#D6A876;--saturn:#ECD08C;--neptune:#3C50C8;--deep:#0A0F1E;--void:#05070D}
 *{box-sizing:border-box}[hidden]{display:none!important}
+html body.idx-universe,html body.idx-universe.dz-deep,html body.idx-universe.dz-deep.dz-dark{min-height:100vh;background-color:var(--void)!important;background-attachment:fixed!important;background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat!important;
+  background-image:
+    radial-gradient(900px 600px at 8% 6%,color-mix(in srgb,var(--sun) 22%,transparent),transparent 70%),
+    radial-gradient(700px 520px at 92% 14%,color-mix(in srgb,var(--neptune) 24%,transparent),transparent 70%),
+    radial-gradient(800px 560px at 84% 78%,color-mix(in srgb,var(--mars) 20%,transparent),transparent 72%),
+    radial-gradient(900px 600px at 16% 88%,color-mix(in srgb,var(--earth) 26%,transparent),transparent 72%),
+    radial-gradient(1000px 300px at 50% 46%,color-mix(in srgb,var(--jupiter) 13%,transparent),transparent 75%),
+    radial-gradient(700px 220px at 62% 62%,color-mix(in srgb,var(--saturn) 11%,transparent),transparent 75%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Ccircle cx='242' cy='137' r='1.3' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='73' cy='195' r='0.5' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='247' cy='140' r='1.0' fill='%23EAF0FF' fill-opacity='0.5'/%3E%3Ccircle cx='285' cy='0' r='1.3' fill='%23EAF0FF' fill-opacity='0.5'/%3E%3Ccircle cx='225' cy='188' r='0.6' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='107' cy='30' r='1.3' fill='%23EAF0FF' fill-opacity='0.5'/%3E%3Ccircle cx='38' cy='262' r='0.8' fill='%23EAF0FF' fill-opacity='0.9'/%3E%3Ccircle cx='408' cy='44' r='0.5' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='419' cy='338' r='1.3' fill='%23EAF0FF' fill-opacity='0.5'/%3E%3Ccircle cx='46' cy='216' r='1.0' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='338' cy='216' r='0.6' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='318' cy='285' r='0.6' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='284' cy='87' r='1.3' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='205' cy='311' r='1.0' fill='%23EAF0FF' fill-opacity='0.9'/%3E%3Ccircle cx='244' cy='311' r='1.0' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='328' cy='371' r='0.5' fill='%23EAF0FF' fill-opacity='0.5'/%3E%3Ccircle cx='403' cy='339' r='0.8' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='185' cy='353' r='1.0' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='58' cy='129' r='0.6' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='186' cy='190' r='1.3' fill='%23EAF0FF' fill-opacity='0.5'/%3E%3Ccircle cx='14' cy='195' r='1.0' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='265' cy='13' r='0.6' fill='%23EAF0FF' fill-opacity='0.9'/%3E%3Ccircle cx='22' cy='198' r='0.6' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='385' cy='281' r='0.6' fill='%23EAF0FF' fill-opacity='0.5'/%3E%3Ccircle cx='39' cy='356' r='0.8' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='221' cy='141' r='1.0' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='308' cy='326' r='0.5' fill='%23EAF0FF' fill-opacity='0.9'/%3E%3Ccircle cx='188' cy='106' r='0.8' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='233' cy='243' r='1.0' fill='%23EAF0FF' fill-opacity='0.5'/%3E%3Ccircle cx='85' cy='237' r='1.3' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='93' cy='96' r='0.6' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='137' cy='394' r='0.8' fill='%23EAF0FF' fill-opacity='0.5'/%3E%3Ccircle cx='123' cy='407' r='0.5' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='126' cy='316' r='0.5' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='279' cy='257' r='0.6' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='165' cy='403' r='0.8' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='117' cy='401' r='1.3' fill='%23EAF0FF' fill-opacity='0.9'/%3E%3Ccircle cx='250' cy='321' r='0.8' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='350' cy='227' r='0.6' fill='%23EAF0FF' fill-opacity='0.9'/%3E%3Ccircle cx='149' cy='315' r='0.5' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='168' cy='263' r='1.0' fill='%23EAF0FF' fill-opacity='0.5'/%3E%3Ccircle cx='375' cy='145' r='1.3' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3Ccircle cx='14' cy='349' r='0.5' fill='%23EAF0FF' fill-opacity='0.35'/%3E%3Ccircle cx='67' cy='285' r='0.8' fill='%23EAF0FF' fill-opacity='0.9'/%3E%3Ccircle cx='70' cy='123' r='0.6' fill='%23EAF0FF' fill-opacity='0.9'/%3E%3Ccircle cx='241' cy='30' r='1.3' fill='%23EAF0FF' fill-opacity='0.7'/%3E%3C/svg%3E")!important;
+  background-size:auto,auto,auto,auto,auto,auto,420px 420px!important}
+@media print{html body.idx-universe{background:#fff;color:#000}}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--teal)}button{font:inherit;cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:22px 18px 90px;display:flex;flex-direction:column;gap:18px}
 h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:17px}.sub{font-size:13.5px;color:var(--quiet);line-height:1.5}
-.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.card,.panel{background:var(--panel);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
 .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
 @media (max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
 /* the sphere */
 #sphere{display:block;width:100%;max-width:440px;margin:0 auto;touch-action:none;cursor:grab;border-radius:50%}
 #sphere:active{cursor:grabbing}#sphere:focus-visible{outline:3px solid var(--idx);outline-offset:4px}
 .ball{fill:var(--sph);stroke:var(--grat);stroke-width:1.2}.grat{fill:none;stroke:var(--grat);stroke-width:.7;opacity:.8}
-.gx{fill:none;stroke:var(--grat)}.gr{fill:none;stroke:var(--gold)}.gt{fill:none;stroke:var(--idx)}
-.pt.inf circle{stroke:var(--idx)}.pt.inf text{font-weight:700}
+.gx{fill:none;stroke:var(--c-guide,#AFAFB0)}.gr{fill:none;stroke:var(--c-subject,#00A3AF)}.gt{fill:none}
+.pt.inf circle{stroke:var(--idx);fill:var(--c-pole,#FBFAF0)}.pt.inf text{font-weight:700}
 .pt{cursor:pointer}.pt circle{stroke:var(--panel);stroke-width:1.4}.pt.on circle{stroke:var(--ink);stroke-width:2.4}
 .pt text{font-size:9px;fill:var(--ink);paint-order:stroke;stroke:var(--sph);stroke-width:3px;pointer-events:none}
 .readout{text-align:center;font-size:14px;margin:8px 0 2px;font-weight:600}
@@ -55,7 +66,7 @@ input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid va
 @media (prefers-reduced-motion:reduce){.wheel button{transition:none}}
 </style>
 </head>
-<body>
+<body class="idx-universe">
 <main class="wrap">
   <header>
     <h1>Index</h1>
@@ -106,7 +117,7 @@ const K = new URLSearchParams(location.search).get('k');
 let TOK = null; try { TOK = sessionStorage.getItem('deezai-sec'); } catch (e) {}   // this tab only; the Security lab's passcode token
 const hdr = () => Object.assign({'X-AIW-Token': TOKEN}, K ? {'X-Key': K} : {}, TOK ? {'X-Sec': TOK} : {});
 const $ = id => document.getElementById(id);
-const D = Math.PI / 180, NS = 'http://www.w3.org/2000/svg', TYPE_COL = {places: '#6C7BE8', links: '#E0A526'};
+const D = Math.PI / 180, NS = 'http://www.w3.org/2000/svg', TYPE_COL = {};   // filled from the colour book when the Index data arrives
 const go = u => { if (!K || u.includes('k=')) return u; const [p, h] = u.split('#'); return p + (p.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K) + (h ? '#' + h : ''); };
 const h = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); kids.forEach(c => e.append(c)); return e; };
 const sv = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); return e; };
@@ -149,11 +160,11 @@ function drawSphere() {
   } else svg.setAttribute('viewBox', '0 0 340 340');
   $('zoomOut').hidden = zoom <= 1.001;
   svg.replaceChildren(sv('circle', {class: 'ball', cx: 170, cy: 170, r: 150, 'fill-opacity': String(1 - .55 * (1 - fold))}));
-  const add = (c, cls, w, o) => { if (c.back) svg.append(sv('path', {d: c.back, class: cls, 'stroke-width': w, 'stroke-opacity': String(o * (1 - .78 * fold))}));
-    if (c.front) svg.append(sv('path', {d: c.front, class: cls, 'stroke-width': w, 'stroke-opacity': String(o)})); };
+  const add = (c, cls, w, o, col) => { const ink = col ? {stroke: col} : {}; if (c.back) svg.append(sv('path', Object.assign({d: c.back, class: cls, 'stroke-width': w, 'stroke-opacity': String(o * (1 - .78 * fold))}, ink)));
+    if (c.front) svg.append(sv('path', Object.assign({d: c.front, class: cls, 'stroke-width': w, 'stroke-opacity': String(o)}, ink))); };
   [.5, -.5, 2, -2, 0].forEach(x => add(xArc(x), 'gx', .7, .55));                  // guide arcs, like the lines of a Smith chart
-  DATA.subjects.forEach((s, i) => add(rCircle(rOf(s)), 'gr', i === S ? 2.4 : .8, i === S ? 1 : .6));
-  DATA.types.forEach(t => add(xArc(xOf(t)), 'gt', t.id === T ? 2.6 : 1.4, 1));
+  DATA.subjects.forEach((s, i) => add(rCircle(rOf(s)), 'gr', i === S ? 2.4 : .8, i === S ? 1 : .45));
+  DATA.types.forEach(t => add(xArc(xOf(t)), 'gt', t.id === T ? 2.6 : 1.4, t.id === T ? 1 : .8, TYPE_COL[t.id]));
   const top = place(BIG, 0);                                                      // infinity: the top of the ball, the right edge of the chart
   if (top.front || fold < .5) { const g = sv('g', {class: 'pt inf', transform: `translate(${top.x.toFixed(1)} ${top.y.toFixed(1)})`}); g.append(sv('title', {}), sv('circle', {r: 6, fill: '#fff'}));
     g.firstChild.textContent = 'Infinity: find more. Opens the list of web links from every page.'; const tx = sv('text', {x: 9, y: -7}); tx.textContent = '∞ find more'; g.append(tx);
@@ -271,6 +282,10 @@ $('linkFind').addEventListener('input', allLinks);
 (async function () {
   try {
     const r = await fetch('/api/infoindex', {headers: hdr()}); DATA = await r.json();
+    const P = DATA.palette || {};                                  // the colour book: soft Japanese colours for the circles, solar-system colours for the sky
+    Object.assign(TYPE_COL, P.types || {});
+    [['--c-subject', P.subject], ['--c-guide', P.guide], ['--c-pole', P.pole]].forEach(([k, v]) => v && $('sphere').style.setProperty(k, v));
+    Object.entries(P.space || {}).forEach(([k, v]) => document.body.style.setProperty('--' + k, v));
   } catch (e) { $('typesFor').textContent = 'DeezAI did not answer. Is it still running?'; return; }
   $('key').replaceChildren(...DATA.types.map(t => { const dot = h('i', {}); dot.style.background = TYPE_COL[t.id] || '#888'; return h('span', {}, dot, `${t.name}: ${t.count}`); }));
   const i = Math.max(0, DATA.subjects.findIndex(s => s.page === '/')); S = i;

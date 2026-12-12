@@ -10,7 +10,7 @@ import re
 import threading
 from urllib.parse import urlparse
 
-from . import appindex, sitemap
+from . import appindex, colourbook, sitemap
 
 # (type id, plain name, what it is). Diagrams and pictures join this list in a later change.
 TYPES = [("places", "Where it is", "The page or section in DeezAI that covers it"),
@@ -94,7 +94,7 @@ def build(lab=False):
     tn = len(TYPES)
     types = [{"id": t, "name": nm, "what": wh, "lon": round(-70 + 140 * i / max(1, tn - 1), 1) if tn > 1 else 0.0,
               "count": sum(len(s[t]) for s in rows)} for i, (t, nm, wh) in enumerate(TYPES)]
-    return {"subjects": rows, "types": types}
+    return {"subjects": rows, "types": types, "palette": colourbook.palette()}
 
 
 def index(lab=False):
