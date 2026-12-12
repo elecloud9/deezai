@@ -180,7 +180,7 @@ def test_the_rolodex_holds_real_words_only():
 
 
 def test_sphere_fills_the_screen_and_a_picked_slice_lists_its_sub_menus():
-    assert ".card.hero{width:100vw" in PAGE and "function stageImg()" in PAGE and "maskImage" in PAGE
+    assert ".card.hero{position:relative;width:100vw" in PAGE and "function stageImg()" in PAGE and "maskImage" in PAGE
     assert "class: 'sub-row'" in PAGE and "enterSphere(i)" in PAGE
 
 
@@ -188,3 +188,19 @@ def test_the_query_goes_straight_to_the_information():
     # no "find more" step: the button opens the place itself, and the sphere's top point says web links
     assert "Find more information" not in PAGE and 'id="qMore"' not in PAGE and "/api/appsearch" not in PAGE
     assert "'∞ web links'" in PAGE and "Go to: " in PAGE
+
+
+def test_the_sphere_is_the_page_and_the_lists_start_folded():
+    # a picked slice opens its sub-menu on the sphere itself; the reference lists wait folded away until opened
+    assert 'id="peek"' in PAGE and "const subBtn = " in PAGE and "function openSystem(i)" in PAGE
+    assert "let shut = !openByDefault;" in PAGE and "FOLD['f-types'].open()" in PAGE
+
+
+def test_the_whole_sphere_is_one_full_see_through_circle_and_the_rolodex_stays_open():
+    assert "class: 'glass'" in PAGE and ".glass{fill:rgba(170,220,255,.07)" in PAGE
+    assert "foldable(b, 'f-' + k, k === 'rolodex')" in PAGE
+
+
+def test_the_sphere_moves_off_centre_for_the_menu_and_menu_items_light_their_planet():
+    assert 'id="stagegrid"' in PAGE and ".stagegrid.has-peek{grid-template-columns:minmax(250px,320px) minmax(0,1fr)}" in PAGE
+    assert "function hover(i)" in PAGE and "l.hov === j && i === l.sel" in PAGE

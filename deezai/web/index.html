@@ -27,7 +27,7 @@ a{color:var(--teal)}button{font:inherit;cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:22px 18px 90px;display:flex;flex-direction:column;gap:18px}
 h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:17px}.sub{font-size:13.5px;color:var(--quiet);line-height:1.5}
 html,body{overflow-x:hidden}
-.card.hero{width:100vw;margin-left:calc(50% - 50vw);border:0;border-radius:0;background:transparent;backdrop-filter:none;padding:4px 14px 8px;box-sizing:border-box}
+.card.hero{position:relative;width:100vw;margin-left:calc(50% - 50vw);border:0;border-radius:0;background:transparent;backdrop-filter:none;padding:4px 14px 8px;box-sizing:border-box}
 .hero h2{position:absolute;left:-9999px}
 .hero #sphere{max-width:none;width:100%;height:calc(100vh - 215px);min-height:420px;background:transparent;border-radius:0}
 @media (max-width:560px){.hero #sphere{height:auto;min-height:0}}
@@ -52,9 +52,9 @@ html,body{overflow-x:hidden}
 .sl{cursor:pointer;transition:fill-opacity .2s}.sl:hover{fill-opacity:.5}
 .star{fill:none;stroke:#fff;stroke-width:1.1;stroke-linecap:round;stroke-opacity:.75;pointer-events:none}.star.back{stroke-opacity:.28}
 .sys,.sys *{pointer-events:none}.orbit{fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:.7}.planet{stroke:rgba(5,7,13,.6);stroke-width:.5}.sun{fill:#F6D98B}.glow{fill:#F6D98B;fill-opacity:.2}
-.gloss{fill:#fff;fill-opacity:.07;pointer-events:none}.ghost-ball{pointer-events:none}.ghost-ball .sl{pointer-events:none;cursor:default}
+.glass{fill:rgba(170,220,255,.07);stroke:rgba(150,215,255,.55);stroke-width:1.6;pointer-events:none}.gloss{fill:#fff;fill-opacity:.07;pointer-events:none}.ghost-ball{pointer-events:none}.ghost-ball .sl{pointer-events:none;cursor:default}
 .lab{font-size:9.5px;fill:var(--ink);paint-order:stroke;stroke:rgba(5,7,13,.85);stroke-width:3px;pointer-events:none;text-anchor:middle;font-weight:600}
-.edge{fill:none;stroke:var(--void,#05070D);stroke-width:1.1;pointer-events:none}.edge.cy{stroke:#5FD3E8;stroke-opacity:.7}.edge.gd{stroke:#E3B341;stroke-opacity:.6}.hot{fill:none;stroke:#fff;stroke-width:1.5;stroke-opacity:.9;pointer-events:none}
+.edge{fill:none;stroke:var(--void,#05070D);stroke-width:1.1;pointer-events:none}.edge.cy{stroke:#5FD3E8;stroke-opacity:.7}.edge.gd{stroke:#E3B341;stroke-opacity:.6}.hot{fill:none;stroke:#BFEFFF;stroke-width:1.1;stroke-opacity:.9;pointer-events:none}
 .limb{fill:rgba(8,12,30,.55);stroke:var(--grat);stroke-width:1.2}.ghost-ball .limb{fill:rgba(8,12,30,.08);stroke-opacity:.5}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:13px;margin:0 0 6px;min-height:24px}
 .crumbs button{border:0;background:none;color:var(--idx);font-weight:600;padding:2px 4px;border-radius:6px}.crumbs button:hover{background:var(--idx-t)}.crumbs span{color:var(--quiet)}
@@ -90,7 +90,13 @@ html,body{overflow-x:hidden}
 .grp{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--idx);margin:16px 0 2px}
 input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:500 15px Inter,system-ui}
 .empty{color:var(--quiet);font-size:14px;padding:8px 0}
-.sub-row{display:flex;align-items:baseline;gap:4px;width:100%;text-align:left;padding:11px 8px;background:transparent;border:0;border-top:1px solid var(--line2);color:var(--ink);font:inherit;cursor:pointer;border-radius:8px}.sub-row:first-of-type{border-top:0}.sub-row:hover,.sub-row:focus-visible{background:color-mix(in srgb,var(--idx) 14%,transparent);outline:none}.sub-row b{font-size:15px}.sub-row .m{font-size:13px;color:var(--ink2)}.sub-row .go{margin-left:auto;color:var(--idx);font-weight:700}
+.stagegrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;transition:grid-template-columns .5s ease}
+.stagegrid.has-peek{grid-template-columns:minmax(250px,320px) minmax(0,1fr)}          /* the sphere moves off centre so the menu fits beside it */
+.peek{max-height:calc(100vh - 235px);overflow:auto;padding:8px 10px;border-radius:14px;background:rgba(8,18,34,.74);backdrop-filter:blur(8px);border:1px solid rgba(143,182,216,.35)}
+.peek .grp{margin:4px 0 2px}
+@media (max-width:760px){.stagegrid.has-peek{grid-template-columns:minmax(0,1fr)}.peek{order:2;max-height:none}}
+@media (prefers-reduced-motion:reduce){.stagegrid{transition:none}}
+.sub-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;width:100%;text-align:left;padding:11px 8px;background:transparent;border:0;border-top:1px solid var(--line2);color:var(--ink);font:inherit;cursor:pointer;border-radius:8px}.sub-row:first-of-type{border-top:0}.sub-row:hover,.sub-row:focus-visible{background:color-mix(in srgb,var(--idx) 14%,transparent);outline:none}.sub-row b{font-size:15px}.sub-row .m{font-size:13px;color:var(--ink2)}.sub-row .go{grid-row:1 / 3;grid-column:2;color:var(--idx);font-weight:700}.sub-row .m{grid-column:1}
 @media (prefers-reduced-motion:reduce){.wheel button{transition:none}}
 </style>
 </head>
@@ -106,8 +112,9 @@ input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid va
       <h2 id="sphH">The sphere</h2>
       <nav class="crumbs" id="crumbs" aria-label="Where you are in the sphere"></nav>
       <div class="hudt" id="hudT" aria-live="polite"><b id="hudB"></b><span id="hudS"></span></div>
+      <div class="stagegrid" id="stagegrid"><div class="peek" id="peek" hidden aria-live="polite"></div>
       <svg id="sphere" viewBox="0 0 640 360" role="application" tabindex="0"
-           aria-label="Index sphere, cut into slices. Left and right arrows pick a slice, Enter goes inside it, Escape comes back out. The buttons and list below do the same job."></svg>
+           aria-label="Index sphere, cut into slices. Left and right arrows pick a slice, Enter goes inside it, Escape comes back out. The buttons and list below do the same job."></svg></div>
       <div class="readout" id="readout" aria-live="polite"></div>
       <div class="nudge"><button type="button" id="back" class="chip" hidden>‹ Back out</button><button type="button" id="prev" aria-label="Previous slice">◀</button>
         <button type="button" id="goIn" class="chip">Go inside ›</button><button type="button" id="next" aria-label="Next slice">▶</button>
@@ -226,6 +233,7 @@ function systems(l, R, P, g) {
       const f = (j % rings + 1) / rings, t = TAU * Math.floor(j / rings) / Math.max(1, Math.ceil(nP / rings)) + (j % rings) * .8 + i, p = pt(l, rho, b * f * Math.sin(t), mid + a * f * Math.cos(t));
       sys.append(sv('circle', {class: 'planet', cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: ((1.8 + Math.min(2.4, Math.log2(1 + (kids[j].n || 1)) * .45)) * sc).toFixed(1),
         fill: P[(fl.off + j * fl.step) % P.length], opacity: p.d > 0 ? '.95' : '.4'}));
+      if (l.hov === j && i === l.sel && p.d > 0) sys.append(sv('circle', {class: 'pick', cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: ((2.4 + 2) * sc + 3).toFixed(1)}));
     }
     const sr = (3.2 + Math.min(3, Math.log2(1 + (k.n || 1)) * .5)) * sc;
     const gl = sv('circle', {class: 'glow', cx: c0.x.toFixed(1), cy: c0.y.toFixed(1), r: (sr * 2.4).toFixed(1)}), sn = sv('circle', {class: 'sun', cx: c0.x.toFixed(1), cy: c0.y.toFixed(1), r: sr.toFixed(1)});
@@ -323,6 +331,7 @@ function draw() {
       if (active) { path.addEventListener('click', () => (l.sel === i ? goIn() : pick(i))); const t = sv('title', {}); t.textContent = `${k.name} (${k.n})`; path.append(t); }
       g.append(path);
     });
+    g.append(sv('circle', {class: 'glass', cx: CX, cy: CY, r: R}));        // the whole sphere as one full, slightly see-through circle, whichever slice is lit
     if (N > 1) for (let i = 0; i < N; i++) g.append(sv('path', {class: 'edge ' + (i % 2 ? 'gd' : 'cy'), d: edge(l, R, i * TAU / N)}));
     if (active) {
       systems(l, R, P, g);
@@ -362,6 +371,8 @@ function enterSphere(j) {
   const l = cur(); l.sys = false; l.go = l.sel; levels.push(mk(k, j)); zoomPos = levels.length - 2; ui();
   tween('zoom', 700, u => { zoomPos = levels.length - 2 + u; draw(); });
 }
+function hover(i) { const l = cur(); if (l.sys || l.hov === i) return; l.hov = i; draw(); }     // a menu item lights its planet in the lit slice's solar system
+function openSystem(i) { const l = cur(); l.sys = true; l.psel = i; ui(); fade(); draw(); }
 function closeSystem() { const l = cur(); if (!l.sys) return false; l.sys = false; ui(); fade(); draw(); return true; }
 function backOut() { if (!closeSystem() && levels.length > 1) backTo(levels.length - 2); }
 function backTo(depth) {                                                     // zoom back out to the sphere at this depth
@@ -439,15 +450,20 @@ function ui() {                                                              // 
     ? h('div', {class: 'item'}, h('b', {}, ext(it.url, it.title + ' ↗')), h('div', {class: 'm'}, it.what || ''), h('div', {class: 'w'}, new URL(it.url).hostname.replace(/^www\./, '')))
     : h('div', {class: 'item'}, h('b', {}, h('a', {href: go(it.url)}, it.title)), h('div', {class: 'm'}, it.what), h('div', {class: 'w'}, it.where));
   const kids = k && !k.type ? (k.kids || []) : [], deeper = kids.some(x => (x.kids || []).length);
+  const subBtn = (c, i) => { const b = h('button', {type: 'button', class: 'sub-row'}, h('b', {}, c.name), h('span', {class: 'm'}, ` ${plural(c.n, 'thing')}${(c.kids || []).some(x => x) ? ' · ' + plural((c.kids || []).length, 'sub-sub menu') : ''}`), h('span', {class: 'go', 'aria-hidden': 'true'}, ' ›'));
+    b.addEventListener('click', () => (deeper ? enterSphere(i) : openSystem(i)));
+    const on = () => hover(i), off = () => hover(null); b.addEventListener('mouseenter', on); b.addEventListener('focus', on); b.addEventListener('mouseleave', off); b.addEventListener('blur', off); return b; };
   let rows;
   if (k && k.type) { const items = curSubjectOf(k)[k.type] || []; rows = items.length ? items.map(it => itemEl(k.type, it)) : [h('div', {class: 'empty'}, 'Nothing here yet.')]; }
   else if (kids.length && deeper) {                                                                       // a main section: its sub-menus, each one opens its own sphere
-    rows = [h('div', {class: 'grp'}, `${k.name}: ${plural(kids.length, 'sub-menu')}`), ...kids.map((c, i) => { const b = h('button', {type: 'button', class: 'sub-row'}, h('b', {}, c.name), h('span', {class: 'm'}, ` ${plural(c.n, 'thing')} · ${plural((c.kids || []).length, 'sub-sub menu')}`), h('span', {class: 'go', 'aria-hidden': 'true'}, ' ›'));
-      b.addEventListener('click', () => enterSphere(i)); return b; })];
+    rows = [h('div', {class: 'grp'}, `${k.name}: ${plural(kids.length, 'sub-menu')}`), ...kids.map(subBtn)];
   } else if (kids.length) {                                                                               // a sub-menu: each sub-sub menu with what is in it
     rows = kids.flatMap(c => { const items = curSubjectOf(c)[c.type] || []; return [h('div', {class: 'grp'}, `${c.name} (${items.length})`), ...(items.length ? items.map(it => itemEl(c.type, it)) : [h('div', {class: 'empty'}, 'Nothing here yet.')])]; });
   } else rows = [h('div', {class: 'empty'}, 'Nothing here yet.')];
   $('list').replaceChildren(...rows);
+  const peek = $('peek'), show = !!(k && !k.type && kids.length && !l.sys);
+  peek.hidden = !show; $('stagegrid').classList.toggle('has-peek', show); peek.replaceChildren(...(show ? [h('div', {class: 'grp'}, `${k.name}: ${plural(kids.length, deeper ? 'sub-menu' : 'sub-sub menu')}`), ...kids.map(subBtn)] : []));
+  if (k && k.type && FOLD['f-types']) FOLD['f-types'].open();                                              // a place with information: show it
 }
 const curSubjectOf = k => DATA.subjects[k.subject];
 function showQuery() {
@@ -491,18 +507,20 @@ $('linkFind').addEventListener('input', allLinks);
 })();
 
 /* ---------- foldaway: the long lists can be folded out of the way, and the page remembers what you chose ---------- */
-function foldable(box, key) {
+const FOLD = {};
+function foldable(box, key, openByDefault) {
   const head = box.querySelector('h2'); if (!head || box.querySelector('.fbody')) return;
   const body = h('div', {class: 'fbody', id: key + 'Body'}), bar = h('div', {class: 'fhead'});
   while (head.nextSibling) body.append(head.nextSibling);
   head.before(bar); bar.append(head);
   const btn = h('button', {type: 'button', class: 'chip fold', 'aria-controls': key + 'Body'});
-  let shut = false; try { shut = localStorage.getItem('deezai-fold-' + key) === '1'; } catch (e) {}
+  let shut = !openByDefault; try { const v = localStorage.getItem('deezai-fold-' + key); if (v !== null) shut = v === '1'; } catch (e) {}      // folded until you open it (the rolodex starts open)
   const paint = () => { body.hidden = shut; btn.setAttribute('aria-expanded', String(!shut)); btn.textContent = shut ? 'Open ▾' : 'Fold away ▴'; btn.setAttribute('aria-label', (shut ? 'Open ' : 'Fold away ') + head.textContent); };
   btn.onclick = () => { shut = !shut; try { localStorage.setItem('deezai-fold-' + key, shut ? '1' : '0'); } catch (e) {} paint(); };
   bar.append(btn); box.append(body); paint();
+  FOLD[key] = {open: () => { if (shut) { shut = false; paint(); } }};      // opens it for now without changing what you chose
 }
-[['rolodex', $('rolodex')], ['types', document.querySelector('[aria-labelledby=typesH]')], ['az', $('az')], ['links', $('links')]].forEach(([k, b]) => b && foldable(b, 'f-' + k));
+[['rolodex', $('rolodex')], ['types', document.querySelector('[aria-labelledby=typesH]')], ['az', $('az')], ['links', $('links')]].forEach(([k, b]) => b && foldable(b, 'f-' + k, k === 'rolodex'));
 try { matchMedia('(max-width:560px)').addEventListener('change', () => levels.length && draw()); } catch (e) {}
 </script>
 </body>
