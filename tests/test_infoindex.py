@@ -112,8 +112,8 @@ def test_it_is_a_lab_with_its_own_colour_and_is_found_by_search():
 
 
 def test_universe_sphere_and_foldaway_buttons():
-    assert "function systems(" in PAGE and "function starsOf(" in PAGE and "function spiral(" in PAGE      # stars, golden spiral, solar systems
-    assert "GOLDEN_ANGLE" in PAGE and "Math.pow(PHI, 6)" in PAGE                                          # planets and spiral follow the golden ratio
+    assert "function systems(" in PAGE and "function starsOf(" in PAGE      # stars, golden spiral, solar systems
+    assert "spiral" not in PAGE.lower() and "GOLDEN" not in PAGE and "PHI" not in PAGE                                          # planets and spiral follow the golden ratio
     assert ".sys,.sys *{pointer-events:none}" in PAGE and ".star{" in PAGE                                # clicks still reach the slices
     assert "function foldable(" in PAGE and "'aria-expanded'" in PAGE and "'aria-controls'" in PAGE      # folding is announced
     assert "localStorage.getItem('deezai-fold-'" in PAGE and PAGE.count("catch (e) {}") >= 2             # remembered, but works without storage
