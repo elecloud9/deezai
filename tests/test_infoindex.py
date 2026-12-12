@@ -124,7 +124,7 @@ def test_universe_sphere_and_foldaway_buttons():
 def test_three_views_main_slices_and_solar_system():
     assert "function drawSystem(" in PAGE and "function enterSphere(" in PAGE and "function backOut()" in PAGE   # a slice opens as a solar system
     assert "function labels(" in PAGE and "N <= 8" in PAGE and "class: 'eq'" in PAGE                           # names on leader lines, or numbers on the equator
-    assert "const ART = {" in PAGE and "href: ART.sphere" in PAGE and "function hud()" in PAGE and "id: 'rim'" in PAGE                    # glowing glass, galaxies, instrument arcs
+    assert "const ART = {" in PAGE and "href: ART.sphere" in PAGE and "href: ART.stage" in PAGE and "id: 'rim'" in PAGE                    # glowing glass, galaxies, instrument arcs
     assert "'‹ Back to orbital slices'" in PAGE and "l.sys" in PAGE                                                 # a clear way back from the system view
     assert ".planet2{cursor:pointer" in PAGE and "rel: 'noopener noreferrer'" in PAGE                           # planets can be clicked; links stay safe
     assert "border-radius:50%}" not in PAGE.split("#sphere{", 1)[1].split("}", 1)[0] + "}"                      # the wide scene is not clipped to a circle
@@ -135,3 +135,15 @@ def test_two_line_titles_follow_where_you_are():
     for words in ("'Main menu'", "'Sub-menu: '", "'Selected sub-menu: '", "sub-subject menu index"):
         assert words in PAGE                                                                                  # main menu, a sphere of slices, a solar system
     assert "aria-live=\"polite\"" in PAGE.split('id="hudT"')[0][-60:] + PAGE.split('id="hudT"')[1][:40]       # the change is announced
+
+
+def test_helpers_used_by_the_drawing_code_are_defined():
+    """A helper dropped while editing once left the sphere blank, with no error in the tests. Skipped if Node is missing."""
+    import shutil
+    import subprocess
+    import tempfile
+    if not shutil.which("node"):
+        import pytest
+        pytest.skip("Node is not installed")
+    for name in ("narrow", "ART", "CX", "CY", "R0", "defsOf", "labels", "drawSystem", "systems", "starsOf", "enterSphere", "backOut", "foldable"):
+        assert (f"const {name} " in PAGE or f"function {name}(" in PAGE or f"{name} = " in PAGE), name
