@@ -15,7 +15,8 @@ from . import appindex, colourbook, sitemap
 # (type id, plain name, what it is). Diagrams and pictures join this list in a later change.
 TYPES = [("places", "Where it is", "The page or section in DeezAI that covers it"),
          ("links", "Web links", "Free pages on the internet to read more, gathered from every page")]
-LAB_PAGES = {"sec": ("/security", "/secmine", "/ctf"), "hw": ("/hardware", "/cloud")}
+LAB_PAGES = {"sec": ("/security", "/secmine", "/ctf"), "hw": ("/hardware", "/cloud"), "idx": ("/index",)}
+LAB_NAMES = [("dash", "Dashboard"), ("sec", "Security lab"), ("hw", "Hardware lab"), ("idx", "Index")]     # the first ring of slices
 _lock = threading.Lock()
 _CACHE = {}
 
@@ -85,16 +86,52 @@ def build(lab=False):
         if link["page"] in subjects and shown(link["page"]) and link["url"] not in seen:
             seen.add(link["url"])
             subjects[link["page"]]["links"].append({k: link[k] for k in ("title", "url", "what")})
-    order = {"dash": 0, "sec": 1, "hw": 2}
-    rows = sorted(subjects.values(), key=lambda s: (order[s["lab"]], s["name"].lower()))
-    n = len(rows)
-    for i, s in enumerate(rows):                         # latitude: Dashboard subjects at the top, Hardware at the bottom
-        s["lat"] = round(70 - 140 * i / max(1, n - 1), 1) if n > 1 else 0.0
+    rows = sorted(subjects.values(), key=lambda s: _key(s["name"]))                 # A to Z, whichever lab they are in
+    for s in rows:
         s["words"] = sorted({w["word"]: w for w in s["words"]}.values(), key=lambda w: w["word"])
-    tn = len(TYPES)
-    types = [{"id": t, "name": nm, "what": wh, "lon": round(-70 + 140 * i / max(1, tn - 1), 1) if tn > 1 else 0.0,
-              "count": sum(len(s[t]) for s in rows)} for i, (t, nm, wh) in enumerate(TYPES)]
-    return {"subjects": rows, "types": types, "palette": colourbook.palette()}
+    types = [{"id": t, "name": nm, "what": wh, "count": sum(len(s[t]) for s in rows)} for t, nm, wh in sorted(TYPES, key=lambda x: _key(x[1]))]
+    return {"subjects": rows, "types": types, "tree": _tree(rows), "az": _az(rows), "palette": colourbook.palette()}
+
+
+def _key(text):
+    """Sort order for A to Z: ignore case, and ignore any leading symbols or a leading 'the'."""
+    t = re.sub(r"^[^a-z0-9]+", "", text.lower())
+    return (re.sub(r"^(the|a|an) ", "", t) or t, text.lower())
+
+
+def letter_of(term):
+    """The letter an entry is filed under; numbers and symbols go under #."""
+    k = _key(term)[0]
+    return k[0].upper() if k and k[0].isalpha() else "#"
+
+
+def _az(rows):
+    """The alphabetical index: every subject, every place in DeezAI and every web link, each filed under its first letter."""
+    out = []
+    for s in rows:
+        out.append({"term": s["name"], "kind": "subject", "url": s["page"], "in": appindex.NAMES.get(s["page"], s["name"])})
+        out += [{"term": p["title"], "kind": "place", "url": p["url"], "in": s["name"]} for p in s["places"]]
+        out += [{"term": l["title"], "kind": "link", "url": l["url"], "in": s["name"]} for l in s["links"]]
+    out.sort(key=lambda e: (_key(e["term"]), e["kind"]))
+    for e in out:
+        e["letter"] = letter_of(e["term"])
+    return out
+
+
+def _tree(rows):
+    """The slices: DeezAI > a lab > a subject (a page) > a type of information. Each ring of slices is a sphere you can go inside.
+    Leaves point at their items by subject number and type, so nothing is sent twice."""
+    labs = []
+    for lab, name in sorted(LAB_NAMES, key=lambda x: _key(x[1])):
+        subs = []
+        for i, s in enumerate(rows):
+            if s["lab"] != lab:
+                continue
+            kids = [{"id": f"{s['id']}:{t}", "name": nm, "subject": i, "type": t, "n": len(s[t])} for t, nm, _ in sorted(TYPES, key=lambda x: _key(x[1])) if s[t]]
+            subs.append({"id": s["id"], "name": s["name"], "subject": i, "kids": kids, "n": sum(k["n"] for k in kids)})
+        if subs:
+            labs.append({"id": lab, "name": name, "kids": subs, "n": sum(x["n"] for x in subs)})
+    return {"id": "all", "name": "DeezAI", "kids": labs, "n": sum(x["n"] for x in labs)}
 
 
 def index(lab=False):

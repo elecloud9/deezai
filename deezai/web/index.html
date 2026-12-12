@@ -33,8 +33,17 @@ h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:17px}.sub{font-size:13.5p
 #sphere{display:block;width:100%;max-width:440px;margin:0 auto;touch-action:none;cursor:grab;border-radius:50%}
 #sphere:active{cursor:grabbing}#sphere:focus-visible{outline:3px solid var(--idx);outline-offset:4px}
 .ball{fill:var(--sph);stroke:var(--grat);stroke-width:1.2}.grat{fill:none;stroke:var(--grat);stroke-width:.7;opacity:.8}
-.gx{fill:none;stroke:var(--c-guide,#AFAFB0)}.gr{fill:none;stroke:var(--c-subject,#00A3AF)}.gt{fill:none}
-.pt.inf circle{stroke:var(--idx);fill:var(--c-pole,#FBFAF0)}.pt.inf text{font-weight:700}
+.pt{cursor:pointer}.pt.inf circle{stroke:var(--idx);stroke-width:1.4;fill:var(--c-pole,#FBFAF0)}.pt.inf text{font-size:9px;fill:var(--ink);font-weight:700}
+.sl{cursor:pointer;transition:fill-opacity .2s}.sl:hover{fill-opacity:.8}.ghost-ball{pointer-events:none}.ghost-ball .sl{pointer-events:none;cursor:default}
+.lab{font-size:9.5px;fill:var(--ink);paint-order:stroke;stroke:rgba(5,7,13,.85);stroke-width:3px;pointer-events:none;text-anchor:middle;font-weight:600}
+.edge{fill:none;stroke:var(--void,#05070D);stroke-width:1.1;pointer-events:none}.hot{fill:none;stroke:#fff;stroke-width:2.2;stroke-opacity:.9;pointer-events:none}
+.limb{fill:rgba(8,12,30,.55);stroke:var(--grat);stroke-width:1.2}.ghost-ball .limb{fill:rgba(8,12,30,.08);stroke-opacity:.5}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:13px;margin:0 0 6px;min-height:24px}
+.crumbs button{border:0;background:none;color:var(--idx);font-weight:600;padding:2px 4px;border-radius:6px}.crumbs button:hover{background:var(--idx-t)}.crumbs span{color:var(--quiet)}
+.letters{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}.letters button{min-width:34px;height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700}
+.letters button[aria-pressed=true]{background:var(--idx);border-color:var(--idx);color:#fff}[data-theme=dark] .letters button[aria-pressed=true]{color:#0B1030}.letters button:disabled{opacity:.3;cursor:default}
+.kind{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--idx);margin-right:8px}
+.types .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
 .pt{cursor:pointer}.pt circle{stroke:var(--panel);stroke-width:1.4}.pt.on circle{stroke:var(--ink);stroke-width:2.4}
 .pt text{font-size:9px;fill:var(--ink);paint-order:stroke;stroke:var(--sph);stroke-width:3px;pointer-events:none}
 .readout{text-align:center;font-size:14px;margin:8px 0 2px;font-weight:600}
@@ -70,19 +79,20 @@ input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid va
 <main class="wrap">
   <header>
     <h1>Index</h1>
-    <p class="sub" style="margin:4px 0 0">Everything DeezAI says, in one place. Turn the sphere, or the rolodex, to a <b>subject</b> and a <b>type of information</b>.
-      Subjects are one family of circles and types are the other. Where two cross, at a right angle, is one set of information. Built only from DeezAI's own pages and guides.</p>
+    <p class="sub" style="margin:4px 0 0">Everything DeezAI says, in one place. The sphere is cut into slices, one for each section. Pick a slice to light it up,
+      then go inside it: a smaller sphere opens with that section's own slices, and so on down to the information itself. Built only from DeezAI's own pages and guides.</p>
   </header>
 
   <div class="top">
     <section class="card" aria-labelledby="sphH">
-      <h2 id="sphH">The sphere and the chart</h2>
+      <h2 id="sphH">The sphere</h2>
+      <nav class="crumbs" id="crumbs" aria-label="Where you are in the sphere"></nav>
       <svg id="sphere" viewBox="0 0 340 340" role="application" tabindex="0"
-           aria-label="Index sphere, which folds out flat into a chart. Drag, or use the arrow keys, to turn the sphere. Each point is a subject crossed with a type of information. The rolodex and the list below do the same job."></svg>
+           aria-label="Index sphere, cut into slices. Left and right arrows pick a slice, Enter goes inside it, Escape comes back out. The buttons and list below do the same job."></svg>
       <div class="readout" id="readout" aria-live="polite"></div>
-      <div class="key" id="key"></div>
-      <div class="nudge"><button type="button" id="fold" class="chip" aria-pressed="true">Unfold into a chart</button><button type="button" id="zoomOut" class="chip" hidden>Back to the whole sphere</button><button type="button" id="nUp" aria-label="Turn the sphere up">▲</button><button type="button" id="nLeft" aria-label="Turn the sphere left">◀</button>
-        <button type="button" id="nRight" aria-label="Turn the sphere right">▶</button><button type="button" id="nDown" aria-label="Turn the sphere down">▼</button></div>
+      <div class="nudge"><button type="button" id="back" class="chip" hidden>‹ Back out</button><button type="button" id="prev" aria-label="Previous slice">◀</button>
+        <button type="button" id="goIn" class="chip">Go inside ›</button><button type="button" id="next" aria-label="Next slice">▶</button>
+        <button type="button" id="tiltUp" aria-label="Tilt the sphere up">▲</button><button type="button" id="tiltDown" aria-label="Tilt the sphere down">▼</button></div>
     </section>
 
     <div class="panel" id="rolodex" role="group" aria-labelledby="roloH">
@@ -98,11 +108,18 @@ input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid va
   </div>
 
   <section class="card" aria-labelledby="typesH">
-    <h2 id="typesH">Types of information</h2>
+    <h2 id="typesH">The slices here</h2>
     <p class="sub" id="typesFor" style="margin:0"></p>
-    <div class="types" id="types" role="group" aria-label="Type of information"></div>
+    <div class="types" id="types" role="group" aria-label="Slices of this sphere"></div>
     <div id="list"></div>
   </section>
+
+<div class="panel" id="az" role="group" aria-labelledby="azH">
+    <h2 id="azH">A to Z</h2>
+    <p class="sub" style="margin:0 0 8px">Every subject, place and web link, filed by its first letter. Everything in the Index is in alphabetical order.</p>
+    <div class="letters" id="letters" role="group" aria-label="Pick a letter"></div>
+    <div id="azList"></div>
+  </div>
 
   <div class="panel" id="links" role="group" aria-labelledby="allH">
     <h2 id="allH">Web links from every page</h2>
@@ -123,98 +140,113 @@ const h = (tag, attrs, ...kids) => { const e = document.createElement(tag); for 
 const sv = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); return e; };
 const ext = (u, text) => h('a', {href: u, target: '_blank', rel: 'noopener noreferrer'}, text);
 
-let DATA = {subjects: [], types: []}, S = 0, W = 0, T = 'places';
+let DATA = {subjects: [], types: [], tree: null, palette: {}}, S = 0, W = 0;
 
-/* ---------- the sphere and its flat chart: one grid, two views ----------
-   Each subject is a circle of constant r and each type an arc of constant x on the plane z = r + ix. The two families cross at
-   right angles. Wrapped onto a sphere (infinity at the top) or flattened as Γ = (z − 1) / (z + 1), the right angles stay right angles. */
-const rOf = s => 0.2 * Math.pow(30, (70 - s.lat) / 140);       // subject -> its circle (0.2 to 6)
-const xOf = t => t.lon / 70;                                     // type -> its arc (-1 to 1)
-const BIG = 1e4;                                                 // stands in for infinity
-let yaw = 0, pitch = 0, fold = 0, folding = null, zoom = 1, zooming = null;   // zoom: 1 = the whole sphere, DELVE = into one section
-const DELVE = 2.4;                // fold: 0 = flat chart, 1 = sphere
+/* ---------- the sphere: a whole ball cut into slices, with a smaller ball inside each slice ----------
+   Every ring of slices is one sphere. Pick a slice to light it up; go inside it and a smaller sphere opens with that section's own slices.
+   The more sections, the more (and thinner) the slices. levels[0] is the whole of DeezAI, the last level is the sphere you are in. */
 const REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches;
-function place(a, b) {                                           // one point of the plane: where it is flat, and where it is on the ball
-  const dn = (a + 1) * (a + 1) + b * b, flat = [170 + 150 * ((a * a + b * b - 1) / dn), 170 - 150 * (2 * b / dn)];
-  const q = a * a + b * b, X = 2 * a / (q + 1), Y = 2 * b / (q + 1), Z = (q - 1) / (q + 1);
-  const x1 = X * Math.cos(yaw) - Y * Math.sin(yaw), y1 = X * Math.sin(yaw) + Y * Math.cos(yaw);
-  const x2 = x1 * Math.cos(pitch) + Z * Math.sin(pitch), z2 = -x1 * Math.sin(pitch) + Z * Math.cos(pitch);
-  const ball = [170 + 150 * y1, 170 - 150 * z2];
-  return {x: flat[0] + (ball[0] - flat[0]) * fold, y: flat[1] + (ball[1] - flat[1]) * fold, front: x2 > 0};
+const R0 = 150, SHRINK = .6, TAU = Math.PI * 2;
+let levels = [], zoomPos = 0, anim = {};
+const mk = (node, sel) => { const n = Math.max(1, (node.kids || []).length); return {node, sel, go: null, yaw: -(sel + .5) * TAU / n, pitch: .32}; };
+const cur = () => levels[levels.length - 1];
+const kidsOf = l => l.node.kids || [];
+const radius = d => R0 * Math.pow(SHRINK, d - zoomPos);                       // the level you are in is full size, its parents have grown past the edge
+const slot = (l, i) => TAU / Math.max(1, kidsOf(l).length) * i;               // where slice i starts, as a longitude
+const inspected = () => { const l = cur(); return kidsOf(l)[l.sel] || null; };
+
+function pt(l, R, lat, lon) {                                                // a point on a sphere: where it lands on the screen, and whether it faces us
+  const c = Math.cos(lat), X = c * Math.cos(lon), Y = c * Math.sin(lon), Z = Math.sin(lat);
+  const x1 = X * Math.cos(l.yaw) - Y * Math.sin(l.yaw), y1 = X * Math.sin(l.yaw) + Y * Math.cos(l.yaw);
+  const x2 = x1 * Math.cos(l.pitch) + Z * Math.sin(l.pitch), z2 = -x1 * Math.sin(l.pitch) + Z * Math.cos(l.pitch);
+  return {x: 170 + R * y1, y: 170 - R * z2, d: x2};
 }
-function curve(fn, n) {                                          // a path, split into the parts facing us and the parts behind the ball
-  let front = '', back = '', pf = null, pb = null;
-  for (let i = 0; i <= n; i++) {
-    const q = place(...fn(i / n)), f = q.front || fold < .5, c = q.x.toFixed(1) + ' ' + q.y.toFixed(1);
-    if (f) { front += (pf ? 'L' : 'M') + c; pf = 1; pb = null; } else { back += (pb ? 'L' : 'M') + c; pb = 1; pf = null; }
+function slicePath(l, R, i) {                                                // the part of slice i facing us, as small flat tiles
+  const N = Math.max(1, kidsOf(l).length), w = TAU / N, m = Math.max(1, Math.ceil(w / (8 * D))), rows = 18; let d = '';
+  for (let a = 0; a < m; a++) for (let b = 0; b < rows; b++) {
+    const lo0 = i * w + w * a / m, lo1 = i * w + w * (a + 1) / m, la0 = -Math.PI / 2 + Math.PI * b / rows, la1 = -Math.PI / 2 + Math.PI * (b + 1) / rows;
+    const q = [pt(l, R, la0, lo0), pt(l, R, la0, lo1), pt(l, R, la1, lo1), pt(l, R, la1, lo0)];
+    if (q[0].d + q[1].d + q[2].d + q[3].d <= 0) continue;
+    d += 'M' + q.map(v => v.x.toFixed(1) + ' ' + v.y.toFixed(1)).join('L') + 'Z';
   }
-  return {front, back};
+  return d;
 }
-const rCircle = r => curve(u => [r, Math.tan((u - .5) * Math.PI * .998)], 80);     // constant r: every x
-const xArc = x => curve(u => [Math.tan(u * Math.PI / 2 * .998), x], 60);           // constant x: every r from 0
-function drawSphere() {
-  const svg = $('sphere'), cur = DATA.subjects[S], ct = DATA.types.find(x => x.id === T);
-  if (zoom > 1.001 && cur && ct) {                                                // delving: the view closes in on the chosen crossing
-    const q = place(rOf(cur), xOf(ct)), k = Math.min(1, (zoom - 1) / (DELVE - 1)), w = 340 / zoom;
-    svg.setAttribute('viewBox', `${(170 + (q.x - 170) * k - w / 2).toFixed(1)} ${(170 + (q.y - 170) * k - w / 2).toFixed(1)} ${w.toFixed(1)} ${w.toFixed(1)}`);
-  } else svg.setAttribute('viewBox', '0 0 340 340');
-  $('zoomOut').hidden = zoom <= 1.001;
-  svg.replaceChildren(sv('circle', {class: 'ball', cx: 170, cy: 170, r: 150, 'fill-opacity': String(1 - .55 * (1 - fold))}));
-  const add = (c, cls, w, o, col) => { const ink = col ? {stroke: col} : {}; if (c.back) svg.append(sv('path', Object.assign({d: c.back, class: cls, 'stroke-width': w, 'stroke-opacity': String(o * (1 - .78 * fold))}, ink)));
-    if (c.front) svg.append(sv('path', Object.assign({d: c.front, class: cls, 'stroke-width': w, 'stroke-opacity': String(o)}, ink))); };
-  [.5, -.5, 2, -2, 0].forEach(x => add(xArc(x), 'gx', .7, .55));                  // guide arcs, like the lines of a Smith chart
-  DATA.subjects.forEach((s, i) => add(rCircle(rOf(s)), 'gr', i === S ? 2.4 : .8, i === S ? 1 : .45));
-  DATA.types.forEach(t => add(xArc(xOf(t)), 'gt', t.id === T ? 2.6 : 1.4, t.id === T ? 1 : .8, TYPE_COL[t.id]));
-  const top = place(BIG, 0);                                                      // infinity: the top of the ball, the right edge of the chart
-  if (top.front || fold < .5) { const g = sv('g', {class: 'pt inf', transform: `translate(${top.x.toFixed(1)} ${top.y.toFixed(1)})`}); g.append(sv('title', {}), sv('circle', {r: 6, fill: '#fff'}));
-    g.firstChild.textContent = 'Infinity: find more. Opens the list of web links from every page.'; const tx = sv('text', {x: 9, y: -7}); tx.textContent = '∞ find more'; g.append(tx);
-    g.addEventListener('click', () => $('links').scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth'})); svg.append(g); }
-  DATA.subjects.forEach((s, si) => DATA.types.forEach(t => {
-    const n = (s[t.id] || []).length, q = place(rOf(s), xOf(t)); if (!n || !(q.front || fold < .5)) return;
-    const on = si === S && t.id === T, g = sv('g', {class: 'pt' + (on ? ' on' : ''), transform: `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`});
-    g.append(sv('title', {}), sv('circle', {r: 3.5 + Math.min(6, Math.sqrt(n)), fill: TYPE_COL[t.id] || '#888'}));
-    g.firstChild.textContent = `${s.name}: ${t.name} (${n})`;
-    if (on) { const tx = sv('text', {x: 9, y: -9}); tx.textContent = s.name; g.append(tx); }
-    g.addEventListener('click', () => { S = si; T = t.id; W = 0; refresh(true); delve(); });
+function edge(l, R, lon) {                                                   // the line between two slices, where it faces us
+  let d = '', pen = false;
+  for (let k = 0; k <= 30; k++) { const q = pt(l, R, -Math.PI / 2 + Math.PI * k / 30, lon); if (q.d > 0) { d += (pen ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); pen = true; } else pen = false; }
+  return d;
+}
+function draw() {
+  const svg = $('sphere'), P = (DATA.palette && DATA.palette.slices) || ['#00A3AF'], top = levels.length - 1;
+  svg.replaceChildren();
+  levels.forEach((l, d) => {
+    const R = radius(d); if (R > 900 || R < 6) return;
+    const active = d === top, ks = kidsOf(l), N = Math.max(1, ks.length), g = sv('g', {class: active ? '' : 'ghost-ball'});
+    g.append(sv('circle', {class: 'limb', cx: 170, cy: 170, r: R}));
+    ks.forEach((k, i) => {
+      const lit = active ? l.sel === i : l.go === i, col = P[i % P.length];
+      const o = active ? (lit ? .95 : .5) : (lit ? .2 : .06);
+      const path = sv('path', {class: 'sl', d: slicePath(l, R, i), fill: col, 'fill-opacity': String(o)});   // one path per slice, no outline, so the tiles join without seams
+      if (active) { path.addEventListener('click', () => (l.sel === i ? goIn() : pick(i))); const t = sv('title', {}); t.textContent = `${k.name} (${k.n})`; path.append(t); }
+      g.append(path);
+    });
+    if (N > 1) for (let i = 0; i < N; i++) g.append(sv('path', {class: 'edge', d: edge(l, R, i * TAU / N)}));
+    const lit0 = active ? l.sel : l.go;                                       // the edges of the lit slice glow
+    if (N > 1 && lit0 !== null) [lit0, lit0 + 1].forEach(i => g.append(sv('path', {class: 'hot', d: edge(l, R, (i % N) * TAU / N), opacity: active ? '1' : '.45'})));
+    if (active) ks.forEach((k, i) => {                                       // names on the slices facing us
+      const c = pt(l, R, 0, slot(l, i) + TAU / N / 2); if (c.d < .3 || !(N <= 6 || l.sel === i || (c.d > .75 && N <= 14))) return;
+      const t = sv('text', {class: 'lab', x: c.x.toFixed(1), y: c.y.toFixed(1)}); t.textContent = k.name.length > 18 ? k.name.slice(0, 17) + '…' : k.name; g.append(t);
+    });
+    if (active) { const pole = pt(l, R, Math.PI / 2, 0);                      // infinity: the top of the sphere is "find more"
+      if (pole.d > 0) { const f = sv('g', {class: 'pt inf', transform: `translate(${pole.x.toFixed(1)} ${pole.y.toFixed(1)})`}); const ti = sv('title', {}); ti.textContent = 'Infinity: find more. Opens the web links from every page.';
+        f.append(ti, sv('circle', {r: 5})); const tx = sv('text', {x: 8, y: -6}); tx.textContent = '∞ find more'; f.append(tx);
+        f.addEventListener('click', () => $('links').scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth'})); g.append(f); } }
     svg.append(g);
-  }));
-  const s = DATA.subjects[S], t = DATA.types.find(x => x.id === T);
-  if (s && t) $('readout').textContent = `${s.name} · ${t.name}`;
-  $('fold').setAttribute('aria-pressed', String(fold > .5)); $('fold').textContent = fold > .5 ? 'Unfold into a chart' : 'Fold into a sphere';
+  });
 }
-function setFold(to) {
-  cancelAnimationFrame(folding);
-  if (REDUCED) { fold = to; drawSphere(); return; }
-  const from = fold, t0 = performance.now(), ease = u => u * u * (3 - 2 * u);
-  const step = now => { const u = Math.min(1, (now - t0) / 900); fold = from + (to - from) * ease(u); drawSphere(); if (u < 1) folding = requestAnimationFrame(step); };
-  folding = requestAnimationFrame(step);
+function tween(kind, ms, step, done) {
+  cancelAnimationFrame(anim[kind]);
+  if (REDUCED || !ms) { step(1); if (done) done(); return; }
+  const t0 = performance.now(), ease = u => u * u * (3 - 2 * u);
+  const f = now => { const u = Math.min(1, (now - t0) / ms); step(ease(u)); if (u < 1) anim[kind] = requestAnimationFrame(f); else if (done) done(); };
+  anim[kind] = requestAnimationFrame(f);
 }
-function setZoom(to) {
-  cancelAnimationFrame(zooming);
-  if (REDUCED) { zoom = to; drawSphere(); return; }
-  const from = zoom, t0 = performance.now(), ease = u => u * u * (3 - 2 * u);
-  const step = now => { const u = Math.min(1, (now - t0) / 700); zoom = from + (to - from) * ease(u); drawSphere(); if (u < 1) zooming = requestAnimationFrame(step); };
-  zooming = requestAnimationFrame(step);
+function spin(l, i) {                                                        // turn the sphere the short way round so slice i faces us
+  const n = Math.max(1, kidsOf(l).length), tgt = -(i + .5) * TAU / n, from = l.yaw, dl = ((tgt - from + Math.PI) % TAU + TAU) % TAU - Math.PI;
+  tween('spin', 450, u => { l.yaw = from + dl * u; draw(); });
 }
-function delve() { faceSelected(); if (fold < .5) setFold(1); setZoom(DELVE); }
-function turn(dy, dp) { if (fold < .5) setFold(1); yaw += dy; pitch = Math.max(-1.4, Math.min(1.4, pitch + dp)); drawSphere(); }
-function faceSelected() {                                                         // turn the ball so the chosen crossing is in the middle
-  const s = curSubject(), t = DATA.types.find(x => x.id === T); if (!s || !t) return;
-  const r = rOf(s), x = xOf(t), q = r * r + x * x, X = 2 * r / (q + 1), Y = 2 * x / (q + 1), Z = (q - 1) / (q + 1);
-  yaw = Math.atan2(-Y, X); pitch = Math.atan2(Z, Math.hypot(X, Y));
+function pick(i) { const l = cur(), n = kidsOf(l).length; if (!n) return; l.sel = (i + n) % n; spin(l, l.sel); ui(); }
+function goIn() {
+  const k = inspected(); if (!k || !(k.kids || []).length) return;           // a leaf holds information, not another sphere
+  const l = cur(); l.go = l.sel; levels.push(mk(k, 0)); zoomPos = levels.length - 2; ui();
+  tween('zoom', 700, u => { zoomPos = levels.length - 2 + u; draw(); });
 }
+function backTo(depth) {                                                     // zoom back out to the sphere at this depth
+  const from = zoomPos, last = levels.length - 1; if (depth >= last) return;
+  tween('zoom', 700, u => { zoomPos = from + (depth - from) * u; draw(); }, () => { levels.length = depth + 1; levels.forEach(l => { l.go = null; }); zoomPos = depth; ui(); draw(); });
+}
+function showSubject(i) {                                                    // the rolodex: open the sphere that holds this subject
+  const root = DATA.tree, li = root.kids.findIndex(k => k.kids.some(x => x.subject === i)); if (li < 0) return;
+  const lab = root.kids[li], si = lab.kids.findIndex(x => x.subject === i);
+  levels = [mk(root, li), mk(lab, si), mk(lab.kids[si], 0)]; levels[0].go = li; levels[1].go = si; zoomPos = 0; S = i; W = 0; ui();
+  tween('zoom', 900, u => { zoomPos = 2 * u; draw(); });
+}
+function turn(dy, dp) { const l = cur(); l.yaw += dy; l.pitch = Math.max(-1.2, Math.min(1.2, l.pitch + dp)); draw(); }
 (function () {
   const svg = $('sphere'); let last = null, moved = 0;
-  // the mouse is only captured once you really drag, so a plain click still reaches the dot you pressed
+  // the mouse is only captured once you really drag, so a plain click still reaches the slice you pressed
   svg.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; moved = 0; });
-  svg.addEventListener('pointermove', e => { if (!last || fold < .5) return; const dx = e.clientX - last[0], dy = e.clientY - last[1]; moved += Math.abs(dx) + Math.abs(dy);
-    if (moved < 6) return; if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId); turn(dx * .01, dy * .01); last = [e.clientX, e.clientY]; });
+  svg.addEventListener('pointermove', e => { if (!last) return; const dx = e.clientX - last[0], dy = e.clientY - last[1]; moved += Math.abs(dx) + Math.abs(dy);
+    if (moved < 6) return; if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId); turn(dx * .012, dy * .008); last = [e.clientX, e.clientY]; });
   svg.addEventListener('pointerup', () => { last = null; });
-  svg.addEventListener('keydown', e => { const m = {ArrowLeft: [-.17, 0], ArrowRight: [.17, 0], ArrowUp: [0, -.14], ArrowDown: [0, .14]}[e.key]; if (m) { e.preventDefault(); turn(m[0], m[1]); } });
-  [['nUp', 0, -.14], ['nDown', 0, .14], ['nLeft', -.17, 0], ['nRight', .17, 0]].forEach(([id, a, b]) => $(id).addEventListener('click', () => turn(a, b)));
-  $('fold').addEventListener('click', () => setFold(fold > .5 ? 0 : 1));
-  $('zoomOut').addEventListener('click', () => setZoom(1));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && zoom > 1.001) setZoom(1); });
+  svg.addEventListener('keydown', e => { const k = e.key;
+    if (k === 'ArrowLeft') { e.preventDefault(); pick(cur().sel - 1); } else if (k === 'ArrowRight') { e.preventDefault(); pick(cur().sel + 1); }
+    else if (k === 'ArrowUp') { e.preventDefault(); turn(0, -.1); } else if (k === 'ArrowDown') { e.preventDefault(); turn(0, .1); }
+    else if (k === 'Enter') { e.preventDefault(); goIn(); } else if (k === 'Backspace') { e.preventDefault(); backTo(levels.length - 2); } });
+  $('prev').addEventListener('click', () => pick(cur().sel - 1)); $('next').addEventListener('click', () => pick(cur().sel + 1));
+  $('goIn').addEventListener('click', goIn); $('back').addEventListener('click', () => backTo(levels.length - 2));
+  $('tiltUp').addEventListener('click', () => turn(0, -.12)); $('tiltDown').addEventListener('click', () => turn(0, .12));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && levels.length > 1) backTo(levels.length - 2); });
 })();
 
 /* ---------- a vertical rolodex wheel ---------- */
@@ -240,14 +272,27 @@ function wheel(host, items, index, pick) {
 
 /* ---------- putting it together ---------- */
 function curSubject() { return DATA.subjects[S]; }
-function refresh(centre) {
-  const s = curSubject(); if (!s) return;
-  if (centre) faceSelected();
-  wheelS.set(S, false);
-  wheelW = wheel($('wheelW'), s.words.map(w => w.word), Math.min(W, s.words.length - 1), i => { W = i; showQuery(); });
-  showQuery(); drawSphere(); showTypes();
+let wheelS = {set() {}}, wheelW = {set() {}}, lastWords = -1;
+function ui() {                                                              // everything that is not the sphere itself
+  const l = cur(), k = inspected(), P = (DATA.palette && DATA.palette.slices) || ['#00A3AF'];
+  $('crumbs').replaceChildren(...levels.flatMap((lv, d) => { const nm = d === 0 ? 'DeezAI' : lv.node.name, last = d === levels.length - 1;
+    const b = last ? h('span', {'aria-current': 'location'}, nm) : h('button', {type: 'button'}, nm); if (!last) b.addEventListener('click', () => backTo(d));
+    return d ? [h('span', {'aria-hidden': 'true'}, ' › '), b] : [b]; }));
+  $('readout').textContent = k ? `${k.name} · ${k.n} ${k.n === 1 ? 'thing' : 'things'}` : '';
+  $('back').hidden = levels.length < 2; $('goIn').hidden = !(k && (k.kids || []).length);
+  $('typesFor').textContent = k ? `In ${l.node.name}: ${kidsOf(l).length} ${kidsOf(l).length === 1 ? 'slice' : 'slices'}. Pick one, then go inside it.` : '';
+  $('types').replaceChildren(...kidsOf(l).map((c, i) => { const dot = h('i', {class: 'dot'}); dot.style.background = P[i % P.length];
+    const b = h('button', {type: 'button', 'aria-pressed': String(i === l.sel)}, dot, `${c.name} (${c.n})`); b.addEventListener('click', () => (l.sel === i ? goIn() : pick(i))); return b; }));
+  if (k && k.subject !== undefined && k.subject !== S) { S = k.subject; W = 0; }                                // the rolodex follows the sphere
+  if (S !== lastWords) { lastWords = S; wheelS.set(S, false); wheelW = wheel($('wheelW'), (curSubject() || {words: []}).words.map(w => w.word), 0, i => { W = i; showQuery(); }); showQuery(); }
+  const items = k && k.type ? curSubjectOf(k)[k.type] : [];
+  $('list').replaceChildren(...(k && k.type ? (items.length ? items.map(it => k.type === 'links'
+      ? h('div', {class: 'item'}, h('b', {}, ext(it.url, it.title + ' ↗')), h('div', {class: 'm'}, it.what || ''), h('div', {class: 'w'}, new URL(it.url).hostname.replace(/^www\./, '')))
+      : h('div', {class: 'item'}, h('b', {}, h('a', {href: go(it.url)}, it.title)), h('div', {class: 'm'}, it.what), h('div', {class: 'w'}, it.where)))
+    : [h('div', {class: 'empty'}, 'Nothing here yet.')])
+    : [h('div', {class: 'empty'}, k && (k.kids || []).length ? `${k.name} holds ${k.n} things in ${k.kids.length} ${k.kids.length === 1 ? 'slice' : 'slices'}. Press Go inside to open its sphere.` : 'Nothing here yet.')]));
 }
-let wheelS = {set() {}}, wheelW = {set() {}};
+const curSubjectOf = k => DATA.subjects[k.subject];
 function showQuery() {
   const s = curSubject(), w = s && s.words[W]; $('qHits').replaceChildren();
   if (!w) { $('qText').textContent = 'Pick a subject'; $('qOpen').hidden = true; $('qMore').hidden = true; return; }
@@ -260,15 +305,19 @@ $('qMore').addEventListener('click', async () => {
     box.replaceChildren(...(j.hits.length ? j.hits.slice(0, 5).map(x => h('div', {class: 'item'}, h('b', {}, h('a', {href: go(x.url)}, x.title)), h('div', {class: 'm'}, x.snippet))) : [h('div', {class: 'empty'}, 'Nothing more in DeezAI for that word.')]));
   } catch (e) { box.replaceChildren(h('div', {class: 'empty'}, 'DeezAI did not answer. Is it still running?')); }
 });
-function showTypes() {
-  const s = curSubject(); $('typesFor').textContent = s ? `For ${s.name}. Pick a type of information.` : '';
-  $('types').replaceChildren(...DATA.types.map(t => { const n = s ? s[t.id].length : 0, b = h('button', {type: 'button', 'aria-pressed': String(t.id === T)}, `${t.name} (${n})`);
-    b.title = t.what; b.addEventListener('click', () => { T = t.id; showTypes(); delve(); }); return b; }));
-  const items = s ? s[T] : [];
-  $('list').replaceChildren(...(items.length ? items.map(it => T === 'links'
-    ? h('div', {class: 'item'}, h('b', {}, ext(it.url, it.title + ' ↗')), h('div', {class: 'm'}, it.what || ''), h('div', {class: 'w'}, new URL(it.url).hostname.replace(/^www\./, '')))
-    : h('div', {class: 'item'}, h('b', {}, h('a', {href: go(it.url)}, it.title)), h('div', {class: 'm'}, it.what), h('div', {class: 'w'}, it.where)))
-    : [h('div', {class: 'empty'}, 'Nothing of this type for this subject yet.')]));
+let azLetter = 'A';
+function azView(letter) {                                                    // the A to Z list: one letter at a time, or all of them
+  azLetter = letter; const az = DATA.az || [], have = new Set(az.map(e => e.letter));
+  const letters = ['All', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), '#'];
+  $('letters').replaceChildren(...letters.map(L => { const b = h('button', {type: 'button', 'aria-pressed': String(L === letter)}, L);
+    if (L !== 'All' && !have.has(L)) b.disabled = true; b.addEventListener('click', () => azView(L)); return b; }));
+  const out = []; let last = '';
+  az.filter(e => letter === 'All' || e.letter === letter).forEach(e => {
+    if (letter === 'All' && e.letter !== last) { last = e.letter; out.push(h('div', {class: 'grp'}, e.letter)); }
+    const label = e.kind === 'link' ? 'Web link' : e.kind === 'subject' ? 'Subject' : 'In DeezAI';
+    out.push(h('div', {class: 'item'}, h('b', {}, e.kind === 'link' ? ext(e.url, e.term + ' ↗') : h('a', {href: go(e.url)}, e.term)),
+      h('div', {class: 'w'}, h('span', {class: 'kind'}, label), 'in ' + e.in))); });
+  $('azList').replaceChildren(...(out.length ? out : [h('div', {class: 'empty'}, 'Nothing under this letter.')]));
 }
 function allLinks() {
   const f = $('linkFind').value.trim().toLowerCase(), out = [];
@@ -282,15 +331,12 @@ $('linkFind').addEventListener('input', allLinks);
 (async function () {
   try {
     const r = await fetch('/api/infoindex', {headers: hdr()}); DATA = await r.json();
-    const P = DATA.palette || {};                                  // the colour book: soft Japanese colours for the circles, solar-system colours for the sky
-    Object.assign(TYPE_COL, P.types || {});
-    [['--c-subject', P.subject], ['--c-guide', P.guide], ['--c-pole', P.pole]].forEach(([k, v]) => v && $('sphere').style.setProperty(k, v));
-    Object.entries(P.space || {}).forEach(([k, v]) => document.body.style.setProperty('--' + k, v));
+    Object.entries((DATA.palette || {}).space || {}).forEach(([k, v]) => document.body.style.setProperty('--' + k, v));   // the sky's colours, from the colour book
+    if ((DATA.palette || {}).pole) $('sphere').style.setProperty('--c-pole', DATA.palette.pole);
   } catch (e) { $('typesFor').textContent = 'DeezAI did not answer. Is it still running?'; return; }
-  $('key').replaceChildren(...DATA.types.map(t => { const dot = h('i', {}); dot.style.background = TYPE_COL[t.id] || '#888'; return h('span', {}, dot, `${t.name}: ${t.count}`); }));
-  const i = Math.max(0, DATA.subjects.findIndex(s => s.page === '/')); S = i;
-  wheelS = wheel($('wheelS'), DATA.subjects.map(s => s.name), S, k => { S = k; W = 0; refresh(true); delve(); });
-  allLinks(); refresh(true); fold = 0; drawSphere(); setTimeout(() => setFold(1), REDUCED ? 0 : 500);
+  wheelS = wheel($('wheelS'), DATA.subjects.map(s => s.name), 0, i => showSubject(i));
+  const home = Math.max(0, DATA.subjects.findIndex(s => s.page === '/'));
+  levels = [mk(DATA.tree, 0)]; S = home; lastWords = -1; allLinks(); azView(((DATA.az || [])[0] || {}).letter || 'A'); ui(); draw();
   if (location.hash === '#links') $('links').scrollIntoView();
 })();
 </script>

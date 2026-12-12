@@ -24,6 +24,7 @@ def test_the_index_uses_colours_from_the_book_and_the_space_palette():
     assert {p["subject"], p["guide"], p["pole"], *p["types"].values()} <= book
     assert set(p["types"]) == {t[0] for t in infoindex.TYPES}                        # every type has a colour
     assert len({p["subject"], *p["types"].values()}) == 1 + len(p["types"])          # subjects and types are told apart
+    assert len(set(p["slices"])) >= 8 and set(p["slices"]) <= book                    # slices take these in turn
     assert {"void", "deep", "sun", "earth", "mars", "jupiter", "saturn", "neptune"} <= set(p["space"])
     assert infoindex.build(lab=False)["palette"] == p                                # served with the Index data
 
@@ -33,7 +34,7 @@ def test_the_index_is_always_a_night_sky_that_lab_page_shading_cannot_override()
     assert "html body.idx-universe,html body.idx-universe.dz-deep,html body.idx-universe.dz-deep.dz-dark{" in PAGE
     assert "background-image:" in PAGE and "!important" in PAGE.split("idx-universe.dz-deep.dz-dark{", 1)[1][:900]
     assert "[data-theme=light]" in PAGE and "color-scheme:dark" in PAGE                    # dark whichever theme the rest of the app is in
-    assert "var(--c-subject" in PAGE and "Object.assign(TYPE_COL, P.types" in PAGE           # circle colours come from the colour book, not the page
+    assert "DATA.palette.slices" in PAGE and "--c-pole" in PAGE                           # slice colours come from the colour book, not the page
     assert "@media print{html body.idx-universe" in PAGE
 
 
