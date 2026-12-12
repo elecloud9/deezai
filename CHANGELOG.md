@@ -7,6 +7,9 @@ All notable changes to DeezAI. Dates are UK time.
 ### Added
 - **Full screen**: ⏻ › Full screen (or Alt+Shift+F) hides the browser's bars; Esc leaves. After opening another page a small pill offers to go back in with one tap. Where the browser cannot (iPhone Safari) it says so.
 
+### Changed
+- The small labels under Hardware lab and VMs, containers & cloud in the Dashboard's side menu (Node-RED, Firewall lab, Proxmox lab and the rest) sit hard right in the margin, with their stripe on the right (#69).
+
 ## 1.2.1 (9 December 2026)
 
 Release notes: [docs/release-notes/v1.2.1.md](docs/release-notes/v1.2.1.md).
