@@ -7,6 +7,7 @@ All notable changes to DeezAI. Dates are UK time.
 ### Added
 - **Bokeh background**: the small speckles are replaced by a still background of soft, glowing, blurred ovals like out-of-focus lights: bright on the dark theme, a gentle pastel on the light one. It is on every page; the lab tabs, the lab bar and the helper button have matching glows in their own colours. It does not move and is left out when printing (#52).
 - **Bouncing logo behind sign-in**: the DeezAI logo drifts and bounces around behind the sign-in box, which is slightly frosted so it glows through. It is only decoration, and it stays still if your device is set to reduce motion (#54).
+- **Opens full screen as a program**: starting `DeezAI.exe` by double-click (or `--ui --window`) opens the dashboard in its own full-screen window with no browser header (Chrome or Edge; F11 leaves). Without them it opens the normal browser. The sign-in page also suggests F11 for full screen while the browser bars show (#60).
 - **Full screen**: ⏻ › Full screen (or Alt+Shift+F) hides the browser's bars; Esc leaves. After opening another page a small pill offers to go back in with one tap. Where the browser cannot (iPhone Safari) it says so.
 
 ### Changed
