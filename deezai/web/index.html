@@ -22,6 +22,8 @@ h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:17px}.sub{font-size:13.5p
 #sphere{display:block;width:100%;max-width:440px;margin:0 auto;touch-action:none;cursor:grab;border-radius:50%}
 #sphere:active{cursor:grabbing}#sphere:focus-visible{outline:3px solid var(--idx);outline-offset:4px}
 .ball{fill:var(--sph);stroke:var(--grat);stroke-width:1.2}.grat{fill:none;stroke:var(--grat);stroke-width:.7;opacity:.8}
+.gx{fill:none;stroke:var(--grat)}.gr{fill:none;stroke:var(--gold)}.gt{fill:none;stroke:var(--idx)}
+.pt.inf circle{stroke:var(--idx)}.pt.inf text{font-weight:700}
 .pt{cursor:pointer}.pt circle{stroke:var(--panel);stroke-width:1.4}.pt.on circle{stroke:var(--ink);stroke-width:2.4}
 .pt text{font-size:9px;fill:var(--ink);paint-order:stroke;stroke:var(--sph);stroke-width:3px;pointer-events:none}
 .readout{text-align:center;font-size:14px;margin:8px 0 2px;font-weight:600}
@@ -57,18 +59,18 @@ input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid va
 <main class="wrap">
   <header>
     <h1>Index</h1>
-    <p class="sub" style="margin:4px 0 0">Everything DeezAI says, in one place. Spin the sphere, or the rolodex, to a <b>subject</b> and a <b>type of information</b>.
-      Latitude is the subject; longitude is the type. Built only from DeezAI's own pages and guides.</p>
+    <p class="sub" style="margin:4px 0 0">Everything DeezAI says, in one place. Turn the sphere, or the rolodex, to a <b>subject</b> and a <b>type of information</b>.
+      Subjects are one family of circles and types are the other. Where two cross, at a right angle, is one set of information. Built only from DeezAI's own pages and guides.</p>
   </header>
 
   <div class="top">
     <section class="card" aria-labelledby="sphH">
-      <h2 id="sphH">The sphere</h2>
+      <h2 id="sphH">The sphere and the chart</h2>
       <svg id="sphere" viewBox="0 0 340 340" role="application" tabindex="0"
-           aria-label="Index sphere. Drag, or use the arrow keys, to turn it. Points are subjects by type of information. The rolodex and the list below do the same job."></svg>
+           aria-label="Index sphere, which folds out flat into a chart. Drag, or use the arrow keys, to turn the sphere. Each point is a subject crossed with a type of information. The rolodex and the list below do the same job."></svg>
       <div class="readout" id="readout" aria-live="polite"></div>
       <div class="key" id="key"></div>
-      <div class="nudge"><button type="button" id="nUp" aria-label="Turn the sphere up">▲</button><button type="button" id="nLeft" aria-label="Turn the sphere left">◀</button>
+      <div class="nudge"><button type="button" id="fold" class="chip" aria-pressed="true">Unfold into a chart</button><button type="button" id="zoomOut" class="chip" hidden>Back to the whole sphere</button><button type="button" id="nUp" aria-label="Turn the sphere up">▲</button><button type="button" id="nLeft" aria-label="Turn the sphere left">◀</button>
         <button type="button" id="nRight" aria-label="Turn the sphere right">▶</button><button type="button" id="nDown" aria-label="Turn the sphere down">▼</button></div>
     </section>
 
@@ -110,44 +112,98 @@ const h = (tag, attrs, ...kids) => { const e = document.createElement(tag); for 
 const sv = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); return e; };
 const ext = (u, text) => h('a', {href: u, target: '_blank', rel: 'noopener noreferrer'}, text);
 
-let DATA = {subjects: [], types: []}, S = 0, W = 0, T = 'places', rot = 0, tilt = 12;
+let DATA = {subjects: [], types: []}, S = 0, W = 0, T = 'places';
 
-/* ---------- the sphere: an orthographic globe, subjects on latitude, types on longitude ---------- */
-function proj(lat, lon) {
-  const p = lat * D, l = (lon - rot) * D, p0 = tilt * D, c = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l);
-  return {x: 170 + 150 * Math.cos(p) * Math.sin(l), y: 170 - 150 * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l)), v: c > 0};
+/* ---------- the sphere and its flat chart: one grid, two views ----------
+   Each subject is a circle of constant r and each type an arc of constant x on the plane z = r + ix. The two families cross at
+   right angles. Wrapped onto a sphere (infinity at the top) or flattened as Γ = (z − 1) / (z + 1), the right angles stay right angles. */
+const rOf = s => 0.2 * Math.pow(30, (70 - s.lat) / 140);       // subject -> its circle (0.2 to 6)
+const xOf = t => t.lon / 70;                                     // type -> its arc (-1 to 1)
+const BIG = 1e4;                                                 // stands in for infinity
+let yaw = 0, pitch = 0, fold = 0, folding = null, zoom = 1, zooming = null;   // zoom: 1 = the whole sphere, DELVE = into one section
+const DELVE = 2.4;                // fold: 0 = flat chart, 1 = sphere
+const REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function place(a, b) {                                           // one point of the plane: where it is flat, and where it is on the ball
+  const dn = (a + 1) * (a + 1) + b * b, flat = [170 + 150 * ((a * a + b * b - 1) / dn), 170 - 150 * (2 * b / dn)];
+  const q = a * a + b * b, X = 2 * a / (q + 1), Y = 2 * b / (q + 1), Z = (q - 1) / (q + 1);
+  const x1 = X * Math.cos(yaw) - Y * Math.sin(yaw), y1 = X * Math.sin(yaw) + Y * Math.cos(yaw);
+  const x2 = x1 * Math.cos(pitch) + Z * Math.sin(pitch), z2 = -x1 * Math.sin(pitch) + Z * Math.cos(pitch);
+  const ball = [170 + 150 * y1, 170 - 150 * z2];
+  return {x: flat[0] + (ball[0] - flat[0]) * fold, y: flat[1] + (ball[1] - flat[1]) * fold, front: x2 > 0};
 }
-function line(pts) {          // only the part of a line facing us
-  let d = '', pen = false;
-  pts.forEach(q => { const r = proj(q[0], q[1]); if (r.v) { d += (pen ? 'L' : 'M') + r.x.toFixed(1) + ' ' + r.y.toFixed(1); pen = true; } else pen = false; });
-  return d;
+function curve(fn, n) {                                          // a path, split into the parts facing us and the parts behind the ball
+  let front = '', back = '', pf = null, pb = null;
+  for (let i = 0; i <= n; i++) {
+    const q = place(...fn(i / n)), f = q.front || fold < .5, c = q.x.toFixed(1) + ' ' + q.y.toFixed(1);
+    if (f) { front += (pf ? 'L' : 'M') + c; pf = 1; pb = null; } else { back += (pb ? 'L' : 'M') + c; pb = 1; pf = null; }
+  }
+  return {front, back};
 }
+const rCircle = r => curve(u => [r, Math.tan((u - .5) * Math.PI * .998)], 80);     // constant r: every x
+const xArc = x => curve(u => [Math.tan(u * Math.PI / 2 * .998), x], 60);           // constant x: every r from 0
 function drawSphere() {
-  const svg = $('sphere'); svg.replaceChildren(sv('circle', {class: 'ball', cx: 170, cy: 170, r: 150}));
-  let d = '';
-  for (let lat = -60; lat <= 60; lat += 30) d += line(Array.from({length: 61}, (_, i) => [lat, -180 + i * 6]));
-  for (let lon = -180; lon < 180; lon += 30) d += line(Array.from({length: 31}, (_, i) => [-90 + i * 6, lon]));
-  svg.append(sv('path', {class: 'grat', d}));
+  const svg = $('sphere'), cur = DATA.subjects[S], ct = DATA.types.find(x => x.id === T);
+  if (zoom > 1.001 && cur && ct) {                                                // delving: the view closes in on the chosen crossing
+    const q = place(rOf(cur), xOf(ct)), k = Math.min(1, (zoom - 1) / (DELVE - 1)), w = 340 / zoom;
+    svg.setAttribute('viewBox', `${(170 + (q.x - 170) * k - w / 2).toFixed(1)} ${(170 + (q.y - 170) * k - w / 2).toFixed(1)} ${w.toFixed(1)} ${w.toFixed(1)}`);
+  } else svg.setAttribute('viewBox', '0 0 340 340');
+  $('zoomOut').hidden = zoom <= 1.001;
+  svg.replaceChildren(sv('circle', {class: 'ball', cx: 170, cy: 170, r: 150, 'fill-opacity': String(1 - .55 * (1 - fold))}));
+  const add = (c, cls, w, o) => { if (c.back) svg.append(sv('path', {d: c.back, class: cls, 'stroke-width': w, 'stroke-opacity': String(o * (1 - .78 * fold))}));
+    if (c.front) svg.append(sv('path', {d: c.front, class: cls, 'stroke-width': w, 'stroke-opacity': String(o)})); };
+  [.5, -.5, 2, -2, 0].forEach(x => add(xArc(x), 'gx', .7, .55));                  // guide arcs, like the lines of a Smith chart
+  DATA.subjects.forEach((s, i) => add(rCircle(rOf(s)), 'gr', i === S ? 2.4 : .8, i === S ? 1 : .6));
+  DATA.types.forEach(t => add(xArc(xOf(t)), 'gt', t.id === T ? 2.6 : 1.4, 1));
+  const top = place(BIG, 0);                                                      // infinity: the top of the ball, the right edge of the chart
+  if (top.front || fold < .5) { const g = sv('g', {class: 'pt inf', transform: `translate(${top.x.toFixed(1)} ${top.y.toFixed(1)})`}); g.append(sv('title', {}), sv('circle', {r: 6, fill: '#fff'}));
+    g.firstChild.textContent = 'Infinity: find more. Opens the list of web links from every page.'; const tx = sv('text', {x: 9, y: -7}); tx.textContent = '∞ find more'; g.append(tx);
+    g.addEventListener('click', () => $('links').scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth'})); svg.append(g); }
   DATA.subjects.forEach((s, si) => DATA.types.forEach(t => {
-    const n = (s[t.id] || []).length, r = proj(s.lat, t.lon); if (!n || !r.v) return;
-    const on = si === S && t.id === T, g = sv('g', {class: 'pt' + (on ? ' on' : ''), transform: `translate(${r.x.toFixed(1)} ${r.y.toFixed(1)})`});
-    g.append(sv('title', {}), sv('circle', {r: 4 + Math.min(7, Math.sqrt(n)), fill: TYPE_COL[t.id] || '#888'}));
+    const n = (s[t.id] || []).length, q = place(rOf(s), xOf(t)); if (!n || !(q.front || fold < .5)) return;
+    const on = si === S && t.id === T, g = sv('g', {class: 'pt' + (on ? ' on' : ''), transform: `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`});
+    g.append(sv('title', {}), sv('circle', {r: 3.5 + Math.min(6, Math.sqrt(n)), fill: TYPE_COL[t.id] || '#888'}));
     g.firstChild.textContent = `${s.name}: ${t.name} (${n})`;
     if (on) { const tx = sv('text', {x: 9, y: -9}); tx.textContent = s.name; g.append(tx); }
-    g.addEventListener('click', () => { S = si; T = t.id; W = 0; refresh(true); });
+    g.addEventListener('click', () => { S = si; T = t.id; W = 0; refresh(true); delve(); });
     svg.append(g);
   }));
   const s = DATA.subjects[S], t = DATA.types.find(x => x.id === T);
-  if (s && t) $('readout').textContent = `${s.name} · ${t.name} — ${Math.abs(s.lat).toFixed(0)}°${s.lat >= 0 ? 'N' : 'S'}, ${Math.abs(t.lon).toFixed(0)}°${t.lon >= 0 ? 'E' : 'W'}`;
+  if (s && t) $('readout').textContent = `${s.name} · ${t.name}`;
+  $('fold').setAttribute('aria-pressed', String(fold > .5)); $('fold').textContent = fold > .5 ? 'Unfold into a chart' : 'Fold into a sphere';
 }
-function turn(dr, dt) { rot = ((rot + dr + 540) % 360) - 180; tilt = Math.max(-80, Math.min(80, tilt + dt)); drawSphere(); }
+function setFold(to) {
+  cancelAnimationFrame(folding);
+  if (REDUCED) { fold = to; drawSphere(); return; }
+  const from = fold, t0 = performance.now(), ease = u => u * u * (3 - 2 * u);
+  const step = now => { const u = Math.min(1, (now - t0) / 900); fold = from + (to - from) * ease(u); drawSphere(); if (u < 1) folding = requestAnimationFrame(step); };
+  folding = requestAnimationFrame(step);
+}
+function setZoom(to) {
+  cancelAnimationFrame(zooming);
+  if (REDUCED) { zoom = to; drawSphere(); return; }
+  const from = zoom, t0 = performance.now(), ease = u => u * u * (3 - 2 * u);
+  const step = now => { const u = Math.min(1, (now - t0) / 700); zoom = from + (to - from) * ease(u); drawSphere(); if (u < 1) zooming = requestAnimationFrame(step); };
+  zooming = requestAnimationFrame(step);
+}
+function delve() { faceSelected(); if (fold < .5) setFold(1); setZoom(DELVE); }
+function turn(dy, dp) { if (fold < .5) setFold(1); yaw += dy; pitch = Math.max(-1.4, Math.min(1.4, pitch + dp)); drawSphere(); }
+function faceSelected() {                                                         // turn the ball so the chosen crossing is in the middle
+  const s = curSubject(), t = DATA.types.find(x => x.id === T); if (!s || !t) return;
+  const r = rOf(s), x = xOf(t), q = r * r + x * x, X = 2 * r / (q + 1), Y = 2 * x / (q + 1), Z = (q - 1) / (q + 1);
+  yaw = Math.atan2(-Y, X); pitch = Math.atan2(Z, Math.hypot(X, Y));
+}
 (function () {
-  const svg = $('sphere'); let last = null;
-  svg.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); });
-  svg.addEventListener('pointermove', e => { if (!last) return; turn(-(e.clientX - last[0]) * .5, (e.clientY - last[1]) * .5); last = [e.clientX, e.clientY]; });
+  const svg = $('sphere'); let last = null, moved = 0;
+  // the mouse is only captured once you really drag, so a plain click still reaches the dot you pressed
+  svg.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; moved = 0; });
+  svg.addEventListener('pointermove', e => { if (!last || fold < .5) return; const dx = e.clientX - last[0], dy = e.clientY - last[1]; moved += Math.abs(dx) + Math.abs(dy);
+    if (moved < 6) return; if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId); turn(dx * .01, dy * .01); last = [e.clientX, e.clientY]; });
   svg.addEventListener('pointerup', () => { last = null; });
-  svg.addEventListener('keydown', e => { const m = {ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, 8], ArrowDown: [0, -8]}[e.key]; if (m) { e.preventDefault(); turn(m[0], m[1]); } });
-  [['nUp', 0, 8], ['nDown', 0, -8], ['nLeft', -10, 0], ['nRight', 10, 0]].forEach(([id, a, b]) => $(id).addEventListener('click', () => turn(a, b)));
+  svg.addEventListener('keydown', e => { const m = {ArrowLeft: [-.17, 0], ArrowRight: [.17, 0], ArrowUp: [0, -.14], ArrowDown: [0, .14]}[e.key]; if (m) { e.preventDefault(); turn(m[0], m[1]); } });
+  [['nUp', 0, -.14], ['nDown', 0, .14], ['nLeft', -.17, 0], ['nRight', .17, 0]].forEach(([id, a, b]) => $(id).addEventListener('click', () => turn(a, b)));
+  $('fold').addEventListener('click', () => setFold(fold > .5 ? 0 : 1));
+  $('zoomOut').addEventListener('click', () => setZoom(1));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && zoom > 1.001) setZoom(1); });
 })();
 
 /* ---------- a vertical rolodex wheel ---------- */
@@ -175,7 +231,7 @@ function wheel(host, items, index, pick) {
 function curSubject() { return DATA.subjects[S]; }
 function refresh(centre) {
   const s = curSubject(); if (!s) return;
-  if (centre) { tilt = Math.max(-70, Math.min(70, s.lat * .8)); const t = DATA.types.find(x => x.id === T); if (t) rot = t.lon * .5; }   // half way, so both columns stay in view
+  if (centre) faceSelected();
   wheelS.set(S, false);
   wheelW = wheel($('wheelW'), s.words.map(w => w.word), Math.min(W, s.words.length - 1), i => { W = i; showQuery(); });
   showQuery(); drawSphere(); showTypes();
@@ -196,7 +252,7 @@ $('qMore').addEventListener('click', async () => {
 function showTypes() {
   const s = curSubject(); $('typesFor').textContent = s ? `For ${s.name}. Pick a type of information.` : '';
   $('types').replaceChildren(...DATA.types.map(t => { const n = s ? s[t.id].length : 0, b = h('button', {type: 'button', 'aria-pressed': String(t.id === T)}, `${t.name} (${n})`);
-    b.title = t.what; b.addEventListener('click', () => { T = t.id; showTypes(); drawSphere(); }); return b; }));
+    b.title = t.what; b.addEventListener('click', () => { T = t.id; showTypes(); delve(); }); return b; }));
   const items = s ? s[T] : [];
   $('list').replaceChildren(...(items.length ? items.map(it => T === 'links'
     ? h('div', {class: 'item'}, h('b', {}, ext(it.url, it.title + ' ↗')), h('div', {class: 'm'}, it.what || ''), h('div', {class: 'w'}, new URL(it.url).hostname.replace(/^www\./, '')))
@@ -218,8 +274,8 @@ $('linkFind').addEventListener('input', allLinks);
   } catch (e) { $('typesFor').textContent = 'DeezAI did not answer. Is it still running?'; return; }
   $('key').replaceChildren(...DATA.types.map(t => { const dot = h('i', {}); dot.style.background = TYPE_COL[t.id] || '#888'; return h('span', {}, dot, `${t.name}: ${t.count}`); }));
   const i = Math.max(0, DATA.subjects.findIndex(s => s.page === '/')); S = i;
-  wheelS = wheel($('wheelS'), DATA.subjects.map(s => s.name), S, k => { S = k; W = 0; refresh(true); });
-  allLinks(); refresh(true);
+  wheelS = wheel($('wheelS'), DATA.subjects.map(s => s.name), S, k => { S = k; W = 0; refresh(true); delve(); });
+  allLinks(); refresh(true); fold = 0; drawSphere(); setTimeout(() => setFold(1), REDUCED ? 0 : 500);
   if (location.hash === '#links') $('links').scrollIntoView();
 })();
 </script>

@@ -61,3 +61,12 @@ def test_it_is_a_lab_with_its_own_colour_and_is_found_by_search():
     assert '("/index", "index.html")' in ui and '"/api/infoindex"' in ui and "sec_ok" in ui.split('"/api/infoindex"', 1)[1][:200]
     from deezai import sitemap
     assert any(u == "/index" for _, u, *_ in sitemap.SITE)
+
+
+def test_the_sphere_folds_into_a_chart_and_zooms_into_a_section():
+    assert "Γ = (z − 1) / (z + 1)" in PAGE and "const q = a * a + b * b" in PAGE                 # one grid: flat chart and sphere, infinity at the top
+    assert 'id="fold"' in PAGE and "setFold(fold > .5 ? 0 : 1)" in PAGE
+    assert "const DELVE = 2.4" in PAGE and 'id="zoomOut"' in PAGE and "e.key === 'Escape' && zoom > 1.001" in PAGE
+    assert "prefers-reduced-motion:reduce" in PAGE and "const REDUCED" in PAGE                    # no animation for people who ask for none
+    assert "if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture" in PAGE               # a plain click must still reach the dot
+    assert "svg.setPointerCapture(e.pointerId); });" not in PAGE.split("pointerdown", 1)[1][:200]
