@@ -5,7 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
-- **Index**: a new Index lab and page. A whole sphere cut into slices (the inspected slice lights up and going inside opens a smaller sphere with that section's own slices), an A to Z list and a vertical rolodex, all in alphabetical order, (subject, word, query) lead to where things are in DeezAI and to every web link from every page. Built only from DeezAI's own pages and guides; the Security lab stays hidden until unlocked. It sits on a still night sky in the colours of the solar system and draws its circles in soft traditional Japanese colours from a new colour book. Diagrams, pictures and videos join the types later (#62).
+- **Index**: a new Index lab and page. A dark obsidian sphere with stars inside and the golden spiral at its heart, cut into slices, with a small solar system standing in each slice, long lists that fold away (the inspected slice lights up and going inside opens a smaller sphere with that section's own slices), an A to Z list and a vertical rolodex, all in alphabetical order, (subject, word, query) lead to where things are in DeezAI and to every web link from every page. Built only from DeezAI's own pages and guides; the Security lab stays hidden until unlocked. It sits on a still night sky in the colours of the solar system and draws its circles in soft traditional Japanese colours from a new colour book. Diagrams, pictures and videos join the types later (#62).
 - **Full screen**: ⏻ › Full screen (or Alt+Shift+F) hides the browser's bars; Esc leaves. After opening another page a small pill offers to go back in with one tap. Where the browser cannot (iPhone Safari) it says so.
 
 ## 1.2.1 (9 December 2026)

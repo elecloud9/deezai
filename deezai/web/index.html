@@ -34,7 +34,11 @@ h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:17px}.sub{font-size:13.5p
 #sphere:active{cursor:grabbing}#sphere:focus-visible{outline:3px solid var(--idx);outline-offset:4px}
 .ball{fill:var(--sph);stroke:var(--grat);stroke-width:1.2}.grat{fill:none;stroke:var(--grat);stroke-width:.7;opacity:.8}
 .pt{cursor:pointer}.pt.inf circle{stroke:var(--idx);stroke-width:1.4;fill:var(--c-pole,#FBFAF0)}.pt.inf text{font-size:9px;fill:var(--ink);font-weight:700}
-.sl{cursor:pointer;transition:fill-opacity .2s}.sl:hover{fill-opacity:.8}.ghost-ball{pointer-events:none}.ghost-ball .sl{pointer-events:none;cursor:default}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.fhead h2{margin:0}.fold{flex:none}.fbody[hidden]{display:none}
+.sl{cursor:pointer;transition:fill-opacity .2s}.sl:hover{fill-opacity:.5}
+.star{fill:none;stroke:#fff;stroke-width:1.1;stroke-linecap:round;stroke-opacity:.75;pointer-events:none}.star.back{stroke-opacity:.28}
+.sys,.sys *{pointer-events:none}.orbit{fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:.7}.planet{stroke:rgba(5,7,13,.6);stroke-width:.5}.sun{fill:#F6D98B}.glow{fill:#F6D98B;fill-opacity:.2}
+.gold{fill:none;stroke:#E3B341;stroke-width:1.5;stroke-opacity:.8;pointer-events:none}.gold-dot{fill:#FBE9B0;pointer-events:none}.gloss{fill:#fff;fill-opacity:.07;pointer-events:none}.ghost-ball{pointer-events:none}.ghost-ball .sl{pointer-events:none;cursor:default}
 .lab{font-size:9.5px;fill:var(--ink);paint-order:stroke;stroke:rgba(5,7,13,.85);stroke-width:3px;pointer-events:none;text-anchor:middle;font-weight:600}
 .edge{fill:none;stroke:var(--void,#05070D);stroke-width:1.1;pointer-events:none}.hot{fill:none;stroke:#fff;stroke-width:2.2;stroke-opacity:.9;pointer-events:none}
 .limb{fill:rgba(8,12,30,.55);stroke:var(--grat);stroke-width:1.2}.ghost-ball .limb{fill:rgba(8,12,30,.08);stroke-opacity:.5}
@@ -176,25 +180,72 @@ function edge(l, R, lon) {                                                   // 
   for (let k = 0; k <= 30; k++) { const q = pt(l, R, -Math.PI / 2 + Math.PI * k / 30, lon); if (q.d > 0) { d += (pen ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); pen = true; } else pen = false; }
   return d;
 }
+/* ---------- the universe inside: stars, a golden spiral, and a small solar system standing in each slice ----------
+   The ball is dark glass. Each slice holds one sun with its subjects as planets; the planets sit on rings at the golden angle. */
+const PHI = (1 + Math.sqrt(5)) / 2, GOLDEN_ANGLE = TAU * (1 - 1 / PHI);
+const seedOf = str => { let h = 2166136261; for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const rng = seed => { let x = seed || 1; return () => (x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296; };
+function starsOf(l, R) {                                                     // the same stars every time for the same ball, turning with it
+  const r = rng(seedOf(l.node.name || 'DeezAI')), front = [], back = [];
+  for (let i = 0; i < 120; i++) {
+    const rad = Math.cbrt(r()) * .94, p = pt(l, R * rad, Math.asin(2 * r() - 1), r() * TAU), s = p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+    (p.d > 0 ? front : back).push(`M${s}l0 0`);
+  }
+  return [sv('path', {class: 'star back', d: back.join('')}), sv('path', {class: 'star', d: front.join('')})];
+}
+function spiral(R) {                                                         // the golden spiral from the logo, at the heart of the ball
+  const c = R * .17 / Math.pow(PHI, 6); let d = '';
+  for (let k = 0; k <= 90; k++) { const t = 3 * Math.PI * k / 90, r = c * Math.pow(PHI, 2 * t / Math.PI); d += (k ? 'L' : 'M') + (170 + r * Math.cos(t + 2.4)).toFixed(1) + ' ' + (170 + r * Math.sin(t + 2.4)).toFixed(1); }
+  return d;
+}
+function systems(l, R, P, g) {
+  const ks = kidsOf(l), N = Math.max(1, ks.length), w = TAU / N, rho = R * .6, list = [];
+  ks.forEach((k, i) => {
+    const mid = i * w + w / 2, kids = k.kids || [], nP = Math.min(7, kids.length), rings = nP > 4 ? 3 : nP > 1 ? 2 : nP ? 1 : 0;
+    const a = Math.min(.5, w * .34), b = .46, sc = (R / 150) * Math.min(1, .45 + w * 1.6), c0 = pt(l, rho, 0, mid), sys = sv('g', {class: 'sys', opacity: c0.d > 0 ? '1' : '.3'});
+    for (let q = 1; q <= rings; q++) {
+      let d = ''; for (let n = 0; n <= 48; n++) { const t = n / 48 * TAU, p = pt(l, rho, b * q / rings * Math.sin(t), mid + a * q / rings * Math.cos(t)); d += (n ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }
+      sys.append(sv('path', {class: 'orbit', d}));
+    }
+    for (let j = 0; j < nP; j++) {
+      const f = (j % rings + 1) / rings, t = j * GOLDEN_ANGLE + i, p = pt(l, rho, b * f * Math.sin(t), mid + a * f * Math.cos(t));
+      sys.append(sv('circle', {class: 'planet', cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: ((1.8 + Math.min(2.4, Math.log2(1 + (kids[j].n || 1)) * .45)) * sc).toFixed(1),
+        fill: P[(i + j) % P.length], opacity: p.d > 0 ? '.95' : '.4'}));
+    }
+    const sr = (3.2 + Math.min(3, Math.log2(1 + (k.n || 1)) * .5)) * sc;
+    sys.append(sv('circle', {class: 'glow', cx: c0.x.toFixed(1), cy: c0.y.toFixed(1), r: (sr * 2.4).toFixed(1)}), sv('circle', {class: 'sun', cx: c0.x.toFixed(1), cy: c0.y.toFixed(1), r: sr.toFixed(1)}));
+    list.push([c0.d, sys]);
+  });
+  list.sort((x, y) => x[0] - y[0]).forEach(x => g.append(x[1]));              // far systems first, so near ones sit on top
+}
 function draw() {
   const svg = $('sphere'), P = (DATA.palette && DATA.palette.slices) || ['#00A3AF'], top = levels.length - 1;
   svg.replaceChildren();
   levels.forEach((l, d) => {
     const R = radius(d); if (R > 900 || R < 6) return;
     const active = d === top, ks = kidsOf(l), N = Math.max(1, ks.length), g = sv('g', {class: active ? '' : 'ghost-ball'});
-    g.append(sv('circle', {class: 'limb', cx: 170, cy: 170, r: R}));
+    if (active) {                                                             // obsidian: near black, with a soft light from the top left
+      const defs = sv('defs', {}), gr = sv('radialGradient', {id: 'ob' + d, cx: '36%', cy: '30%', r: '78%'});
+      [['0', '#262c47'], ['.45', '#0d1124'], ['1', '#04060d']].forEach(([o, c]) => gr.append(sv('stop', {offset: o, 'stop-color': c}))); defs.append(gr); g.append(defs);
+    }
+    g.append(sv('circle', Object.assign({class: 'limb', cx: 170, cy: 170, r: R}, active ? {style: `fill:url(#ob${d})`} : {})));
+    if (active) starsOf(l, R).forEach(e => g.append(e));
     ks.forEach((k, i) => {
       const lit = active ? l.sel === i : l.go === i, col = P[i % P.length];
-      const o = active ? (lit ? .95 : .5) : (lit ? .2 : .06);
+      const o = active ? (lit ? .22 : .08) : (lit ? .12 : .03);        // see-through, so the universe shows through every slice
       const path = sv('path', {class: 'sl', d: slicePath(l, R, i), fill: col, 'fill-opacity': String(o)});   // one path per slice, no outline, so the tiles join without seams
       if (active) { path.addEventListener('click', () => (l.sel === i ? goIn() : pick(i))); const t = sv('title', {}); t.textContent = `${k.name} (${k.n})`; path.append(t); }
       g.append(path);
     });
     if (N > 1) for (let i = 0; i < N; i++) g.append(sv('path', {class: 'edge', d: edge(l, R, i * TAU / N)}));
+    if (active) {
+      systems(l, R, P, g);
+      g.append(sv('path', {class: 'gold', d: spiral(R)}), sv('circle', {class: 'gold-dot', cx: 170, cy: 170, r: 2.4}), sv('ellipse', {class: 'gloss', cx: 170 - R * .3, cy: 170 - R * .42, rx: R * .38, ry: R * .2, transform: `rotate(-28 ${170 - R * .3} ${170 - R * .42})`}));
+    }
     const lit0 = active ? l.sel : l.go;                                       // the edges of the lit slice glow
     if (N > 1 && lit0 !== null) [lit0, lit0 + 1].forEach(i => g.append(sv('path', {class: 'hot', d: edge(l, R, (i % N) * TAU / N), opacity: active ? '1' : '.45'})));
     if (active) ks.forEach((k, i) => {                                       // names on the slices facing us
-      const c = pt(l, R, 0, slot(l, i) + TAU / N / 2); if (c.d < .3 || !(N <= 6 || l.sel === i || (c.d > .75 && N <= 14))) return;
+      const c = pt(l, R, -.72, slot(l, i) + TAU / N / 2); if (c.d < .2 || !(N <= 6 || l.sel === i || (c.d > .6 && N <= 14))) return;
       const t = sv('text', {class: 'lab', x: c.x.toFixed(1), y: c.y.toFixed(1)}); t.textContent = k.name.length > 18 ? k.name.slice(0, 17) + '…' : k.name; g.append(t);
     });
     if (active) { const pole = pt(l, R, Math.PI / 2, 0);                      // infinity: the top of the sphere is "find more"
@@ -339,6 +390,20 @@ $('linkFind').addEventListener('input', allLinks);
   levels = [mk(DATA.tree, 0)]; S = home; lastWords = -1; allLinks(); azView(((DATA.az || [])[0] || {}).letter || 'A'); ui(); draw();
   if (location.hash === '#links') $('links').scrollIntoView();
 })();
+
+/* ---------- foldaway: the long lists can be folded out of the way, and the page remembers what you chose ---------- */
+function foldable(box, key) {
+  const head = box.querySelector('h2'); if (!head || box.querySelector('.fbody')) return;
+  const body = h('div', {class: 'fbody', id: key + 'Body'}), bar = h('div', {class: 'fhead'});
+  while (head.nextSibling) body.append(head.nextSibling);
+  head.before(bar); bar.append(head);
+  const btn = h('button', {type: 'button', class: 'chip fold', 'aria-controls': key + 'Body'});
+  let shut = false; try { shut = localStorage.getItem('deezai-fold-' + key) === '1'; } catch (e) {}
+  const paint = () => { body.hidden = shut; btn.setAttribute('aria-expanded', String(!shut)); btn.textContent = shut ? 'Open ▾' : 'Fold away ▴'; btn.setAttribute('aria-label', (shut ? 'Open ' : 'Fold away ') + head.textContent); };
+  btn.onclick = () => { shut = !shut; try { localStorage.setItem('deezai-fold-' + key, shut ? '1' : '0'); } catch (e) {} paint(); };
+  bar.append(btn); box.append(body); paint();
+}
+[['rolodex', $('rolodex')], ['types', document.querySelector('[aria-labelledby=typesH]')], ['az', $('az')], ['links', $('links')]].forEach(([k, b]) => b && foldable(b, 'f-' + k));
 </script>
 </body>
 </html>

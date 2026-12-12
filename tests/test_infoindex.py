@@ -109,3 +109,13 @@ def test_it_is_a_lab_with_its_own_colour_and_is_found_by_search():
     assert '("/index", "index.html")' in ui and '"/api/infoindex"' in ui and "sec_ok" in ui.split('"/api/infoindex"', 1)[1][:200]
     from deezai import sitemap
     assert any(u == "/index" for _, u, *_ in sitemap.SITE)
+
+
+def test_universe_sphere_and_foldaway_buttons():
+    assert "function systems(" in PAGE and "function starsOf(" in PAGE and "function spiral(" in PAGE      # stars, golden spiral, solar systems
+    assert "GOLDEN_ANGLE" in PAGE and "Math.pow(PHI, 6)" in PAGE                                          # planets and spiral follow the golden ratio
+    assert ".sys,.sys *{pointer-events:none}" in PAGE and ".star{" in PAGE                                # clicks still reach the slices
+    assert "function foldable(" in PAGE and "'aria-expanded'" in PAGE and "'aria-controls'" in PAGE      # folding is announced
+    assert "localStorage.getItem('deezai-fold-'" in PAGE and PAGE.count("catch (e) {}") >= 2             # remembered, but works without storage
+    for k in ("rolodex", "types", "az", "links"):
+        assert f"['{k}'," in PAGE                                                                         # every long list can be folded
