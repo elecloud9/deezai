@@ -26,6 +26,7 @@ button{width:100%;height:46px;margin-top:18px;border:0;border-radius:11px;backgr
 .sub{font-size:12.5px;color:var(--quiet);line-height:1.5;margin-top:14px}
 .link{background:none;border:0;color:var(--teal);width:auto;height:auto;margin:0;padding:0;font:600 13px Inter,system-ui;text-decoration:underline;cursor:pointer}
 [data-theme=dark] .link{color:var(--teal)}
+kbd{font:600 12px Inter,system-ui;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--bg)}
 .show{display:flex;gap:6px;align-items:center;font-weight:500;margin-top:8px}.show input{width:16px;height:16px}
 </style>
 </head>
@@ -49,6 +50,7 @@ button{width:100%;height:46px;margin-top:18px;border:0;border-radius:11px;backgr
     <div class="err" id="err" role="alert"></div>
   </form>
   <div class="sub" id="foot"></div>
+  <div class="sub" id="fsHint" hidden>Tip: press <kbd>F11</kbd> for full screen. Press it again to come out.</div>
 </main>
 <script>
 const MODE = '__SIGNIN_MODE__';            // setup (first time, on this computer) | login | remote-setup
@@ -88,6 +90,10 @@ $('f').onsubmit = async e => { e.preventDefault(); $('err').textContent = '';
   } catch (x) { $('err').textContent = 'DeezAI did not answer. Is it still running?'; }
   finally { $('go').disabled = false; } };
 $('user').focus();
+// A quiet suggestion, only on a computer with a keyboard and only while the browser's bars are showing.
+const fsHint = () => { const full = !!document.fullscreenElement || innerHeight >= screen.height - 2;
+  $('fsHint').hidden = full || !matchMedia('(pointer:fine)').matches; };
+fsHint(); addEventListener('resize', fsHint);
 </script>
 </body>
 </html>

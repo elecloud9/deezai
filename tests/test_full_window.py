@@ -48,3 +48,9 @@ def test_only_the_built_program_and_the_window_option_open_a_window():
     assert '"--window"' in cli and 'os.environ["AIW_OPEN_WINDOW"] = "1"' in cli
     out = subprocess.run([sys.executable, str(ROOT / "deezai.py"), "--help"], capture_output=True, text=True, timeout=60).stdout
     assert "--window" in out
+
+
+def test_sign_in_suggests_f11_only_while_the_browser_bars_show():
+    page = (ROOT / "deezai" / "web" / "signin.html").read_text(encoding="utf-8")
+    assert 'id="fsHint" hidden' in page and "<kbd>F11</kbd>" in page and "Press it again to come out" in page
+    assert "document.fullscreenElement" in page and "(pointer:fine)" in page and "addEventListener('resize', fsHint)" in page
