@@ -17,3 +17,13 @@ def test_the_select_bar_follows_dark_mode():
     assert "background:var(--card,#fff);border-bottom:1px solid var(--line2)}.bulkbar" not in PAGE     # --card is not set here, so it was always white
     assert "[data-theme=dark] .bulkbar{background:#162124}" in PAGE
     assert "[data-theme=dark] #lvDlg," in PAGE                                                          # the list itself is dark too
+
+
+def test_clear_this_list_sets_everything_aside_for_30_days_and_deletes_nothing():
+    assert "Clear this list (${clearable.length})" in PAGE
+    assert "items.filter(f => f.section !== 'holding' && !f.ack)" in PAGE                                # Needs a look, Worth knowing and For info
+    assert "note: 'Cleared from the list', days: 30" in PAGE and "post('/api/ack-many'" in PAGE            # an acknowledgement, kept in the history
+    assert "i += 300" in PAGE                                                                               # the server's limit per request
+    assert "if (w !== 'Acknowledged' && clearable.length)" in PAGE
+    from deezai import acks
+    assert acks.MAX_BULK == 300 and 30 in acks.REVIEW_DAYS and "For info" in acks.RANK                     # For info can be set aside too

@@ -5,7 +5,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = (ROOT / "deezai" / "web" / "dashboard.html").read_text(encoding="utf-8")
-AI = ["agents", "models", "learn", "inapp", "tracker", "aicontent", "gpuCard", "meter", "paid", "board", "helper", "brain"]
+AI = ["agents", "models", "learn", "inapp", "tracker", "aicontent", "gpuCard", "meter", "paid", "board", "holding", "helper", "brain"]
 
 
 def _cards():
@@ -15,10 +15,11 @@ def _cards():
 def test_the_ai_windows_are_listed_and_everything_else_is_dashmyi():
     listed = re.search(r"const AI = \[([^\]]*)\];", PAGE).group(1)
     assert [x.strip(" '") for x in listed.split(",")] == AI
+    assert "holding" in AI                                                                   # it holds back new AI agents (owner, 13 Dec)
     cards = _cards()
     assert all(a in cards for a in AI)                                                     # every AI window still exists
     assert "s.dataset.dashPart = AI.includes(s.id) ? 'ai' : 'myi'" in PAGE                  # not AI = DashMYi, including windows added later
-    for myi in ("findingsCard", "normal", "holding", "touched", "portsCard", "nearby", "household", "containers", "vms", "cookies", "permlog"):
+    for myi in ("findingsCard", "normal", "touched", "portsCard", "nearby", "household", "containers", "vms", "cookies", "permlog"):
         assert myi in cards and myi not in AI
     assert "const BOTH = ['verdictCard'];" in PAGE                                          # the verdict is in both halves
 

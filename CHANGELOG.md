@@ -5,6 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- **Clear this list**: one press in the Needs a look, Worth knowing or For info list sets every finding there aside for 30 days. Nothing is deleted: they wait in Acknowledgement history, where Take back returns any of them (#78).
 - **Bokeh background**: the small speckles are replaced by a still background of soft, glowing, blurred ovals like out-of-focus lights: bright on the dark theme, a gentle pastel on the light one. It is on every page; the lab tabs, the lab bar and the helper button have matching glows in their own colours. It does not move and is left out when printing (#52).
 - **Act on many findings at once**: tick findings in the Needs a look, Worth knowing and For info lists (or Select all), then acknowledge them together with one reason and date, keep watching them, check how often each came back and why, or save a CSV log. Nothing on the computer is changed.
 - **Bouncing logo behind sign-in**: the DeezAI logo drifts and bounces around behind the sign-in box, which is slightly frosted so it glows through. It is only decoration, and it stays still if your device is set to reduce motion (#54).
@@ -16,6 +17,7 @@ All notable changes to DeezAI. Dates are UK time.
 - **Letter wheel and search in the Index**: inside the sphere, in place of the galaxy picture, a wheel with a spoke for each letter A to Z and a small galaxy at its hub. Scroll over the sphere or use the up and down arrow keys to turn it (or type a letter, or click one); the letter at the top lists everything filed under it beside the sphere. A search box above the sphere finds anything in the Index on the page itself. The rolodex panel below the sphere is gone (#71).
 
 ### Changed
+- The Holding area is in DashAI, with the rest of the AI information (#82).
 - Every long window can now be folded: the Code editors, agent managers, "What DeezAI's own code can do" and the temperature and core windows get Show all / Fold it away, and the Bash tutorial, the organisation builder (parts D and E) and Analyse data get **Fold away / Open** on their title line (#84).
 - The findings list (Needs a look, Worth knowing, For info) has a clear ✕ Close button, closes with a click outside it, dims the page behind, and its "Select findings" bar is no longer white in dark mode (#76).
 - The words in the lab bar's drop-down lists (Hardware lab, Security lab and the rest) are centred (#67).
