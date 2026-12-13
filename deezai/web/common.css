@@ -74,6 +74,12 @@ body.dz-win .dz-winbtn{display:none!important}
 .dz-fold:hover,.dz-fold:focus-visible{outline:2px solid #A05C86;outline-offset:1px}
 [data-theme=dark] .dz-fold,body.dz-dark .dz-fold{background:#2E1D33;color:#F3E2EE;border-color:#8A4471}
 @media print{.dz-folded{max-height:none!important}.dz-fold{display:none}}
+/* interactive windows fold down to their title (#84) */
+.dz-shut-btn{float:right;position:relative;z-index:4;height:30px;padding:0 14px;margin:0 0 6px 12px;border-radius:999px;cursor:pointer;border:1px solid #A05C86;background:#FBEFF6;color:#6B2D55;font:600 13px Inter,system-ui,sans-serif}
+.dz-shut-btn:hover,.dz-shut-btn:focus-visible{outline:2px solid #A05C86;outline-offset:1px}
+[data-theme=dark] .dz-shut-btn,body.dz-dark .dz-shut-btn{background:#2E1D33;color:#F3E2EE;border-color:#8A4471}
+.dz-shut>:not(h2):not(.dz-shut-btn):not(.dz-pop){display:none!important}
+@media print{.dz-shut>*{display:revert!important}.dz-shut-btn{display:none}}
 .dz-run{position:relative}.dz-run:not(.running){padding-right:40px}
 .dz-run:not(.running)::before{content:'';position:absolute;left:-4px;top:12px;width:8px;height:8px;border-radius:50%;background:#F472B6;box-shadow:0 0 0 2px #140C24}
 .dz-gotit{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:8px;border:1px solid #ffffff2a;background:#2A1A47;color:#86EFAC;font:700 14px Inter,system-ui;cursor:pointer}
