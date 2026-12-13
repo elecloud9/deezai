@@ -14,6 +14,7 @@ All notable changes to DeezAI. Dates are UK time.
 - **Full screen**: ⏻ › Full screen (or Alt+Shift+F) hides the browser's bars; Esc leaves. After opening another page a small pill offers to go back in with one tap. Where the browser cannot (iPhone Safari) it says so.
 
 ### Changed
+- The findings list (Needs a look, Worth knowing, For info) has a clear ✕ Close button, closes with a click outside it, dims the page behind, and its "Select findings" bar is no longer white in dark mode (#76).
 - The words in the lab bar's drop-down lists (Hardware lab, Security lab and the rest) are centred (#67).
 - The small labels under Hardware lab and VMs, containers & cloud in the Dashboard's side menu (Node-RED, Firewall lab, Proxmox lab and the rest) sit hard right in the margin, with their stripe on the right (#69).
 - The yellow plus dot on the shrunk news web and the shrunk AI dial is lighter and more see-through, so it sits more quietly on the icon (#56).
