@@ -286,12 +286,18 @@ html[data-theme=dark] body{background-image:var(--dz-bokeh-dark)}
 #dzLabs .dz-lgrp:has(.on){background:#223039;box-shadow:inset 0 -3px 0 #3FB4C2}
 #dzLabs .dz-lab.on{color:#fff!important;font-weight:700}
 #dzLabs .dz-lgrp a.dz-lab{color:#C3CED6!important}#dzLabs .dz-lgrp a.dz-lab.on,#dzLabs .dz-lgrp a.dz-lab:hover,#dzLabs .dz-lgrp a.dz-lab:focus-visible{color:#fff!important}   /* beats the old per-lab text colours */
-#dzLabs .dz-lmore::after{content:'\25BE'!important;width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;color:inherit!important;font-size:13px!important;font-weight:700}
+/* the menu arrows: a small round button (owner, 13 Dec) */
+#dzLabs .dz-lmore{width:38px!important;display:grid!important;place-items:center}
+#dzLabs .dz-lmore::after{content:'\25BE'!important;display:grid!important;place-items:center;width:24px!important;height:24px!important;border-radius:50%!important;background:#26323C!important;border:1px solid #3A4954;box-shadow:none!important;color:#E6EEF2!important;font-size:12px!important;font-weight:700;line-height:1!important;transition:background .15s,transform .2s}
+#dzLabs .dz-lmore:hover::after,#dzLabs .dz-lmore:focus-visible::after{background:#33424E!important;border-color:#3FB4C2}
+#dzLabs .dz-lmore[aria-expanded=true]::after{transform:rotate(180deg);background:#3FB4C2!important;color:#06242A!important;border-color:#3FB4C2}
+#dzLabs .dz-lgrp:has(.on) .dz-lmore::after{background:#2F4450!important;border-color:#3FB4C2}
 #dzLabs .dz-lmore:hover,#dzLabs .dz-lmore:focus-visible,#dzLabs .dz-lab:hover,#dzLabs .dz-lab:focus-visible{color:#fff!important}
 #dzLabs .dz-lab:focus-visible,#dzLabs .dz-lmore:focus-visible{outline:2px solid #3FB4C2!important;outline-offset:-2px}
 .dz-lmenu{border:1px solid #2C3440!important;box-shadow:0 18px 44px #000b!important}.dz-lmenu a:hover,.dz-lmenu a:focus-visible{border-left-color:#3FB4C2!important}
 /* secondary header buttons: quiet; the page's one main action keeps its solid colour (.p) */
-.dz-quiet{background:transparent!important;border:1px solid var(--line,#C9D3D3)!important;color:var(--ink,#10201F)!important;font-weight:600;box-shadow:none!important;text-decoration:none!important}
+.dz-quiet{background:transparent!important;border:1px solid var(--line,#C9D3D3)!important;color:inherit!important;font-weight:600;box-shadow:none!important;text-decoration:none!important}   /* the header's own text colour, so it follows light and dark on every page */
+.dz-quiet svg{color:currentColor!important}[data-theme=dark] .dz-quiet,body.dz-dark .dz-quiet{border-color:#3A4A52!important}
 .dz-quiet::after{display:none!important}
 .dz-quiet:hover,.dz-quiet:focus-visible{background:color-mix(in srgb,var(--ink,#10201F) 7%,transparent)!important;outline:2px solid #3FB4C2;outline-offset:1px}
 /* one ⋯ menu for each window's utilities */
@@ -307,3 +313,17 @@ html[data-theme=dark] body{background-image:var(--dz-bokeh-dark)}
 /* room for the floating controls: the bottom bar never covers the last lines of a page */
 body{padding-bottom:84px}
 body.idx-universe,body.dz-win{padding-bottom:0}
+
+/* light mode: the lab bar is light too (#88); dark mode keeps the dark bar; the Index is always a night sky */
+html[data-theme=light] body:not(.idx-universe) #dzLabs{background:#F6F8F9!important;border-bottom:1px solid #D5DDE1!important}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lgrp a.dz-lab,html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lmore{color:#3A4A52!important}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lgrp:hover{background:#E9EEF1}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lgrp:has(.on){background:#FFFFFF;box-shadow:inset 0 -3px 0 #16606B,0 0 0 1px #D5DDE1}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lgrp a.dz-lab.on,html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lgrp a.dz-lab:hover{color:#10201F!important}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lmore::after{background:#FFFFFF!important;border-color:#C2CDD3;color:#3A4A52!important}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lmore:hover::after,html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lmore:focus-visible::after{background:#E9EEF1!important;border-color:#16606B}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lmore[aria-expanded=true]::after{background:#16606B!important;color:#fff!important;border-color:#16606B}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lgrp:has(.on) .dz-lmore::after{border-color:#16606B}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-online{background:#FFFFFF;border-color:#C2CDD3;color:#2A3A42}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-online i{background:#B8C4CA}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-online.is-on{background:#E6F0FF;border-color:#0A6CFF;color:#0B2A55}

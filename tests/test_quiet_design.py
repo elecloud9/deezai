@@ -52,3 +52,11 @@ def test_the_four_counters_share_one_style():
         assert '<b id="c%d">0</b>%s</button>' % (i, word) in DASH
     assert ".count{background:var(--panel,#fff)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-top:4px solid var(--lvc)!important}" in DASH
     assert "repeating-radial-gradient(circle at 50% 46%" not in DASH                                # the old radar look of ACK is gone
+
+
+def test_the_lab_bar_follows_light_and_dark_and_the_arrows_are_round_buttons():
+    assert "html[data-theme=light] body:not(.idx-universe) #dzLabs{background:#F6F8F9!important" in CSS   # light bar in light mode
+    assert "#dzLabs{background:#10161C!important" in CSS                                                # dark bar otherwise; the Index keeps its night sky
+    assert "border-radius:50%!important;background:#26323C!important" in CSS                          # ▾ in a round button
+    assert "#dzLabs .dz-lmore[aria-expanded=true]::after{transform:rotate(180deg)" in CSS
+    assert ".dz-quiet{background:transparent!important;border:1px solid var(--line,#C9D3D3)!important;color:inherit!important" in CSS   # readable in both themes
