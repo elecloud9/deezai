@@ -416,14 +416,14 @@ html body.dz-deep{background:var(--dz-xl-light) 0 0/600px 900px,linear-gradient(
 html[data-theme=dark] body.dz-deep{background:var(--dz-xl-dark) 0 0/600px 900px,linear-gradient(180deg,var(--dz-deep0) 0,var(--dz-deep0) 420px,var(--dz-deep1) 100%)!important}
 #cubeView{background:var(--dz-xl-light) 0 0/600px 900px var(--bg)}
 [data-theme=dark] #cubeView{background:var(--dz-xl-dark) 0 0/600px 900px var(--bg)}
-.pagesubs{margin:-1px 0 6px 0;border-left:0;padding-left:0;align-items:flex-start;gap:2px}
-.pagesubs a{width:fit-content;max-width:100%;text-align:left;padding:3px 0;border-radius:8px 0 0 8px;color:var(--ink);
-  border-left:3px solid color-mix(in srgb,#006AA7 55%,#fff);background:color-mix(in srgb,#006AA7 12%,#fff)}
-[data-theme=dark] .pagesubs a{background:color-mix(in srgb,#006AA7 24%,#11181A);border-left-color:color-mix(in srgb,#006AA7 55%,#11181A)}
+.pagesubs{margin:-1px 0 6px 0;border-left:0;padding-left:0;align-items:flex-end;gap:2px}   /* hard right, away from the left margin */
+.pagesubs a{width:fit-content;max-width:100%;text-align:right;padding:3px 0;border-radius:0 8px 8px 0;color:var(--ink);
+  border-right:3px solid color-mix(in srgb,#006AA7 55%,#fff);background:color-mix(in srgb,#006AA7 12%,#fff)}
+[data-theme=dark] .pagesubs a{background:color-mix(in srgb,#006AA7 24%,#11181A);border-right-color:color-mix(in srgb,#006AA7 55%,#11181A)}
 nav[aria-label=Main] .brand{justify-content:center}
 .navlinks a,nav .pagelink{text-align:center}
 .navlinks a{padding:9px 18px}nav .pagelink{padding:8px 18px}
-.pagesubs{margin-left:0;border-left:0;padding-left:0;align-items:flex-start}
+.pagesubs{margin-left:0;border-left:0;padding-left:0;align-items:flex-end}
 .navpager{justify-content:center}nav .foot{text-align:center}
 /* verdict counts: numbers and words centred */
 .count{text-align:center}.count b{display:block}
@@ -2355,11 +2355,11 @@ load(); setInterval(load, 5000);
 })();
 </script>
 <script>
-// side menu labels: as wide as their words plus a tenth (5% each side), starting at the tabs' left edge
+// side menu labels: as wide as their words plus a tenth (5% each side), against the tabs' right edge
 (function () {
   const fit = () => document.querySelectorAll('.pagesubs a').forEach(a => {
     a.style.paddingLeft = a.style.paddingRight = '0px';
-    const w = a.getBoundingClientRect().width - 3;           // the words alone (3 px is the left stripe)
+    const w = a.getBoundingClientRect().width - 3;           // the words alone (3 px is the right stripe)
     a.style.paddingLeft = a.style.paddingRight = (w * 0.05).toFixed(1) + 'px';
   });
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);

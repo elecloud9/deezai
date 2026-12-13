@@ -10,6 +10,7 @@ All notable changes to DeezAI. Dates are UK time.
 
 ### Changed
 - The words in the lab bar's drop-down lists (Hardware lab, Security lab and the rest) are centred (#67).
+- The small labels under Hardware lab and VMs, containers & cloud in the Dashboard's side menu (Node-RED, Firewall lab, Proxmox lab and the rest) sit hard right in the margin, with their stripe on the right (#69).
 
 ## 1.2.1 (9 December 2026)
 
