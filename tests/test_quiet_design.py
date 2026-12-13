@@ -36,7 +36,8 @@ def test_one_menu_for_each_windows_utilities():
 def test_floating_controls_keep_out_of_the_content():
     assert "body{padding-bottom:84px}" in CSS                                                     # room under the last lines for the bottom bar
     assert "@media (min-width:1100px){body:not(.only) main{margin-right:96px}}" in DASH            # a column for the dial, the web, ⚡ and the helper
-    assert "if (!get()) { for (const k of ['web', 'dial']) { const x = W()[k]; if (x) x.min(true); } }" in DASH   # small and docked when the page opens
+    assert "if (!get()) x.min(true);" in DASH                       # narrow screens: small and docked above ⚡
+    assert "x.place(rail.left - 16 - pad - r.width" in DASH          # wide screens: full size, snapped beside the rail
 
 
 def test_dashboard_check_now_beside_the_last_check_and_the_rest_in_more():
@@ -60,3 +61,13 @@ def test_the_lab_bar_follows_light_and_dark_and_the_arrows_are_round_buttons():
     assert "border-radius:50%!important;background:#26323C!important" in CSS                          # ▾ in a round button
     assert "#dzLabs .dz-lmore[aria-expanded=true]::after{transform:rotate(180deg)" in CSS
     assert ".dz-quiet{background:transparent!important;border:1px solid var(--line,#C9D3D3)!important;color:inherit!important" in CSS   # readable in both themes
+
+
+def test_side_panels_follow_figma():
+    """#88, Figma "Dashboard · side panels": Workspace/Explore headings, ⌄ sub-page toggles, the dial and web snapped right."""
+    t = (WEB / 'dashboard.html').read_text(encoding='utf-8')
+    assert 'id="navWork">Workspace<' in t and 'id="navExplore">Explore<' in t
+    assert "b.className = 'subtog'" in t and 'deezai-navsubs' in t and "setAttribute('aria-controls'" in t
+    assert 'id="railDial"' in t and 'id="railWeb"' in t and 'aria-pressed' in t
+    assert "innerWidth >= 1280" in t and "classList.toggle('dz-snap'" in t and '--snapw' in t
+    assert 'body.dz-snap main{margin-right:var(--snapw' in t      # the page leaves room, so nothing covers the cards
