@@ -16,6 +16,7 @@ All notable changes to DeezAI. Dates are UK time.
 - **Letter wheel and search in the Index**: inside the sphere, in place of the galaxy picture, a wheel with a spoke for each letter A to Z and a small galaxy at its hub. Scroll over the sphere or use the up and down arrow keys to turn it (or type a letter, or click one); the letter at the top lists everything filed under it beside the sphere. A search box above the sphere finds anything in the Index on the page itself. The rolodex panel below the sphere is gone (#71).
 
 ### Changed
+- The Holding area is in DashAI, with the rest of the AI information (#82).
 - The findings list (Needs a look, Worth knowing, For info) has a clear ✕ Close button, closes with a click outside it, dims the page behind, and its "Select findings" bar is no longer white in dark mode (#76).
 - The words in the lab bar's drop-down lists (Hardware lab, Security lab and the rest) are centred (#67).
 - The small labels under Hardware lab and VMs, containers & cloud in the Dashboard's side menu (Node-RED, Firewall lab, Proxmox lab and the rest) sit hard right in the margin, with their stripe on the right (#69).

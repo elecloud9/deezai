@@ -2476,7 +2476,7 @@ load(); setInterval(load, 5000);
 <script>
 // DashAI / DashMYi (#74): the AI windows are listed here; every other window, now or added later, is DashMYi ("everything else that is not AI").
 (function () {
-  const AI = ['agents', 'models', 'learn', 'inapp', 'tracker', 'aicontent', 'gpuCard', 'meter', 'paid', 'board', 'helper', 'brain'];
+  const AI = ['agents', 'models', 'learn', 'inapp', 'tracker', 'aicontent', 'gpuCard', 'meter', 'paid', 'board', 'holding', 'helper', 'brain'];   // the holding area holds back new AI agents
   const BOTH = ['verdictCard'];
   const q = new URLSearchParams(location.search), sw = document.getElementById('dashSw');
   if (q.get('only') || q.get('win') || !sw) { if (sw) sw.hidden = true; return; }          // a popped-out window or a single view is never split
