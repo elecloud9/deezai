@@ -7,6 +7,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | ID | Feature | What it does | MoSCoW | Platform | Status |
 | --- | --- | --- | --- | --- | --- |
 | **Seeing AI on the device** |  |  |  |  |  |
+| FR-01 | AI software list | List AI programs running now, with a plain name and kind. | Must | Desktop | Done |
 | FR-02 | Attention levels | Rate every finding "Needs a look", "Worth knowing" or "For info" from its kind. | Must | All | Done |
 | FR-03 | Can see your screen | Flag AI that records or reads the screen (e.g. Windows Recall, Rewind, Screenpipe). | Must | Desktop | Done |
 | FR-04 | Can act for you | Flag AI agents that can run commands, open files or use tools (agent frameworks, coding agents, MCP servers). | Must | Desktop | Done |
@@ -20,6 +21,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-12 | iPhone and iPad | Label lookups to AI services using an on-device DNS filter (Apple does not allow app lists). | Could | iOS | Planned |
 | FR-13 | Editable AI list | The list of known AI tools can be updated without changing the app (owner additions plus Ed25519-signed updates). | Must | All | Done |
 | **What AI talks to** |  |  |  |  |  |
+| FR-14 | AI connections | Name the AI service each program is connected to. | Must | Desktop | Done |
 | FR-15 | Android AI traffic | Label each app's traffic to AI services using an on-device VPN that sends nothing elsewhere. | Should | Android | Planned |
 | FR-16 | Daily AI data | Show how much data each app sent to AI services per day. | Could | Desktop, Android | Planned |
 | FR-17 | New connection notice | In watch mode, report each new AI connection as it starts. | Should | Desktop | Done |
@@ -36,6 +38,7 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | FR-24 | Router doors | Show which router admin doors are open (web, Telnet, ISP management) with plain advice. | Could | Network | Done |
 | FR-25 | New device | Notice devices that were not seen on earlier checks. | Could | Network | Planned |
 | FR-59 | Nearby Bluetooth | With permission, listen passively for nearby Bluetooth devices and flag AI wearables that can record; no addresses stored. | Could | Desktop, Android | Partial |
+| FR-26 | Own network only | Survey only private addresses, at most a /24, after the person confirms it is their network. | Must | Network | Done |
 | **Logs flow** |  |  |  |  |  |
 | FR-27 | Instant log | Write each finding the moment it is made to a daily JSON Lines file and a readable text log. | Must | All | Done |
 | FR-28 | Standard fields | Every log line holds time, run, device, area, attention level, title and detail. | Must | All | Done |
@@ -316,8 +319,32 @@ Status shows what the desktop prototype meets today. Desktop = Windows, macOS an
 | ID | Passes when | Prototype evidence |
 | --- | --- | --- |
 | FR-01 | A test machine running 10 known AI tools shows all 10 by name and kind | Done: test with fake local model process |
+| FR-02 | Each finding shows one of the three attention words, matching its kind | Done: console and spreadsheet |
+| FR-03 | Windows Recall, Rewind and Screenpipe each show as "Can see your screen" / Needs a look | Signature list; device test planned |
+| FR-04 | A running LangChain or Open Interpreter agent is flagged Needs a look | Signature list; device test planned |
+| FR-06 | A model server bound to all addresses is flagged as reachable from the network | Done: fake server on 0.0.0.0:11434 flagged |
+| FR-08 | Each AI program shows its user and start time | Done |
+| FR-09 | On a test phone and tablet with 5 AI apps, all 5 are listed | Android build planned |
+| FR-10 | An app given accessibility access appears under "Can act for you" within one check | Android build planned |
+| FR-13 | A new AI tool added to the list file is detected without a new release | Pass: --add-tool and signed signatures_update.json |
 | FR-14 | A program talking to a listed AI service shows that service's name | Done: connections to Anthropic API named |
+| FR-18 | A connection to any tripwire is logged within 5 s | Done: port 8081 test |
+| FR-19 | A request posing as an AI crawler is labelled as such | Done: ClaudeBot User-Agent test |
 | FR-26 | The survey refuses public address ranges and asks for confirmation first | Done: CLI question and dashboard dialog; API refuses without permission |
+| FR-27 | Killing the app mid-check leaves every earlier finding in the log | Done: append per finding |
+| FR-28 | Every log line parses as JSON with all seven fields | Done |
+| FR-31 | Two runs on different days both appear in one spreadsheet | Done: rebuilt from all logs |
+| FR-32 | Summary shows verdict and reasons; counts change when Findings rows are deleted | Done: COUNTIF formulas |
+| FR-33 | Each program appears once with first/last seen and an empty Expected column | Done |
+| FR-34 | Each probing address appears once with event count and an Action column | Done |
+| FR-39 | A one-off check finishes with a summary and file locations | Done |
+| FR-41 | Every finding type has an explanation sentence | Partial: built-in helper text per kind |
+| FR-45 | Running without admin shows the limited-view message | Done |
+| FR-48 | Code review shows the only process call is suspend/resume behind the Freeze button | Done |
+| FR-53 | A suspended AI program shows In stasis and an idle one Sleeping | Done: frozen test process shown as stopped |
+| FR-56 | A held item raises the Unsafe AI banner and a log entry within 5 s | Done: GPTBot tripwire and nmap tests |
+| FR-57 | An agent following the notice, a port scan and a running nmap each appear in the holding area with evidence | Done: notice and nmap tests; scan by rule |
+| FR-52 | With no local model and cloud option off, the helper makes no outside network calls | Done: only 127.0.0.1 |
 | NFR-11 | 24 h of normal browsing produces no "possible scan" notice | Fixed after test (EC-04); 24 h soak planned |
 | NFR-18 | A captured tripwire reply contains only the fixed notice and one-off link | Done: reply inspected |
 
