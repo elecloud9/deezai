@@ -17,6 +17,7 @@ All notable changes to DeezAI. Dates are UK time.
 - **Letter wheel and search in the Index**: inside the sphere, in place of the galaxy picture, a wheel with a spoke for each letter A to Z and a small galaxy at its hub. Scroll over the sphere or use the up and down arrow keys to turn it (or type a letter, or click one); the letter at the top lists everything filed under it beside the sphere. A search box above the sphere finds anything in the Index on the page itself. The rolodex panel below the sphere is gone (#71).
 
 ### Changed
+- **Quieter design, step 1**: a plain lab bar with one clear active tab; one solid main action per page and quiet secondary buttons; one ⋯ menu per window instead of four corner icons; room for the bottom bar. On the Dashboard, Check now sits beside the last check, Download data and Make a report are under More ▾, the four counters look alike, and on wide screens the AI dial and news web snap full size to the right beside a slim rail with show/hide buttons, never over the cards. The side menu has Workspace and Explore headings, with sub-pages indented left behind a ⌄ (#88, from the Figma side panels).
 - The Holding area is in DashAI, with the rest of the AI information (#82).
 - The findings list (Needs a look, Worth knowing, For info) has a clear ✕ Close button, closes with a click outside it, dims the page behind, and its "Select findings" bar is no longer white in dark mode (#76).
 - The words in the lab bar's drop-down lists (Hardware lab, Security lab and the rest) are centred (#67).
