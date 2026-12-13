@@ -72,7 +72,7 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .swatches{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.swatches button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.swatches button[aria-checked=true]{outline:3px solid var(--ink);outline-offset:2px}
 .secs{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:160px;overflow:auto}.secs .ck{padding:3px 0}
 [data-theme=dark] .xdlg{background:#162124;color:var(--ink)}
-.bulkbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;margin-bottom:6px;background:#fff;border-bottom:1px solid var(--line2)}.bulkbar .btn:disabled{opacity:.45;cursor:default}.bulkout{margin:8px 0}.fpick{width:20px;height:20px;margin:2px 10px 0 0;flex:none;accent-color:var(--teal-d,#0e7c86)}
+.bulkbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;margin-bottom:6px;background:#fff;border-bottom:1px solid var(--line2)}.bulkbar .btn:disabled{opacity:.45;cursor:default}.bulkbar .clearall{margin-left:auto;border-color:#B4540A;color:#B4540A;font-weight:700}[data-theme=dark] .bulkbar .clearall{border-color:#FFA552!important;color:#FFA552}.bulkout{margin:8px 0}.fpick{width:20px;height:20px;margin:2px 10px 0 0;flex:none;accent-color:var(--teal-d,#0e7c86)}
 [data-theme=dark] .bulkbar{background:#162124}                                  /* the same colour as the list itself, in each theme */
 #lvDlg::backdrop{background:rgba(8,14,16,.62);backdrop-filter:blur(2px)}           /* the page behind dims, so the list reads as a pop-up */
 #lvClose{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:10px;font-weight:700;font-size:14px;background:#0E7C86;color:#fff;border:1px solid #0E7C86;flex:none}
@@ -1039,6 +1039,20 @@ function showLevel(w) {
   if (w !== 'Acknowledged' && w !== 'For info') acts2.append(el('button', {class: 'btn s p', onclick: bulkAck}, 'I know about these…'));
   acts2.append(el('button', {class: 'btn s', onclick: bulkWatch}, 'Keep watching'), el('button', {class: 'btn s', onclick: bulkVerify}, 'Check repeats and why'), el('button', {class: 'btn s', onclick: bulkLog}, 'Make a log'));
   const head = el('div', {class: 'bulkbar'}, el('label', {class: 'row', style: 'gap:8px;align-items:center'}, allBox, info), acts2);
+  // Clear this list (#78): one press sets every finding here aside for 30 days. Nothing is deleted: each waits in
+  // Acknowledgement history, where Take back returns it, and counts again after 30 days or sooner if it gets more serious.
+  const clearable = items.filter(f => f.section !== 'holding' && !f.ack);           // every list but Acknowledged; the holding area decides its own
+  if (w !== 'Acknowledged' && clearable.length) {
+    const clr = el('button', {type: 'button', class: 'btn s clearall', title: 'Set every finding in this list aside for 30 days. Take back in Acknowledgement history.'}, `Clear this list (${clearable.length})`);
+    clr.onclick = async () => { clr.disabled = true; let done = 0, skipped = 0;
+      for (let i = 0; i < clearable.length; i += 300) {                       // the server takes 300 at a time
+        const r = await post('/api/ack-many', {items: clearable.slice(i, i + 300).map(brief), note: 'Cleared from the list', days: 30});
+        if (!r.ok && !r.done) { clr.disabled = false; toast(r.message || 'DeezAI could not clear the list.'); return; }
+        done += r.done || 0; skipped += (r.skipped || []).length; }
+      $('lvDlg').close(); load();
+      toast(`Cleared ${done}${skipped ? ' (' + skipped + ' left: they are decided elsewhere)' : ''}. They are set aside for 30 days; Take back in Acknowledgement history returns any of them.`); };
+    head.append(clr);
+  }
   const ackForm = (f, box, btn) => { if (box.querySelector('.ackform')) return; btn.hidden = true;
     const note = el('textarea', {'aria-label': 'Why this is expected', placeholder: 'Why is this expected? e.g. "Recall is my own choice; snapshots are filtered for banking sites. Checked in Settings › Privacy."'}, (f.ack_due || {}).note || '');
     const days = el('select', {'aria-label': 'Look again in'}, ...[7, 30, 90].map(d => { const o = el('option', {value: d}, `${d} days`); if (d === ((f.ack_due || {}).days || 30)) o.selected = true; return o; }));
