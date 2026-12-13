@@ -434,11 +434,6 @@ nav[aria-label=Main] .brand{justify-content:center}
 /* verdict counts: numbers and words centred */
 .count{text-align:center}.count b{display:block}
 /* acknowledged: a light red ACK, like a radar contact */
-.count.lv-Ack{color:#FFA3A3;border-color:#2E5A48;background:repeating-radial-gradient(circle at 50% 46%,transparent 0 13px,#3EE08F1f 13px 14px),radial-gradient(circle at 50% 46%,#123A2C,#06150F 75%)}
-.count.lv-Ack b{color:#FFB3B3;text-shadow:0 0 8px #FF5A5A99}
-.count.lv-Ack .ack{display:block;font:800 15px ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.28em;margin-right:-.28em;color:#FF9A9A;text-shadow:0 0 6px #FF4D4D,0 0 14px #FF4D4D66}
-.count.lv-Ack:not(:disabled):hover{border-color:#FF9A9A}
-[data-theme=dark] .count.lv-Ack{color:#FFA3A3}
 /* DashAI / DashMYi: one half of the dashboard at a time; the verdict, side menu and bottom bar stay in both */
 .dashsw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-8px 0 -4px}
 .dsw-side{border:0;background:none;padding:4px 2px;font:700 15px Inter,system-ui;color:var(--quiet);cursor:pointer}.dsw-side[aria-pressed=true]{color:var(--ink)}
@@ -448,6 +443,26 @@ nav[aria-label=Main] .brand{justify-content:center}
 .dsw:focus-visible,.dsw-side:focus-visible{outline:3px solid var(--teal,#00A3AF);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.dsw .knob{transition:none}}
 body[data-dash=ai] [data-dash-part=myi]:not(.float):not(.full),body[data-dash=myi] [data-dash-part=ai]:not(.float):not(.full),[data-dash-empty]{display:none!important}   /* a floating helper stays, whichever half */
+/* ---- quieter design, step 1 (#88) ---- */
+.checkrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}.checkrow .btn.p{height:38px}
+.moreacts{position:relative}
+.moremenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:200px;display:flex;flex-direction:column;padding:6px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 30px #0003}
+.moremenu button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;font:500 14.5px Inter,system-ui;color:var(--ink)}
+.moremenu button:hover,.moremenu button:focus-visible{background:color-mix(in srgb,#3FB4C2 18%,transparent);outline:none}
+[data-theme=dark] .moremenu{background:#162124;border-color:var(--line);box-shadow:0 12px 30px #0008}
+/* search is a quiet field, not a glowing button */
+.searchbtn{border:1px solid var(--line)!important;background:var(--panel,#fff)!important;color:var(--ink2)!important;box-shadow:none!important;font-weight:500!important}
+.searchbtn::after{display:none!important}.searchbtn:hover,.searchbtn:focus-visible{transform:none!important;box-shadow:none!important;outline:2px solid #3FB4C2!important}
+.searchbtn kbd{border-color:var(--line)!important;color:var(--quiet)!important;background:transparent!important}
+[data-theme=dark] .searchbtn{background:#162124!important}
+/* the attention summary: four counters in one style; a coloured top edge and the label say which is which */
+.count{background:var(--panel,#fff)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-top:4px solid var(--lvc)!important}
+.count b{color:var(--ink)!important;text-shadow:none!important}
+.count.lv-Needs{--lvc:#BA0C2F}.count.lv-Worth{--lvc:#C77C00}.count.lv-For{--lvc:#16606B}.count.lv-Ack{--lvc:#4A6FA5}
+[data-theme=dark] .count{background:#162124!important}[data-theme=dark] .count.lv-For{--lvc:#3FB4C2}[data-theme=dark] .count.lv-Ack{--lvc:#7FA2D8}
+.count:not(:disabled):hover{border-color:var(--lvc)!important}
+/* floating controls keep out of the content: a column on the right for the dial, the web, ⚡ and the helper */
+@media (min-width:1100px){body:not(.only) main{margin-right:96px}}
 </style>
 </head>
 <body>
@@ -483,8 +498,8 @@ body[data-dash=ai] [data-dash-part=myi]:not(.float):not(.full),body[data-dash=my
   </nav>
   <main id="top">
     <header class="row" style="justify-content:space-between;align-items:flex-end">
-      <div><div class="sub" id="host">Loading…</div><h1 id="greet">Overview</h1><div id="placeBox" class="placebox" hidden></div></div>
-      <div class="row"><button class="searchbtn" id="srOpen" aria-label="Search DeezAI" title="Search (Ctrl+K or /)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search menus and words<kbd>Ctrl K</kbd></button><button class="btn" id="toCube">Cube view</button><button class="theme" id="theme" aria-label="Switch to dark mode" title="Dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="btn" id="dd" aria-haspopup="dialog">Download data</button><button class="btn" id="dl" aria-haspopup="dialog">Make a report</button><button class="btn p" id="check">Check now</button></div>
+      <div><h1 id="greet">Overview</h1><div class="checkrow"><span class="sub" id="host">Loading…</span><button class="btn p" id="check">Check now</button></div><div id="placeBox" class="placebox" hidden></div></div>
+      <div class="row"><button class="searchbtn" id="srOpen" aria-label="Search DeezAI" title="Search (Ctrl+K or /)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search menus and words<kbd>Ctrl K</kbd></button><button class="btn" id="toCube">Cube view</button><button class="theme" id="theme" aria-label="Switch to dark mode" title="Dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><div class="moreacts"><button class="btn" id="moreActs" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">More ▾</button><div class="moremenu" id="moreMenu" role="menu" hidden aria-label="More actions"><button type="button" role="menuitem" id="dd" aria-haspopup="dialog">Download data</button><button type="button" role="menuitem" id="dl" aria-haspopup="dialog">Make a report</button></div></div></div>
     </header>
 
 
@@ -497,7 +512,7 @@ body[data-dash=ai] [data-dash-part=myi]:not(.float):not(.full),body[data-dash=my
     <section class="card row" id="verdictCard" aria-label="Verdict" style="gap:24px">
       <div style="flex:1 1 360px"><span class="pill" id="vpill">…</span><h2 id="vtitle" style="font-size:22px;margin:12px 0 6px"></h2><p id="vreason" style="margin:0;font-size:15px;line-height:1.55;color:var(--ink2)"></p></div>
       <div class="row" style="gap:12px">
-        <button type="button" class="count lv-Needs" id="cb1" data-level="Needs a look"><b id="c1">0</b>Needs a look</button><button type="button" class="count lv-Worth" id="cb2" data-level="Worth knowing"><b id="c2">0</b>Worth knowing</button><button type="button" class="count lv-For" id="cb3" data-level="For info"><b id="c3">0</b>For info</button><button type="button" class="count lv-Ack" id="cb4" data-level="Acknowledged" title="Findings you have said you know about. Still shown; they count again at their review date or if they get worse."><b id="c4">0</b><span class="ack" aria-hidden="true">ACK</span><span class="vh">Acknowledged</span></button>
+        <button type="button" class="count lv-Needs" id="cb1" data-level="Needs a look"><b id="c1">0</b>Needs a look</button><button type="button" class="count lv-Worth" id="cb2" data-level="Worth knowing"><b id="c2">0</b>Worth knowing</button><button type="button" class="count lv-For" id="cb3" data-level="For info"><b id="c3">0</b>For info</button><button type="button" class="count lv-Ack" id="cb4" data-level="Acknowledged" title="Findings you have said you know about. Still shown; they count again at their review date or if they get worse."><b id="c4">0</b>Acknowledged</button>
       </div>
     </section>
 
@@ -949,6 +964,16 @@ function openData() {
   });
 }
 $('dd').onclick = openData; $('ddClose').onclick = () => $('ddDlg').close();
+// More ▾: the secondary actions (#88). Opens a small menu; Esc or a click elsewhere closes it.
+(function () {
+  const b = $('moreActs'), m = $('moreMenu'), close = () => { m.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+  b.addEventListener('click', e => { e.stopPropagation(); const open = m.hidden; close(); if (open) { m.hidden = false; b.setAttribute('aria-expanded', 'true'); m.querySelector('button').focus(); } });
+  m.addEventListener('click', e => { if (e.target.closest('button')) close(); });
+  m.addEventListener('keydown', e => { const its = [...m.querySelectorAll('button')], i = its.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); its[(i + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); b.focus(); } else if (e.key === 'Tab') close(); });
+  document.addEventListener('click', e => { if (!e.target.closest('.moreacts')) close(); });
+})();
 $('ddAll').onclick = () => { document.querySelectorAll('#ddList input').forEach(i => { i.checked = true; }); ddUpdate(); };
 $('ddNone').onclick = () => { document.querySelectorAll('#ddList input').forEach(i => { i.checked = false; }); ddUpdate(); };
 $('ddGo').onclick = () => { const on = [...document.querySelectorAll('#ddList input:checked')].map(i => i.value);
@@ -2483,7 +2508,9 @@ load(); setInterval(load, 5000);
   if (get()) b.setAttribute('aria-pressed', 'true');
   // coming back to the dashboard with Tidy on: dock again once the page has its final layout (the bottom bar and the
   // lab bar are added after this script runs), so the dial and the web sit above the buttons, not where they last were
-  addEventListener('load', () => requestAnimationFrame(() => { if (!get()) return; const spots = dockSpots(); for (const k in spots) W()[k].place(spots[k].x, spots[k].y); }));
+  addEventListener('load', () => requestAnimationFrame(() => {
+    if (!get()) { for (const k of ['web', 'dial']) { const x = W()[k]; if (x) x.min(true); } }   // at rest they never cover the cards (#88); open one when you want it
+    const spots = dockSpots(); for (const k in spots) W()[k].place(spots[k].x, spots[k].y); }));
   addEventListener('resize', () => { if (!get()) return; const spots = dockSpots(); for (const k in spots) W()[k].place(spots[k].x, spots[k].y); });
 })();
 </script>

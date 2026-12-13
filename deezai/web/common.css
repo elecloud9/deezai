@@ -274,3 +274,36 @@ html{scroll-padding-top:calc(var(--dz-labs-h,0px) + 10px)}
 html body{background-image:var(--dz-bokeh-light);background-size:var(--dz-bokeh-size);background-repeat:repeat}
 html[data-theme=dark] body{background-image:var(--dz-bokeh-dark)}
 @media print{html body{background-image:none!important}}
+
+/* ---- quieter design, step 1 (#88): one plain lab bar, quiet secondary buttons, one ⋯ menu per window, room for the floating controls ---- */
+/* the lab bar: the same order, one plain style, one clear active tab (the bokeh and side-menu speckles stay) */
+#dzLabs{background:#10161C!important;border-bottom:1px solid #26313A!important}
+#dzLabs .dz-lab,#dzLabs .dz-lmore{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;color:#C3CED6!important;filter:none!important;transform:none!important}
+#dzLabs .dz-lab::before,#dzLabs .dz-lab::after,#dzLabs .dz-hw::after{display:none!important}
+#dzLabs .dz-hw{padding-bottom:0!important}#dzLabs .dz-lab svg{color:currentColor!important}#dzLabs .dz-ram i{background:currentColor;box-shadow:none;opacity:.75}
+#dzLabs.dz-has-on .dz-lgrp:not(:has(.on)){opacity:1!important;filter:none!important}
+#dzLabs .dz-lgrp{border-radius:10px;transition:background .15s}#dzLabs .dz-lgrp:hover{background:#18212A}
+#dzLabs .dz-lgrp:has(.on){background:#223039;box-shadow:inset 0 -3px 0 #3FB4C2}
+#dzLabs .dz-lab.on{color:#fff!important;font-weight:700}
+#dzLabs .dz-lgrp a.dz-lab{color:#C3CED6!important}#dzLabs .dz-lgrp a.dz-lab.on,#dzLabs .dz-lgrp a.dz-lab:hover,#dzLabs .dz-lgrp a.dz-lab:focus-visible{color:#fff!important}   /* beats the old per-lab text colours */
+#dzLabs .dz-lmore::after{content:'\25BE'!important;width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;color:inherit!important;font-size:13px!important;font-weight:700}
+#dzLabs .dz-lmore:hover,#dzLabs .dz-lmore:focus-visible,#dzLabs .dz-lab:hover,#dzLabs .dz-lab:focus-visible{color:#fff!important}
+#dzLabs .dz-lab:focus-visible,#dzLabs .dz-lmore:focus-visible{outline:2px solid #3FB4C2!important;outline-offset:-2px}
+.dz-lmenu{border:1px solid #2C3440!important;box-shadow:0 18px 44px #000b!important}.dz-lmenu a:hover,.dz-lmenu a:focus-visible{border-left-color:#3FB4C2!important}
+/* secondary header buttons: quiet; the page's one main action keeps its solid colour (.p) */
+.dz-quiet{background:transparent!important;border:1px solid var(--line,#C9D3D3)!important;color:var(--ink,#10201F)!important;font-weight:600;box-shadow:none!important;text-decoration:none!important}
+.dz-quiet::after{display:none!important}
+.dz-quiet:hover,.dz-quiet:focus-visible{background:color-mix(in srgb,var(--ink,#10201F) 7%,transparent)!important;outline:2px solid #3FB4C2;outline-offset:1px}
+/* one ⋯ menu for each window's utilities */
+.popout.dz-inmenu{display:none!important}
+.dz-pop{opacity:.7}.dz-pop.open,.dz-pophost:hover>.dz-pop{opacity:1}
+.dz-pop .dz-popbtn{width:32px;height:28px;font-size:18px;line-height:1;letter-spacing:0;font-weight:700}
+.dz-popmenu{position:absolute;top:32px;right:0;z-index:30;min-width:230px;display:flex;flex-direction:column;padding:6px;border-radius:12px;background:var(--panel,#fff);border:1px solid var(--line,#C9D3D3);box-shadow:0 12px 30px #0003}
+[data-theme=dark] .dz-popmenu,body.dz-dark .dz-popmenu{background:#162124;border-color:#2A3A3E;box-shadow:0 12px 30px #0008}
+.dz-pop .dz-popmenu button{width:auto;height:auto;padding:8px 10px;border:0;border-radius:8px;text-align:left;font:500 14px Inter,system-ui,sans-serif;color:var(--ink,#10201F);background:none;white-space:nowrap}
+.dz-pop .dz-popmenu button:hover,.dz-pop .dz-popmenu button:focus-visible{background:color-mix(in srgb,#3FB4C2 18%,transparent);outline:none;border:0}
+.dz-pop .dz-popmenu .dz-favbtn[aria-pressed=true]{color:#8A4418;background:#F7E3C6}
+[data-theme=dark] .dz-pop .dz-popmenu .dz-favbtn[aria-pressed=true]{color:#3A2208}
+/* room for the floating controls: the bottom bar never covers the last lines of a page */
+body{padding-bottom:84px}
+body.idx-universe,body.dz-win{padding-bottom:0}
