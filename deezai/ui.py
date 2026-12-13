@@ -242,8 +242,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                                 ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/cloud", "cloud.html"), ("/trust", "trust.html"),
                                 ("/outputs", "outputs.html"), ("/hosting", "hosting.html"), ("/reading", "reading.html"), ("/read", "read.html"), ("/share", "share.html"))}
     # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
-    _common = ("<style>" + pkgutil.get_data("deezai", "web/common.css").decode("utf-8") + "</style>\n<script>"
-               + pkgutil.get_data("deezai", "web/common.js").decode("utf-8") + "</script>\n</body>")
+    _web = lambda f: pkgutil.get_data("deezai", "web/" + f).decode("utf-8")
+    _common = ("<style>" + _web("common.css") + _web("widgets.css") + "</style>\n<script>" + _web("common.js") + "</script>\n"
+               "<script>" + _web("widgets.js") + "</script>\n</body>")      # widgets: the AI dial and news web on pages other than the dashboard
     pages = {p: h.replace("</body>", _common, 1) for p, h in pages.items()}
     pages["/signin"] = pkgutil.get_data("deezai", "web/signin.html").decode("utf-8")
     PUBLIC = {"/signin", "/signin/api", "/signin/check", "/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png",
