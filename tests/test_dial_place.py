@@ -12,4 +12,6 @@ def test_a_shrunk_dial_is_shrunk_before_its_saved_spot_is_checked():
 
 
 def test_tidy_docks_again_once_the_page_has_loaded():
-    assert "addEventListener('load', () => requestAnimationFrame(() => { if (!get()) return; const spots = dockSpots();" in DASH
+    # once the page has loaded: wide screens snap the dial and web beside the rail; narrow screens or Tidy dock them above ⚡ (#88)
+    assert "addEventListener('load', () => requestAnimationFrame(snap));" in DASH
+    assert "const spots = dockSpots(); for (const k in spots) W()[k].place(spots[k].x, spots[k].y); });" in DASH
