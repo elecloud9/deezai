@@ -1041,8 +1041,8 @@ function showLevel(w) {
   const head = el('div', {class: 'bulkbar'}, el('label', {class: 'row', style: 'gap:8px;align-items:center'}, allBox, info), acts2);
   // Clear this list (#78): one press sets every finding here aside for 30 days. Nothing is deleted: each waits in
   // Acknowledgement history, where Take back returns it, and counts again after 30 days or sooner if it gets more serious.
-  const clearable = items.filter(f => f.section !== 'holding' && f.level !== 'For info' && !f.ack);
-  if (w !== 'Acknowledged' && w !== 'For info' && clearable.length) {
+  const clearable = items.filter(f => f.section !== 'holding' && !f.ack);           // every list but Acknowledged; the holding area decides its own
+  if (w !== 'Acknowledged' && clearable.length) {
     const clr = el('button', {type: 'button', class: 'btn s clearall', title: 'Set every finding in this list aside for 30 days. Take back in Acknowledgement history.'}, `Clear this list (${clearable.length})`);
     clr.onclick = async () => { clr.disabled = true; let done = 0, skipped = 0;
       for (let i = 0; i < clearable.length; i += 300) {                       // the server takes 300 at a time
