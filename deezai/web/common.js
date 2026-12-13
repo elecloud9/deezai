@@ -641,13 +641,21 @@
     fetch(withK('/api/me'), {headers: HDR}).then(r => r.json()).then(me => { can = me.role !== 'viewer'; show(me.online); if (!can) btn.classList.add('ro'); }).catch(() => {});
     return wrap;
   }
-  /* ---------------- speckles: the dashboard's texture, in each tab's own colour ---------------- */
+  /* ---------------- bokeh: soft, still glows in each tab's own colour (was small speckles) ---------------- */
   function speckle(color, w, h, n, seed) {
     let x = seed * 9301 + 49297;
     const rnd = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+    const count = Math.max(5, Math.round(n * 0.5));
     let c = '';
-    for (let i = 0; i < n; i++) c += `<circle cx='${(rnd() * w).toFixed(1)}' cy='${(rnd() * h).toFixed(1)}' r='${(0.4 + rnd() * 1.2).toFixed(1)}' fill='${color}' fill-opacity='${(0.35 + rnd() * 0.45).toFixed(2)}'/>`;
-    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${c}</svg>`)}")`;
+    for (let i = 0; i < count; i++) {
+      const rx = h * (0.07 + rnd() * 0.2), ry = rx * (0.6 + rnd() * 0.4), cx = rnd() * w, cy = rnd() * h, rot = (rnd() * 180).toFixed(0);
+      const tr = `transform='rotate(${rot} ${cx.toFixed(1)} ${cy.toFixed(1)})'`;
+      c += `<ellipse cx='${cx.toFixed(1)}' cy='${cy.toFixed(1)}' rx='${rx.toFixed(1)}' ry='${ry.toFixed(1)}' ${tr} fill='${color}' fill-opacity='${(0.45 + rnd() * 0.45).toFixed(2)}'/>`;
+      // a small pale core, so each glow looks lit from inside
+      if (rnd() < 0.6) c += `<ellipse cx='${cx.toFixed(1)}' cy='${cy.toFixed(1)}' rx='${(rx * 0.4).toFixed(1)}' ry='${(ry * 0.4).toFixed(1)}' ${tr} fill='#fff' fill-opacity='${(0.3 + rnd() * 0.3).toFixed(2)}'/>`;
+    }
+    const blur = Math.max(1, h * 0.06).toFixed(1);
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><defs><filter id='b' x='-40%' y='-40%' width='180%' height='180%'><feGaussianBlur stdDeviation='${blur}'/></filter></defs><g filter='url(#b)'>${c}</g></svg>`)}")`;
   }
   const TAB_COLOURS = {
     hw: ['#22A35A', '#14A38B', '#0EA5B7', '#2F86D6', '#7C5CE0', '#C850C0', '#E0922B', '#C9A227', '#6FAE2E', '#129C9C', '#3B9AE0', '#B8860B', '#4CAF7A', '#8E6CEF'],
