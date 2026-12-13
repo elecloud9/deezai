@@ -34,7 +34,7 @@ def test_the_index_is_always_a_night_sky_that_lab_page_shading_cannot_override()
     assert "html body.idx-universe,html body.idx-universe.dz-deep,html body.idx-universe.dz-deep.dz-dark{" in PAGE
     assert "background-image:" in PAGE and "!important" in PAGE.split("idx-universe.dz-deep.dz-dark{", 1)[1][:900]
     assert "[data-theme=light]" in PAGE and "color-scheme:dark" in PAGE                    # dark whichever theme the rest of the app is in
-    assert "DATA.palette.slices" in PAGE and "--c-pole" in PAGE                           # slice colours come from the colour book, not the page
+    assert "(DATA.palette || {}).space" in PAGE                                            # the sky's colours come from the colour book (the slices went in #86)
     assert "@media print{html body.idx-universe" in PAGE
 
 
