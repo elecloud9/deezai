@@ -1,0 +1,19 @@
+# Copyright (c) 2026 elecloud9. Licensed under the PolyForm Noncommercial License 1.0.0 - see LICENSE.
+"""The findings list (Needs a look, Worth knowing, For info): a clear close button, and dark mode all the way through (#76)."""
+import pathlib
+
+PAGE = (pathlib.Path(__file__).resolve().parent.parent / "deezai" / "web" / "dashboard.html").read_text(encoding="utf-8")
+
+
+def test_the_list_has_a_clear_close_button_and_closes_from_outside():
+    assert '<button type="button" id="lvClose" aria-label="Close this list">✕ Close</button>' in PAGE
+    assert "#lvClose{display:inline-flex" in PAGE and "background:#0E7C86;color:#fff" in PAGE          # filled, not a plain outline
+    assert "[data-theme=dark] #lvDlg #lvClose{background:#5FD3E8!important" in PAGE                   # still stands out on the dark list
+    assert "if (e.target === $('lvDlg')) $('lvDlg').close();" in PAGE                                 # a click on the dimmed page closes it
+    assert "#lvDlg::backdrop{background:rgba(8,14,16,.62)" in PAGE
+
+
+def test_the_select_bar_follows_dark_mode():
+    assert "background:var(--card,#fff);border-bottom:1px solid var(--line2)}.bulkbar" not in PAGE     # --card is not set here, so it was always white
+    assert "[data-theme=dark] .bulkbar{background:#162124}" in PAGE
+    assert "[data-theme=dark] #lvDlg," in PAGE                                                          # the list itself is dark too
