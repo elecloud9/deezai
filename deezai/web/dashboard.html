@@ -439,6 +439,15 @@ nav[aria-label=Main] .brand{justify-content:center}
 .count.lv-Ack .ack{display:block;font:800 15px ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.28em;margin-right:-.28em;color:#FF9A9A;text-shadow:0 0 6px #FF4D4D,0 0 14px #FF4D4D66}
 .count.lv-Ack:not(:disabled):hover{border-color:#FF9A9A}
 [data-theme=dark] .count.lv-Ack{color:#FFA3A3}
+/* DashAI / DashMYi: one half of the dashboard at a time; the verdict, side menu and bottom bar stay in both */
+.dashsw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-8px 0 -4px}
+.dsw-side{border:0;background:none;padding:4px 2px;font:700 15px Inter,system-ui;color:var(--quiet);cursor:pointer}.dsw-side[aria-pressed=true]{color:var(--ink)}
+.dsw{position:relative;width:58px;height:30px;border-radius:99px;border:1px solid var(--line);background:color-mix(in srgb,#7A2CFF 24%,transparent);cursor:pointer;padding:0;flex:none}
+.dsw .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#7A2CFF;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s,background .2s}
+.dsw[aria-checked=true]{background:color-mix(in srgb,#006AA7 24%,transparent)}.dsw[aria-checked=true] .knob{left:31px;background:#006AA7}
+.dsw:focus-visible,.dsw-side:focus-visible{outline:3px solid var(--teal,#00A3AF);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.dsw .knob{transition:none}}
+body[data-dash=ai] [data-dash-part=myi]:not(.float):not(.full),body[data-dash=myi] [data-dash-part=ai]:not(.float):not(.full),[data-dash-empty]{display:none!important}   /* a floating helper stays, whichever half */
 </style>
 </head>
 <body>
@@ -491,6 +500,13 @@ nav[aria-label=Main] .brand{justify-content:center}
         <button type="button" class="count lv-Needs" id="cb1" data-level="Needs a look"><b id="c1">0</b>Needs a look</button><button type="button" class="count lv-Worth" id="cb2" data-level="Worth knowing"><b id="c2">0</b>Worth knowing</button><button type="button" class="count lv-For" id="cb3" data-level="For info"><b id="c3">0</b>For info</button><button type="button" class="count lv-Ack" id="cb4" data-level="Acknowledged" title="Findings you have said you know about. Still shown; they count again at their review date or if they get worse."><b id="c4">0</b><span class="ack" aria-hidden="true">ACK</span><span class="vh">Acknowledged</span></button>
       </div>
     </section>
+
+    <div class="dashsw" id="dashSw" role="group" aria-label="Which half of the dashboard to show">
+      <button type="button" class="dsw-side" data-half="ai">DashAI</button>
+      <button type="button" class="dsw" id="dashFlip" role="switch" aria-checked="false" aria-label="Show DashMYi instead of DashAI" title="Alt+Shift+M"><span class="knob" aria-hidden="true"></span></button>
+      <button type="button" class="dsw-side" data-half="myi">DashMYi</button>
+      <span class="sub" id="dashSub" aria-live="polite"></span>
+    </div>
 
     <section class="card" id="agents" aria-label="AI agents by state">
       <div class="row" style="justify-content:space-between"><h2>AI agents by state</h2><span class="sub" id="agsub"></span></div>
@@ -2455,6 +2471,40 @@ load(); setInterval(load, 5000);
   // lab bar are added after this script runs), so the dial and the web sit above the buttons, not where they last were
   addEventListener('load', () => requestAnimationFrame(() => { if (!get()) return; const spots = dockSpots(); for (const k in spots) W()[k].place(spots[k].x, spots[k].y); }));
   addEventListener('resize', () => { if (!get()) return; const spots = dockSpots(); for (const k in spots) W()[k].place(spots[k].x, spots[k].y); });
+})();
+</script>
+<script>
+// DashAI / DashMYi (#74): the AI windows are listed here; every other window, now or added later, is DashMYi ("everything else that is not AI").
+(function () {
+  const AI = ['agents', 'models', 'learn', 'inapp', 'tracker', 'aicontent', 'gpuCard', 'meter', 'paid', 'board', 'helper', 'brain'];
+  const BOTH = ['verdictCard'];
+  const q = new URLSearchParams(location.search), sw = document.getElementById('dashSw');
+  if (q.get('only') || q.get('win') || !sw) { if (sw) sw.hidden = true; return; }          // a popped-out window or a single view is never split
+  const main = document.querySelector('main'), cards = [...main.querySelectorAll('section.card[id]')].filter(s => !s.parentElement.closest('section.card[id]'));
+  cards.forEach(s => { if (!BOTH.includes(s.id)) s.dataset.dashPart = AI.includes(s.id) ? 'ai' : 'myi'; });
+  const wraps = [...new Set(cards.map(s => s.parentElement).filter(w => w !== main))];   // the rows that hold two windows side by side
+  const SUB = {ai: 'The AI on this computer', myi: 'Everything else on this computer that is not AI'};
+  let half = 'ai'; try { half = localStorage.getItem('deezai-dash') === 'myi' ? 'myi' : 'ai'; } catch (e) {}
+  function show(h, keep) {
+    half = h; document.body.dataset.dash = h;
+    document.getElementById('dashFlip').setAttribute('aria-checked', String(h === 'myi'));
+    document.getElementById('dashFlip').setAttribute('aria-label', h === 'myi' ? 'Show DashAI instead of DashMYi' : 'Show DashMYi instead of DashAI');
+    sw.querySelectorAll('.dsw-side').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.half === h)));
+    document.getElementById('dashSub').textContent = SUB[h];
+    wraps.forEach(w => { const any = [...w.children].some(c => c.dataset && c.dataset.dashPart && c.dataset.dashPart !== (h === 'ai' ? 'myi' : 'ai')); if (any) w.removeAttribute('data-dash-empty'); else w.setAttribute('data-dash-empty', ''); });
+    if (keep !== false) { try { localStorage.setItem('deezai-dash', h); } catch (e) {} }
+  }
+  function follow() {                                                         // a link to a window in the other half switches to that half first
+    const id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+    const t = document.getElementById(id) || document.getElementById('p-' + id), s = t && t.closest('[data-dash-part]');
+    if (s && s.dataset.dashPart !== half) { show(s.dataset.dashPart); requestAnimationFrame(() => t.scrollIntoView({block: 'start'})); }
+  }
+  document.getElementById('dashFlip').addEventListener('click', () => show(half === 'ai' ? 'myi' : 'ai'));
+  sw.querySelectorAll('.dsw-side').forEach(b => b.addEventListener('click', () => show(b.dataset.half)));
+  addEventListener('keydown', e => { if (e.altKey && e.shiftKey && e.code === 'KeyM') {          // Alt+Shift+D is already Download data
+    e.preventDefault(); show(half === 'ai' ? 'myi' : 'ai'); } });
+  addEventListener('hashchange', follow);
+  show(half, false); follow();
 })();
 </script>
 </body>
