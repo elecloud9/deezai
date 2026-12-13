@@ -160,6 +160,7 @@ def main():
     ap.add_argument("--list-accounts", action="store_true", help="list dashboard accounts and roles")
     ap.add_argument("--remove-account", metavar="NAME", help="remove a dashboard account")
     ap.add_argument("--mini", action="store_true", help="with --ui: also open the small quick-actions window")
+    ap.add_argument("--window", action="store_true", help="with --ui: open the dashboard full screen with no browser header (Chrome or Edge; F11 leaves full screen). The built program does this by itself")
     ap.add_argument("--watch", type=int, metavar="SECONDS", help="keep watching, with tripwire ports")
     ap.add_argument("--report", metavar="FILE", help="also save an HTML or JSON report")
     ap.add_argument("--logdir", default="deezai_data", help="folder where the data is kept (default deezai_data)")
@@ -362,6 +363,8 @@ def main():
     if a.ui:
         if a.mini:
             os.environ["AIW_OPEN_MINI"] = "1"
+        if a.window:
+            os.environ["AIW_OPEN_WINDOW"] = "1"
         import deezai
         from . import ui
         pub = a.public_url or os.environ.get("DEEZAI_PUBLIC_URL")
