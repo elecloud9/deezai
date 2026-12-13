@@ -579,7 +579,7 @@
     {id: 'hw', name: 'Hardware lab', href: '/hardware', on: p => p === '/hardware' || p === '/cloud', items: [['XR headsets', '/hardware#xr'], ['Compute silicon & AI limits', '/hardware#silicon'],
       ['AI limits calculator', '/hardware#calc'], ['Small models & guard rails', '/hardware#slm'], ['Pi, Pico & HATs', '/hardware#boards'], ['Node-RED: flows, dashboards, remote', '/hardware#nodered'], ['RF & everyday IoT', '/hardware#iot'], ['IoT & ICS: who, what, why, how they get hacked', '/hardware#iothack'],
       ['ICS, SCADA & PLCs', '/hardware#ics'], ['VMs, ISOs & Proxmox lab', '/cloud#vm'], ['Containers (Docker) tutorial', '/cloud#containers'], ['Cloud computing tutorial', '/cloud#cloud'], ['Firewall lab', '/hardware#fw'], ['Pentest hardware field guide', '/hardware#hak5']]},
-    {id: 'idx', name: 'Index', href: '/index', on: p => p === '/index', items: [['Index: sphere, letter wheel and search', '/index'], ['Web links from every page', '/index#links']]}];
+    {id: 'idx', name: 'Index', href: '/index', on: p => p === '/index', items: [['Index: letter wheel and search', '/index'], ['Web links from every page', '/index#links']]}];
   DZ.labOf = p => (LABS.find(L => L.on(p)) || {}).id || 'other';          // 'dash', 'sec', 'hw', 'idx' or 'other': the widgets' logo takes its colour from this (no Index colour yet, so teal)
   const ICON = {
     dash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
