@@ -72,6 +72,7 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .swatches{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.swatches button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.swatches button[aria-checked=true]{outline:3px solid var(--ink);outline-offset:2px}
 .secs{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:160px;overflow:auto}.secs .ck{padding:3px 0}
 [data-theme=dark] .xdlg{background:#162124;color:var(--ink)}
+.bulkbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;margin-bottom:6px;background:var(--card,#fff);border-bottom:1px solid var(--line2)}.bulkbar .btn:disabled{opacity:.45;cursor:default}.bulkout{margin:8px 0}.fpick{width:20px;height:20px;margin:2px 10px 0 0;flex:none;accent-color:var(--teal-d,#0e7c86)}
 #lvDlg{width:min(720px,94vw);max-height:86vh;padding:0;overflow:auto}#lvDlg .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:inherit;border-bottom:1px solid var(--line);z-index:2}#lvDlg .db{padding:4px 18px 16px}#lvDlg .det{font-size:13px;color:var(--ink2);margin-top:6px;white-space:pre-wrap;word-break:break-word}.count b{display:block;font-size:28px}
 .state{border:1px solid var(--line);border-radius:14px;padding:16px 18px}.state .hd{display:flex;align-items:center;gap:10px}.state .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
 .state .n{font-size:24px;font-weight:700;margin-left:auto}.ag{padding:10px 0;border-top:1px solid var(--line2);font-size:14px}.ag .m{font-size:12.5px;color:var(--quiet);margin-top:2px}
@@ -416,14 +417,14 @@ html body.dz-deep{background:var(--dz-xl-light) 0 0/600px 900px,linear-gradient(
 html[data-theme=dark] body.dz-deep{background:var(--dz-xl-dark) 0 0/600px 900px,linear-gradient(180deg,var(--dz-deep0) 0,var(--dz-deep0) 420px,var(--dz-deep1) 100%)!important}
 #cubeView{background:var(--dz-xl-light) 0 0/600px 900px var(--bg)}
 [data-theme=dark] #cubeView{background:var(--dz-xl-dark) 0 0/600px 900px var(--bg)}
-.pagesubs{margin:-1px 0 6px 0;border-left:0;padding-left:0;align-items:flex-start;gap:2px}
-.pagesubs a{width:fit-content;max-width:100%;text-align:left;padding:3px 0;border-radius:8px 0 0 8px;color:var(--ink);
-  border-left:3px solid color-mix(in srgb,#006AA7 55%,#fff);background:color-mix(in srgb,#006AA7 12%,#fff)}
-[data-theme=dark] .pagesubs a{background:color-mix(in srgb,#006AA7 24%,#11181A);border-left-color:color-mix(in srgb,#006AA7 55%,#11181A)}
+.pagesubs{margin:-1px 0 6px 0;border-left:0;padding-left:0;align-items:flex-end;gap:2px}   /* hard right, away from the left margin */
+.pagesubs a{width:fit-content;max-width:100%;text-align:right;padding:3px 0;border-radius:0 8px 8px 0;color:var(--ink);
+  border-right:3px solid color-mix(in srgb,#006AA7 55%,#fff);background:color-mix(in srgb,#006AA7 12%,#fff)}
+[data-theme=dark] .pagesubs a{background:color-mix(in srgb,#006AA7 24%,#11181A);border-right-color:color-mix(in srgb,#006AA7 55%,#11181A)}
 nav[aria-label=Main] .brand{justify-content:center}
 .navlinks a,nav .pagelink{text-align:center}
 .navlinks a{padding:9px 18px}nav .pagelink{padding:8px 18px}
-.pagesubs{margin-left:0;border-left:0;padding-left:0;align-items:flex-start}
+.pagesubs{margin-left:0;border-left:0;padding-left:0;align-items:flex-end}
 .navpager{justify-content:center}nav .foot{text-align:center}
 /* verdict counts: numbers and words centred */
 .count{text-align:center}.count b{display:block}
@@ -981,6 +982,42 @@ function showLevel(w) {
   const all = (LAST && LAST.findings) || [];
   const items = w === 'Acknowledged' ? all.filter(f => f.ack) : all.filter(f => f.level === w && !f.ack);
   $('lvTitle').textContent = `${items.length} ${w}`; $('lvSub').textContent = LV_NOTE[w];
+  const fk = f => f.section + '|' + f.title, sel = new Set(), pickedItems = () => items.filter(f => sel.has(fk(f)));
+  const brief = f => ({section: f.section, title: f.title, level: f.level});
+  const out = el('div', {class: 'bulkout', role: 'status', 'aria-live': 'polite'});
+  const info = el('b', {}); const allBox = el('input', {type: 'checkbox', 'aria-label': 'Select all ' + items.length}); const acts2 = el('div', {class: 'row', style: 'gap:6px;flex-wrap:wrap'});
+  const bar = () => { const n = sel.size; info.textContent = n ? `${n} selected` : `Select findings to act on them together`; allBox.checked = n > 0 && n === items.length;
+    allBox.indeterminate = n > 0 && n < items.length; acts2.querySelectorAll('button').forEach(b => { b.disabled = !n; }); };
+  allBox.onchange = () => { sel.clear(); if (allBox.checked) items.forEach(f => sel.add(fk(f))); $('lvBody').querySelectorAll('.fpick').forEach(c => { c.checked = allBox.checked; }); bar(); };
+  const ackable = () => pickedItems().filter(f => f.section !== 'holding' && f.level !== 'For info' && !f.ack);
+  const bulkAck = () => { const list = ackable(); if (out.querySelector('.ackform')) return;
+    if (!list.length) { out.replaceChildren(el('div', {class: 'sub'}, 'None of the selected can be acknowledged (items already acknowledged, "For info" items and the holding area are left out).')); return; }
+    const note = el('textarea', {'aria-label': 'Why these are expected', placeholder: 'Why are these expected? One reason is kept for all of them.'});
+    const days = el('select', {'aria-label': 'Look again in'}, ...[7, 30, 90].map(d => { const o = el('option', {value: d}, `${d} days`); if (d === 30) o.selected = true; return o; }));
+    const m = el('span', {class: 'sub', role: 'status'});
+    const form = el('div', {class: 'ackform'}, el('b', {}, `I know about these ${list.length}`),
+      el('div', {class: 'sub'}, 'They stay on the dashboard in blue and DeezAI keeps watching them. They stop counting until the date you pick, or sooner if one gets more serious. Your reason and the date are kept in the history for each.'),
+      note, el('label', {class: 'sub', style: 'display:flex;gap:8px;align-items:center'}, 'Look again in', days),
+      el('div', {class: 'row', style: 'gap:6px'}, el('button', {class: 'btn p s', onclick: async () => {
+        const r = await post('/api/ack-many', {items: list.map(brief), note: note.value, days: +days.value});
+        if (!r.ok) { m.textContent = r.message; return; } $('lvDlg').close(); toast(`Acknowledged ${r.done}${r.skipped.length ? ', skipped ' + r.skipped.length : ''}.`); load(); }}, 'Acknowledge'),
+        el('button', {class: 'btn s', onclick: () => form.remove()}, 'Cancel'), m));
+    out.replaceChildren(form); note.focus(); };
+  const bulkWatch = async () => { const r = await post('/api/finding-watch', {items: pickedItems().map(brief), on: true});
+    if (r.ok) { toast(`Watching ${r.count}. Use "Check repeats" to see how often they come back.`); load(); } };
+  const bulkVerify = async () => { out.replaceChildren(el('div', {class: 'sub'}, 'Checking the log…'));
+    const r = await post('/api/finding-repeats', {items: pickedItems().map(brief), days: 30});
+    out.replaceChildren(el('b', {}, `How often these came back (last ${r.days} days)`), ...(r.stats.length ? r.stats.map(x => el('div', {style: 'padding:6px 0;border-top:1px solid var(--line2)'},
+      el('div', {class: 't'}, x.title), el('div', {class: 'm'}, `${x.times} time${x.times === 1 ? '' : 's'} on ${x.days_seen} of ${x.days_logged} day${x.days_logged === 1 ? '' : 's'}${x.first ? ' · first ' + x.first + ', last ' + x.last : ''}`),
+      el('div', {class: 'det'}, x.why))) : [el('div', {class: 'sub'}, 'Nothing to check.')])); };
+  const csvCell = v => { let t = String(v == null ? '' : v).replace(/\s+/g, ' '); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+  const bulkLog = () => { const rows = [['time', 'level', 'section', 'title', 'detail', 'acknowledged']].concat(pickedItems().map(f => [f.time, f.level, f.section, f.title, f.detail, f.ack ? f.ack.note : '']));
+    const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], {type: 'text/csv'}));
+    const a = el('a', {href: url, download: 'deezai-findings-' + new Date().toISOString().slice(0, 10) + '.csv'}); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast(`Saved a log of ${rows.length - 1} finding${rows.length === 2 ? '' : 's'} (times, levels, titles and details only).`); };
+  if (w !== 'Acknowledged' && w !== 'For info') acts2.append(el('button', {class: 'btn s p', onclick: bulkAck}, 'I know about these…'));
+  acts2.append(el('button', {class: 'btn s', onclick: bulkWatch}, 'Keep watching'), el('button', {class: 'btn s', onclick: bulkVerify}, 'Check repeats and why'), el('button', {class: 'btn s', onclick: bulkLog}, 'Make a log'));
+  const head = el('div', {class: 'bulkbar'}, el('label', {class: 'row', style: 'gap:8px;align-items:center'}, allBox, info), acts2);
   const ackForm = (f, box, btn) => { if (box.querySelector('.ackform')) return; btn.hidden = true;
     const note = el('textarea', {'aria-label': 'Why this is expected', placeholder: 'Why is this expected? e.g. "Recall is my own choice; snapshots are filtered for banking sites. Checked in Settings › Privacy."'}, (f.ack_due || {}).note || '');
     const days = el('select', {'aria-label': 'Look again in'}, ...[7, 30, 90].map(d => { const o = el('option', {value: d}, `${d} days`); if (d === ((f.ack_due || {}).days || 30)) o.selected = true; return o; }));
@@ -1004,12 +1041,15 @@ function showLevel(w) {
         await post('/api/ack', {action: 'take-back', section: f.section, title: f.title}); $('lvDlg').close(); load(); }}, 'Take back'));
     else if (f.section !== 'holding' && f.level !== 'For info') { const b = el('button', {class: 'btn s'}, f.ack_due ? 'Still expected…' : 'I know about this…'); b.onclick = () => ackForm(f, box, b); acts.append(b); }
     box.append(acts);
-    return el('div', {class: 'item'}, el('span', {class: 'dot d-' + (f.ack ? 'Ack' : lv(f.level))}), box); };
+    if (f.watched) box.querySelector('.m').append(el('span', {class: 'tag', style: 'margin-left:6px'}, 'Watching'));
+    const pick = el('input', {type: 'checkbox', class: 'fpick', 'aria-label': 'Select: ' + f.title});
+    pick.checked = sel.has(fk(f)); pick.onchange = () => { pick.checked ? sel.add(fk(f)) : sel.delete(fk(f)); bar(); };
+    return el('div', {class: 'item'}, pick, el('span', {class: 'dot d-' + (f.ack ? 'Ack' : lv(f.level))}), box); };
   const hist = el('details', {style: 'margin-top:12px'}, el('summary', {style: 'cursor:pointer;font-weight:600'}, 'Acknowledgement history'), el('div', {class: 'sub', id: 'ackHist'}, 'Loading…'));
   hist.ontoggle = async () => { if (!hist.open) return; const r = await (await fetch('/api/ack-history', {headers: H})).json();
     $('ackHist').replaceChildren(...(r.history.length ? r.history.map(h => el('div', {style: 'padding:4px 0;border-top:1px solid var(--line2)'},
       `${h.when} · ${h.action}${h.by ? ' by ' + h.by : ''} · ${h.title}${h.note ? ' · “' + h.note + '”' : ''}${h.review ? ' · look again ' + h.review : ''}`)) : ['Nothing acknowledged yet.'])); };
-  $('lvBody').replaceChildren(...(items.length ? items.map(row) : [el('div', {class: 'empty'}, 'Nothing at this level right now.')]), hist);
+  $('lvBody').replaceChildren(...(items.length ? [head, out, ...items.map(row)] : [el('div', {class: 'empty'}, 'Nothing at this level right now.')]), hist); bar();
   $('lvDlg').showModal();
 }
 ['cb1', 'cb2', 'cb3', 'cb4'].forEach(id => { $(id).onclick = () => showLevel($(id).dataset.level); });
@@ -2355,11 +2395,11 @@ load(); setInterval(load, 5000);
 })();
 </script>
 <script>
-// side menu labels: as wide as their words plus a tenth (5% each side), starting at the tabs' left edge
+// side menu labels: as wide as their words plus a tenth (5% each side), against the tabs' right edge
 (function () {
   const fit = () => document.querySelectorAll('.pagesubs a').forEach(a => {
     a.style.paddingLeft = a.style.paddingRight = '0px';
-    const w = a.getBoundingClientRect().width - 3;           // the words alone (3 px is the left stripe)
+    const w = a.getBoundingClientRect().width - 3;           // the words alone (3 px is the right stripe)
     a.style.paddingLeft = a.style.paddingRight = (w * 0.05).toFixed(1) + 'px';
   });
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
