@@ -240,7 +240,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
                                 ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/cloud", "cloud.html"), ("/trust", "trust.html"),
-                                ("/outputs", "outputs.html"), ("/hosting", "hosting.html"), ("/reading", "reading.html"), ("/read", "read.html"), ("/share", "share.html"))}
+                                ("/outputs", "outputs.html"), ("/index", "index.html"), ("/hosting", "hosting.html"), ("/reading", "reading.html"), ("/read", "read.html"), ("/share", "share.html"))}
     # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
     _web = lambda f: pkgutil.get_data("deezai", "web/" + f).decode("utf-8")
     _common = ("<style>" + _web("common.css") + _web("widgets.css") + "</style>\n<script>" + _web("common.js") + "</script>\n"
@@ -606,6 +606,9 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
+            elif path == "/api/infoindex":
+                from . import infoindex
+                self._ok(json.dumps(infoindex.index(aw.sec_ok(self.headers.get("X-Sec")))))
             elif path == "/api/appsearch":
                 from . import appindex
                 q = (parse_qs(urlparse(self.path).query).get("q") or [""])[0][:200]
