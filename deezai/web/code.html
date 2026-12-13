@@ -108,7 +108,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="#bash">Bash tutorial</a><a class="btn" href="#orgs">Organisation builder</a><a class="btn" href="/notes">Notepad</a><a class="btn" href="/stats">Statistics</a></div>
 </header>
 
-<section class="card" aria-labelledby="h-ed">
+<section class="card" id="editors" aria-labelledby="h-ed">
   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center"><h2 id="h-ed" style="margin:0">Code editors</h2>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn p" href="vscode://" id="openVs">Open VS Code</a><a class="btn" href="https://vscode.dev" target="_blank" rel="noopener noreferrer">VS Code in the browser ↗</a></div></div>
   <p class="lead" style="margin-top:8px">Editors found on this computer come first. AI-first editors have an agent that can change files and run commands, so they are worth knowing about. "Open" buttons ask your browser for permission first.</p>
@@ -116,7 +116,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div class="grid" id="eds"><div class="sub">Looking…</div></div>
 </section>
 
-<section class="card" aria-labelledby="h-learn">
+<section class="card" id="learn" aria-labelledby="h-learn">
   <h2 id="h-learn">Learn to code with the agent in VS Code</h2>
   <p class="lead">VS Code has an AI helper built in (GitHub Copilot Chat). It is a good personal tutor for learning a new language such as Python, CSS, Bash or C#: it explains code line by line, sets you exercises and checks your answers. There is a free plan with a monthly limit, and verified students can get the full version free through the GitHub Student Developer Pack.</p>
   <div class="grid learn">
@@ -280,12 +280,12 @@ sudo manage_org.sh restrictions                       # everything in force</pre
   </div>
 </section>
 
-<section class="card" aria-labelledby="h-web">
+<section class="card" id="webeditors" aria-labelledby="h-web">
   <h2 id="h-web">Editors in the browser</h2>
   <div class="grid" id="web"></div>
 </section>
 
-<section class="card" aria-labelledby="h-mg">
+<section class="card" id="managers" aria-labelledby="h-mg">
   <h2 id="h-mg">AI agent managers</h2>
   <p class="lead">Tools that run, schedule or coordinate many AI agents at once, on this computer or on a server you rent (a VPS). DeezAI shows whether each is installed or running here. It does not connect to them.</p>
   <div id="mgs"><div class="sub">Looking…</div></div>

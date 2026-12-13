@@ -558,6 +558,33 @@
       s.addEventListener('focusin', e => { if (s.classList.contains('dz-folded') && !e.target.classList.contains('dz-fold') && !e.target.closest('.dz-pop')) { s.classList.remove('dz-folded'); foldCheck(s); } }); });
     addEventListener('hashchange', () => { const t = document.getElementById(location.hash.slice(1)); const s = t && t.closest('.dz-folded'); if (s) { s.classList.remove('dz-folded'); foldCheck(s); } });
     const h = location.hash && document.getElementById(location.hash.slice(1)); const hs = h && h.closest('.dz-folded'); if (hs) hs.classList.remove('dz-folded');
+    shutters();
+  }
+
+  /* ---------------- interactive windows (data-dz-nofold) fold down to their title instead ---------------- */
+  // Clipping a tool (a tutorial's steps, the organisation builder, the data analyser) to a few lines would cut it in half,
+  // so a long one gets "Fold away ▴ / Open ▾" on its title line. It starts open; the choice is remembered per page (#84).
+  const SHUT = 'deezai-shut';
+  const shutList = () => ls.get(SHUT, {})[PAGE] || [];
+  function setShut(id, on) { const all = ls.get(SHUT, {}); const l = new Set(all[PAGE] || []); on ? l.add(id) : l.delete(id); all[PAGE] = [...l]; ls.set(SHUT, all); }
+  function shutters() {
+    document.querySelectorAll('section[id][data-dz-nofold], .card[id][data-dz-nofold]').forEach(s => {
+      if (s.parentElement.closest('section[id], .card[id]') || s.closest('dialog') || s.querySelector(':scope > .dz-shut-btn')) return;
+      const h = s.querySelector(':scope > h2'); if (!h) return;
+      if (s.scrollHeight < FOLD_AT) {                                         // its contents may still be loading: try again once it grows
+        if (!s.dzShutWait) { s.dzShutWait = new ResizeObserver(() => { if (s.scrollHeight >= FOLD_AT) { s.dzShutWait.disconnect(); shutters(); } }); s.dzShutWait.observe(s); }
+        return; }
+      const btn = mk('button', {type: 'button', class: 'dz-shut-btn', 'aria-controls': s.id});
+      const paint = () => { const on = s.classList.contains('dz-shut'); btn.textContent = on ? 'Open ▾' : 'Fold away ▴';
+        btn.setAttribute('aria-expanded', String(!on)); btn.setAttribute('aria-label', (on ? 'Open ' : 'Fold away ') + h.textContent.trim()); };
+      btn.onclick = () => { const on = !s.classList.contains('dz-shut'); s.classList.toggle('dz-shut', on); setShut(s.id, on); paint(); if (on) s.scrollIntoView({block: 'nearest'}); };
+      const pop = s.querySelector(':scope > .dz-pop'); if (pop) btn.style.marginRight = (pop.offsetWidth + 8) + 'px';   // clear of the window's corner buttons
+      h.before(btn); if (shutList().includes(s.id)) s.classList.add('dz-shut'); paint();
+    });
+    if (shutters.done) return; shutters.done = true;                     // the link handler once, however often the windows are checked
+    const open = () => { const t = location.hash && document.getElementById(location.hash.slice(1)), s = t && t.closest('.dz-shut');
+      if (s) { s.classList.remove('dz-shut'); setShut(s.id, false); const b = s.querySelector(':scope > .dz-shut-btn'); if (b) { b.textContent = 'Fold away ▴'; b.setAttribute('aria-expanded', 'true'); } } };
+    addEventListener('hashchange', open); open();                         // a link into a folded window opens it
   }
 
   /* ---------------- deep-dive background: darker the further down you go ---------------- */
