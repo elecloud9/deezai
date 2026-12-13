@@ -36,7 +36,7 @@ def test_airplane_status_shape_for_the_button():
 def test_left_margin_has_no_dashboard_or_security_links_and_ack_is_labelled():
     html = _read("deezai", "web", "dashboard.html")
     assert 'id="seclink"' not in html and 'id="homelink"' not in html
-    assert '<span class="ack" aria-hidden="true">ACK</span><span class="vh">Acknowledged</span>' in html
+    assert '<b id="c4">0</b>Acknowledged</button>' in html                                  # one style for all four counters (#88)
     sec = _read("deezai", "web", "security.html")
     assert all(f'class="eg{i}"' in sec for i in (1, 2, 3))
 
@@ -65,7 +65,7 @@ def test_favourites_star_windows_tabs_and_menu_buttons_and_open_from_the_bottom_
     js = _read("deezai", "web", "common.js")
     css = _read("deezai", "web", "common.css")
     # a star beside the pop-out button in every window, and in a window opened on its own
-    assert "class: 'dz-favbtn'" in js and "id: 'dzWinFav'" in js
+    assert "item('dz-favbtn', '☆ Add to favourites'" in js and "id: 'dzWinFav'" in js           # in each window's ⋯ menu (#88)
     # one address lights up the window, its tab (#id or data-p) and its lab-bar menu button
     assert "PAGE + '#' + s.id" in js and ".tabs [role=tab][data-p]" in js and "#dzLabs .dz-lgrp" in js
     # the favourites button sits in the bottom bar, before light/dark, and opens its own menu

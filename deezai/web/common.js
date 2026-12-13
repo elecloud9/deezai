@@ -394,16 +394,26 @@
     secs.forEach(s => {
       if (s.querySelector(':scope > .dz-pop')) return;
       const t = headText(s) || s.id;
-      const box = mk('div', {class: 'dz-pop'});
-      box.append(mk('button', {type: 'button', class: 'dz-favbtn', 'aria-pressed': 'false', onclick: () => { const k = PAGE + '#' + s.id; setFav(k, headText(s) || s.id, !isFav(k)); }}, '☆'));
-      if (!(PAGE === '/' && s.querySelector('.popout'))) box.append(mk('button', {type: 'button', title: 'Open in its own window', 'aria-label': 'Open ' + t + ' in its own window', onclick: () => DZ.popOut(s.id, t)}, '⧉'));
-      box.append(mk('button', {type: 'button', title: 'Show only in its own window (folds away here to tidy the page)', 'aria-label': 'Move ' + t + ' to its own window', onclick: () => DZ.moveOut(s.id, t)}, '⇱'));
-      box.append(mk('button', {type: 'button', title: 'Screenshot of this section', 'aria-label': 'Screenshot of ' + t, onclick: () => DZ.snap(s, t)}, '📷'));
+      // one ⋯ menu for the window's utilities (#88): favourite, its own window, move it out, screenshot
+      const box = mk('div', {class: 'dz-pop'}), list = mk('div', {class: 'dz-popmenu', role: 'menu', hidden: '', 'aria-label': 'More for ' + t});
+      const opener = mk('button', {type: 'button', class: 'dz-popbtn', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': 'More for ' + t, title: 'Favourite, open on its own, move out, screenshot'}, '⋯');
+      const item = (cls, label, run) => mk('button', {type: 'button', role: 'menuitem', class: 'dz-mi' + (cls ? ' ' + cls : ''), onclick: () => { closePops(); run(); }}, label);
+      list.append(item('dz-favbtn', '☆ Add to favourites', () => { const k = PAGE + '#' + s.id; setFav(k, headText(s) || s.id, !isFav(k)); }));
+      const own = s.querySelector('.popout');                                 // a page's own pop-out (the dashboard's) moves into the menu too
+      list.append(item('', '⧉ Open in its own window', () => (own ? own.click() : DZ.popOut(s.id, t)))); if (own) own.classList.add('dz-inmenu');
+      list.append(item('', '⇱ Move to its own window', () => DZ.moveOut(s.id, t)), item('', '📷 Screenshot', () => DZ.snap(s, t)));
+      opener.onclick = e => { e.stopPropagation(); const open = list.hidden; closePops(); if (open) { list.hidden = false; opener.setAttribute('aria-expanded', 'true'); box.classList.add('open'); list.querySelector('button').focus(); } };
+      list.addEventListener('keydown', e => { const its = [...list.querySelectorAll('button')], i = its.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); its[(i + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length].focus(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePops(); opener.focus(); } else if (e.key === 'Tab') closePops(); });
+      box.append(opener, list);
       s.classList.add('dz-pophost'); s.prepend(box);
     });
     paintFavs();
   }
   DZ.refreshPops = popButtons;
+  function closePops() { document.querySelectorAll('.dz-pop.open').forEach(b => { b.classList.remove('open'); b.querySelector('.dz-popmenu').hidden = true; b.querySelector('.dz-popbtn').setAttribute('aria-expanded', 'false'); }); }
+  document.addEventListener('click', e => { if (!e.target.closest('.dz-popmenu')) closePops(); });
   function winMode() {
     const id = Q.get('win') || (PAGE === '/' && Q.get('only')); if (!id) return;
     const tgt = document.getElementById(id); if (!tgt) return;
@@ -457,13 +467,13 @@
     if (!on && s) s.remove();
     if (on) el.setAttribute('aria-description', 'Favourite'); else el.removeAttribute('aria-description');   // not by colour alone
   }
-  function starBtn(b, on, name) { if (!b) return; b.textContent = on ? '★' : '☆'; b.setAttribute('aria-pressed', String(on));
+  function starBtn(b, on, name) { if (!b) return; b.textContent = b.classList.contains('dz-mi') ? (on ? '★ Remove from favourites' : '☆ Add to favourites') : (on ? '★' : '☆'); b.setAttribute('aria-pressed', String(on));
     b.title = on ? 'A favourite: press to remove it' : 'Add to favourites (★ in the bottom bar)';
     b.setAttribute('aria-label', on ? `Remove ${name} from favourites` : `Add ${name} to favourites`); }
   function paintFavs() {
     const keys = new Set(favs().map(f => f.k));
     document.querySelectorAll('.dz-pophost[id]').forEach(s => { const on = keys.has(PAGE + '#' + s.id); decorate(s, on, 'win');
-      starBtn(s.querySelector(':scope > .dz-pop > .dz-favbtn'), on, headText(s) || s.id); });
+      starBtn(s.querySelector(':scope > .dz-pop .dz-favbtn'), on, headText(s) || s.id); });
     const w = Q.get('win') || (PAGE === '/' && Q.get('only'));
     if (w && $c('dzWinFav')) { const tgt = document.getElementById(w); starBtn($c('dzWinFav'), keys.has(PAGE + '#' + w), headText(tgt) || w); }
     document.querySelectorAll('.tabs a[href^="#"], .tabs [role=tab][data-p]').forEach((t, i) => decorate(t, keys.has(PAGE + '#' + (t.dataset.p || t.getAttribute('href').slice(1))), 'tab', i + 3));
@@ -589,11 +599,11 @@
     document.body.classList.add('dz-deep'); document.body.classList.toggle('dz-dark', dark);
   }
 
-  /* ---------------- plum to mauve: the top buttons ---------------- */
-  const SPECTRUM = ['#5E1F4F', '#74305F', '#8A4471', '#A05C86', '#B5779C', '#C696B4', '#D4B0C8'];
+  /* ---------------- the top buttons: one solid main action (.p), the rest quiet (#88) ---------------- */
+  // Was a plum-to-mauve spectrum, one colour per button; a design review asked for one clear primary action per page.
   function spectrum() {
-    const btns = [...document.querySelectorAll('header .btn, header a.btn, #dzSpec .btn')].filter(b => !b.classList.contains('p') && !b.classList.contains('homebtn') && !b.closest('.searchbtn') && !b.closest('dialog'));
-    btns.forEach((b, i) => { const c = SPECTRUM[Math.min(i, SPECTRUM.length - 1)]; b.classList.add('dz-plum'); b.style.setProperty('--dz-c', c); b.style.setProperty('--dz-ink', i >= 4 ? '#3A1230' : '#fff'); });
+    const btns = [...document.querySelectorAll('header .btn, header a.btn, header .homebtn, #dzSpec .btn')].filter(b => !b.classList.contains('p') && !b.closest('.searchbtn') && !b.closest('dialog'));
+    btns.forEach(b => b.classList.add('dz-quiet'));                         // the Dashboard home button too: it matched the old honey tab
   }
 
   /* ---------------- the lab bar: Dashboard, Security lab and Hardware lab on every page ---------------- */
