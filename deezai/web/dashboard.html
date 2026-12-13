@@ -72,7 +72,12 @@ h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:0 0 10px;font-size:17
 .swatches{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.swatches button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.swatches button[aria-checked=true]{outline:3px solid var(--ink);outline-offset:2px}
 .secs{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:160px;overflow:auto}.secs .ck{padding:3px 0}
 [data-theme=dark] .xdlg{background:#162124;color:var(--ink)}
-.bulkbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;margin-bottom:6px;background:var(--card,#fff);border-bottom:1px solid var(--line2)}.bulkbar .btn:disabled{opacity:.45;cursor:default}.bulkout{margin:8px 0}.fpick{width:20px;height:20px;margin:2px 10px 0 0;flex:none;accent-color:var(--teal-d,#0e7c86)}
+.bulkbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;margin-bottom:6px;background:#fff;border-bottom:1px solid var(--line2)}.bulkbar .btn:disabled{opacity:.45;cursor:default}.bulkout{margin:8px 0}.fpick{width:20px;height:20px;margin:2px 10px 0 0;flex:none;accent-color:var(--teal-d,#0e7c86)}
+[data-theme=dark] .bulkbar{background:#162124}                                  /* the same colour as the list itself, in each theme */
+#lvDlg::backdrop{background:rgba(8,14,16,.62);backdrop-filter:blur(2px)}           /* the page behind dims, so the list reads as a pop-up */
+#lvClose{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:10px;font-weight:700;font-size:14px;background:#0E7C86;color:#fff;border:1px solid #0E7C86;flex:none}
+#lvClose:hover{background:#0A646C}#lvClose:focus-visible{outline:3px solid #5FD3E8;outline-offset:2px}
+[data-theme=dark] #lvDlg #lvClose{background:#5FD3E8!important;color:#06242A;border-color:#5FD3E8!important}[data-theme=dark] #lvDlg #lvClose:hover{background:#8BE3F2!important}
 #lvDlg{width:min(720px,94vw);max-height:86vh;padding:0;overflow:auto}#lvDlg .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:inherit;border-bottom:1px solid var(--line);z-index:2}#lvDlg .db{padding:4px 18px 16px}#lvDlg .det{font-size:13px;color:var(--ink2);margin-top:6px;white-space:pre-wrap;word-break:break-word}.count b{display:block;font-size:28px}
 .state{border:1px solid var(--line);border-radius:14px;padding:16px 18px}.state .hd{display:flex;align-items:center;gap:10px}.state .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
 .state .n{font-size:24px;font-weight:700;margin-left:auto}.ag{padding:10px 0;border-top:1px solid var(--line2);font-size:14px}.ag .m{font-size:12.5px;color:var(--quiet);margin-top:2px}
@@ -742,7 +747,7 @@ nav[aria-label=Main] .brand{justify-content:center}
 <div class="row" style="justify-content:space-between;gap:8px;margin-top:12px"><span class="sub" id="rpCount" aria-live="polite"></span><div class="row" style="gap:8px"><button class="btn s" id="rpReset">Reset</button><button class="btn p" id="rpGo">Download</button></div></div>
 </div></dialog>
 <dialog id="apDlg" class="xdlg wide" aria-labelledby="apT"><div class="dh"><div><b id="apT" style="font-size:17px">✈ Airplane mode</b><div class="sub">For school, university, work or exam networks. Pick a profile or set your own switches; ticked features are switched off while it is on.</div></div><button class="btn s" id="apClose">Close</button></div><div class="db" id="apBody"></div></dialog>
-<dialog id="lvDlg" aria-labelledby="lvTitle"><div class="dh"><div><b id="lvTitle" style="font-size:17px"></b><div class="sub" id="lvSub" style="margin-top:2px"></div></div><button class="btn s" id="lvClose">Close</button></div><div class="db" id="lvBody"></div></dialog>
+<dialog id="lvDlg" aria-labelledby="lvTitle"><div class="dh"><div><b id="lvTitle" style="font-size:17px"></b><div class="sub" id="lvSub" style="margin-top:2px"></div></div><button type="button" id="lvClose" aria-label="Close this list">✕ Close</button></div><div class="db" id="lvBody"></div></dialog>
 <dialog id="pickDlg"><h2>Customise tile</h2>
   <label for="pickFn" style="font-size:14px">Function on this tile</label><br><select id="pickFn" style="margin:8px 0 12px;height:40px;min-width:260px"></select><br>
   <label for="pickFace" style="font-size:14px">Name of this face</label><br><input id="pickFace" type="text" maxlength="24" style="margin:8px 0 12px">
@@ -1054,6 +1059,7 @@ function showLevel(w) {
 }
 ['cb1', 'cb2', 'cb3', 'cb4'].forEach(id => { $(id).onclick = () => showLevel($(id).dataset.level); });
 $('lvClose').onclick = () => $('lvDlg').close();
+$('lvDlg').addEventListener('click', e => { if (e.target === $('lvDlg')) $('lvDlg').close(); });   // a click on the dimmed page outside the list closes it, like Esc
 function load() { return fetch('/api/state', {headers: H}).then(r => r.json()).then(render).catch(e => { console.error(e); $('host').textContent = 'Lost connection to DeezAI'; }); }
 
 $('check').onclick = () => { progress('full'); post('/api/check').then(() => setTimeout(load, 2500)); };
