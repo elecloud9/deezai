@@ -7,12 +7,14 @@ All notable changes to DeezAI. Dates are UK time.
 ### Added
 - **Bokeh background**: the small speckles are replaced by a still background of soft, glowing, blurred ovals like out-of-focus lights: bright on the dark theme, a gentle pastel on the light one. It is on every page; the lab tabs, the lab bar and the helper button have matching glows in their own colours. It does not move and is left out when printing (#52).
 - **Act on many findings at once**: tick findings in the Needs a look, Worth knowing and For info lists (or Select all), then acknowledge them together with one reason and date, keep watching them, check how often each came back and why, or save a CSV log. Nothing on the computer is changed.
+- **Bouncing logo behind sign-in**: the DeezAI logo drifts and bounces around behind the sign-in box, which is slightly frosted so it glows through. It is only decoration, and it stays still if your device is set to reduce motion (#54).
 - **AI dial and news web on every page**: a faded DeezAI logo on the right edge of every page (just above the helper), in the colour of the lab you are in. Press it and the same floating AI dial and Reading list news web as on the dashboard come onto that page: drag them, shrink them to their icons, open them again, exactly as there, and they keep their place from page to page. They are on one page at a time; press the logo on another page to bring them there, and press it again to hide them (#57).
 - **Full screen**: ⏻ › Full screen (or Alt+Shift+F) hides the browser's bars; Esc leaves. After opening another page a small pill offers to go back in with one tap. Where the browser cannot (iPhone Safari) it says so.
 
 ### Changed
 - The words in the lab bar's drop-down lists (Hardware lab, Security lab and the rest) are centred (#67).
 - The small labels under Hardware lab and VMs, containers & cloud in the Dashboard's side menu (Node-RED, Firewall lab, Proxmox lab and the rest) sit hard right in the margin, with their stripe on the right (#69).
+- The yellow plus dot on the shrunk news web and the shrunk AI dial is lighter and more see-through, so it sits more quietly on the icon (#56).
 
 ## 1.2.1 (9 December 2026)
 
