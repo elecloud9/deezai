@@ -8,6 +8,7 @@ are left out unless its passcode is unlocked, exactly as in the search.
 import importlib
 import re
 import threading
+from collections import Counter
 from urllib.parse import urlparse
 
 from . import appindex, colourbook, sitemap
@@ -68,10 +69,37 @@ def _reference_links():
     return found
 
 
+_CAPS = None
+# names the rule in _spellings cannot tell from ordinary words, or that the pages also write in lower case
+SPELL = {"ar": "AR", "vr": "VR", "lan": "LAN", "vlan": "VLAN", "gcp": "GCP", "hat": "HAT", "f11": "F11",
+         "ids": "IDS", "pi": "Pi", "pico": "Pico", "grok": "Grok", "hak5": "Hak5", "wifi": "Wi-Fi"}
+
+
+def _spellings():
+    """Short forms as DeezAI's own pages write them (CPU, USB, XR, IoT): the search words are kept in lower case.
+    A form is used only when the pages write it that way more often than in lower case, so plain words stay plain."""
+    global _CAPS
+    if _CAPS is None:
+        text = " ".join(f"{t} {w} {x}" for t, _u, w, x, _k in sitemap.SITE)
+        text += " " + " ".join(f"{d['title']} {d['text']}" for d in appindex.index()["docs"])   # the pages' own words, as search reads them
+        counts = Counter(re.findall(r"\b[A-Za-z][A-Za-z0-9]{1,5}\b", text))
+        forms = {}
+        for tok, n in counts.items():
+            if tok != tok.lower():
+                forms.setdefault(tok.lower(), []).append((n, tok))
+        caps = {}
+        for low, found in forms.items():
+            n, best = max(found)                                   # the way the pages usually write it (Pi, not PI)
+            if any(sum(c.isupper() for c in f) >= 2 for _, f in found) and n > counts.get(low, 0):
+                caps[low] = best
+        _CAPS = {**caps, **SPELL}
+    return _CAPS
+
+
 def build(lab=False):
     """The Index as plain data: subjects (rows of the sphere), types (columns) and, for each subject, its items and words."""
     shown = lambda page: lab or page not in LAB_PAGES["sec"]
-    subjects = {}
+    subjects, caps = {}, _spellings()
     for title, url, where, what, words in sitemap.SITE:
         page = url.split("#")[0]
         if not shown(page):
@@ -82,6 +110,7 @@ def build(lab=False):
         for w in dict.fromkeys(words.split()):          # each word once per subject
             if len(w) < 2 or not any(c.isalpha() for c in w):
                 continue                                # a lone number or symbol is not a word to look up
+            w = caps.get(w, w)
             s["words"].append({"word": w, "query": f"Where is {w}?", "url": url, "title": title})
     seen = set()
     for link in _reference_links():
@@ -90,7 +119,7 @@ def build(lab=False):
             subjects[link["page"]]["links"].append({k: link[k] for k in ("title", "url", "what")})
     rows = sorted(subjects.values(), key=lambda s: _key(s["name"]))                 # A to Z, whichever lab they are in
     for s in rows:
-        s["words"] = sorted({w["word"]: w for w in s["words"]}.values(), key=lambda w: w["word"])
+        s["words"] = sorted({w["word"]: w for w in s["words"]}.values(), key=lambda w: w["word"].lower())
     types = [{"id": t, "name": nm, "what": wh, "count": sum(len(s[t]) for s in rows)} for t, nm, wh in sorted(TYPES, key=lambda x: _key(x[1]))]
     return {"subjects": rows, "types": types, "tree": _tree(rows), "az": _az(rows), "palette": colourbook.palette()}
 

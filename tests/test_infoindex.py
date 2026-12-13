@@ -28,7 +28,7 @@ def test_everything_is_in_alphabetical_order():
         assert _names(node.get("kids", [])) == sorted(_names(node.get("kids", [])), key=infoindex._key), node["name"]   # every ring of slices
     for s in d["subjects"]:
         words = [w["word"] for w in s["words"]]
-        assert words == sorted(words)
+        assert words == sorted(words, key=str.lower)
     az = d["az"]
     assert az and [infoindex._key(e["term"]) for e in az] == sorted(infoindex._key(e["term"]) for e in az)
     assert all(e["letter"] == infoindex.letter_of(e["term"]) for e in az)
@@ -177,6 +177,23 @@ def test_the_rolodex_holds_real_words_only():
     from deezai import infoindex
     data = infoindex.build(True)
     assert all(len(w["word"]) >= 2 and any(c.isalpha() for c in w["word"]) for s in data["subjects"] for w in s["words"])
+
+
+def test_the_rolodex_writes_short_forms_and_names_as_the_pages_do():
+    data = infoindex.build(True)
+    words = {w["word"] for s in data["subjects"] for w in s["words"]}
+    queries = {w["query"] for s in data["subjects"] for w in s["words"]}
+    for spelt in ("CPU", "USB", "AR", "Pi"):                       # not "Where is ar?"
+        assert spelt in words and f"Where is {spelt}?" in queries
+    for low in ("cpu", "usb", "ar", "pi"):
+        assert low not in words
+    for plain in ("code", "data", "free", "home"):                 # ordinary words stay in lower case
+        assert plain in words
+
+
+def test_short_form_spellings_only_change_case():
+    for low, spelt in infoindex._spellings().items():
+        assert spelt.lower().replace("-", "") == low, (low, spelt)
 
 
 def test_sphere_fills_the_screen_and_a_picked_slice_lists_its_sub_menus():
