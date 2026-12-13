@@ -6,6 +6,7 @@ All notable changes to DeezAI. Dates are UK time.
 
 ### Added
 - **Bokeh background**: the small speckles are replaced by a still background of soft, glowing, blurred ovals like out-of-focus lights: bright on the dark theme, a gentle pastel on the light one. It is on every page; the lab tabs, the lab bar and the helper button have matching glows in their own colours. It does not move and is left out when printing (#52).
+- **Act on many findings at once**: tick findings in the Needs a look, Worth knowing and For info lists (or Select all), then acknowledge them together with one reason and date, keep watching them, check how often each came back and why, or save a CSV log. Nothing on the computer is changed.
 - **Full screen**: ⏻ › Full screen (or Alt+Shift+F) hides the browser's bars; Esc leaves. After opening another page a small pill offers to go back in with one tap. Where the browser cannot (iPhone Safari) it says so.
 
 ### Changed

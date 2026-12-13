@@ -11,6 +11,7 @@ on the computer: acknowledging is a note to yourself, not an action.
 """
 import json
 import os
+import re
 import threading
 import time
 
@@ -88,6 +89,134 @@ def acknowledge(section, title, level, note="", days=30, by=""):
     return {"ok": True, "ack": rec}
 
 
+MAX_BULK = 300     # one request can act on this many findings at most
+
+
+def acknowledge_many(items, note="", days=30, by=""):
+    """Acknowledge several findings with one reason and one look-again date.
+
+    items: [{"section", "title", "level"}]. Each is checked on its own, so one that cannot be acknowledged (the holding
+    area) does not stop the rest. Returns how many were done and which were skipped, and why.
+    """
+    if not isinstance(items, list) or not items:
+        return {"ok": False, "message": "Select at least one finding."}
+    done, skipped = 0, []
+    for it in items[:MAX_BULK]:
+        if not isinstance(it, dict):
+            continue
+        r = acknowledge(it.get("section", ""), it.get("title", ""), it.get("level", ""), note, days, by)
+        if r.get("ok"):
+            done += 1
+        else:
+            skipped.append({"title": str(it.get("title", ""))[:120], "why": r.get("message", "")})
+            if r.get("message", "").startswith(("Write a few words", "Choose when")):
+                return {"ok": False, "message": r["message"]}      # the same mistake for every item: say it once
+    return {"ok": done > 0, "done": done, "skipped": skipped,
+            "message": "" if done else "None of those could be acknowledged."}
+
+
+def load_watch():
+    d = core._jload(_path("watched.json"), {}) if core.LOG_DIR else {}
+    return d if isinstance(d, dict) else {}
+
+
+def watch(items, on=True, by=""):
+    """Keep an eye on findings: they are listed as watched and DeezAI reports how often they come back.
+    Watching changes nothing on the computer and does not change the counts."""
+    if not isinstance(items, list) or not items:
+        return {"ok": False, "message": "Select at least one finding."}
+    now = time.strftime("%Y-%m-%d %H:%M")
+    n = 0
+    with _lock:
+        d = load_watch()
+        for it in items[:MAX_BULK]:
+            if not isinstance(it, dict) or not it.get("section") or not it.get("title"):
+                continue
+            k = key(str(it["section"])[:40], str(it["title"])[:300])
+            if on:
+                d[k] = {"since": now, "by": str(by or "")[:40]}
+            else:
+                d.pop(k, None)
+            n += 1
+        core._jdump(_path("watched.json"), d)
+    _history({"action": "watching" if on else "stopped watching", "section": "", "title": f"{n} findings",
+              "by": str(by or "")[:40], "when": now})
+    return {"ok": n > 0, "count": n}
+
+
+def _log_files(days):
+    """Log files from the last `days` days, oldest first."""
+    if not core.LOG_DIR or not os.path.isdir(core.LOG_DIR):
+        return []
+    cutoff = time.strftime("%Y-%m-%d", time.localtime(time.time() - days * 86400))
+    out = []
+    for name in sorted(os.listdir(core.LOG_DIR)):
+        m = re.match(r"deezai_(\d{4}-\d{2}-\d{2})(?:_\d+)?\.jsonl$", name)
+        if m and m.group(1) >= cutoff:
+            out.append((m.group(1), os.path.join(core.LOG_DIR, name)))
+    return out
+
+
+def repeat_stats(items, days=30):
+    """For each selected finding: how many times and on how many days it was logged, first and last seen, and a plain
+    reading of why it repeats. Only finding metadata from DeezAI's own log is read."""
+    wanted = {}
+    for it in (items if isinstance(items, list) else [])[:MAX_BULK]:
+        if isinstance(it, dict) and it.get("section") and it.get("title"):
+            wanted[key(str(it["section"])[:40], str(it["title"])[:300])] = it
+    days = days if days in (7, 30, 90) else 30
+    seen = {k: {"times": 0, "days": set(), "first": "", "last": "", "details": set()} for k in wanted}
+    for day, path in _log_files(days):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    try:
+                        if line.startswith("enc1:"):
+                            if not core.CIPHER:
+                                continue
+                            line = core.CIPHER.decrypt(line)
+                        f = json.loads(line)
+                    except Exception:
+                        continue
+                    r = seen.get(key(f.get("section"), f.get("title")))
+                    if r is None:
+                        continue
+                    r["times"] += 1
+                    r["days"].add(day)
+                    t = str(f.get("time", ""))[:16]
+                    r["first"] = r["first"] or t
+                    r["last"] = t
+                    if len(r["details"]) < 5:
+                        r["details"].add(str(f.get("detail", ""))[:200])
+        except OSError:
+            continue
+    out = []
+    watched = load_watch()
+    total_days = max(1, len({d for d, _ in _log_files(days)}))
+    for k, it in wanted.items():
+        r = seen[k]
+        n_days = len(r["days"])
+        out.append({"section": it["section"], "title": it["title"], "times": r["times"], "days_seen": n_days,
+                    "days_logged": total_days, "first": r["first"], "last": r["last"],
+                    "same_detail": len(r["details"]) <= 1, "watched": k in watched, "why": _why(r["times"], n_days, total_days, len(r["details"]))})
+    out.sort(key=lambda x: (-x["times"], x["title"].lower()))
+    return {"ok": True, "days": days, "stats": out}
+
+
+def _why(times, n_days, total_days, n_details):
+    """A plain reading, not a verdict: what the numbers suggest."""
+    if times <= 1:
+        return "Seen once in this period. It looks like a one-off event."
+    if n_days >= max(2, int(total_days * 0.8)):
+        return ("Seen on almost every day logged, with the same details each time. That usually means a standing setting "
+                "or a program that is always there, so it will keep coming back until that changes." if n_details <= 1 else
+                "Seen on almost every day logged, but the details change. Something keeps happening, so look at what changes.")
+    if n_days == 1:
+        return f"Seen {times} times, all on one day. It looks like a burst, for example one program running repeatedly."
+    return f"Seen {times} times over {n_days} of the last {total_days} days logged. It comes and goes, so check what you were doing at those times."
+
+
 def take_back(section, title, by="", reason="taken back"):
     with _lock:
         d = load()
@@ -103,8 +232,11 @@ def take_back(section, title, by="", reason="taken back"):
 def apply(items, now=None):
     """Mark findings. Adds f["ack"] (still acknowledged) or f["ack_due"] (review date passed or it got worse)."""
     d = load()
+    w = load_watch()
     now = time.time() if now is None else now
     for f in items:
+        if w and key(f.get("section"), f.get("title")) in w:
+            f["watched"] = w[key(f.get("section"), f.get("title"))].get("since", True)
         rec = d.get(key(f.get("section"), f.get("title")))
         if not rec:
             continue

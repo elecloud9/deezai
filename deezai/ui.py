@@ -260,7 +260,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                   {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
         "share_target": {"action": "/share-in", "method": "POST", "enctype": "multipart/form-data",       # sw.js turns it into /share
                          "params": {"title": "title", "text": "text", "url": "url", "files": [{"name": "file", "accept": ["application/pdf", ".pdf"]}]}}})
-    VIEWER_OK = {"/api/sec/lock", "/api/crypto/keycheck", "/api/ask"}   # the only changes a view-only account may send (plus signing in and out)
+    VIEWER_OK = {"/api/sec/lock", "/api/crypto/keycheck", "/api/ask", "/api/finding-repeats"}   # the only changes a view-only account may send (plus signing in and out)
 
     class H(BaseHTTPRequestHandler):
         timeout = 15                    # slow or stalled clients are dropped
@@ -1518,6 +1518,19 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 else:
                     self._ok(json.dumps(acks.acknowledge(b.get("section", ""), b.get("title", ""), b.get("level", ""),
                                                          b.get("note", ""), b.get("days", 30), who)))
+            elif path in ("/api/ack-many", "/api/finding-watch", "/api/finding-repeats"):
+                from . import acks
+                who = (self._sess or {}).get("user", "") if isinstance(self._sess, dict) else ""
+                if path == "/api/ack-many":
+                    self._ok(json.dumps(acks.acknowledge_many(b.get("items"), b.get("note", ""), b.get("days", 30), who)))
+                elif path == "/api/finding-watch":
+                    self._ok(json.dumps(acks.watch(b.get("items"), bool(b.get("on", True)), who)))
+                else:
+                    try:
+                        days = int(b.get("days", 30))
+                    except (TypeError, ValueError):
+                        days = 30
+                    self._ok(json.dumps(acks.repeat_stats(b.get("items"), days)))
             elif path in ("/api/brain-save", "/api/brain-test"):
                 from . import brains
                 if path.endswith("save"):
