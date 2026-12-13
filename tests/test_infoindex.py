@@ -86,7 +86,7 @@ def test_the_page_follows_the_page_rules():
     assert not re.search(r"\son(click|load|input|change)=", PAGE)                        # no inline handlers
     assert "<section id=" not in PAGE and 'class="card" id=' not in PAGE                  # these fold away in the shared page code
     assert "rel: 'noopener noreferrer'" in PAGE and "innerHTML" not in PAGE
-    for sel in ('id="sphere"', 'id="wheelS"', 'id="wheelW"', 'id="qOpen"', 'id="linkFind"', 'id="letters"', 'id="goIn"', 'id="back"', 'id="crumbs"'):
+    for sel in ('id="sphere"', 'id="idxFind"', 'id="linkFind"', 'id="letters"', 'id="goIn"', 'id="back"', 'id="crumbs"'):
         assert sel in PAGE
 
 
@@ -95,7 +95,7 @@ def test_the_sphere_is_cut_into_slices_with_a_smaller_sphere_inside():
     assert "function goIn()" in PAGE and "function backTo(depth)" in PAGE and "levels.push(mk(k, j))" in PAGE        # go inside, and zoom back out
     assert "kidsOf(l).length" in PAGE and "'sl'" in PAGE                                                            # the more categories, the more slices
     assert "const lit = active ? l.sel === i : l.go === i" in PAGE                                                  # the slice being inspected lights up
-    assert "e.key === 'Escape' && (cur().sys || levels.length > 1)" in PAGE and "k === 'Enter'" in PAGE and "'ArrowLeft'" in PAGE      # keyboard works
+    assert "if (cur().sys || levels.length > 1) backOut();" in PAGE and "k === 'Enter'" in PAGE and "'ArrowLeft'" in PAGE      # keyboard works
     assert "prefers-reduced-motion:reduce" in PAGE and "const REDUCED" in PAGE                                      # no animation for people who ask for none
     assert "if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture" in PAGE                                 # a plain click must still reach the slice
     assert "svg.setPointerCapture(e.pointerId); });" not in PAGE.split("pointerdown", 1)[1][:200]
@@ -117,7 +117,7 @@ def test_universe_sphere_and_foldaway_buttons():
     assert ".sys,.sys *{pointer-events:none}" in PAGE and ".star{" in PAGE                                # clicks still reach the slices
     assert "function foldable(" in PAGE and "'aria-expanded'" in PAGE and "'aria-controls'" in PAGE      # folding is announced
     assert "localStorage.getItem('deezai-fold-'" in PAGE and PAGE.count("catch (e) {}") >= 2             # remembered, but works without storage
-    for k in ("rolodex", "types", "az", "links"):
+    for k in ("types", "az", "links"):
         assert f"['{k}'," in PAGE                                                                         # every long list can be folded
 
 
@@ -204,7 +204,7 @@ def test_sphere_fills_the_screen_and_a_picked_slice_lists_its_sub_menus():
 def test_the_query_goes_straight_to_the_information():
     # no "find more" step: the button opens the place itself, and the sphere's top point says web links
     assert "Find more information" not in PAGE and 'id="qMore"' not in PAGE and "/api/appsearch" not in PAGE
-    assert "'∞ web links'" in PAGE and "Go to: " in PAGE
+    assert "'∞ web links'" in PAGE
 
 
 def test_the_sphere_is_the_page_and_the_lists_start_folded():
@@ -213,9 +213,43 @@ def test_the_sphere_is_the_page_and_the_lists_start_folded():
     assert "let shut = !openByDefault;" in PAGE and "FOLD['f-types'].open()" in PAGE
 
 
-def test_the_whole_sphere_is_one_full_see_through_circle_and_the_rolodex_stays_open():
+def test_the_whole_sphere_is_one_full_see_through_circle_and_the_lists_start_folded():
     assert "class: 'glass'" in PAGE and ".glass{fill:rgba(170,220,255,.07)" in PAGE
-    assert "foldable(b, 'f-' + k, k === 'rolodex')" in PAGE
+    assert "foldable(b, 'f-' + k, false)" in PAGE
+
+
+def test_the_rolodex_panel_is_gone_and_a_spoke_wheel_sits_inside_the_glass():
+    for gone in ('id="rolodex"', 'id="wheelS"', 'id="wheelW"', 'id="qOpen"', "function wheel(", "function showSubject("):
+        assert gone not in PAGE
+    assert "const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');" in PAGE
+    assert "function spokeWheel(R, g, d)" in PAGE and "function letterRing(R, g)" in PAGE
+    assert "spokeWheel(R, g, d);" in PAGE and "letterRing(R, g); }" in PAGE                # drawn in the sphere you are in, letters on top so they take the clicks
+    assert "href: ART.sphere" in PAGE and "'clip-path': `url(#hub${d})`" in PAGE                # the galaxy is the hub now
+    assert "LETTERS.length * 2" in PAGE and "class: 'wmark'" in PAGE                           # a spoke for each letter, thin ones between, a mark at the top
+    assert "(n ? '' : ' off')" in PAGE and "if (n) e.addEventListener('click'" in PAGE          # an empty letter is dimmed and cannot be picked
+
+
+def test_the_wheel_turns_with_the_mouse_wheel_and_the_up_and_down_keys():
+    assert "svg.addEventListener('wheel'" in PAGE and "{passive: false}" in PAGE and "turnWheel(e.deltaY > 0 ? 1 : -1)" in PAGE
+    assert "turnWheel(k === 'ArrowUp' ? -1 : 1)" in PAGE
+    assert "turn(0, -.1)" not in PAGE                                                            # up and down no longer tilt; the buttons and dragging do
+    assert "$('tiltUp').addEventListener('click', () => turn(0, -.12))" in PAGE
+    assert "/^[a-z]$/i.test(k)" in PAGE and "openLetter(k.toUpperCase())" in PAGE              # type a letter to jump to it
+    assert "const have = LETTERS.filter(L => AZN[L]);" in PAGE                                   # turning skips letters with nothing under them
+    assert "function spinTo(L)" in PAGE and "tween('wheel', 320" in PAGE
+
+
+def test_a_letter_lists_its_topics_by_kind_beside_the_sphere():
+    assert "const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['link', 'Web links']];" in PAGE
+    assert "letter ? letterList(letter)" in PAGE and "show = !!query || !!letter || menu" in PAGE
+    assert "if (closeLetter()) return;" not in PAGE and "if (clearSearch() || closeLetter()) return;" in PAGE   # Esc closes the search, then the letter
+
+
+def test_the_search_runs_on_the_page_and_matches_word_starts():
+    assert 'id="idxFind"' in PAGE and 'aria-label="Search everything in the Index"' in PAGE
+    assert "function searchList(q)" in PAGE and "'(^|[^a-z0-9])'" in PAGE                     # "pi" finds Pi, not api
+    assert "fetch(" in PAGE and PAGE.count("fetch(") == 1 and "/api/appsearch" not in PAGE       # only the Index data is fetched; nothing typed is sent
+    assert "w.replace(/[.*+?^${}()|[\\]\\\\]/g" in PAGE                                    # typed symbols cannot break the search
 
 
 def test_the_sphere_moves_off_centre_for_the_menu_and_menu_items_light_their_planet():

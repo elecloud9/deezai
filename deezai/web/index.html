@@ -69,18 +69,15 @@ html,body{overflow-x:hidden}
 .key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .nudge{display:flex;gap:6px;justify-content:center;margin-top:8px}
 .nudge button,.chip{height:34px;min-width:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
-/* the vertical rolodex */
-.rolo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wheel{position:relative;height:236px;overflow:hidden;border-radius:14px;background:var(--idx-t);perspective:520px;touch-action:none;outline:none}
-.wheel:focus-visible{box-shadow:0 0 0 3px var(--idx)}
-.wheel::before{content:'';position:absolute;left:6px;right:6px;top:50%;height:38px;transform:translateY(-50%);border-radius:10px;border:2px solid var(--idx);pointer-events:none;z-index:2}
-.wheel button{position:absolute;left:8px;right:8px;top:50%;height:36px;border:0;background:none;color:var(--ink);text-align:left;padding:0 12px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:14px;transition:transform .18s,opacity .18s}
-.wlab{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--quiet);margin:0 0 5px 4px}
-.query{margin-top:12px;border:1px dashed var(--idx);border-radius:12px;padding:12px 14px}
-.query b{font-size:16px}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* the spoke wheel inside the sphere: one spoke per letter, A to Z */
+.wrim{fill:none;stroke:#8FD3F0;stroke-width:2;stroke-opacity:.8;pointer-events:none}.whub{fill:none;stroke:#8FD3F0;stroke-width:1.6;stroke-opacity:.9}
+.spk{stroke:#7FC8E8;stroke-opacity:.5;stroke-width:.9;pointer-events:none}.spk.thin{stroke-opacity:.22;stroke-width:.6}.wmark{stroke:#BFEFFF;stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+.lt{cursor:pointer}.lt circle{fill:rgba(8,20,40,.88);stroke:#6FB8D8;stroke-width:1}.lt text{font-size:8.5px;font-weight:700;fill:#DCEFFF;text-anchor:middle;pointer-events:none}
+.lt:hover circle{stroke:#fff}.lt.on circle{fill:#6FE0F0;stroke:#fff;stroke-width:1.4}.lt.on text{fill:#05101c}.lt.off{cursor:default;opacity:.32}.hubhit{fill:transparent;cursor:pointer}
+.finder{max-width:420px;margin:4px auto 8px}.finder input{border-radius:999px;padding:0 16px;background:rgba(8,18,34,.8);border-color:rgba(143,182,216,.45)}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 4px}.lhead b{font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btn{height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none;font-weight:600;font-size:14px}
-.btn.p{background:var(--idx);border-color:var(--idx);color:#fff}[data-theme=dark] .btn.p{color:#0B1030}
 /* types */
 .types{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .types button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font-weight:600;font-size:14px}
@@ -97,14 +94,13 @@ input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid va
 @media (max-width:760px){.stagegrid.has-peek{grid-template-columns:minmax(0,1fr)}.peek{order:2;max-height:none}}
 @media (prefers-reduced-motion:reduce){.stagegrid{transition:none}}
 .sub-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;width:100%;text-align:left;padding:11px 8px;background:transparent;border:0;border-top:1px solid var(--line2);color:var(--ink);font:inherit;cursor:pointer;border-radius:8px}.sub-row:first-of-type{border-top:0}.sub-row:hover,.sub-row:focus-visible{background:color-mix(in srgb,var(--idx) 14%,transparent);outline:none}.sub-row b{font-size:15px}.sub-row .m{font-size:13px;color:var(--ink2)}.sub-row .go{grid-row:1 / 3;grid-column:2;color:var(--idx);font-weight:700}.sub-row .m{grid-column:1}
-@media (prefers-reduced-motion:reduce){.wheel button{transition:none}}
 </style>
 </head>
 <body class="idx-universe">
 <main class="wrap">
   <header>
     <h1>Index</h1>
-    <p class="sub" style="margin:4px 0 0">Everything DeezAI says, in one place. The sphere is cut into slices, one for each section. Pick a slice to light it up, then go inside it: a main section opens a smaller sphere of its sub-menus, and a sub-menu opens as a solar system whose planets are its sub-sub menus, down to the information itself. Built only from DeezAI's own pages and guides.</p>
+    <p class="sub" style="margin:4px 0 0">Everything DeezAI says, in one place. The sphere is cut into slices, one for each section. Pick a slice to light it up, then go inside it: a main section opens a smaller sphere of its sub-menus, and a sub-menu opens as a solar system whose planets are its sub-sub menus, down to the information itself. Built only from DeezAI's own pages and guides. Inside the glass is a wheel with a spoke for each letter: scroll over the sphere, or use the up and down arrow keys, to turn it, and the letter at the top opens a list of everything filed under it.</p>
   </header>
 
   <div class="top">
@@ -112,24 +108,15 @@ input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid va
       <h2 id="sphH">The sphere</h2>
       <nav class="crumbs" id="crumbs" aria-label="Where you are in the sphere"></nav>
       <div class="hudt" id="hudT" aria-live="polite"><b id="hudB"></b><span id="hudS"></span></div>
+      <div class="finder"><input type="search" id="idxFind" placeholder="Search the Index" aria-label="Search everything in the Index" autocomplete="off"></div>
       <div class="stagegrid" id="stagegrid"><div class="peek" id="peek" hidden aria-live="polite"></div>
       <svg id="sphere" viewBox="0 0 640 360" role="application" tabindex="0"
-           aria-label="Index sphere, cut into slices. Left and right arrows pick a slice, Enter goes inside it, Escape comes back out. The buttons and list below do the same job."></svg></div>
+           aria-label="Index sphere, cut into slices, with a wheel of letters inside. Left and right arrows pick a slice, Enter goes inside it, Escape comes back out. Up and down arrows, or the mouse wheel, turn the letter wheel; type a letter to jump to it. The buttons and lists below do the same jobs."></svg></div>
       <div class="readout" id="readout" aria-live="polite"></div>
       <div class="nudge"><button type="button" id="back" class="chip" hidden>‹ Back out</button><button type="button" id="prev" aria-label="Previous slice">◀</button>
         <button type="button" id="goIn" class="chip">Go inside ›</button><button type="button" id="next" aria-label="Next slice">▶</button>
         <button type="button" id="tiltUp" aria-label="Tilt the sphere up">▲</button><button type="button" id="tiltDown" aria-label="Tilt the sphere down">▼</button></div>
     </section>
-
-    <div class="panel" id="rolodex" role="group" aria-labelledby="roloH">
-      <h2 id="roloH">The rolodex</h2>
-      <div class="rolo">
-        <div><div class="wlab" id="wlabS">1 · Subject</div><div class="wheel" id="wheelS" role="listbox" aria-labelledby="wlabS" tabindex="0"></div></div>
-        <div><div class="wlab" id="wlabW">2 · Word</div><div class="wheel" id="wheelW" role="listbox" aria-labelledby="wlabW" tabindex="0"></div></div>
-      </div>
-      <div class="query" aria-live="polite"><div class="wlab" style="margin:0 0 3px">3 · Query</div><b id="qText">…</b>
-        <div class="row"><a class="btn p" id="qOpen" href="#">Go to the information</a></div></div>
-    </div>
   </div>
 
   <section class="card" aria-labelledby="typesH">
@@ -165,7 +152,9 @@ const h = (tag, attrs, ...kids) => { const e = document.createElement(tag); for 
 const sv = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); return e; };
 const ext = (u, text) => h('a', {href: u, target: '_blank', rel: 'noopener noreferrer'}, text);
 
-let DATA = {subjects: [], types: [], tree: null, palette: {}}, S = 0, W = 0;
+let DATA = {subjects: [], types: [], tree: null, palette: {}};
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+let letter = null, query = '', wheelA = 0, AZN = {};               // the open letter, the wheel's turn (radians) and how many topics each letter has
 
 /* ---------- the sphere: a whole ball cut into slices, with a smaller ball inside each slice ----------
    Every ring of slices is one sphere. Pick a slice to light it up; go inside it: a main section opens a sphere of its sub-menus; a sub-menu opens as a solar system whose planets are its sub-sub menus.
@@ -305,6 +294,39 @@ function drawSystem(l, svg, P) {                                             // 
   if (all.length > kids.length) { const more = sv('text', {class: 'cs', x: CX, y: 350, 'text-anchor': 'middle'}); more.textContent = `+${all.length - kids.length} more, in the list below`; g.append(more); }
   svg.append(g);
 }
+const wheelAt = (i, r) => { const a = wheelA + i * TAU / LETTERS.length - Math.PI / 2; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };   // letter i, with A at the top before it turns
+function spokeWheel(R, g, d) {                                               // the rim, the spokes and the galaxy hub; flat, facing you, whichever way the sphere turns
+  const rr = R * .86, rh = R * .2, n = LETTERS.length * 2;
+  for (let j = 0; j < n; j++) { const a = wheelA + j * TAU / n - Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+    g.append(sv('line', {class: 'spk' + (j % 2 ? ' thin' : ''), x1: (CX + rh * c).toFixed(1), y1: (CY + rh * s).toFixed(1), x2: (CX + rr * c).toFixed(1), y2: (CY + rr * s).toFixed(1)})); }
+  g.append(sv('circle', {class: 'wrim', cx: CX, cy: CY, r: rr}), sv('line', {class: 'wmark', x1: CX, y1: (CY - rr - 2).toFixed(1), x2: CX, y2: (CY - rr - 9).toFixed(1)}));
+  const cp = sv('clipPath', {id: 'hub' + d}); cp.append(sv('circle', {cx: CX, cy: CY, r: rh - 1})); g.append(cp);
+  g.append(sv('image', {class: 'inner', href: ART.sphere, x: (CX - rh * 1.4).toFixed(1), y: (CY - rh * 1.4).toFixed(1), width: (rh * 2.8).toFixed(1), height: (rh * 2.8).toFixed(1), 'clip-path': `url(#hub${d})`, preserveAspectRatio: 'xMidYMid slice'}));
+  g.append(sv('circle', {class: 'whub', cx: CX, cy: CY, r: rh}));
+}
+function letterRing(R, g) {                                                  // the letters at the ends of the spokes; one with nothing under it is dimmed
+  const rl = R * .74, rc = Math.max(5.5, R * .072);
+  LETTERS.forEach((L, i) => { const [x, y] = wheelAt(i, rl), n = AZN[L] || 0, e = sv('g', {class: 'lt' + (L === letter ? ' on' : '') + (n ? '' : ' off')});
+    const ti = sv('title', {}); ti.textContent = n ? `${L}: ${n} ${n === 1 ? 'topic' : 'topics'}` : `${L}: nothing yet`;
+    const tx = sv('text', {x: x.toFixed(1), y: (y + rc * .42).toFixed(1)}); tx.textContent = L; tx.style.fontSize = (rc * 1.2).toFixed(1) + 'px';
+    e.append(ti, sv('circle', {cx: x.toFixed(1), cy: y.toFixed(1), r: rc.toFixed(1)}), tx);
+    if (n) e.addEventListener('click', ev => { ev.stopPropagation(); openLetter(L); });
+    g.append(e); });
+  const hub = sv('circle', {class: 'hubhit', cx: CX, cy: CY, r: R * .2}), ht = sv('title', {}); ht.textContent = letter ? 'Close the letter list' : 'The letter wheel: scroll or use the up and down arrows to turn it';
+  hub.append(ht); hub.addEventListener('click', ev => { ev.stopPropagation(); closeLetter(); }); g.append(hub);
+}
+function openLetter(L) {                                                     // turn the wheel the short way round until L is at the top, and list what is under it
+  const i = LETTERS.indexOf(L); if (i < 0 || !AZN[L]) return;
+  letter = L; query = ''; $('idxFind').value = ''; ui(); spinTo(L);
+}
+function spinTo(L) { const i = LETTERS.indexOf(L), from = wheelA, tgt = -i * TAU / LETTERS.length, dl = ((tgt - from + Math.PI) % TAU + TAU) % TAU - Math.PI;
+  tween('wheel', 320, u => { wheelA = from + dl * u; if (!cur().sys) draw(); }); }
+function closeLetter() { if (!letter) return false; letter = null; ui(); draw(); return true; }
+function turnWheel(step) {                                                   // one letter on (or back), skipping letters with nothing under them
+  const have = LETTERS.filter(L => AZN[L]); if (!have.length) return;
+  const at = letter ? have.indexOf(letter) : (step > 0 ? -1 : 0);
+  openLetter(have[(at + step + have.length) % have.length]);
+}
 function draw() {
   const svg = $('sphere'), P = (DATA.palette && DATA.palette.slices) || ['#00A3AF'], top = levels.length - 1;
   svg.setAttribute('viewBox', narrow() && !levels[top].sys ? '150 10 340 340' : '0 0 640 360');
@@ -319,9 +341,8 @@ function draw() {
       g.append(sv('circle', {class: 'halo', cx: CX, cy: CY, r: R + 1, filter: 'url(#soft)'}));
     }
     g.append(sv('circle', Object.assign({class: 'limb', cx: CX, cy: CY, r: R}, active ? {style: `fill:url(#ob${d})`} : {})));
-    if (active) {                                                             // the inside of the glass: a picture of galaxies that drifts a little as the sphere turns
-      const W = R * 2.3, cp = sv('clipPath', {id: 'cp' + d}); cp.append(sv('circle', {cx: CX, cy: CY, r: R - .5})); g.append(cp);
-      g.append(sv('image', {class: 'inner', href: ART.sphere, x: (CX - W / 2 + Math.sin(l.yaw) * R * .1).toFixed(1), y: (CY - W / 2 + Math.sin(l.pitch) * R * .08).toFixed(1), width: W.toFixed(1), height: W.toFixed(1), 'clip-path': `url(#cp${d})`, opacity: '.92', preserveAspectRatio: 'xMidYMid slice'}));
+    if (active) {                                                             // the inside of the glass: a wheel with a spoke for each letter, and a small galaxy at its hub
+      spokeWheel(R, g, d);
       starsOf(l, R).forEach(e => g.append(e));
     }
     ks.forEach((k, i) => {
@@ -339,7 +360,7 @@ function draw() {
     }
     const lit0 = active ? l.sel : l.go;                                       // the edges of the lit slice glow
     if (N > 1 && lit0 !== null) [lit0, lit0 + 1].forEach(i => g.append(sv('path', {class: 'hot', d: edge(l, R, (i % N) * TAU / N), opacity: active ? '1' : '.45'})));
-    if (active) labels(l, R, g);
+    if (active) { labels(l, R, g); letterRing(R, g); }
     if (active) { const pole = pt(l, R, Math.PI / 2, 0);                      // infinity: the top of the sphere is the web links
       if (pole.d > 0) { const f = sv('g', {class: 'pt inf', transform: `translate(${pole.x.toFixed(1)} ${pole.y.toFixed(1)})`}); const ti = sv('title', {}); ti.textContent = 'Infinity: the web links from every page. Click to go straight to them.';
         f.append(ti, sv('circle', {r: 5})); const tx = sv('text', {x: 8, y: -6}); tx.textContent = '∞ web links'; f.append(tx);
@@ -358,10 +379,11 @@ function spin(l, i) {                                                        // 
   const n = Math.max(1, kidsOf(l).length), tgt = -(i + .5) * TAU / n, from = l.yaw, dl = ((tgt - from + Math.PI) % TAU + TAU) % TAU - Math.PI;
   tween('spin', 450, u => { l.yaw = from + dl * u; draw(); });
 }
-function pick(i) { const l = cur(), n = kidsOf(l).length; if (!n) return; l.sel = (i + n) % n; spin(l, l.sel); ui(); }
+function pick(i) { const l = cur(), n = kidsOf(l).length; if (!n) return; letter = null; query = ''; $('idxFind').value = ''; l.sel = (i + n) % n; spin(l, l.sel); ui(); }
 const fade = () => tween('open', 450, u => { $('sphere').style.opacity = String(.2 + .8 * u); }, () => { $('sphere').style.opacity = ''; });
 function goIn() {                                                            // a main section opens a smaller sphere of its sub-menus; a sub-menu opens as a solar system whose planets are its sub-sub menus
   const k = inspected(); if (!k || !(k.kids || []).length) return;           // a leaf holds information, not another sphere
+  letter = null;
   const l = cur(); if (l.sys) { enterSphere(l.psel || 0); return; }
   if (k.kids.some(x => (x.kids || []).length)) { enterSphere(0); return; }   // its kids have kids of their own: they are slices of the next sphere
   l.sys = true; l.psel = 0; ui(); fade(); draw();
@@ -372,18 +394,12 @@ function enterSphere(j) {
   tween('zoom', 700, u => { zoomPos = levels.length - 2 + u; draw(); });
 }
 function hover(i) { const l = cur(); if (l.sys || l.hov === i) return; l.hov = i; draw(); }     // a menu item lights its planet in the lit slice's solar system
-function openSystem(i) { const l = cur(); l.sys = true; l.psel = i; ui(); fade(); draw(); }
+function openSystem(i) { const l = cur(); letter = null; l.sys = true; l.psel = i; ui(); fade(); draw(); }
 function closeSystem() { const l = cur(); if (!l.sys) return false; l.sys = false; ui(); fade(); draw(); return true; }
 function backOut() { if (!closeSystem() && levels.length > 1) backTo(levels.length - 2); }
 function backTo(depth) {                                                     // zoom back out to the sphere at this depth
   const from = zoomPos, last = levels.length - 1; if (depth >= last) return;
   tween('zoom', 700, u => { zoomPos = from + (depth - from) * u; draw(); }, () => { levels.length = depth + 1; levels.forEach(l => { l.go = null; l.sys = false; }); zoomPos = depth; ui(); draw(); });
-}
-function showSubject(i) {                                                    // the rolodex: open the sphere that holds this subject
-  const root = DATA.tree, li = root.kids.findIndex(k => k.kids.some(x => x.subject === i)); if (li < 0) return;
-  const lab = root.kids[li], si = lab.kids.findIndex(x => x.subject === i);
-  levels = [mk(root, li), mk(lab, si), mk(lab.kids[si], 0)]; levels[0].go = li; levels[1].go = si; zoomPos = 0; S = i; W = 0; ui();
-  tween('zoom', 900, u => { zoomPos = 2 * u; draw(); });
 }
 function turn(dy, dp) { const l = cur(); l.yaw += dy; l.pitch = Math.max(-1.2, Math.min(1.2, l.pitch + dp)); draw(); }
 (function () {
@@ -393,42 +409,22 @@ function turn(dy, dp) { const l = cur(); l.yaw += dy; l.pitch = Math.max(-1.2, M
   svg.addEventListener('pointermove', e => { if (!last) return; const dx = e.clientX - last[0], dy = e.clientY - last[1]; moved += Math.abs(dx) + Math.abs(dy);
     if (moved < 6) return; if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId); turn(dx * .012, dy * .008); last = [e.clientX, e.clientY]; });
   svg.addEventListener('pointerup', () => { last = null; });
+  let spun = 0;                                                               // the mouse wheel over the sphere turns the letter wheel, one letter a notch
+  svg.addEventListener('wheel', e => { if (cur().sys) return; e.preventDefault(); const now = performance.now(); if (now - spun < 90) return; spun = now; turnWheel(e.deltaY > 0 ? 1 : -1); }, {passive: false});
   svg.addEventListener('keydown', e => { const k = e.key;
     const l = cur(), np = Math.min(12, ((inspected() || {}).kids || []).length);
     if (l.sys && (k === 'ArrowLeft' || k === 'ArrowRight')) { e.preventDefault(); l.psel = ((l.psel || 0) + (k === 'ArrowLeft' ? -1 : 1) + np) % Math.max(1, np); draw(); }
     else if (k === 'ArrowLeft') { e.preventDefault(); pick(cur().sel - 1); } else if (k === 'ArrowRight') { e.preventDefault(); pick(cur().sel + 1); }
-    else if (k === 'ArrowUp') { e.preventDefault(); turn(0, -.1); } else if (k === 'ArrowDown') { e.preventDefault(); turn(0, .1); }
+    else if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); if (!l.sys) turnWheel(k === 'ArrowUp' ? -1 : 1); }        // the ▲ ▼ buttons and dragging still tilt it
+    else if (/^[a-z]$/i.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey && !l.sys) { if (AZN[k.toUpperCase()]) { e.preventDefault(); openLetter(k.toUpperCase()); } }
     else if (k === 'Enter') { e.preventDefault(); goIn(); } else if (k === 'Backspace') { e.preventDefault(); backOut(); } });
   $('prev').addEventListener('click', () => pick(cur().sel - 1)); $('next').addEventListener('click', () => pick(cur().sel + 1));
   $('goIn').addEventListener('click', goIn); $('back').addEventListener('click', backOut);
   $('tiltUp').addEventListener('click', () => turn(0, -.12)); $('tiltDown').addEventListener('click', () => turn(0, .12));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && (cur().sys || levels.length > 1)) backOut(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (clearSearch() || closeLetter()) return; if (cur().sys || levels.length > 1) backOut(); });
 })();
 
-/* ---------- a vertical rolodex wheel ---------- */
-function wheel(host, items, index, pick) {
-  host.replaceChildren(); host.onkeydown = null;
-  if (!items.length) { host.append(h('div', {class: 'empty', style: 'padding:96px 14px;text-align:center'}, 'Nothing here yet')); return {set() {}}; }
-  const btns = items.map((label, i) => { const b = h('button', {type: 'button', role: 'option', tabindex: '-1'}, label); b.addEventListener('click', () => set(i, true)); host.append(b); return b; });
-  let cur = index, dragY = null, acc = 0;
-  function paint() {
-    btns.forEach((b, i) => { const d = i - cur, a = Math.abs(d), vis = a <= 3;
-      b.style.transform = `translateY(calc(-50% + ${d * 40}px)) rotateX(${-d * 17}deg) scale(${1 - a * .07})`;
-      b.style.opacity = vis ? String(1 - a * .24) : '0'; b.style.pointerEvents = vis ? 'auto' : 'none';
-      b.setAttribute('aria-selected', String(d === 0)); b.style.fontWeight = d === 0 ? '800' : '600'; });
-  }
-  function set(i, tell) { cur = Math.max(0, Math.min(items.length - 1, i)); paint(); if (tell) pick(cur); }
-  host.onkeydown = e => { const m = {ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5, Home: -1e9, End: 1e9}[e.key]; if (m) { e.preventDefault(); set(cur + m, true); } };
-  host.onwheel = e => { e.preventDefault(); set(cur + (e.deltaY > 0 ? 1 : -1), true); };
-  host.onpointerdown = e => { dragY = e.clientY; acc = 0; };
-  host.onpointermove = e => { if (dragY === null) return; acc += e.clientY - dragY; dragY = e.clientY; const st = Math.trunc(acc / 36); if (st) { acc -= st * 36; set(cur - st, true); } };
-  host.onpointerup = host.onpointercancel = () => { dragY = null; };
-  paint(); return {set};
-}
-
 /* ---------- putting it together ---------- */
-function curSubject() { return DATA.subjects[S]; }
-let wheelS = {set() {}}, wheelW = {set() {}}, lastWords = -1;
 function ui() {                                                              // everything that is not the sphere itself
   const l = cur(), k = inspected(), P = (DATA.palette && DATA.palette.slices) || ['#00A3AF'];
   const sysNode = l.sys ? k : null;
@@ -444,8 +440,6 @@ function ui() {                                                              // 
   $('typesFor').textContent = k ? `In ${l.node.name}: ${kidsOf(l).length} ${kidsOf(l).length === 1 ? 'slice' : 'slices'}. Pick one, then go inside it.` : '';
   $('types').replaceChildren(...kidsOf(l).map((c, i) => { const dot = h('i', {class: 'dot'}); dot.style.background = P[i % P.length];
     const b = h('button', {type: 'button', 'aria-pressed': String(i === l.sel)}, dot, `${c.name} (${c.n})`); b.addEventListener('click', () => (l.sel === i ? goIn() : pick(i))); return b; }));
-  if (k && k.subject !== undefined && k.subject !== S) { S = k.subject; W = 0; }                                // the rolodex follows the sphere
-  if (S !== lastWords) { lastWords = S; wheelS.set(S, false); wheelW = wheel($('wheelW'), (curSubject() || {words: []}).words.map(w => w.word), 0, i => { W = i; showQuery(); }); showQuery(); }
   const itemEl = (type, it) => type === 'links'
     ? h('div', {class: 'item'}, h('b', {}, ext(it.url, it.title + ' ↗')), h('div', {class: 'm'}, it.what || ''), h('div', {class: 'w'}, new URL(it.url).hostname.replace(/^www\./, '')))
     : h('div', {class: 'item'}, h('b', {}, h('a', {href: go(it.url)}, it.title)), h('div', {class: 'm'}, it.what), h('div', {class: 'w'}, it.where));
@@ -461,15 +455,45 @@ function ui() {                                                              // 
     rows = kids.flatMap(c => { const items = curSubjectOf(c)[c.type] || []; return [h('div', {class: 'grp'}, `${c.name} (${items.length})`), ...(items.length ? items.map(it => itemEl(c.type, it)) : [h('div', {class: 'empty'}, 'Nothing here yet.')])]; });
   } else rows = [h('div', {class: 'empty'}, 'Nothing here yet.')];
   $('list').replaceChildren(...rows);
-  const peek = $('peek'), show = !!(k && !k.type && kids.length && !l.sys);
-  peek.hidden = !show; $('stagegrid').classList.toggle('has-peek', show); peek.replaceChildren(...(show ? [h('div', {class: 'grp'}, `${k.name}: ${plural(kids.length, deeper ? 'sub-menu' : 'sub-sub menu')}`), ...kids.map(subBtn)] : []));
+  const peek = $('peek'), menu = !!(k && !k.type && kids.length && !l.sys), show = !!query || !!letter || menu;
+  peek.hidden = !show; $('stagegrid').classList.toggle('has-peek', show);
+  peek.replaceChildren(...(query ? searchList(query) : letter ? letterList(letter) : menu ? [h('div', {class: 'grp'}, `${k.name}: ${plural(kids.length, deeper ? 'sub-menu' : 'sub-sub menu')}`), ...kids.map(subBtn)] : []));
   if (k && k.type && FOLD['f-types']) FOLD['f-types'].open();                                              // a place with information: show it
 }
 const curSubjectOf = k => DATA.subjects[k.subject];
-function showQuery() {
-  const s = curSubject(), w = s && s.words[W];
-  if (!w) { $('qText').textContent = 'Pick a subject'; $('qOpen').hidden = true; return; }
-  $('qOpen').hidden = false; $('qText').textContent = w.query; $('qOpen').href = go(w.url); $('qOpen').textContent = 'Go to: ' + w.title;
+const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['link', 'Web links']];   // the kinds a letter's list is grouped into, in this order
+function azItem(e) {                                                          // one A to Z entry: a place in DeezAI opens here, a web link in a new tab
+  const label = e.kind === 'link' ? 'Web link' : e.kind === 'subject' ? 'Subject' : 'In DeezAI';
+  return h('div', {class: 'item'}, h('b', {}, e.kind === 'link' ? ext(e.url, e.term + ' ↗') : h('a', {href: go(e.url)}, e.term)), h('div', {class: 'w'}, h('span', {class: 'kind'}, label), 'in ' + e.in));
+}
+function grouped(es) { const out = []; KINDS.forEach(([kind, name]) => { const these = es.filter(e => e.kind === kind); if (these.length) out.push(h('div', {class: 'grp'}, `${name} (${these.length})`), ...these.map(azItem)); }); return out; }
+let FIND = null;                                                              // what each entry can be found by: its name, where it is, what it says it is, and its search words
+function findText() {
+  if (FIND) return FIND; const more = {};
+  const add = (u, s) => { more[u] = (more[u] || '') + ' ' + (s || ''); };
+  DATA.subjects.forEach(s => { s.places.forEach(p => add(p.url, `${p.where} ${p.what}`)); s.links.forEach(l => add(l.url, l.what)); s.words.forEach(w => add(w.url, w.word)); });
+  return (FIND = (DATA.az || []).map(e => (e.term + ' ' + e.in + ' ' + (more[e.url] || '')).toLowerCase()));
+}
+const matches = q => {                                                        // every word typed must start a word in the entry ("pi" finds Pi, not api)
+  const res = q.toLowerCase().split(/\s+/).filter(Boolean).map(w => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))), tx = findText();
+  return (DATA.az || []).filter((e, i) => res.every(r => r.test(tx[i])));
+};
+function searchList(q) {                                                      // everything whose name or place has all the words typed; searched on this page, nothing is sent anywhere
+  const es = matches(q), shut = h('button', {type: 'button', class: 'chip', 'aria-label': 'Clear the search'}, '×'); shut.addEventListener('click', clearSearch);
+  return [h('div', {class: 'lhead'}, h('b', {}, `“${q}” · ${es.length} ${es.length === 1 ? 'match' : 'matches'}`), shut), ...(es.length ? grouped(es) : [h('div', {class: 'empty'}, 'Nothing matches. Try fewer or shorter words.')])];
+}
+function clearSearch() { if (!query) return false; query = ''; $('idxFind').value = ''; ui(); draw(); return true; }
+$('idxFind').addEventListener('input', () => {
+  query = $('idxFind').value.trim(); if (query) letter = null;
+  const first = query && matches(query)[0];                                   // the wheel turns to the first match's letter
+  if (first && LETTERS.includes(first.letter)) spinTo(first.letter); ui(); draw();
+});
+$('idxFind').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); clearSearch(); } });
+function letterList(L) {
+  const es = (DATA.az || []).filter(e => e.letter === L), shut = h('button', {type: 'button', class: 'chip', 'aria-label': 'Close the list for ' + L}, '×');
+  shut.addEventListener('click', closeLetter);
+  const out = [h('div', {class: 'lhead'}, h('b', {}, `${L} · ${es.length} ${es.length === 1 ? 'topic' : 'topics'}`), shut)];
+  return out.concat(grouped(es));
 }
 let azLetter = 'A';
 function azView(letter) {                                                    // the A to Z list: one letter at a time, or all of them
@@ -480,9 +504,7 @@ function azView(letter) {                                                    // 
   const out = []; let last = '';
   az.filter(e => letter === 'All' || e.letter === letter).forEach(e => {
     if (letter === 'All' && e.letter !== last) { last = e.letter; out.push(h('div', {class: 'grp'}, e.letter)); }
-    const label = e.kind === 'link' ? 'Web link' : e.kind === 'subject' ? 'Subject' : 'In DeezAI';
-    out.push(h('div', {class: 'item'}, h('b', {}, e.kind === 'link' ? ext(e.url, e.term + ' ↗') : h('a', {href: go(e.url)}, e.term)),
-      h('div', {class: 'w'}, h('span', {class: 'kind'}, label), 'in ' + e.in))); });
+    out.push(azItem(e)); });
   $('azList').replaceChildren(...(out.length ? out : [h('div', {class: 'empty'}, 'Nothing under this letter.')]));
 }
 function allLinks() {
@@ -500,9 +522,8 @@ $('linkFind').addEventListener('input', allLinks);
     Object.entries((DATA.palette || {}).space || {}).forEach(([k, v]) => document.body.style.setProperty('--' + k, v));   // the sky's colours, from the colour book
     if ((DATA.palette || {}).pole) $('sphere').style.setProperty('--c-pole', DATA.palette.pole);
   } catch (e) { $('typesFor').textContent = 'DeezAI did not answer. Is it still running?'; return; }
-  wheelS = wheel($('wheelS'), DATA.subjects.map(s => s.name), 0, i => showSubject(i));
-  const home = Math.max(0, DATA.subjects.findIndex(s => s.page === '/'));
-  levels = [mk(DATA.tree, 0)]; S = home; lastWords = -1; allLinks(); azView(((DATA.az || [])[0] || {}).letter || 'A'); ui(); draw();
+  AZN = {}; (DATA.az || []).forEach(e => { AZN[e.letter] = (AZN[e.letter] || 0) + 1; });
+  levels = [mk(DATA.tree, 0)]; allLinks(); azView(((DATA.az || [])[0] || {}).letter || 'A'); ui(); draw();
   if (location.hash === '#links') $('links').scrollIntoView();
 })();
 
@@ -514,13 +535,13 @@ function foldable(box, key, openByDefault) {
   while (head.nextSibling) body.append(head.nextSibling);
   head.before(bar); bar.append(head);
   const btn = h('button', {type: 'button', class: 'chip fold', 'aria-controls': key + 'Body'});
-  let shut = !openByDefault; try { const v = localStorage.getItem('deezai-fold-' + key); if (v !== null) shut = v === '1'; } catch (e) {}      // folded until you open it (the rolodex starts open)
+  let shut = !openByDefault; try { const v = localStorage.getItem('deezai-fold-' + key); if (v !== null) shut = v === '1'; } catch (e) {}      // folded until you open it
   const paint = () => { body.hidden = shut; btn.setAttribute('aria-expanded', String(!shut)); btn.textContent = shut ? 'Open ▾' : 'Fold away ▴'; btn.setAttribute('aria-label', (shut ? 'Open ' : 'Fold away ') + head.textContent); };
   btn.onclick = () => { shut = !shut; try { localStorage.setItem('deezai-fold-' + key, shut ? '1' : '0'); } catch (e) {} paint(); };
   bar.append(btn); box.append(body); paint();
   FOLD[key] = {open: () => { if (shut) { shut = false; paint(); } }};      // opens it for now without changing what you chose
 }
-[['rolodex', $('rolodex')], ['types', document.querySelector('[aria-labelledby=typesH]')], ['az', $('az')], ['links', $('links')]].forEach(([k, b]) => b && foldable(b, 'f-' + k, k === 'rolodex'));
+[['types', document.querySelector('[aria-labelledby=typesH]')], ['az', $('az')], ['links', $('links')]].forEach(([k, b]) => b && foldable(b, 'f-' + k, false));
 try { matchMedia('(max-width:560px)').addEventListener('change', () => levels.length && draw()); } catch (e) {}
 </script>
 </body>
