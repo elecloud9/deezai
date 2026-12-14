@@ -20,10 +20,10 @@ def test_the_select_bar_follows_dark_mode():
 
 
 def test_clear_this_list_sets_everything_aside_for_30_days_and_deletes_nothing():
-    assert "Clear this list (${clearable.length})" in PAGE
-    assert "items.filter(f => !f.decide_in_holding && !f.ack)" in PAGE                                # Needs a look, Worth knowing and For info
-    assert "note: 'Cleared from the list', days: 30" in PAGE and "post('/api/ack-many'" in PAGE            # an acknowledgement, kept in the history
-    assert "i += 300" in PAGE                                                                               # the server's limit per request
-    assert "if (w !== 'Acknowledged' && clearable.length)" in PAGE
+    import inspect
     from deezai import acks
+    src = inspect.getsource(acks.clear_level)                                                               # the whole list, on the server (#120)
+    assert "Clear this list (${total})" in PAGE and "post('/api/clear-level', {level: w})" in PAGE
+    assert 'acknowledge_many(picked[i:i + MAX_BULK], "Cleared from the list", 30, by)' in src               # an acknowledgement, kept in the history
+    assert '"ack" not in f and not f.get("decide_in_holding")' in src
     assert acks.MAX_BULK == 300 and 30 in acks.REVIEW_DAYS and "For info" in acks.RANK                     # For info can be set aside too

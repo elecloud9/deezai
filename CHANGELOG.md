@@ -14,6 +14,7 @@ All notable changes to DeezAI. Dates are UK time.
 - **Charts and plots in the Index**: a new section with guides to the charts data mining uses (bar, line, scatter, histogram, box plot, heat map, pie, network graph): when to use each, how to read it, how it can mislead, a drawn example with made-up security data, and how to make it in Python or Excel (#100).
 - **A learning menu on Code editors**: a left margin with every tutorial and how many steps you have done, the parts of the one you are in, what is coming next and the tools; buttons at the top on narrow screens (#108).
 ### Changed
+- **The Dashboard's four boxes** (Needs a look, Worth knowing, For info, Acknowledged) now share the card's whole width evenly under the verdict, so their words fit (#120).
 - **Lab bar speckles in four colours**: Dashboard yellow, Security lab red, Hardware lab green, Index purple (#104).
 - **Connectors and cables**: 50 plugs and sockets (USB-A, B and C, RJ45, RJ11, fibre, coax, HDMI, VGA, serial, kettle leads, the UK plug and more), each with a drawing, what it's for, its plug and socket, what it carries and a safety or security note; in the Hardware lab and in the Index (#110).
 - **The Index opens at once**: its data is ready when DeezAI starts, and Chrome and Edge get the page ready while your mouse rests on the Index button. The **AI helper** is now on the Index too (#102).
@@ -23,6 +24,7 @@ All notable changes to DeezAI. Dates are UK time.
 - **Phone apps parked**: the Android app and its APK build are off main and kept whole on the `android-app` branch; no Android or iOS work for now. The Reading list's phone sharing in the browser still works (#97).
 
 ### Fixed
+- **Clear this list clears everything in it**: with more than 200 findings today, Worth knowing (and the other lists) only cleared the ones on screen; now the whole list clears. Findings with very long titles clear too. Acknowledged has its own Clear this list, which takes the acknowledgements back (#120).
 - **Clear this list in Worth knowing**: the records the holding area writes when you press Freeze or Keep ("frozen by you") were left behind, and when they were the only ones the Clear button did not show. Now only a program still waiting for your decision stays in the holding area's hands (#91).
 
 ### Added

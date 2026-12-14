@@ -136,7 +136,8 @@ def _background(aw, every=20):
         time.sleep(every)
 
 
-def _summary(aw):
+def _todays_items(aw):
+    """Today's findings, one per distinct finding (newest wins), most serious first, marked with acknowledgements."""
     events = aw.load_logs(core.LOG_DIR)
     today = aw.now()[:10]
     todays = [e for e in events if e["time"].startswith(today)]
@@ -151,6 +152,11 @@ def _summary(aw):
         e["explain"] = aw.explain_category(e)
     from . import acks
     acks.apply(items)
+    return items, todays
+
+
+def _summary(aw):
+    items, todays = _todays_items(aw)
     quiet = {(e["section"], e["title"]) for e in items if "ack" in e}
     status, reason = aw.verdict([e for e in todays if (e["section"], e["title"]) not in quiet])
     if quiet and status != "HAVE A LOOK":
@@ -1522,6 +1528,10 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 else:
                     self._ok(json.dumps(acks.acknowledge(b.get("section", ""), b.get("title", ""), b.get("level", ""),
                                                          b.get("note", ""), b.get("days", 30), who)))
+            elif path == "/api/clear-level":                          # Clear this list: the whole list, chosen by its name (#120)
+                from . import acks
+                who = (self._sess or {}).get("user", "") if isinstance(self._sess, dict) else ""
+                self._ok(json.dumps(acks.clear_level(_todays_items(aw)[0], str(b.get("level", ""))[:20], who)))
             elif path in ("/api/ack-many", "/api/finding-watch", "/api/finding-repeats"):
                 from . import acks
                 who = (self._sess or {}).get("user", "") if isinstance(self._sess, dict) else ""
