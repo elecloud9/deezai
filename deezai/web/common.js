@@ -633,7 +633,7 @@
       const more = mk('button', {type: 'button', class: 'dz-lmore dz-' + L.id, 'aria-expanded': 'false', 'aria-label': L.name + ' menu', title: L.name + ': every section'}, '▾');
       more.onclick = e => { e.stopPropagation(); const open = menu.hidden; bar.querySelectorAll('.dz-lmenu').forEach(m => m.hidden = true); bar.querySelectorAll('.dz-lmore').forEach(b => b.setAttribute('aria-expanded', 'false'));
         menu.hidden = !open; more.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('a').focus(); };
-      bar.append(mk('div', {class: 'dz-lgrp'}, main, more, menu));
+      bar.append(mk('div', {class: 'dz-lgrp', 'data-lab': L.id}, main, more, menu));   // data-lab: each button's speckle colour (#104)
     });
     bar.append(onlineSwitch());
     bar.classList.toggle('dz-has-on', LABS.some(L => L.on(PAGE)));
