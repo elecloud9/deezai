@@ -333,3 +333,14 @@ html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lgrp:has(.on) .dz-lmo
 html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-online{background:#FFFFFF;border-color:#C2CDD3;color:#2A3A42}
 html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-online i{background:#B8C4CA}
 html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-online.is-on{background:#E6F0FF;border-color:#0A6CFF;color:#0B2A55}
+/* tiny yellow speckles on the lab bar buttons (owner, 14 Dec, #94): decoration only, in every state, under the text */
+#dzLabs .dz-lgrp,#dzLabs .dz-lgrp:hover,#dzLabs .dz-lgrp:has(.on){
+  background-image:radial-gradient(circle at 9% 28%,#FFD54A 0 .8px,transparent 1.3px),radial-gradient(circle at 31% 76%,#FFE27A 0 .7px,transparent 1.2px),
+    radial-gradient(circle at 52% 18%,#FFC83D 0 .9px,transparent 1.4px),radial-gradient(circle at 73% 64%,#FFD54A 0 .7px,transparent 1.2px),
+    radial-gradient(circle at 92% 36%,#FFE27A 0 .8px,transparent 1.3px)!important;
+  background-size:97px 38px!important;background-repeat:repeat!important;background-position:7px 3px!important}
+html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lgrp,html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lgrp:hover,html[data-theme=light] body:not(.idx-universe) #dzLabs .dz-lgrp:has(.on){
+  background-image:radial-gradient(circle at 9% 28%,#C99A00 0 .8px,transparent 1.3px),radial-gradient(circle at 31% 76%,#D9A800 0 .7px,transparent 1.2px),
+    radial-gradient(circle at 52% 18%,#B88A00 0 .9px,transparent 1.4px),radial-gradient(circle at 73% 64%,#C99A00 0 .7px,transparent 1.2px),
+    radial-gradient(circle at 92% 36%,#D9A800 0 .8px,transparent 1.3px)!important}
+@media print{#dzLabs .dz-lgrp{background-image:none!important}}
