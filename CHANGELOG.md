@@ -13,6 +13,7 @@ All notable changes to DeezAI. Dates are UK time.
 - **A learning menu on Code editors**: a left margin with every tutorial and how many steps you have done, the parts of the one you are in, what is coming next and the tools; buttons at the top on narrow screens (#108).
 ### Changed
 - **Lab bar speckles in four colours**: Dashboard yellow, Security lab red, Hardware lab green, Index purple (#104).
+- **Connectors and cables**: 50 plugs and sockets (USB-A, B and C, RJ45, RJ11, fibre, coax, HDMI, VGA, serial, kettle leads, the UK plug and more), each with a drawing, what it's for, its plug and socket, what it carries and a safety or security note; in the Hardware lab and in the Index (#110).
 - **The Index opens at once**: its data is ready when DeezAI starts, and Chrome and Edge get the page ready while your mouse rests on the Index button. The **AI helper** is now on the Index too (#102).
 
 ### Removed

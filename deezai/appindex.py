@@ -24,7 +24,7 @@ DATA = [
     ("hwlab", "report", (), {"hak5": "/hardware#hak5", "calc": "/hardware#calc", "examples": "/hardware#calc", "silicon": "/hardware#silicon",
                              "ecosystems": "/hardware#silicon", "cpu_vs_gpu": "/hardware#silicon", "rules": "/hardware#silicon",
                              "xr": "/hardware#xr", "xr_other": "/hardware#xr", "xr_load": "/hardware#xr", "xr_threats": "/hardware#xr",
-                             "boards": "/hardware#boards", "rf_iot": "/hardware#iot", "ics": "/hardware#ics", "ics_links": "/hardware#ics",
+                             "boards": "/hardware#boards", "connectors": "/hardware#connectors", "rf_iot": "/hardware#iot", "ics": "/hardware#ics", "ics_links": "/hardware#ics",
                              "iot_hack": "/hardware#iothack", "nodered": "/hardware#nodered", "proxmox": "/cloud#proxmox", "firewall": "/hardware#fw",
                              "slm": "/hardware#slm"}, ()),
     ("ctf", "guide", (), {"soc": "/ctf#soc", "hak5": "/ctf#hak5", "kali": "/ctf#kali",
