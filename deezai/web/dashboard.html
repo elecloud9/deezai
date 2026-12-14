@@ -1059,8 +1059,8 @@ $('rpGo').onclick = () => { RP = rpRead(); location.href = `/api/report-custom?$
 function showLevel(w) {
   const all = (LAST && LAST.findings) || [];
   const items = w === 'Acknowledged' ? all.filter(f => f.ack) : all.filter(f => f.level === w && !f.ack);
-  const total = ((LAST && LAST.counts) || {})[w] || items.length;                // the page holds at most 200 findings; the box counts them all
-  $('lvTitle').textContent = `${total} ${w}`; $('lvSub').textContent = LV_NOTE[w] + (total > items.length ? ` Showing the first ${items.length} here; Clear this list clears all ${total}.` : '');
+  const total = ((LAST && LAST.counts) || {})[w] || items.length;                // the page holds up to 100 per box; the box counts them all
+  $('lvTitle').textContent = `${total} ${w}`; $('lvSub').textContent = LV_NOTE[w] + (total > items.length ? ` Showing ${items.length} here; Clear this list clears all ${total}.` : '');
   const fk = f => f.section + '|' + f.title, sel = new Set(), pickedItems = () => items.filter(f => sel.has(fk(f)));
   const brief = f => ({section: f.section, title: f.title, level: f.level});
   const out = el('div', {class: 'bulkout', role: 'status', 'aria-live': 'polite'});
@@ -1101,22 +1101,19 @@ function showLevel(w) {
   // Worth knowing and For info are set aside for 30 days (Take back in Acknowledgement history returns them); Acknowledged
   // takes every acknowledgement back, so each finding counts again in its own box. Nothing is deleted.
   const waiting = items.filter(f => f.decide_in_holding).length;
-  if (total - (w === 'Acknowledged' ? 0 : waiting) > 0) {
-    const clr = el('button', {type: 'button', class: 'btn s clearall', title: w === 'Acknowledged' ? 'Take back every acknowledgement in this list: each finding counts again in its own box.' : 'Set every finding in this list aside for 30 days. Take back in Acknowledgement history.'}, `Clear this list (${total})`);
+  {                                                                              // every list always offers Clear (#124); greyed when there is nothing to clear
+    const can = total - (w === 'Acknowledged' ? 0 : waiting);
+    const clr = el('button', {type: 'button', class: 'btn s clearall',
+      title: can > 0 ? 'Clear every finding in this list away. It stays in Acknowledgement history, and comes back by itself in 30 days or if it gets more serious.'
+        : 'Nothing here can be cleared: a program waiting in the holding area is decided there (Freeze, Release or Keep).'}, `Clear this list (${Math.max(can, 0)})`);
+    clr.disabled = !(can > 0);
     const go = async () => { clr.disabled = true;
       const r = await post('/api/clear-level', {level: w});
       if (!r.ok) { clr.disabled = false; toast(r.message || 'DeezAI could not clear the list.'); return; }
       $('lvDlg').close(); load();
       const left = (r.skipped || []).length + (w === 'Acknowledged' ? 0 : waiting);
-      toast(w === 'Acknowledged' ? `Took back ${r.done}. They count again in their own boxes.`
-        : `Cleared ${r.done}${left ? ' (' + left + ' left: they are decided elsewhere)' : ''}. They are set aside for 30 days; Take back in Acknowledgement history returns any of them.`); };
-    clr.onclick = () => {
-      if (w !== 'Acknowledged') return go();
-      if (out.querySelector('.ackform')) return;                                 // taking back many is bigger: ask once
-      out.replaceChildren(el('div', {class: 'ackform'}, el('b', {}, `Take back all ${total} acknowledgements?`),
-        el('div', {class: 'sub'}, 'Each finding counts again in Needs a look, Worth knowing or For info. Your reasons stay in Acknowledgement history.'),
-        el('div', {class: 'row', style: 'gap:6px'}, el('button', {class: 'btn p s', onclick: go}, 'Yes, take them all back'), el('button', {class: 'btn s', onclick: () => out.replaceChildren()}, 'Cancel'))));
-    };
+      toast(`Cleared ${r.done} away${left ? ' (' + left + ' left: they are decided elsewhere)' : ''}. They are in Acknowledgement history, and come back by themselves in 30 days or if they get more serious.`); };
+    clr.onclick = go;                                                           // one press clears it for good (#124): nothing moves to another box
     head.append(clr);
   }
   const ackForm = (f, box, btn) => { if (box.querySelector('.ackform')) return; btn.hidden = true;
@@ -1150,7 +1147,8 @@ function showLevel(w) {
   hist.ontoggle = async () => { if (!hist.open) return; const r = await (await fetch('/api/ack-history', {headers: H})).json();
     $('ackHist').replaceChildren(...(r.history.length ? r.history.map(h => el('div', {style: 'padding:4px 0;border-top:1px solid var(--line2)'},
       `${h.when} · ${h.action}${h.by ? ' by ' + h.by : ''} · ${h.title}${h.note ? ' · “' + h.note + '”' : ''}${h.review ? ' · look again ' + h.review : ''}`)) : ['Nothing acknowledged yet.'])); };
-  $('lvBody').replaceChildren(...(items.length ? [head, out, ...items.map(row)] : [el('div', {class: 'empty'}, 'Nothing at this level right now.')]), hist); bar();
+  const none = total ? el('div', {class: 'empty'}, `These ${total} are not on this page right now, but Clear this list above clears every one.`) : el('div', {class: 'empty'}, 'Nothing at this level right now.');
+  $('lvBody').replaceChildren(...(items.length ? [head, out, ...items.map(row)] : total ? [head, out, none] : [none]), hist); bar();   // #124: Clear even when none are on the page
   $('lvDlg').showModal();
 }
 ['cb1', 'cb2', 'cb3', 'cb4'].forEach(id => { $(id).onclick = () => showLevel($(id).dataset.level); });

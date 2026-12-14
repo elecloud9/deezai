@@ -226,17 +226,35 @@ def _why(times, n_days, total_days, n_details):
     return f"Seen {times} times over {n_days} of the last {total_days} days logged. It comes and goes, so check what you were doing at those times."
 
 
-def clear_level(items, level, by=""):
-    """Clear this list (#78, #120): every finding the dashboard counts in one box, however many there are.
+def file_away(items, by=""):
+    """Put acknowledged findings out of sight: they leave every box, stay acknowledged and in the history, and come back
+    at their review date or if they get more serious. Returns how many were filed."""
+    with _lock:
+        d = load()
+        stamp, n = time.strftime("%Y-%m-%d %H:%M"), 0
+        for f in items:
+            rec = d.get(key(f.get("section"), f.get("title")))
+            if rec and not rec.get("filed"):
+                rec["filed"] = stamp
+                n += 1
+        core._jdump(_path("acknowledged.json"), d)
+    if n:
+        _history({"action": f"cleared away ({n} findings)", "section": "", "title": "", "by": str(by or "")[:40], "when": time.strftime("%Y-%m-%d %H:%M")})
+    return n
 
-    items: today's findings, already marked by apply(). The dashboard is sent only the first 200 findings, so the list is
-    chosen here by its name, not from what the page can see. Needs a look, Worth knowing and For info are set aside for
-    30 days (Take back in Acknowledgement history returns them). Acknowledged takes every acknowledgement back, so each
-    finding counts again in its own box. A program still waiting in the holding area is decided there, so it is left.
+
+def clear_level(items, level, by=""):
+    """Clear this list (#78, #120, #124): every finding the dashboard counts in one box, however many there are, cleared
+    away for good: acknowledged and filed, so it leaves every box (it does not pile up in Acknowledged). Each stays in
+    Acknowledgement history, where Take back returns it, and comes back by itself at its review date (30 days) or if it
+    gets more serious.
+
+    items: today's findings, already marked by apply(). The dashboard is sent only some findings (up to 100 per box), so the list is
+    chosen here by its name, not from what the page can see. Acknowledged files away what is in it. A program still
+    waiting in the holding area is decided there, so it is left.
     """
     if level == "Acknowledged":
-        done = sum(1 for f in items if "ack" in f and take_back(f.get("section", ""), f.get("title", ""), by, "cleared from Acknowledged").get("ok"))
-        return {"ok": True, "done": done, "skipped": []}
+        return {"ok": True, "done": file_away([f for f in items if "ack" in f and not f.get("filed")], by), "skipped": []}
     if level not in RANK:
         return {"ok": False, "message": "Which list?"}
     picked = [{"section": f.get("section", ""), "title": f.get("title", ""), "level": level} for f in items
@@ -246,6 +264,8 @@ def clear_level(items, level, by=""):
         r = acknowledge_many(picked[i:i + MAX_BULK], "Cleared from the list", 30, by)
         done += r.get("done", 0)
         skipped += r.get("skipped", [])
+    skip = {(s.get("section"), s.get("title")) for s in skipped if isinstance(s, dict)}
+    file_away([p for p in picked if (p["section"], p["title"]) not in skip], by)
     return {"ok": True, "done": done, "skipped": skipped}
 
 
@@ -281,6 +301,8 @@ def apply(items, now=None):
             f["ack_due"] = dict(rec, why=f"Review date reached ({rec.get('review')}). Check it is still expected.")
         else:
             f["ack"] = rec
+            if rec.get("filed"):
+                f["filed"] = True                               # cleared away (#124): out of every box until its review date
     return items
 
 

@@ -155,18 +155,30 @@ def _todays_items(aw):
     return items, todays
 
 
+PER_BOX = 100      # findings sent to the dashboard from each of its four boxes
+
+
 def _summary(aw):
     items, todays = _todays_items(aw)
     quiet = {(e["section"], e["title"]) for e in items if "ack" in e}
+    filed = sum(1 for e in items if e.get("filed"))
+    items = [e for e in items if not e.get("filed")]                # cleared away (#124): in the history, out of every box
     status, reason = aw.verdict([e for e in todays if (e["section"], e["title"]) not in quiet])
-    if quiet and status != "HAVE A LOOK":
-        reason += f" {len(quiet)} acknowledged finding{'' if len(quiet) == 1 else 's'} still shown in Acknowledged."
+    shown = len(quiet) - filed
+    if shown and status != "HAVE A LOOK":
+        reason += f" {shown} acknowledged finding{'' if shown == 1 else 's'} still shown in Acknowledged."
     counts = {w: 0 for w in ("Needs a look", "Worth knowing", "For info", "Acknowledged")}
     for e in items:
         k = "Acknowledged" if "ack" in e else e["level"]
         counts[k] = counts.get(k, 0) + 1
-    return {"host": aw.socket.gethostname(), "verdict": status, "reason": reason, "counts": counts,
-            "findings": items[:200], "agents": [a for a in STATE["agents"] if a["kind"] != "recon"], "checked": STATE["checked"],
+    per, sent = {}, []                                              # up to 100 from each box (#124): a long list can't crowd out the others
+    for e in items:
+        k = "Acknowledged" if "ack" in e else e["level"]
+        if per.get(k, 0) < PER_BOX:
+            per[k] = per.get(k, 0) + 1
+            sent.append(e)
+    return {"host": aw.socket.gethostname(), "verdict": status, "reason": reason, "counts": counts, "cleared": filed,
+            "findings": sent, "agents": [a for a in STATE["agents"] if a["kind"] != "recon"], "checked": STATE["checked"],
             "checking": STATE["checking"], "tripwires": STATE["tripwires"], "notice": core.AGENT_NOTICE,
             "online": core.ONLINE,
             "greeting": aw.greeting(),
