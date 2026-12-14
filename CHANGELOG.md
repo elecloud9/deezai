@@ -4,6 +4,9 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Added
+- **Units in the Index and a Power supplies section**: volts, amps, ohms, watts, coulombs and more in plain words with formulas; and in the Hardware lab, what phones, laptops, PCs and lab boards need (USB-C Power Delivery up to 240 W, ATX rails, Raspberry Pi), Power over Ethernet, and how to find a power fault safely from the outside (#106).
+
 ### Removed
 - **Phone apps parked**: the Android app and its APK build are off main and kept whole on the `android-app` branch; no Android or iOS work for now. The Reading list's phone sharing in the browser still works (#97).
 

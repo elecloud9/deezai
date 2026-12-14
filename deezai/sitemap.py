@@ -57,6 +57,7 @@ SITE = [
     ("XR headsets", "/hardware#xr", f"{H} › XR headsets", "What headsets' AI sees and hears; XR threats", "xr vr ar headset quest vision"),
     ("Compute silicon and AI limits calculator", "/hardware#silicon", f"{H} › Compute silicon & AI limits", "GPU, CPU, NPU cards; which models fit", "gpu cpu npu silicon chip calculator vram"),
     ("Raspberry Pi, Pico and HATs", "/hardware#boards", f"{H} › Pi, Pico & HATs", "Boards, add-ons and their security", "raspberry pi pico arduino hat board"),
+    ("Power supplies and PoE", "/hardware#power", f"{H} › Power supplies", "What phones, laptops, PCs and lab boards need, USB-C Power Delivery, ATX rails, PoE classes, and safe fault-finding", "power supply psu charger usb-c power delivery pd epr pps barrel volts amps watts atx 12v rail 24-pin 12v-2x6 80 plus ups poe poe+ 802.3af 802.3at 802.3bt raspberry pi undervoltage multimeter fault find tester green wire fuse"),
     ("Node-RED on a Raspberry Pi", "/hardware#nodered", f"{H} › Node-RED", "Install, flows, Dashboard 2.0, secure it, remote access, example flow", "node-red nodered flow dashboard"),
     ("RF and everyday IoT", "/hardware#iot", f"{H} › RF & everyday IoT", "Smart home and radio devices", "iot rf smart home zigbee"),
     ("How IoT and ICS get hacked", "/hardware#iothack", f"{H} › IoT & ICS hacking", "Who, what, why, where, when, how; incidents; home check", "iot ics hacked mirai stuxnet attack"),
