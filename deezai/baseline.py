@@ -9,7 +9,9 @@ Rules (each finding says which rule fired and why):
   NEW_AGENT    an AI program never seen before           (after the learning period)
   NEW_PAIR     an agent talking to a service it never used before
   ODD_HOUR     an agent active at an hour it is almost never active (< 3% of its activity, 50+ observations)
-  NEW_PORT     a port listening that never listened before
+  NEW_PORT     a port listening that never listened before. Ports from 49152 up are handed out at random by the
+               system (dynamic ports), so those are learned per program and protocol, not per number (#124):
+               one finding when a program first uses them, not one for every new number.
 The first 7 days are a learning period: everything is recorded, nothing is flagged.
 Stored with the other data (encrypted when encrypted mode is on).
 """
@@ -21,6 +23,17 @@ from .core import _jdump, _jload, add, now
 
 LEARNING_DAYS = 7
 MAX_ITEMS = 2000
+DYNAMIC_FROM = 49152      # the dynamic (short-lived) port range on Windows and in the IANA rules: 49152-65535
+
+
+def port_key(p):
+    """How a listening port is remembered: by number, or, for a dynamic port, by its program and protocol."""
+    proto = str(p.get("proto", "?"))
+    try:
+        dynamic = int(p.get("port", 0)) >= DYNAMIC_FROM
+    except (TypeError, ValueError):
+        dynamic = False
+    return (f"dynamic/{proto} ({p.get('program', '?')})", True) if dynamic else (f"{p.get('port')}/{proto}", False)
 
 
 def _path():
@@ -83,9 +96,12 @@ def observe(agents=(), pairs=(), ports=(), when=None):
         b["pairs"][key]["count"] += 1
         b["pairs"][key]["last"] = t
     for p in ports:
-        key = f"{p['port']}/{p['proto']}"
+        key, dynamic = port_key(p)
         if key not in b["ports"]:
-            if p.get("exposed"):
+            if p.get("exposed") and dynamic:
+                flag("NEW_PORT", f"{p.get('program', '?')} opened short-lived {p.get('proto', '?')} ports (from {DYNAMIC_FROM})",
+                     "this program has not used dynamic ports open to the network before; new numbers from it are expected and are not reported one by one")
+            elif p.get("exposed"):
                 flag("NEW_PORT", f"New open port {key} ({p.get('program', '?')})", "this port has not been listening before")
             b["ports"][key] = {"first": t, "program": p.get("program", "?")}
         b["ports"][key]["last"] = t

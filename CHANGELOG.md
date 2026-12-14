@@ -50,6 +50,7 @@ All notable changes to DeezAI. Dates are UK time.
 - **Phone apps parked**: the Android app and its APK build are off main and kept whole on the `android-app` branch; no Android or iOS work for now. The Reading list's phone sharing in the browser still works (#97).
 
 ### Fixed
+- **Every list now clears, and stays clear**: Clear this list puts findings away for good instead of moving them to Acknowledged (and Clear on Acknowledged no longer sends them back to Worth knowing). They stay in Acknowledgement history and come back in 30 days or if they get worse. For info always offers Clear, even when a long Worth knowing list crowded its findings off the page. Programs that open random ports, such as Spotify, now give one finding instead of one per port (#124).
 - **Clear this list clears everything in it**: with more than 200 findings today, Worth knowing (and the other lists) only cleared the ones on screen; now the whole list clears. Findings with very long titles clear too. Acknowledged has its own Clear this list, which takes the acknowledgements back (#120).
 - **Clear this list in Worth knowing**: the records the holding area writes when you press Freeze or Keep ("frozen by you") were left behind, and when they were the only ones the Clear button did not show. Now only a program still waiting for your decision stays in the holding area's hands (#91).
 
