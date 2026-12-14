@@ -5,6 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- **Speckled lab bar**: tiny yellow speckles on the top menu buttons (Dashboard, Security lab, Hardware lab, Index), in dark and light (#94).
 - **Clear this list**: one press in the Needs a look, Worth knowing or For info list sets every finding there aside for 30 days. Nothing is deleted: they wait in Acknowledgement history, where Take back returns any of them (#78).
 - **Bokeh background**: the small speckles are replaced by a still background of soft, glowing, blurred ovals like out-of-focus lights: bright on the dark theme, a gentle pastel on the light one. It is on every page; the lab tabs, the lab bar and the helper button have matching glows in their own colours. It does not move and is left out when printing (#52).
 - **Act on many findings at once**: tick findings in the Needs a look, Worth knowing and For info lists (or Select all), then acknowledge them together with one reason and date, keep watching them, check how often each came back and why, or save a CSV log. Nothing on the computer is changed.
