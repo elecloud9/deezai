@@ -5,6 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- **C# security tutorial**: on the Code editors page, learn C# on Windows with VS Code and .NET 10 by building LogonCheck: plan it with object-oriented analysis and a class diagram, then classes, lists and dictionaries, a family of alerts, safe file reading and safe password storage, spotting password guessing and odd-hour sign-ins in a made-up log. Its code is in the Index, and it opens in its own window (#73).
 - **Charts and plots in the Index**: a new section with guides to the charts data mining uses (bar, line, scatter, histogram, box plot, heat map, pie, network graph): when to use each, how to read it, how it can mislead, a drawn example with made-up security data, and how to make it in Python or Excel (#100).
 
 ### Removed
