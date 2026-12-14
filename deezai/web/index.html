@@ -127,6 +127,7 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const SECTIONS = [
   {id: 'glossary', name: 'Glossary',      icon: 'M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z', pick: es => es.filter(e => e.kind === 'glossary')},
   {id: 'diagrams', name: 'Diagrams',      icon: 'M10 3h4v4h-4zM4 15h4v4H4zM16 15h4v4h-4zM12 7v4M6 15v-2h12v2', pick: es => es.filter(e => e.kind === 'diagram')},
+  {id: 'charts',   name: 'Charts and plots', icon: 'M4 20h16M7 16v-5M12 16V6M17 16v-8', pick: es => es.filter(e => e.kind === 'chart')},
   {id: 'code',     name: 'Code snippets', icon: 'M9 8l-4 4 4 4M15 8l4 4-4 4M13 6l-2 12', pick: es => es.filter(e => e.kind === 'code')},
   {id: 'links',    name: 'Web links',     icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', pick: es => es.filter(e => e.kind === 'link')},
   {id: 'examples', name: 'Examples',      icon: 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 12h6M9.5 16h6', pick: es => es.filter(e => e.kind === 'example')},
@@ -225,19 +226,20 @@ function back() {
   return false;
 }
 /* ---------- the lists ---------- */
-const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['glossary', 'Glossary'], ['diagram', 'Diagrams'], ['code', 'Code snippets'], ['example', 'Examples'], ['link', 'Web links']];
-const LABEL = {link: 'Web link', subject: 'Subject', place: 'In DeezAI', glossary: 'Glossary', diagram: 'Diagram', code: 'Code', example: 'Example'};
+const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['glossary', 'Glossary'], ['diagram', 'Diagrams'], ['chart', 'Charts and plots'], ['code', 'Code snippets'], ['example', 'Examples'], ['link', 'Web links']];
+const LABEL = {link: 'Web link', subject: 'Subject', place: 'In DeezAI', glossary: 'Glossary', diagram: 'Diagram', chart: 'Chart', code: 'Code', example: 'Example'};
 const TUTORIALS = {'/code#bash': ['/code', 'bash', 'Bash tutorial'], '/code#python': ['/code', 'python', 'Python tutorial'], '/code#htmlcss': ['/code', 'htmlcss', 'HTML and CSS tutorial']};      // add the C# and JavaScript tutorials here when they exist (#73)
 const keyOf = e => e.key;                                                     // set once the data arrives: kind:name, numbered if a name repeats
 function ownWin(url, name) { const w = window.open(go(url), name, 'popup,width=1120,height=840'); if (w) w.focus(); }
 function azItem(e) {                                                          // a place in DeezAI opens here; a web link in a new tab
   const head = h('b', {}, e.kind === 'link' ? ext(e.url, e.term + ' ↗') : h('a', {href: go(e.url)}, e.term));
-  const where = h('div', {class: 'w'}, h('span', {class: 'kind'}, e.guide ? e.guide.group : e.lang ? `${LABEL[e.kind]} · ${e.lang}` : LABEL[e.kind] || 'In DeezAI'), 'in ' + e.in);
+  const where = h('div', {class: 'w'}, h('span', {class: 'kind'}, e.guide ? e.guide.group : e.chart ? e.chart.group : e.lang ? `${LABEL[e.kind]} · ${e.lang}` : LABEL[e.kind] || 'In DeezAI'), 'in ' + e.in);
   const kids = [head, where];
   if (e.what && e.kind !== 'link') kids.push(h('div', {class: 'mean'}, e.what));
   if (e.code) { const d = h('details', {}, h('summary', {}, `Show the code (${e.code.split('\n').length} ${e.code.includes('\n') ? 'lines' : 'line'})`), codeBox(e.code)); kids.push(d); }
   if (e.guide) kids.push(guideBox(e));
-  if (!VIEW && ['glossary', 'diagram', 'code', 'example'].includes(e.kind)) {
+  if (e.chart) kids.push(chartBox(e));
+  if (!VIEW && ['glossary', 'diagram', 'chart', 'code', 'example'].includes(e.kind)) {
     const acts = h('div', {class: 'iacts'}), b = h('button', {type: 'button', class: 'ownwin', title: 'Open this in its own window, larger'}, '⧉ Own window');
     b.addEventListener('click', () => ownWin('/index?entry=' + encodeURIComponent(e.key), 'deezai-index-' + e.key.replace(/\W/g, '-'))); acts.append(b);
     const tut = TUTORIALS[e.url];
@@ -263,6 +265,69 @@ function guideBox(e) {                                                        //
   d.lastChild.classList.add('dlink', 'q'); d.lastChild.previousSibling.classList.add('dlink');
   d.addEventListener('toggle', () => $('drawer').classList.toggle('wide', !!$('dBody').querySelector('.item details[open] .dg')));
   return d;
+}
+function chartBox(e) {                                                        // a chart guide: use, reading, how it misleads, an example, and how to make it
+  const c = e.chart, d = h('details', {});
+  d.append(h('summary', {}, 'Show the guide and an example'), h('div', {class: 'how'}, h('b', {}, 'Use it for: '), c.use));
+  const fig = h('div', {class: 'dg', role: 'img', 'aria-label': 'Example: ' + e.term}); fig.append(drawChart(c.draw)); d.append(fig);
+  d.append(h('ul', {class: 'parts'}, h('li', {}, h('b', {}, 'How to read it: '), c.read), h('li', {}, h('b', {}, 'How it can mislead: '), c.mislead)));
+  d.append(h('div', {class: 'how'}, h('b', {}, 'Make it in Python: '), c.needs), codeBox(c.python, 'Copy the Python code'));
+  d.append(h('div', {class: 'how'}, h('b', {}, 'In Excel: '), c.excel), h('div', {class: 'how'}, h('b', {}, 'In DeezAI: '), c.deezai));
+  d.addEventListener('toggle', () => $('drawer').classList.toggle('wide', !!$('dBody').querySelector('.item details[open] .dg')));
+  return d;
+}
+/* ---------- the chart examples: drawn here from made-up data; nothing is fetched ---------- */
+const TEAL = '#16606B', RED = '#BA0C2F', INK = '#1B2440', GRID = '#D5DCEA';
+function axes(svg, W, H, L, B, ymax, xlab, ylab) {                             // plot area, y ticks and axis labels; returns a y scale
+  const top = 14, ph = H - B - top, y = v => top + ph - (v / ymax) * ph;
+  const st = step125(ymax); for (let v = 0; v <= ymax + 1e-9; v += st) { const yy = y(v); svg.append(sv('line', {x1: L, x2: W - 8, y1: yy, y2: yy, stroke: GRID}), txt(L - 6, yy + 4, String(Math.round(v)), 'lbl', 'end')); }
+  svg.append(sv('line', {x1: L, x2: L, y1: top, y2: H - B, stroke: INK}), sv('line', {x1: L, x2: W - 8, y1: H - B, y2: H - B, stroke: INK}));
+  if (xlab) svg.append(txt((L + W) / 2, H - 4, xlab, 'lbl'));
+  if (ylab) { const t = txt(12, (top + H - B) / 2, ylab, 'lbl'); t.setAttribute('transform', `rotate(-90 12 ${(top + H - B) / 2})`); svg.append(t); }
+  return y;
+}
+const step125 = m => { const raw = (m || 1) / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+const nice = m => Math.ceil((m || 1) / step125(m)) * step125(m);                // axis top: whole steps of 1, 2 or 5
+function drawChart(s) {
+  const W = 620, H = 300, L = 52, B = 40, svg = sv('svg', {viewBox: `0 0 ${W} ${H}`}), pw = W - L - 8;
+  if (s.type === 'bar' || s.type === 'hist' || s.type === 'line') {
+    const vals = s.values || s.counts, labs = s.labels || s.bins, y = axes(svg, W, H, L, B, nice(Math.max(...vals)), s.x, s.y), n = vals.length, step = pw / n;
+    if (s.type === 'line') { const pts = vals.map((v, i) => [L + step * (i + .5), y(v)]);
+      svg.append(sv('polyline', {points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: TEAL, 'stroke-width': '2'}));
+      pts.forEach(([x, yy]) => svg.append(sv('circle', {cx: x, cy: yy, r: '3.5', fill: TEAL}))); }
+    else vals.forEach((v, i) => { const gap = s.type === 'hist' ? 1 : step * .25; svg.append(sv('rect', {x: L + step * i + gap / 2, y: y(v), width: step - gap, height: y(0) - y(v), fill: TEAL})); });
+    labs.forEach((l, i) => svg.append(txt(L + step * (i + .5), H - B + 14, l, 'lbl')));
+  } else if (s.type === 'scatter') {
+    const xm = nice(Math.max(...s.points.map(p => p[0]))), y = axes(svg, W, H, L, B, nice(Math.max(...s.points.map(p => p[1]))), s.x, s.y), x = v => L + v / xm * pw;
+    for (let v = 0, st = step125(xm); v <= xm + 1e-9; v += st) svg.append(txt(x(v), H - B + 14, String(Math.round(v)), 'lbl'));
+    s.points.forEach(([a, b, name]) => { svg.append(sv('circle', {cx: x(a), cy: y(b), r: '5', fill: name ? RED : TEAL})); if (name) svg.append(txt(x(a) - 8, y(b) - 9, name, 'lbl', 'end')); });
+  } else if (s.type === 'box') {
+    const mx = nice(Math.max(...s.groups.flatMap(g => [g[5], ...g[6]]))), y = axes(svg, W, H, L, B, mx, '', s.y), step = pw / s.groups.length;
+    s.groups.forEach(([name, lo, q1, md, q3, hi, out], i) => { const cx = L + step * (i + .5), bw = Math.min(70, step * .4);
+      svg.append(sv('line', {x1: cx, x2: cx, y1: y(hi), y2: y(lo), stroke: INK}), sv('line', {x1: cx - bw / 4, x2: cx + bw / 4, y1: y(hi), y2: y(hi), stroke: INK}), sv('line', {x1: cx - bw / 4, x2: cx + bw / 4, y1: y(lo), y2: y(lo), stroke: INK}),
+        sv('rect', {x: cx - bw / 2, y: y(q3), width: bw, height: y(q1) - y(q3), fill: '#CFE8EB', stroke: INK}), sv('line', {x1: cx - bw / 2, x2: cx + bw / 2, y1: y(md), y2: y(md), stroke: RED, 'stroke-width': '2.5'}), txt(cx, H - B + 14, name, 'lbl'));
+      out.forEach(o => svg.append(sv('circle', {cx, cy: y(o), r: '4', fill: 'none', stroke: RED, 'stroke-width': '1.6'}))); });
+  } else if (s.type === 'heat') {
+    const mx = Math.max(...s.values.flat()) || 1, cw = (pw - 40) / s.cols.length, ch = (H - B - 20) / s.rows.length;
+    s.values.forEach((row, r) => { svg.append(txt(L - 8, 14 + ch * r + ch / 2 + 4, s.rows[r], 'lbl', 'end'));
+      row.forEach((v, c) => { const a = v / mx; svg.append(sv('rect', {x: L + c * cw, y: 10 + r * ch, width: cw - 2, height: ch - 2, rx: '3', fill: `rgba(22,96,107,${(0.06 + 0.94 * a).toFixed(2)})`})); }); });
+    s.cols.forEach((c, i) => svg.append(txt(L + cw * (i + .5), H - B + 14, c, 'lbl')));
+    svg.append(txt((L + W) / 2, H - 4, s.x + ' (darker = more)', 'lbl'));
+  } else if (s.type === 'pie') {
+    const tot = s.values.reduce((a, b) => a + b, 0), cx = 170, cy = H / 2, r = 110, cols = [TEAL, '#4A9AA6', '#8CC6CE', '#C77C00']; let a0 = -Math.PI / 2;
+    s.values.forEach((v, i) => { const a1 = a0 + v / tot * 2 * Math.PI, big = a1 - a0 > Math.PI ? 1 : 0, mid = (a0 + a1) / 2;
+      svg.append(sv('path', {d: `M${cx} ${cy}L${cx + r * Math.cos(a0)} ${cy + r * Math.sin(a0)}A${r} ${r} 0 ${big} 1 ${cx + r * Math.cos(a1)} ${cy + r * Math.sin(a1)}z`, fill: cols[i % 4], stroke: '#fff', 'stroke-width': '2'}));
+      const pc = txt(cx + r * .65 * Math.cos(mid), cy + r * .65 * Math.sin(mid) + 4, Math.round(v / tot * 100) + '%', 't'); if (i < 2) pc.setAttribute('style', 'fill:#fff'); svg.append(pc); a0 = a1; });
+    const bx = 360, bw = 230, bh = 26; s.values.forEach((v, i) => { const yy = 50 + i * (bh + 18);                // the same data as bars, beside it
+      svg.append(txt(bx, yy - 4, s.labels[i], 'lbl', 'start'), sv('rect', {x: bx, y: yy, width: v / Math.max(...s.values) * bw, height: bh - 8, fill: cols[i % 4]}), txt(bx + v / Math.max(...s.values) * bw + 6, yy + 12, String(v), 'lbl', 'start')); });
+    svg.append(txt(bx, 24, 'The same as bars: easier to compare', 't', 'start'));
+  } else if (s.type === 'network') {
+    const n = s.nodes.length, pos = {}, cx = W / 2, cy = H / 2;                // the first node in the middle, the rest round it
+    s.nodes.forEach(([id], i) => { pos[id] = i === 0 ? [cx, cy] : [cx + 220 * Math.cos(2 * Math.PI * (i - 1) / (n - 1) - Math.PI / 2), cy + 110 * Math.sin(2 * Math.PI * (i - 1) / (n - 1) - Math.PI / 2)]; });
+    const deg = {}; s.edges.forEach(([a, b]) => { deg[a] = (deg[a] || 0) + 1; deg[b] = (deg[b] || 0) + 1; svg.append(sv('line', {x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1], stroke: '#7D8AAE', 'stroke-width': '1.6'})); });
+    s.nodes.forEach(([id, label]) => { const odd = /^\d/.test(label); svg.append(sv('circle', {cx: pos[id][0], cy: pos[id][1], r: String(10 + 3 * (deg[id] || 0)), fill: odd ? '#F5B5C0' : '#CFE8EB', stroke: odd ? RED : TEAL, 'stroke-width': '1.6'}), txt(pos[id][0], pos[id][1] + 10 + 3 * (deg[id] || 0) + 13, label, 'lbl')); });   /* label under its dot */
+  }
+  return svg;
 }
 /* ---------- the example drawings: boxes in rows with arrows, or a sequence of messages ---------- */
 const CW = 6.3, LH = 14;                                                       // a rough character width and line height, in drawing units
