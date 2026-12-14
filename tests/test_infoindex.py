@@ -170,7 +170,7 @@ def test_universe_look():
 
 
 def test_sections_with_nothing_yet_say_so_and_lists_open_in_a_drawer():
-    assert "pick: () => []" in PAGE and "Nothing here yet." in PAGE
+    assert "Nothing under this letter yet." in PAGE                                            # every section now has entries (#90)
     assert "pick: es => es.filter(e => e.kind === 'link')" in PAGE and "pick: es => es}" in PAGE
     assert 'role="dialog" aria-labelledby="dTitle"' in PAGE and "✕ Close" in PAGE
     assert "if (location.hash === '#links') allLinks();" in PAGE                               # the lab bar's web links still work

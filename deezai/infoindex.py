@@ -11,7 +11,7 @@ import threading
 from collections import Counter
 from urllib.parse import urlparse
 
-from . import appindex, colourbook, sitemap
+from . import appindex, colourbook, diagramguides, indexkinds, sitemap
 
 # (type id, plain name, what it is). Diagrams and pictures join this list in a later change.
 TYPES = [("places", "Where it is", "The page or section in DeezAI that covers it"),
@@ -121,7 +121,18 @@ def build(lab=False):
     for s in rows:
         s["words"] = sorted({w["word"]: w for w in s["words"]}.values(), key=lambda w: w["word"].lower())
     types = [{"id": t, "name": nm, "what": wh, "count": sum(len(s[t]) for s in rows)} for t, nm, wh in sorted(TYPES, key=lambda x: _key(x[1]))]
-    return {"subjects": rows, "types": types, "tree": _tree(rows), "az": _az(rows), "palette": colourbook.palette()}
+    return {"subjects": rows, "types": types, "tree": _tree(rows), "az": _az(rows, _kinds(shown)), "palette": colourbook.palette()}
+
+
+def _kinds(shown):
+    """The glossary, diagrams, code snippets and examples (#90), with each entry's subject name. Glossary meanings and diagram
+    guides are general learning text, so they stay even while the Security lab is locked; the lab's own code and pages do not."""
+    out = []
+    for e in indexkinds.entries() + diagramguides.entries():
+        page = e["url"].split("#")[0]
+        if shown(page) or e["kind"] == "glossary" or "guide" in e:
+            out.append(dict(e, **{"in": appindex.NAMES.get(page, page)}))
+    return out
 
 
 def _key(text):
@@ -136,9 +147,10 @@ def letter_of(term):
     return k[0].upper() if k and k[0].isalpha() else "#"
 
 
-def _az(rows):
-    """The alphabetical index: every subject, every place in DeezAI and every web link, each filed under its first letter."""
-    out = []
+def _az(rows, extra=()):
+    """The alphabetical index: every subject, place in DeezAI, web link, glossary word, diagram, code snippet and example,
+    each filed under its first letter."""
+    out = list(extra)
     for s in rows:
         out.append({"term": s["name"], "kind": "subject", "url": s["page"], "in": appindex.NAMES.get(s["page"], s["name"])})
         out += [{"term": p["title"], "kind": "place", "url": p["url"], "in": s["name"]} for p in s["places"]]

@@ -776,6 +776,8 @@
         mk('button', {type: 'button', class: 'dzh-close', 'aria-label': 'Close the helper', onclick: () => toggle(false)}, '✕ Close')),
       who, chat, form,
       mk('div', {class: 'dzh-foot'}, mk('button', {type: 'button', onclick: () => { msgs = []; DZ.chatClear(); draw(); }}, 'Clear'),
+        mk('a', {href: withK('/index'), title: 'Look up a word, a diagram or a code snippet in the Index (A to Z)',
+          onclick: e => { const q = input.value.trim(); if (q) e.currentTarget.href = withK('/index?q=' + encodeURIComponent(q.slice(0, 80))); }}, 'Look it up in the Index'),
         mk('a', {href: withK('/#brain')}, "Change the helper's AI")));
     const btn = mk('button', {type: 'button', id: 'dzHelpBtn', 'aria-expanded': 'false', 'aria-controls': 'dzHelp', 'aria-label': 'Ask the helper', title: 'Ask the helper', onclick: () => toggle(panel.hidden)});
     btn.innerHTML = SPIRAL;

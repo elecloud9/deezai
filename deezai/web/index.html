@@ -60,6 +60,21 @@ body.idx-universe #dzDock,body.idx-universe #dzLive,body.idx-universe #dzHelp,bo
 .grp{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#FFC878;margin:14px 0 2px}
 .kind{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--idx);margin-right:8px}
 .empty{color:var(--quiet);font-size:14px;padding:10px 0;line-height:1.5}
+/* #90: glossary meanings, code snippets, diagram guides and examples in the list */
+.drawer.wide{width:min(760px,calc(100vw - 20px))}
+.mean{font-size:13.5px;line-height:1.5;color:var(--ink2);margin-top:4px}
+.item details{margin-top:6px}.item summary{cursor:pointer;font-size:12.5px;color:var(--teal);font-weight:600}
+.item summary:focus-visible{outline:2px solid #FFC878;outline-offset:2px}
+.code{position:relative;margin-top:6px}
+.code pre{margin:0;background:#05081A;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,Consolas,monospace;color:#E9EEFB;overflow:auto;max-height:320px;white-space:pre}
+.copy{position:absolute;top:6px;right:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:#141B3A;color:var(--ink);font-size:11.5px;font-weight:600}
+.copy:focus-visible,.dlink:focus-visible{outline:2px solid #FFC878}
+.dg{margin-top:8px;background:#F7F9FC;border-radius:10px;padding:8px}.dg svg{display:block;width:100%;height:auto}
+.dg text{font:11px Inter,system-ui;fill:#1B2440}.dg .t{font-weight:700}.dg .lbl{font-size:10px;fill:#33406B}
+.parts{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;line-height:1.45;color:var(--ink2)}.parts li{margin:3px 0}.parts b{color:var(--ink);font-size:12.5px}
+.how{font-size:12.5px;line-height:1.5;color:var(--ink2);margin:8px 0 0}
+.dlink{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#FFC878;color:#2A1A05;font-weight:700;font-size:12.5px;text-decoration:none;margin:8px 8px 0 0}
+.dlink.q{background:transparent;color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body class="idx-universe">
@@ -100,14 +115,14 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 /* The sections of a letter. To add a seventh, eighth or ninth, add a line here: the wheel works out the wedges from this list.
    pick(es) chooses a letter's entries for the section; a section with nothing yet is dimmed and skipped when turning. */
 const SECTIONS = [
-  {id: 'glossary', name: 'Glossary',      icon: 'M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z', pick: () => []},
-  {id: 'diagrams', name: 'Diagrams',      icon: 'M10 3h4v4h-4zM4 15h4v4H4zM16 15h4v4h-4zM12 7v4M6 15v-2h12v2', pick: () => []},
-  {id: 'code',     name: 'Code snippets', icon: 'M9 8l-4 4 4 4M15 8l4 4-4 4M13 6l-2 12', pick: () => []},
+  {id: 'glossary', name: 'Glossary',      icon: 'M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z', pick: es => es.filter(e => e.kind === 'glossary')},
+  {id: 'diagrams', name: 'Diagrams',      icon: 'M10 3h4v4h-4zM4 15h4v4H4zM16 15h4v4h-4zM12 7v4M6 15v-2h12v2', pick: es => es.filter(e => e.kind === 'diagram')},
+  {id: 'code',     name: 'Code snippets', icon: 'M9 8l-4 4 4 4M15 8l4 4-4 4M13 6l-2 12', pick: es => es.filter(e => e.kind === 'code')},
   {id: 'links',    name: 'Web links',     icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', pick: es => es.filter(e => e.kind === 'link')},
-  {id: 'examples', name: 'Examples',      icon: 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 12h6M9.5 16h6', pick: () => []},
+  {id: 'examples', name: 'Examples',      icon: 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 12h6M9.5 16h6', pick: es => es.filter(e => e.kind === 'example')},
   {id: 'all',      name: 'All entries',   icon: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', pick: es => es},
 ];
-const SOON = 'Nothing here yet. Glossary, diagrams, code snippets and examples arrive with the C# and JavaScript tutorials.';
+const SOON = 'Nothing under this letter yet.';
 const C = 300, R_TICK = 288, R_OUT = 262, R_IN = 92, R_HUB = 86;
 let level = 'az', at = 0, secAt = 0, turn = 0, letter = null, query = '', AZN = {};
 const items = () => level === 'az' ? LETTERS : SECTIONS;
@@ -198,22 +213,94 @@ function back() {
   return false;
 }
 /* ---------- the lists ---------- */
-const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['link', 'Web links']];
+const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['glossary', 'Glossary'], ['diagram', 'Diagrams'], ['code', 'Code snippets'], ['example', 'Examples'], ['link', 'Web links']];
+const LABEL = {link: 'Web link', subject: 'Subject', place: 'In DeezAI', glossary: 'Glossary', diagram: 'Diagram', code: 'Code', example: 'Example'};
 function azItem(e) {                                                          // a place in DeezAI opens here; a web link in a new tab
-  const label = e.kind === 'link' ? 'Web link' : e.kind === 'subject' ? 'Subject' : 'In DeezAI';
-  return h('div', {class: 'item'}, h('b', {}, e.kind === 'link' ? ext(e.url, e.term + ' ↗') : h('a', {href: go(e.url)}, e.term)), h('div', {class: 'w'}, h('span', {class: 'kind'}, label), 'in ' + e.in));
+  const head = h('b', {}, e.kind === 'link' ? ext(e.url, e.term + ' ↗') : h('a', {href: go(e.url)}, e.term));
+  const where = h('div', {class: 'w'}, h('span', {class: 'kind'}, e.guide ? e.guide.group : e.lang ? `${LABEL[e.kind]} · ${e.lang}` : LABEL[e.kind] || 'In DeezAI'), 'in ' + e.in);
+  const kids = [head, where];
+  if (e.what && e.kind !== 'link') kids.push(h('div', {class: 'mean'}, e.what));
+  if (e.code) { const d = h('details', {}, h('summary', {}, `Show the code (${e.code.split('\n').length} ${e.code.includes('\n') ? 'lines' : 'line'})`), codeBox(e.code)); kids.push(d); }
+  if (e.guide) kids.push(guideBox(e));
+  return h('div', {class: 'item'}, ...kids);
+}
+function codeBox(text, label) {                                               // a code block with a Copy button; nothing is run
+  const b = h('button', {type: 'button', class: 'copy', 'aria-label': label || 'Copy the code'}, 'Copy');
+  b.addEventListener('click', () => { const done = () => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1400); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => { b.textContent = 'Select and copy'; }); });
+  return h('div', {class: 'code'}, h('pre', {tabindex: '0'}, text), b);
+}
+function guideBox(e) {                                                        // a diagram guide: when to use it, its parts, an example and how to draw it in draw.io
+  const g = e.guide, d = h('details', {});
+  d.append(h('summary', {}, 'Show the guide and an example'), h('div', {class: 'how'}, h('b', {}, 'Use it for: '), g.use));
+  const fig = h('div', {class: 'dg', role: 'img', 'aria-label': 'Example: ' + e.term}); fig.append(drawGuide(g.draw)); d.append(fig);
+  d.append(h('ul', {class: 'parts'}, ...g.parts.map(([p, w]) => h('li', {}, h('b', {}, p + ': '), w))));
+  d.append(h('div', {class: 'how'}, h('b', {}, 'Draw your own in draw.io: '), g.how), codeBox(g.mermaid, 'Copy the Mermaid text for draw.io'));
+  d.append(ext(g.drawio, 'Open draw.io ↗'), ext(g.help, 'How Mermaid works in draw.io ↗'));
+  d.lastChild.classList.add('dlink', 'q'); d.lastChild.previousSibling.classList.add('dlink');
+  d.addEventListener('toggle', () => $('drawer').classList.toggle('wide', !!$('dBody').querySelector('.item details[open] .dg')));
+  return d;
+}
+/* ---------- the example drawings: boxes in rows with arrows, or a sequence of messages ---------- */
+const CW = 6.3, LH = 14;                                                       // a rough character width and line height, in drawing units
+function boxSize(n) { const all = [n.title, ...n.lines.flat()]; const w = Math.max(70, Math.min(230, Math.max(...all.map(s => s.length)) * CW + 20));
+  return {w: n.shape === 'diamond' ? w + 40 : w, h: n.shape === 'diamond' ? 54 : 22 + n.lines.reduce((a, s) => a + s.length * LH + 6, 0)}; }
+function drawGuide(spec) { return spec.type === 'sequence' ? drawSequence(spec) : drawBoxes(spec); }
+function arrowDefs(svg) {
+  const defs = sv('defs'); const m = sv('marker', {id: 'ah', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse'});
+  m.append(sv('path', {d: 'M0 0L10 5L0 10z', fill: '#33406B'})); const o = sv('marker', {id: 'ao', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '8', markerHeight: '8', orient: 'auto'});
+  o.append(sv('path', {d: 'M0 0L10 5L0 10', fill: 'none', stroke: '#33406B', 'stroke-width': '1.4'})); defs.append(m, o); svg.append(defs);
+}
+function txt(x, y, s, cls, anchor) { const t = sv('text', {x, y, 'text-anchor': anchor || 'middle', class: cls || ''}); t.textContent = s; return t; }
+function drawBoxes(spec) {
+  const W = 620, gap = 54, at = {}; let y = 10; const svg = sv('svg', {});
+  const rows = spec.rows.map(r => r.map(n => Object.assign({n}, boxSize(n))));
+  rows.forEach(r => { const total = r.reduce((a, b) => a + b.w, 0), sp = Math.max(14, (W - total) / (r.length + 1)); let x = sp; const hh = Math.max(...r.map(b => b.h));
+    r.forEach(b => { b.x = x; b.y = y + (hh - b.h) / 2; x += b.w + sp; at[b.n.id] = b; }); y += hh + gap; });
+  const H = y - gap + 14; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); arrowDefs(svg);
+  const lines = sv('g'), boxes = sv('g');
+  (spec.edges || []).forEach(([f, to, label, style]) => { const a = at[f], b = at[to]; if (!a || !b) return;
+    let x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y;
+    if (Math.abs(a.y - b.y) < 2) { y1 = a.y + a.h / 2; y2 = y1; if (a.x < b.x) { x1 = a.x + a.w; x2 = b.x; } else { x1 = a.x; x2 = b.x + b.w; } }
+    else if (a.y > b.y) { y1 = a.y; y2 = b.y + b.h; }
+    const ln = sv('line', {x1, y1, x2, y2, stroke: '#33406B', 'stroke-width': '1.4'});
+    if (style === 'dash' || style === 'open') ln.setAttribute('stroke-dasharray', '5 4');
+    if (style !== 'line') ln.setAttribute('marker-end', style === 'open' ? 'url(#ao)' : 'url(#ah)');
+    lines.append(ln);
+    if (label) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, bw = label.length * 5.6 + 10;
+      lines.append(sv('rect', {x: mx - bw / 2, y: my - 8, width: bw, height: 15, rx: '4', fill: '#F7F9FC'}), txt(mx, my + 3.5, label, 'lbl')); } });
+  Object.values(at).forEach(b => { const {n, x, w, h: hh} = b, y0 = b.y, g = sv('g'), cx = x + w / 2;
+    const fill = n.shape === 'note' ? '#FFF3D6' : n.shape === 'db' ? '#E3F2F4' : '#FFFFFF', st = {fill, stroke: '#33406B', 'stroke-width': '1.3'};
+    if (n.shape === 'diamond') g.append(sv('path', Object.assign({d: `M${cx} ${y0}L${x + w} ${y0 + hh / 2}L${cx} ${y0 + hh}L${x} ${y0 + hh / 2}z`}, st)));
+    else if (n.shape === 'db') { g.append(sv('path', Object.assign({d: `M${x} ${y0 + 6}v${hh - 12}a${w / 2} 6 0 0 0 ${w} 0v${-(hh - 12)}a${w / 2} 6 0 0 0 ${-w} 0a${w / 2} 6 0 0 0 ${w} 0`}, st))); }
+    else g.append(sv('rect', Object.assign({x, y: y0, width: w, height: hh, rx: n.shape === 'round' ? '14' : '3'}, st)));
+    if (n.shape === 'diamond' || !n.lines.length) g.append(txt(cx, y0 + hh / 2 + 4, n.title, 't'));
+    else { g.append(txt(cx, y0 + 15, n.title, 't')); let ly = y0 + 22;
+      n.lines.forEach(sec => { g.append(sv('line', {x1: x, x2: x + w, y1: ly, y2: ly, stroke: '#33406B', 'stroke-width': '1'})); ly += 4;
+        sec.forEach(s => { ly += LH; g.append(txt(x + 8, ly - 3, s, '', 'start')); }); ly += 2; }); }
+    boxes.append(g); });
+  svg.append(lines, boxes); return svg;
+}
+function drawSequence(spec) {
+  const W = 620, n = spec.actors.length, col = W / n, top = 36, step = 30, H = top + spec.msgs.length * step + 20, svg = sv('svg', {viewBox: `0 0 ${W} ${H}`});
+  arrowDefs(svg); const xs = {}; spec.actors.forEach((a, i) => { const x = col * i + col / 2; xs[a] = x;
+    svg.append(sv('line', {x1: x, x2: x, y1: top - 6, y2: H - 6, stroke: '#9AA6C8', 'stroke-dasharray': '3 4'}), sv('rect', {x: x - col / 2 + 8, y: 4, width: col - 16, height: 24, rx: '4', fill: '#FFFFFF', stroke: '#33406B'}), txt(x, 20, a, 't')); });
+  spec.msgs.forEach(([f, to, label, reply], i) => { const y = top + 18 + i * step, x1 = xs[f], x2 = xs[to];
+    const ln = sv('line', {x1, x2: x2 + (x2 > x1 ? -2 : 2), y1: y, y2: y, stroke: '#33406B', 'stroke-width': '1.4', 'marker-end': 'url(#ah)'}); if (reply) ln.setAttribute('stroke-dasharray', '5 4');
+    svg.append(ln, txt((x1 + x2) / 2, y - 5, label, 'lbl')); });
+  return svg;
 }
 function grouped(es) { const out = []; KINDS.forEach(([kind, name]) => { const these = es.filter(e => e.kind === kind); if (these.length) out.push(h('div', {class: 'grp'}, `${name} (${these.length})`), ...these.map(azItem)); }); return out; }
 let lastFocus = null;
 function openDrawer(title, kids) { lastFocus = document.activeElement; $('dTitle').textContent = title; $('dBody').replaceChildren(...kids); $('drawer').hidden = false; $('dClose').focus(); }
-function closeDrawer() { $('drawer').hidden = true; (lastFocus && lastFocus.isConnected ? lastFocus : $('wheel')).focus(); }
+function closeDrawer() { $('drawer').hidden = true; $('drawer').classList.remove('wide'); (lastFocus && lastFocus.isConnected ? lastFocus : $('wheel')).focus(); }
 $('dClose').addEventListener('click', closeDrawer);
 /* ---------- search, in the hub; on this page only, nothing typed is sent anywhere ---------- */
 let FIND = null;
 function findText() {                                                          // what each entry can be found by: its name, where it is, what it says it is, and its search words
   if (FIND) return FIND; const more = {}, add = (u, s) => { more[u] = (more[u] || '') + ' ' + (s || ''); };
   DATA.subjects.forEach(s => { s.places.forEach(p => add(p.url, `${p.where} ${p.what}`)); s.links.forEach(l => add(l.url, l.what)); s.words.forEach(w => add(w.url, w.word)); });
-  return (FIND = (DATA.az || []).map(e => (e.term + ' ' + e.in + ' ' + (more[e.url] || '')).toLowerCase()));
+  return (FIND = (DATA.az || []).map(e => (e.term + ' ' + e.in + ' ' + (e.what || '') + ' ' + (e.lang || '') + ' ' + (e.guide ? e.guide.group : '') + ' ' + (['place', 'link', 'subject'].includes(e.kind) ? more[e.url] || '' : '')).toLowerCase()));
 }
 const matches = q => {                                                        // every word typed must start a word in the entry ("pi" finds Pi, not api)
   const res = q.toLowerCase().split(/\s+/).filter(Boolean).map(w => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))), tx = findText();
@@ -255,6 +342,8 @@ function allLinks() {                                                          /
   AZN = {}; (DATA.az || []).forEach(e => { AZN[e.letter] = (AZN[e.letter] || 0) + 1; });
   at = Math.max(0, LETTERS.findIndex(L => AZN[L])); turn = at; draw(); status();
   if (location.hash === '#links') allLinks();
+  const q0 = new URLSearchParams(location.search).get('q');                     // from the helper's "Look it up in the Index": search for it here
+  if (q0) { $('idxFind').value = q0.slice(0, 80); $('idxFind').dispatchEvent(new Event('input')); }
   addEventListener('hashchange', () => { if (location.hash === '#links') allLinks(); });
 })();
 </script>

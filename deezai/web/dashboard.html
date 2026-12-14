@@ -693,7 +693,7 @@ html body nav .pagesubs a{text-align:left!important;border-right:0!important;bor
         <div class="row"><svg width="44" height="44" aria-hidden="true"><use href="#spiral"/></svg><div><h2 style="margin:0">Ask the helper</h2><div class="sub" id="hsub">Runs on this computer</div></div><button class="btn s hclose" id="hclose" aria-label="Close the helper">✕ Close</button></div>
         <div class="chat" id="chat" aria-live="polite"></div>
         <form class="row" id="askf" style="flex-wrap:nowrap"><label for="ask" class="vh">Ask a question</label><input id="ask" type="text" placeholder="Ask about any finding or agent" autocomplete="off"><button class="btn p">Ask</button></form>
-        <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn s" id="hsave" title="Keep this conversation on this computer">Save chat</button><button type="button" class="btn s" id="hsaved" aria-expanded="false" aria-controls="hlist">Saved chats</button><button type="button" class="btn s" id="hdl" title="Download as a text file">Download .txt</button><button type="button" class="btn s" id="hclear" title="Clear the conversation and the question box">Clear</button><span class="sub" id="hmsg" role="status" aria-live="polite"></span></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn s" id="hsave" title="Keep this conversation on this computer">Save chat</button><button type="button" class="btn s" id="hsaved" aria-expanded="false" aria-controls="hlist">Saved chats</button><button type="button" class="btn s" id="hdl" title="Download as a text file">Download .txt</button><button type="button" class="btn s" id="hclear" title="Clear the conversation and the question box">Clear</button><a class="btn s" id="hindex" href="/index" title="Look up a word, a diagram or a code snippet in the Index (A to Z)">Look it up in the Index</a><span class="sub" id="hmsg" role="status" aria-live="polite"></span></div>
         <div id="hlist" hidden style="display:grid;gap:6px;max-height:220px;overflow:auto"></div>
       </section>
     </div>
@@ -1417,6 +1417,11 @@ function helperLine(r) { const h = $('hsub'); if (!h || typeof BR === 'undefined
         usedBackup ? `Last answer came from the backup (${r.who.replace(' (backup)', '')}): the main helper did not answer.`
                    : `Last answer was built in: ${m.name} did not answer${r.note ? ' (' + String(r.note).split('. Built-in')[0] + ')' : ''}.`)); }
   h.replaceChildren(...parts); }
+$('hindex').addEventListener('click', e => {                     // take the question box's words to the Index search (#90)
+  const q = $('ask').value.trim(), k = new URLSearchParams(location.search).get('k');
+  const p = new URLSearchParams(); if (q) p.set('q', q.slice(0, 80)); if (k) p.set('k', k);
+  e.currentTarget.href = '/index' + (p.toString() ? '?' + p : '');
+});
 $('hclear').onclick = () => { $('chat').replaceChildren(); $('ask').value = ''; $('ask').focus(); window.DZ && DZ.chatClear && DZ.chatClear();
   $('hmsg').textContent = CHAT_ID ? 'Cleared from the screen. The saved copy is still in Saved chats.' : (CHAT.length ? 'Cleared. It was not saved.' : '');
   CHAT = []; CHAT_ID = null; };
