@@ -69,6 +69,7 @@ a.homebtn svg{flex:none;color:#8A4418}
 a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;box-shadow:0 4px 12px #C98A3A66,0 0 16px #E8B06A55;text-decoration:none}
 [data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24);box-shadow:0 2px 8px #00000055,0 0 10px #C98A3A33}
 [data-theme=dark] a.homebtn svg{color:#E9BE86}
+.warnbox{margin-top:10px;padding:10px 14px;border:1px solid #BA0C2F;border-left:6px solid #BA0C2F;border-radius:10px;background:rgba(186,12,47,.07);line-height:1.5}
 .conn-find{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.conn-find input{flex:1;min-width:220px;max-width:420px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,transparent);color:inherit;font:inherit}
 .conn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 16px}
 .conn-card{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}.conn-card h4{margin:0;font-size:15px}
@@ -84,7 +85,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="/stats">Computer statistics</a></div>
 </header>
 <p class="lead" style="margin:0">Headsets, AI chips, small boards and industrial controllers: what they can run, what they can see, and how to keep them safe. Nothing on this page scans or changes anything.</p>
-<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#slm">Small models &amp; guard rails</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#connectors">Connectors</a><a href="#iot">RF &amp; IoT</a><a href="#nodered">Node-RED</a><a href="#ics">ICS &amp; PLCs</a><a href="#iothack">How IoT &amp; ICS get hacked</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a><a href="#hak5">Pentest hardware</a></nav>
+<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#slm">Small models &amp; guard rails</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#power">Power supplies &amp; PoE</a><a href="#connectors">Connectors</a><a href="#iot">RF &amp; IoT</a><a href="#nodered">Node-RED</a><a href="#ics">ICS &amp; PLCs</a><a href="#iothack">How IoT &amp; ICS get hacked</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a><a href="#hak5">Pentest hardware</a></nav>
 
 <div class="group">A · Spatial computing</div>
 <section class="card" id="xr" aria-labelledby="h-xr">
@@ -163,6 +164,29 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 <section class="card" id="boards" aria-labelledby="h-boards">
   <h2 id="h-boards">Raspberry Pi, Pico, Arduino and HATs</h2>
   <div class="grid" id="boardList"></div>
+</section>
+
+<section class="card" id="power" aria-labelledby="h-power">
+  <h2 id="h-power">Power supplies: phones, laptops, PCs, lab boards and PoE</h2>
+  <p class="lead">What each device needs, how to match a charger or power unit, and how to find a fault safely from the outside. The units (volts, amps, watts, ohms and the rest) are in the Index under Units.</p>
+  <div class="warnbox" role="note" id="pwDanger"></div>
+  <h3 style="margin-top:18px">Phones, tablets and laptops</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Kind</th><th>Volts</th><th>Current</th><th>Up to</th><th>Notes</th></tr></thead><tbody id="pwPhones"></tbody></table></div>
+  <div class="grid" id="pwPhoneRules" style="margin-top:10px"></div>
+  <h3 style="margin-top:22px">Desktop PCs (ATX power units)</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Rail</th><th>Wire</th><th>Powers</th><th>ATX allows</th></tr></thead><tbody id="pwRails"></tbody></table></div>
+  <div class="grid" id="pwPcNotes" style="margin-top:10px"></div>
+  <h3 style="margin-top:22px">Raspberry Pi, Pico, ESP32 and Arduino</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Board</th><th>Supply</th><th>Pins</th><th>Notes</th></tr></thead><tbody id="pwBoards"></tbody></table></div>
+  <div class="grid" id="pwBoardRules" style="margin-top:10px"></div>
+  <h3 style="margin-top:22px">Power over Ethernet (PoE)</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Standard</th><th>Also called</th><th>At the switch</th><th>At the device</th><th>Voltage</th></tr></thead><tbody id="pwPoe"></tbody></table></div>
+  <div class="grid" id="pwPoeNotes" style="margin-top:10px"></div>
+  <h3 style="margin-top:22px">Finding a fault safely</h3>
+  <ol class="steps" id="pwFault"></ol>
+  <h3 style="margin-top:18px">What the symptom usually means</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Symptom</th><th>Usually</th></tr></thead><tbody id="pwSymptoms"></tbody></table></div>
+  <div class="xlink">Units: <a href="/index?q=volt">volts, amps, watts, ohms and more in the Index</a> · Boards: <a href="#boards">Raspberry Pi, Pico, Arduino</a> · Cameras on their own VLAN: <a href="#fw">Firewall lab</a></div>
 </section>
 
 <section class="card" id="connectors" aria-labelledby="h-conn">
@@ -308,6 +332,13 @@ function render() {
   $('exRows').replaceChildren(...D.examples.map(x => el('tr', {}, el('td', {}, x.params_b + 'B'), el('td', {class: 'n'}, '≈ ' + gb(x.q4_gb)), el('td', {class: 'n'}, '≈ ' + gb(x.fp16_gb)))));
   $('boardList').replaceChildren(...D.boards.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text),
     el('div', {class: 'links'}, ext(x.url, 'Product ↗'), ext(x.os, 'OS & software ↗')))));
+  const P = D.power, row = cells => el('tr', {}, ...cells.map((c, i) => el('td', {}, i ? c : el('b', {}, c))));   // Power supplies (#106)
+  $('pwDanger').replaceChildren(el('b', {}, '⚠ Danger: '), P.danger);
+  $('pwPhones').replaceChildren(...P.phones.map(row)); $('pwRails').replaceChildren(...P.pc_rails.map(row));
+  $('pwBoards').replaceChildren(...P.boards.map(row)); $('pwPoe').replaceChildren(...P.poe.map(row)); $('pwSymptoms').replaceChildren(...P.symptoms.map(row));
+  const cards = (id, list) => $(id).replaceChildren(...list.map(([t, x]) => el('div', {class: 'ex'}, el('h3', {}, t), el('p', {}, x))));
+  cards('pwPhoneRules', P.phone_rules); cards('pwPcNotes', P.pc_notes); cards('pwBoardRules', P.board_rules); cards('pwPoeNotes', P.poe_notes);
+  $('pwFault').replaceChildren(...P.fault.map(([t, x]) => el('li', {}, el('b', {}, t + ': '), x)));
 function drawConnector(prims, label) {                                         // DeezAI's own outline of a connector's face (#110)
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 120 70'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label); svg.setAttribute('class', 'conn-svg');

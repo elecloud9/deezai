@@ -130,6 +130,7 @@ const SECTIONS = [
   {id: 'glossary', name: 'Glossary',      icon: 'M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z', pick: es => es.filter(e => e.kind === 'glossary')},
   {id: 'diagrams', name: 'Diagrams',      icon: 'M10 3h4v4h-4zM4 15h4v4H4zM16 15h4v4h-4zM12 7v4M6 15v-2h12v2', pick: es => es.filter(e => e.kind === 'diagram')},
   {id: 'charts',   name: 'Charts and plots', icon: 'M4 20h16M7 16v-5M12 16V6M17 16v-8', pick: es => es.filter(e => e.kind === 'chart')},
+  {id: 'units',    name: 'Units', icon: 'M13 2L4 14h7l-1 8 9-12h-7z', pick: es => es.filter(e => e.kind === 'unit')},
   {id: 'connectors', name: 'Connectors', icon: 'M7 3v5M17 3v5M5 8h14v4a7 7 0 0 1-14 0zM12 19v3', pick: es => es.filter(e => e.kind === 'connector')},
   {id: 'code',     name: 'Code snippets', icon: 'M9 8l-4 4 4 4M15 8l4 4-4 4M13 6l-2 12', pick: es => es.filter(e => e.kind === 'code')},
   {id: 'links',    name: 'Web links',     icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', pick: es => es.filter(e => e.kind === 'link')},
@@ -229,8 +230,8 @@ function back() {
   return false;
 }
 /* ---------- the lists ---------- */
-const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['glossary', 'Glossary'], ['diagram', 'Diagrams'], ['chart', 'Charts and plots'], ['connector', 'Connectors'], ['code', 'Code snippets'], ['example', 'Examples'], ['link', 'Web links']];
-const LABEL = {link: 'Web link', subject: 'Subject', place: 'In DeezAI', glossary: 'Glossary', diagram: 'Diagram', chart: 'Chart', connector: 'Connector', code: 'Code', example: 'Example'};
+const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['glossary', 'Glossary'], ['diagram', 'Diagrams'], ['chart', 'Charts and plots'], ['unit', 'Units'], ['connector', 'Connectors'], ['code', 'Code snippets'], ['example', 'Examples'], ['link', 'Web links']];
+const LABEL = {link: 'Web link', subject: 'Subject', place: 'In DeezAI', glossary: 'Glossary', diagram: 'Diagram', chart: 'Chart', unit: 'Unit', connector: 'Connector', code: 'Code', example: 'Example'};
 const TUTORIALS = {'/code#bash': ['/code', 'bash', 'Bash tutorial'], '/code#python': ['/code', 'python', 'Python tutorial'], '/code#htmlcss': ['/code', 'htmlcss', 'HTML and CSS tutorial'], '/code#scada': ['/code', 'scada', 'SCADA tutorial'], '/code#csharp': ['/code', 'csharp', 'C# tutorial']};      // add the JavaScript tutorial here when it exists (#73)
 const keyOf = e => e.key;                                                     // set once the data arrives: kind:name, numbered if a name repeats
 function ownWin(url, name) { const w = window.open(go(url), name, 'popup,width=1120,height=840'); if (w) w.focus(); }
@@ -242,11 +243,13 @@ function azItem(e) {                                                          //
   if (e.code) { const d = h('details', {}, h('summary', {}, `Show the code (${e.code.split('\n').length} ${e.code.includes('\n') ? 'lines' : 'line'})`), codeBox(e.code)); kids.push(d); }
   if (e.guide) kids.push(guideBox(e));
   if (e.chart) kids.push(chartBox(e));
+  if (e.unit) kids.push(h('div', {class: 'how'}, h('b', {}, 'Measures: '), e.unit.measures), h('div', {class: 'how'}, h('b', {}, 'Formula: '), e.unit.formula),
+    h('ul', {class: 'parts'}, ...e.unit.examples.map(x => h('li', {}, x))));                                     // a unit: what it measures, its formula and everyday examples (#106)
   if (e.conn) { const c = e.conn, fig = h('div', {class: 'dg conn'}); fig.append(drawConnector(c.draw, 'Outline of ' + e.term));     // a connector (#110)
     kids.push(fig, h('div', {class: 'how'}, h('b', {}, 'Also called: '), c.also), h('div', {class: 'how'}, h('b', {}, 'Plug and socket: '), c.plugs),
       h('div', {class: 'how'}, h('b', {}, 'Carries: '), c.rating), h('div', {class: 'how'}, c.note),
       h('div', {class: 'iacts'}, ext(c.photos, 'Photos ↗'), ext(c.read, 'Read more ↗'))); }
-  if (!VIEW && ['glossary', 'diagram', 'chart', 'connector', 'code', 'example'].includes(e.kind)) {
+  if (!VIEW && ['glossary', 'diagram', 'chart', 'unit', 'connector', 'code', 'example'].includes(e.kind)) {
     const acts = h('div', {class: 'iacts'}), b = h('button', {type: 'button', class: 'ownwin', title: 'Open this in its own window, larger'}, '⧉ Own window');
     b.addEventListener('click', () => ownWin('/index?entry=' + encodeURIComponent(e.key), 'deezai-index-' + e.key.replace(/\W/g, '-'))); acts.append(b);
     const tut = TUTORIALS[e.url];
