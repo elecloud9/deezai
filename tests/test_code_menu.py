@@ -3,7 +3,7 @@
 import pathlib
 import re
 
-CODE = (pathlib.Path(__file__).resolve().parent.parent / "deezai" / "web" / "code.html").read_text(encoding="utf-8")
+CODE = (pathlib.Path(__file__).resolve().parent.parent / "deezai" / "web" / "tutorials.html").read_text(encoding="utf-8")
 
 
 def test_menu_lists_every_tutorial_coming_next_and_tools():
@@ -13,8 +13,11 @@ def test_menu_lists_every_tutorial_coming_next_and_tools():
     for sec in tuts:
         assert f"section: '{sec}'" in CODE and f'id="{sec}"' in CODE                # each one is a real tutorial on the page
     assert "const CM_SOON = [];" in CODE and "$('cmSoonH').hidden = $('cmSoon').hidden = !CM_SOON.length;" in CODE   # a tutorial moves out when it exists; empty hides the heading
-    for sec in ("editors", "learn", "webeditors", "managers", "orgs", "orgadmin"):
+    for sec in ("orgs", "orgadmin"):                                              # Bash's Parts D and E moved with it (#118)
         assert f"'{sec}'" in CODE and f'id="{sec}"' in CODE
+    editors = (pathlib.Path(__file__).resolve().parent.parent / "deezai" / "web" / "code.html").read_text(encoding="utf-8")
+    for sec in ("editors", "learn", "webeditors", "managers"):                    # the tools are on the Code editors page now
+        assert f"['/code#{sec}'" in CODE and f'id="{sec}"' in editors
 
 
 def test_progress_and_parts_come_from_the_tutorials_themselves():

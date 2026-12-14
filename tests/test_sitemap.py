@@ -31,7 +31,7 @@ def test_helper_can_find_anything_the_app_says():
     from deezai import appindex
     ix = appindex.index()
     pages = {d["url"].split("#")[0] for d in ix["docs"]}
-    assert {"/", "/hardware", "/ctf", "/crypto", "/code", "/security", "/hosting"} <= pages     # every main page is in
+    assert {"/", "/hardware", "/ctf", "/crypto", "/code", "/tutorials", "/security", "/hosting"} <= pages     # every main page is in
     assert appindex.search("opnsense or pfsense", 1)[0]["url"] == "/hardware#fw"           # lab guide data, not just titles
     assert appindex.search("how many proxmox nodes for a cluster", 1)[0]["url"] == "/cloud#proxmox"
     assert appindex.search("add a viewer account", 1)[0]["url"].startswith("/hosting")
@@ -50,7 +50,7 @@ def test_security_lab_text_only_when_unlocked():
 
 def test_typos_still_find_the_page():
     from deezai import appindex
-    assert appindex.search("how do i scripy a user group and users", 1)[0]["url"].startswith("/code")
+    assert appindex.search("how do i scripy a user group and users", 1)[0]["url"].startswith("/tutorials")
     assert appindex._fix("firewal", appindex.index()["df"]) == "firewall"
 
 

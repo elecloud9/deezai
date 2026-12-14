@@ -19,7 +19,7 @@ import ai_tutorial  # noqa: E402
 
 from deezai import indexkinds  # noqa: E402
 
-CODE = (ROOT / "deezai" / "web" / "code.html").read_text(encoding="utf-8")
+CODE = (ROOT / "deezai" / "web" / "tutorials.html").read_text(encoding="utf-8")
 PY = sorted(SRC.glob("*.py"))
 
 
@@ -153,12 +153,12 @@ def test_poisoned_training_data_hides_the_attack():
 
 
 def test_index_menu_search_and_links():
-    c = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/code#ai"]
+    c = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/tutorials#ai"]
     assert len(c) >= 30 and {"Python", "PowerShell", "Ollama Modelfile"} <= {e["lang"] for e in c}
-    words = {e["term"] for e in indexkinds.entries() if e["kind"] == "glossary" and e["url"] == "/code#ai"}
+    words = {e["term"] for e in indexkinds.entries() if e["kind"] == "glossary" and e["url"] == "/tutorials#ai"}
     assert {"Token", "Embedding", "Tool calling", "Guard rail (AI)", "Data poisoning", "Safetensors", "Low-rank adaptation (LoRA)", "MCP (Model Context Protocol)"} <= words
-    assert "'/code#ai': ['/code', 'ai', 'AI tutorial']" in (ROOT / "deezai" / "web" / "index.html").read_text(encoding="utf-8")
-    assert "['AI security tutorial', '/code#ai']" in (ROOT / "deezai" / "web" / "common.js").read_text(encoding="utf-8")
-    assert '"/code#ai"' in (ROOT / "deezai" / "sitemap.py").read_text(encoding="utf-8")
+    assert "'/tutorials#ai': ['/tutorials', 'ai', 'AI tutorial']" in (ROOT / "deezai" / "web" / "index.html").read_text(encoding="utf-8")
+    assert "['AI security tutorial', '/tutorials#ai']" in (ROOT / "deezai" / "web" / "common.js").read_text(encoding="utf-8")
+    assert '"/tutorials#ai"' in (ROOT / "deezai" / "sitemap.py").read_text(encoding="utf-8")
     for page in ("dashboard", "hardware", "security", "cloud"):
-        assert 'href="/code#ai"' in (ROOT / "deezai" / "web" / f"{page}.html").read_text(encoding="utf-8"), page
+        assert 'href="/tutorials#ai"' in (ROOT / "deezai" / "web" / f"{page}.html").read_text(encoding="utf-8"), page

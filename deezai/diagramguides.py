@@ -25,7 +25,7 @@ def _n(i, title, *lines, shape="box"):
 
 GUIDES = [
     {"term": "Class diagram (UML): classes, attributes and methods",
-     "url": "/code#bash",
+     "url": "/tutorials#bash",
      "what": "Plan a program before you write it: each class is a box with its name, its attributes (the data it holds) and its methods (what it can do). Lines show how classes relate.",
      "use": "Before writing C#, JavaScript or Python classes; to explain a program to someone else.",
      "parts": [["Top section", "The class name, such as Device."],
@@ -65,7 +65,7 @@ GUIDES = [
     AiProgram "1" --> "*" Finding : raises"""},
 
     {"term": "Object diagram (UML): objects made from a class",
-     "url": "/code#bash",
+     "url": "/tutorials#bash",
      "what": "One moment in a running program: real objects made from a class, with the values their attributes hold right now.",
      "use": "To check you understand the difference between a class (the plan) and an object (one thing built from it).",
      "parts": [["Box title", "objectName : ClassName, underlined in UML, such as myLaptop : Device."],
@@ -158,7 +158,7 @@ GUIDES = [
     IoT -. blocked .-> Trusted"""},
 
     {"term": "Entity-relationship diagram: tables and how they link",
-     "url": "/code#orgs",
+     "url": "/tutorials#orgs",
      "what": "The tables of a database, the columns in each, and how rows in one table link to rows in another.",
      "use": "Designing users and groups (as in the Bash and Active Directory tutorial), a CSV file layout, or any database.",
      "parts": [["Box", "A table (an entity), with its columns."], ["PK", "Primary key: the column that names each row once."],
@@ -250,7 +250,7 @@ GUIDES = [
     Active --> Frozen : you press Freeze
     Frozen --> Active : you press Unfreeze"""},
     {"term": "Use case diagram (UML): who uses the system for what",
-     "url": "/code#orgs",
+     "url": "/tutorials#orgs",
      "what": "The people (actors) outside a system and the goals they use it for, inside the system's boundary. The first diagram in most design analysis.",
      "use": "Starting a design: agreeing what the system must do and for whom, before any classes or screens.",
      "parts": [["Stick figure", "An actor: a person or another system."], ["Oval", "A use case: one goal, named verb first (Reset a password)."],
