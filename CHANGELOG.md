@@ -4,6 +4,9 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Fixed
+- **Clear this list in Worth knowing**: the records the holding area writes when you press Freeze or Keep ("frozen by you") were left behind, and when they were the only ones the Clear button did not show. Now only a program still waiting for your decision stays in the holding area's hands (#91).
+
 ### Added
 - **Clear this list**: one press in the Needs a look, Worth knowing or For info list sets every finding there aside for 30 days. Nothing is deleted: they wait in Acknowledgement history, where Take back returns any of them (#78).
 - **Bokeh background**: the small speckles are replaced by a still background of soft, glowing, blurred ovals like out-of-focus lights: bright on the dark theme, a gentle pastel on the light one. It is on every page; the lab tabs, the lab bar and the helper button have matching glows in their own colours. It does not move and is left out when printing (#52).

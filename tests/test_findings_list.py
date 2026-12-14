@@ -21,7 +21,7 @@ def test_the_select_bar_follows_dark_mode():
 
 def test_clear_this_list_sets_everything_aside_for_30_days_and_deletes_nothing():
     assert "Clear this list (${clearable.length})" in PAGE
-    assert "items.filter(f => f.section !== 'holding' && !f.ack)" in PAGE                                # Needs a look, Worth knowing and For info
+    assert "items.filter(f => !f.decide_in_holding && !f.ack)" in PAGE                                # Needs a look, Worth knowing and For info
     assert "note: 'Cleared from the list', days: 30" in PAGE and "post('/api/ack-many'" in PAGE            # an acknowledgement, kept in the history
     assert "i += 300" in PAGE                                                                               # the server's limit per request
     assert "if (w !== 'Acknowledged' && clearable.length)" in PAGE
