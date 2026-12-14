@@ -121,6 +121,11 @@ main{padding-bottom:140px!important}
 @media (prefers-reduced-motion:reduce){.btn.frz svg{transition:none}.btn.frz:hover svg{transform:none}}
 .held ul{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink2);word-break:break-word}
 @media(max-width:700px){.count{flex:1 1 30%;width:auto;padding:10px}.count b{font-size:22px}}
+/* #120: the four boxes share the card's whole width evenly, so each one's words fit; two by two on a phone */
+#verdictCard{container-type:inline-size}
+#verdictCard .counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+#verdictCard .counts .count{width:auto;min-width:0;padding:14px 8px;font-size:15px;overflow-wrap:normal;word-break:normal;hyphens:manual}
+@container (max-width:540px){#verdictCard .counts{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* never a word broken in half: two by two instead */
 
 /* ---- dark mode ---- */
 [data-theme=dark]{--ink:#E6EEEE;--ink2:#C3D1D1;--quiet:#9DB0B0;--line:#2A3A3E;--line2:#223034;--bg:#0F1719;--teal:#3FB4C2;--teal-d:#8FDCE5;--teal-t:#123238;
@@ -533,9 +538,9 @@ html body nav .pagesubs a{text-align:left!important;border-right:0!important;bor
       <a href="#holding">Open the holding area</a>
     </div>
 
-    <section class="card row" id="verdictCard" aria-label="Verdict" style="gap:24px">
-      <div style="flex:1 1 360px"><span class="pill" id="vpill">…</span><h2 id="vtitle" style="font-size:22px;margin:12px 0 6px"></h2><p id="vreason" style="margin:0;font-size:15px;line-height:1.55;color:var(--ink2)"></p></div>
-      <div class="row" style="gap:12px">
+    <section class="card" id="verdictCard" aria-label="Verdict">
+      <div><span class="pill" id="vpill">…</span><h2 id="vtitle" style="font-size:22px;margin:12px 0 6px"></h2><p id="vreason" style="margin:0;font-size:15px;line-height:1.55;color:var(--ink2)"></p></div>
+      <div class="counts" role="group" aria-label="Today's findings by level">
         <button type="button" class="count lv-Needs" id="cb1" data-level="Needs a look"><b id="c1">0</b>Needs a look</button><button type="button" class="count lv-Worth" id="cb2" data-level="Worth knowing"><b id="c2">0</b>Worth knowing</button><button type="button" class="count lv-For" id="cb3" data-level="For info"><b id="c3">0</b>For info</button><button type="button" class="count lv-Ack" id="cb4" data-level="Acknowledged" title="Findings you have said you know about. Still shown; they count again at their review date or if they get worse."><b id="c4">0</b>Acknowledged</button>
       </div>
     </section>
@@ -1054,7 +1059,8 @@ $('rpGo').onclick = () => { RP = rpRead(); location.href = `/api/report-custom?$
 function showLevel(w) {
   const all = (LAST && LAST.findings) || [];
   const items = w === 'Acknowledged' ? all.filter(f => f.ack) : all.filter(f => f.level === w && !f.ack);
-  $('lvTitle').textContent = `${items.length} ${w}`; $('lvSub').textContent = LV_NOTE[w];
+  const total = ((LAST && LAST.counts) || {})[w] || items.length;                // the page holds at most 200 findings; the box counts them all
+  $('lvTitle').textContent = `${total} ${w}`; $('lvSub').textContent = LV_NOTE[w] + (total > items.length ? ` Showing the first ${items.length} here; Clear this list clears all ${total}.` : '');
   const fk = f => f.section + '|' + f.title, sel = new Set(), pickedItems = () => items.filter(f => sel.has(fk(f)));
   const brief = f => ({section: f.section, title: f.title, level: f.level});
   const out = el('div', {class: 'bulkout', role: 'status', 'aria-live': 'polite'});
@@ -1091,18 +1097,26 @@ function showLevel(w) {
   if (w !== 'Acknowledged' && w !== 'For info') acts2.append(el('button', {class: 'btn s p', onclick: bulkAck}, 'I know about these…'));
   acts2.append(el('button', {class: 'btn s', onclick: bulkWatch}, 'Keep watching'), el('button', {class: 'btn s', onclick: bulkVerify}, 'Check repeats and why'), el('button', {class: 'btn s', onclick: bulkLog}, 'Make a log'));
   const head = el('div', {class: 'bulkbar'}, el('label', {class: 'row', style: 'gap:8px;align-items:center'}, allBox, info), acts2);
-  // Clear this list (#78): one press sets every finding here aside for 30 days. Nothing is deleted: each waits in
-  // Acknowledgement history, where Take back returns it, and counts again after 30 days or sooner if it gets more serious.
-  const clearable = items.filter(f => !f.decide_in_holding && !f.ack);              // every list but Acknowledged; a program still waiting in the holding area is decided there (#91)
-  if (w !== 'Acknowledged' && clearable.length) {
-    const clr = el('button', {type: 'button', class: 'btn s clearall', title: 'Set every finding in this list aside for 30 days. Take back in Acknowledgement history.'}, `Clear this list (${clearable.length})`);
-    clr.onclick = async () => { clr.disabled = true; let done = 0, skipped = 0;
-      for (let i = 0; i < clearable.length; i += 300) {                       // the server takes 300 at a time
-        const r = await post('/api/ack-many', {items: clearable.slice(i, i + 300).map(brief), note: 'Cleared from the list', days: 30});
-        if (!r.ok && !r.done) { clr.disabled = false; toast(r.message || 'DeezAI could not clear the list.'); return; }
-        done += r.done || 0; skipped += (r.skipped || []).length; }
+  // Clear this list (#78, #120): one press clears the whole list, not only the findings this page was sent. Needs a look,
+  // Worth knowing and For info are set aside for 30 days (Take back in Acknowledgement history returns them); Acknowledged
+  // takes every acknowledgement back, so each finding counts again in its own box. Nothing is deleted.
+  const waiting = items.filter(f => f.decide_in_holding).length;
+  if (total - (w === 'Acknowledged' ? 0 : waiting) > 0) {
+    const clr = el('button', {type: 'button', class: 'btn s clearall', title: w === 'Acknowledged' ? 'Take back every acknowledgement in this list: each finding counts again in its own box.' : 'Set every finding in this list aside for 30 days. Take back in Acknowledgement history.'}, `Clear this list (${total})`);
+    const go = async () => { clr.disabled = true;
+      const r = await post('/api/clear-level', {level: w});
+      if (!r.ok) { clr.disabled = false; toast(r.message || 'DeezAI could not clear the list.'); return; }
       $('lvDlg').close(); load();
-      toast(`Cleared ${done}${skipped ? ' (' + skipped + ' left: they are decided elsewhere)' : ''}. They are set aside for 30 days; Take back in Acknowledgement history returns any of them.`); };
+      const left = (r.skipped || []).length + (w === 'Acknowledged' ? 0 : waiting);
+      toast(w === 'Acknowledged' ? `Took back ${r.done}. They count again in their own boxes.`
+        : `Cleared ${r.done}${left ? ' (' + left + ' left: they are decided elsewhere)' : ''}. They are set aside for 30 days; Take back in Acknowledgement history returns any of them.`); };
+    clr.onclick = () => {
+      if (w !== 'Acknowledged') return go();
+      if (out.querySelector('.ackform')) return;                                 // taking back many is bigger: ask once
+      out.replaceChildren(el('div', {class: 'ackform'}, el('b', {}, `Take back all ${total} acknowledgements?`),
+        el('div', {class: 'sub'}, 'Each finding counts again in Needs a look, Worth knowing or For info. Your reasons stay in Acknowledgement history.'),
+        el('div', {class: 'row', style: 'gap:6px'}, el('button', {class: 'btn p s', onclick: go}, 'Yes, take them all back'), el('button', {class: 'btn s', onclick: () => out.replaceChildren()}, 'Cancel'))));
+    };
     head.append(clr);
   }
   const ackForm = (f, box, btn) => { if (box.querySelector('.ackform')) return; btn.hidden = true;

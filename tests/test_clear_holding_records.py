@@ -25,6 +25,9 @@ def test_frozen_by_you_records_can_be_cleared_from_worth_knowing(tmp_path):
 
 
 def test_the_dashboard_uses_the_same_rule():
-    assert "items.filter(f => !f.decide_in_holding && !f.ack)" in PAGE
+    import inspect
+    from deezai import acks
+    assert 'not f.get("decide_in_holding")' in inspect.getsource(acks.clear_level)        # Clear this list now runs on the server (#120)
+    assert "const waiting = items.filter(f => f.decide_in_holding).length;" in PAGE
     assert "pickedItems().filter(f => !f.decide_in_holding && f.level !== 'For info' && !f.ack)" in PAGE
     assert "f.section !== 'holding'" not in PAGE

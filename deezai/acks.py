@@ -32,7 +32,8 @@ _lock = threading.Lock()
 
 
 def key(section, title):
-    return f"{section}|{title}"
+    """One finding's key. Cut to the same lengths acknowledge() keeps, so a long title is always found again (#120)."""
+    return f"{str(section)[:40]}|{str(title)[:300]}"
 
 
 def _path(name):
@@ -223,6 +224,29 @@ def _why(times, n_days, total_days, n_details):
     if n_days == 1:
         return f"Seen {times} times, all on one day. It looks like a burst, for example one program running repeatedly."
     return f"Seen {times} times over {n_days} of the last {total_days} days logged. It comes and goes, so check what you were doing at those times."
+
+
+def clear_level(items, level, by=""):
+    """Clear this list (#78, #120): every finding the dashboard counts in one box, however many there are.
+
+    items: today's findings, already marked by apply(). The dashboard is sent only the first 200 findings, so the list is
+    chosen here by its name, not from what the page can see. Needs a look, Worth knowing and For info are set aside for
+    30 days (Take back in Acknowledgement history returns them). Acknowledged takes every acknowledgement back, so each
+    finding counts again in its own box. A program still waiting in the holding area is decided there, so it is left.
+    """
+    if level == "Acknowledged":
+        done = sum(1 for f in items if "ack" in f and take_back(f.get("section", ""), f.get("title", ""), by, "cleared from Acknowledged").get("ok"))
+        return {"ok": True, "done": done, "skipped": []}
+    if level not in RANK:
+        return {"ok": False, "message": "Which list?"}
+    picked = [{"section": f.get("section", ""), "title": f.get("title", ""), "level": level} for f in items
+              if f.get("level") == level and "ack" not in f and not f.get("decide_in_holding")]
+    done, skipped = 0, []
+    for i in range(0, len(picked), MAX_BULK):                   # the same rules as acknowledging by hand, a batch at a time
+        r = acknowledge_many(picked[i:i + MAX_BULK], "Cleared from the list", 30, by)
+        done += r.get("done", 0)
+        skipped += r.get("skipped", [])
+    return {"ok": True, "done": done, "skipped": skipped}
 
 
 def take_back(section, title, by="", reason="taken back"):

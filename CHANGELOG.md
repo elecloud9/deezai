@@ -34,8 +34,9 @@ All notable changes to DeezAI. Dates are UK time.
 - **Letter wheel and search in the Index**: inside the sphere, in place of the galaxy picture, a wheel with a spoke for each letter A to Z and a small galaxy at its hub. Scroll over the sphere or use the up and down arrow keys to turn it (or type a letter, or click one); the letter at the top lists everything filed under it beside the sphere. A search box above the sphere finds anything in the Index on the page itself. The rolodex panel below the sphere is gone (#71).
 
 ### Changed
-- Web links are no longer in the Index button's drop-down; they are in the wheel (#118).
+- **The Dashboard's four boxes** (Needs a look, Worth knowing, For info, Acknowledged) now share the card's whole width evenly under the verdict, so their words fit (#120).
 - **Lab bar speckles in four colours**: Dashboard yellow, Security lab red, Hardware lab green, Index purple (#104).
+- Web links are no longer in the Index button's drop-down; they are in the wheel (#118).
 - **Quieter design, step 1**: a plain lab bar with one clear active tab; one solid main action per page and quiet secondary buttons; one ⋯ menu per window instead of four corner icons; room for the bottom bar. On the Dashboard, Check now sits beside the last check, Download data and Make a report are under More ▾, the four counters look alike, and on wide screens the AI dial and news web snap full size to the right beside a slim rail with show/hide buttons, never over the cards. The side menu has Workspace and Explore headings, with sub-pages indented left behind a ⌄ (#88, from the Figma side panels).
 - **The Index is now one full-screen wheel** (from the Figma "Index-wheel" prototype, in the night-sky look): a wedge for each letter, then a wheel of sections for the letter (Glossary, Diagrams, Code snippets, Web links, Examples, All entries), with search in the middle. The sphere and the lists under it are gone (#86).
 - The Holding area is in DashAI, with the rest of the AI information (#82).
@@ -49,6 +50,7 @@ All notable changes to DeezAI. Dates are UK time.
 - **Phone apps parked**: the Android app and its APK build are off main and kept whole on the `android-app` branch; no Android or iOS work for now. The Reading list's phone sharing in the browser still works (#97).
 
 ### Fixed
+- **Clear this list clears everything in it**: with more than 200 findings today, Worth knowing (and the other lists) only cleared the ones on screen; now the whole list clears. Findings with very long titles clear too. Acknowledged has its own Clear this list, which takes the acknowledgements back (#120).
 - **Clear this list in Worth knowing**: the records the holding area writes when you press Freeze or Keep ("frozen by you") were left behind, and when they were the only ones the Clear button did not show. Now only a program still waiting for your decision stays in the holding area's hands (#91).
 
 ## 1.2.1 (9 December 2026)
