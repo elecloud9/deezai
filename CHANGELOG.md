@@ -5,6 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- **JavaScript security tutorial**: on the Code editors page, learn JavaScript on Windows with VS Code and Node.js by building a password and link checker: password rules, lockouts, common and reused passwords, safe random passphrases, who can reach which folder, and spotting risky links without opening them. No packages needed. Its code is in the Index, and it opens in its own window (#73).
 - **C# security tutorial**: on the Code editors page, learn C# on Windows with VS Code and .NET 10 by building LogonCheck: plan it with object-oriented analysis and a class diagram, then classes, lists and dictionaries, a family of alerts, safe file reading and safe password storage, spotting password guessing and odd-hour sign-ins in a made-up log. Its code is in the Index, and it opens in its own window (#73).
 - **SCADA and ladder logic tutorial**: how PLCs, operator screens and SCADA work and how to defend them, with live traffic-light and water-tank demos, ladder rungs that light up, the main and control circuits, PLC makers, and a lab of throwaway VMs (OpenPLC, Node-RED, a monitor) for segmentation, hardening and an incident drill (#112).
 
