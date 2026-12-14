@@ -300,7 +300,7 @@ let FIND = null;
 function findText() {                                                          // what each entry can be found by: its name, where it is, what it says it is, and its search words
   if (FIND) return FIND; const more = {}, add = (u, s) => { more[u] = (more[u] || '') + ' ' + (s || ''); };
   DATA.subjects.forEach(s => { s.places.forEach(p => add(p.url, `${p.where} ${p.what}`)); s.links.forEach(l => add(l.url, l.what)); s.words.forEach(w => add(w.url, w.word)); });
-  return (FIND = (DATA.az || []).map(e => (e.term + ' ' + e.in + ' ' + (e.what || '') + ' ' + (e.lang || '') + ' ' + (e.guide ? e.guide.group : '') + ' ' + (['place', 'link', 'subject'].includes(e.kind) ? more[e.url] || '' : '')).toLowerCase()));
+  return (FIND = (DATA.az || []).map(e => (e.term + ' ' + e.in + ' ' + (e.what || '') + ' ' + (e.lang || '') + ' ' + (e.code || '') + ' ' + (e.guide ? e.guide.group : '') + ' ' + (['place', 'link', 'subject'].includes(e.kind) ? more[e.url] || '' : '')).toLowerCase()));
 }
 const matches = q => {                                                        // every word typed must start a word in the entry ("pi" finds Pi, not api)
   const res = q.toLowerCase().split(/\s+/).filter(Boolean).map(w => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))), tx = findText();
