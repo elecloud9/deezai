@@ -608,7 +608,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 self.wfile.write(body)
             elif path == "/api/infoindex":
                 from . import infoindex
-                self._ok(json.dumps(infoindex.index(aw.sec_ok(self.headers.get("X-Sec")))))
+                self._ok(infoindex.index_json(aw.sec_ok(self.headers.get("X-Sec"))))
             elif path == "/api/appsearch":
                 from . import appindex
                 q = (parse_qs(urlparse(self.path).query).get("q") or [""])[0][:200]
@@ -1640,6 +1640,8 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
                 return                                  # a closed connection is not an error worth a traceback
             _orig(request, client_address)
         srv.handle_error = _quiet
+        from . import infoindex
+        threading.Thread(target=infoindex.warm, name="index-warm", daemon=True).start()   # the Index is ready before anyone opens it (#102)
         srv.serve_forever()
     except KeyboardInterrupt:
         aw.usage_summary()

@@ -4,6 +4,9 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Changed
+- **The Index opens at once**: its data is ready when DeezAI starts, and Chrome and Edge get the page ready while your mouse rests on the Index button. The **AI helper** is now on the Index too (#102).
+
 ### Removed
 - **Phone apps parked**: the Android app and its APK build are off main and kept whole on the `android-app` branch; no Android or iOS work for now. The Reading list's phone sharing in the browser still works (#97).
 

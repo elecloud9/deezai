@@ -6,6 +6,7 @@ searches). Never from findings, notes, the vault or anything on the computer. Th
 are left out unless its passcode is unlocked, exactly as in the search.
 """
 import importlib
+import json
 import re
 import threading
 from collections import Counter
@@ -182,3 +183,21 @@ def index(lab=False):
         if lab not in _CACHE:
             _CACHE[lab] = build(lab)
         return _CACHE[lab]
+
+
+_JSON = {}
+
+
+def index_json(lab=False):
+    """The Index as ready-made JSON text: built once per run, so the page gets it straight away (#102)."""
+    if lab not in _JSON:
+        text = json.dumps(index(lab))
+        with _lock:
+            _JSON.setdefault(lab, text)
+    return _JSON[lab]
+
+
+def warm():
+    """Build everything the Index needs, in the background at start-up, so the first visit doesn't wait."""
+    for lab in (False, True):
+        index_json(lab)
