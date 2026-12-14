@@ -609,7 +609,7 @@
   /* ---------------- the lab bar: Dashboard, Security lab and Hardware lab on every page ---------------- */
   const LABS = [
     {id: 'dash', name: 'Dashboard', href: '/', on: p => p === '/', items: [['Dashboard', '/'], ['Outputs', '/outputs'], ['Data lab', '/lab'], ['Computer statistics', '/stats'],
-      ['Code editors & Bash (Active Directory)', '/code#orgs'], ['Python security tutorial', '/code#python'], ['HTML and CSS security tutorial', '/code#htmlcss'], ['Router, provider & VPN', '/router'], ['Cryptography & encryption standards', '/crypto'], ['VMs, containers & cloud', '/cloud'], ['Host & accounts', '/hosting'], ['Is DeezAI safe?', '/trust']]},
+      ['Code editors & Bash (Active Directory)', '/code#orgs'], ['Python security tutorial', '/code#python'], ['HTML and CSS security tutorial', '/code#htmlcss'], ['SCADA and ladder logic tutorial', '/code#scada'], ['Router, provider & VPN', '/router'], ['Cryptography & encryption standards', '/crypto'], ['VMs, containers & cloud', '/cloud'], ['Host & accounts', '/hosting'], ['Is DeezAI safe?', '/trust']]},
     {id: 'sec', name: 'Security lab', href: '/security', on: p => ['/security', '/secmine', '/ctf'].includes(p), items: [['Security lab', '/security'], ['Security analytics', '/secmine'],
       ['CTF corner', '/ctf#start'], ['Red, blue & SOC (Wazuh dashboards)', '/ctf#soc'], ['Pentest hardware: how it works & defences', '/ctf#hak5'], ['Kali Linux & VMs', '/ctf#kali'],
       ['Firewall lab (OPNsense, pfSense, Suricata, Wazuh)', '/hardware#fw'], ['IoT & ICS: how they get hacked', '/hardware#iothack']]},
