@@ -2,7 +2,7 @@
 """The SCADA and ladder logic tutorial on the Code editors page (/code, section #scada), issues #73 and #112.
 
 Edit the steps here, then run:  python tools/scada_tutorial.py
-It writes the steps as JSON into deezai/web/code.html, between the SCADA-TUTORIAL markers.
+It writes the steps as JSON into deezai/web/tutorials.html, between the SCADA-TUTORIAL markers.
 
 Body items as the other tutorials (p, code, out, tip, warn, q, table) plus:
   ["ladder", label, rungs]   rungs drawn by the page; rung = {"or": [[el, ...], ...], "and": [el, ...], "out": el, "note": text}
@@ -431,13 +431,13 @@ STEPS = [
 
 def main():
     root = pathlib.Path(__file__).resolve().parent.parent
-    page = root / "deezai" / "web" / "code.html"
+    page = root / "deezai" / "web" / "tutorials.html"
     data = json.dumps(STEPS, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")   # no <script or <!-- can end the block early
     block = f'<!-- SCADA-TUTORIAL (made by tools/scada_tutorial.py: edit the steps there) -->\n<script type="application/json" id="scadaData">{data}</script>\n<!-- /SCADA-TUTORIAL -->'
     html = page.read_text(encoding="utf-8")
     new, n = re.subn(r"<!-- SCADA-TUTORIAL .*?<!-- /SCADA-TUTORIAL -->", lambda m: block, html, flags=re.S)
     if n != 1:
-        raise SystemExit("SCADA-TUTORIAL markers not found in code.html")
+        raise SystemExit("SCADA-TUTORIAL markers not found in tutorials.html")
     page.write_text(new, encoding="utf-8")
     print(f"{len(STEPS)} steps written to {page.relative_to(root)}")
 

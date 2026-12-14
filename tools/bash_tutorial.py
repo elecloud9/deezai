@@ -2,7 +2,7 @@
 """The Bash scripting tutorial on the Code editors page (/code, section #bash).
 
 Edit the steps here, then run:  python tools/bash_tutorial.py
-It writes the steps as JSON into deezai/web/code.html, between the BASH-TUTORIAL markers.
+It writes the steps as JSON into deezai/web/tutorials.html, between the BASH-TUTORIAL markers.
 
 Each step has a part, a title, a goal and a body. Body items:
   ["p", text]                         a paragraph
@@ -457,13 +457,13 @@ STEPS = [
 
 def main():
     root = pathlib.Path(__file__).resolve().parent.parent
-    page = root / "deezai" / "web" / "code.html"
+    page = root / "deezai" / "web" / "tutorials.html"
     data = json.dumps(STEPS, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     block = f'<!-- BASH-TUTORIAL (made by tools/bash_tutorial.py: edit the steps there) -->\n<script type="application/json" id="btData">{data}</script>\n<!-- /BASH-TUTORIAL -->'
     html = page.read_text(encoding="utf-8")
     new, n = re.subn(r"<!-- BASH-TUTORIAL .*?<!-- /BASH-TUTORIAL -->", lambda m: block, html, flags=re.S)
     if n != 1:
-        raise SystemExit("BASH-TUTORIAL markers not found in code.html")
+        raise SystemExit("BASH-TUTORIAL markers not found in tutorials.html")
     page.write_text(new, encoding="utf-8")
     print(f"{len(STEPS)} steps written to {page.relative_to(root)}")
 

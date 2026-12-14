@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB = ROOT / "deezai" / "web"
 PAGE = (WEB / "index.html").read_text(encoding="utf-8")
 FILES = {"/": "dashboard", "/lab": "lab", "/stats": "stats", "/crypto": "crypto", "/hardware": "hardware", "/cloud": "cloud",
-         "/trust": "trust", "/index": "index", "/code": "code", "/notes": "notes", "/reading": "reading", "/router": "router",
+         "/trust": "trust", "/index": "index", "/code": "code", "/tutorials": "tutorials", "/notes": "notes", "/reading": "reading", "/router": "router",
          "/hosting": "hosting", "/security": "security", "/secmine": "secmine", "/ctf": "ctf"}
 
 
@@ -21,9 +21,9 @@ def test_every_section_has_entries():
 
 def test_bash_counts_as_code():
     code = [e for e in indexkinds.entries() if e["kind"] == "code"]
-    assert sum(e["url"] == "/code#bash" for e in code) >= 30                     # every Bash tutorial block
+    assert sum(e["url"] == "/tutorials#bash" for e in code) >= 30                     # every Bash tutorial block
     assert any(e["code"].startswith("mkdir -p ~/scripts") for e in code)
-    assert any(e["url"] == "/code#orgadmin" and e["code"].startswith("sudo manage_org.sh") for e in code)
+    assert any(e["url"] == "/tutorials#orgadmin" and e["code"].startswith("sudo manage_org.sh") for e in code)
     assert len({" ".join(e["code"].split()) for e in code}) == len(code)         # no snippet twice
 
 
@@ -110,8 +110,8 @@ def test_helper_offers_the_index():
 def test_own_windows_for_an_entry_a_list_and_a_whole_tutorial():
     """Owner, 14 Dec: open a diagram or entry, the list, or the whole tutorial in a window of its own."""
     assert "ownWin('/index?entry=' + encodeURIComponent(e.key)" in PAGE and 'id="dOwn"' in PAGE
-    assert "const TUTORIALS = {'/code#bash': ['/code', 'bash', 'Bash tutorial']" in PAGE       # /code?win=bash: the whole tutorial
+    assert "const TUTORIALS = {'/tutorials#bash': ['/tutorials', 'bash', 'Bash tutorial']" in PAGE       # /tutorials?win=bash: the whole tutorial
     assert "function showView()" in PAGE and "d.open = true" in PAGE                         # one entry: everything open, larger
     assert "if (VIEW) document.body.classList.add('dz-win', 'idx-view')" in PAGE
-    code = (WEB / "code.html").read_text(encoding="utf-8")
+    code = (WEB / "tutorials.html").read_text(encoding="utf-8")                              # the tutorials' own page (#118)
     assert '<section class="card" id="bash"' in code                                       # the id the tutorial window opens

@@ -15,7 +15,7 @@
   const PAGE = location.pathname, Q = new URLSearchParams(location.search), K = Q.get('k');
   if (window.DZWid || !window.DZ || ['/', '/signin', '/share', '/read', '/mini'].includes(PAGE) || Q.get('win') || Q.get('only')) return;
   window.DZWid = true;
-  const SIDE_COLOURS = {dash: ['#F2C27A', -146], sec: ['#FF6B76', 164], hw: ['#2BB55A', -51], other: ['#3FB4C2', 0]};   // ring colour, hue turn of the teal logo
+  const SIDE_COLOURS = {dash: ['#F2C27A', -146], sec: ['#FF6B76', 164], hw: ['#2BB55A', -51], tut: ['#8B7CFF', 63], other: ['#3FB4C2', 0]};   // ring colour, hue turn of the teal logo
   const H = Object.assign({'Content-Type': 'application/json', 'X-AIW-Token': '__AIW_TOKEN__'}, K ? {'X-Key': K} : {});
   try { const st = sessionStorage.getItem('deezai-sec'); if (st) H['X-Sec'] = st; } catch (e) {}
   const $ = id => document.getElementById(id);

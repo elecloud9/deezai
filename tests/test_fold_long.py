@@ -18,11 +18,11 @@ def test_the_windows_that_were_too_long_now_have_an_id_so_they_fold():
 
 
 def test_interactive_windows_keep_no_fold_but_get_fold_away_to_their_title():
-    nofold = {"code.html": ["bash", "orgs", "orgadmin"], "lab.html": ["analyse"]}
+    nofold = {"tutorials.html": ["bash", "orgs", "orgadmin"], "lab.html": ["analyse"]}
     for page, ids in nofold.items():
         html = (WEB / page).read_text(encoding="utf-8")
         for i in ids:
-            assert re.search(r'id="%s" aria-labelledby="[^"]+" data-dz-nofold>\s*<h2' % i, html), (page, i)   # a title the button can sit beside
+            assert re.search(r'id="%s" aria-labelledby="[^"]+" data-dz-nofold( data-dz-shut-first)?>\s*<h2' % i, html), (page, i)   # a title the button can sit beside
     assert "function shutters()" in JS and "shutters();" in JS
     assert "'Open ▾' : 'Fold away ▴'" in JS and "setAttribute('aria-expanded'" in JS
     assert "const SHUT = 'deezai-shut';" in JS                                                           # remembered per page

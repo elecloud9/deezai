@@ -15,7 +15,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 h1{margin:0;font-size:26px}h2{margin:0 0 10px;font-size:18px}h3{margin:14px 0 6px;font-size:15px}
 .sub{font-size:13px;color:var(--quiet)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
 .btn{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#1D2B2F;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 .btn.p{background:var(--teal);border-color:var(--teal);color:#06242A;font-weight:700}.btn.s{height:32px;padding:0 10px;font-size:12.5px}
 .vi,textarea,select{border-radius:10px;border:1px solid var(--line);background:#0B1214;color:var(--ink);padding:8px 10px;min-width:0}
@@ -46,7 +46,7 @@ details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:
 .dl .it{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-top:1px solid var(--line)}
 .dl .it b{font-size:14.5px}.dl .it .m{font-size:13px;color:var(--quiet);line-height:1.45}.dl .it .acts{display:flex;gap:6px;flex-wrap:wrap}
 .dl .tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--quiet);margin-left:6px;vertical-align:1px}
-.lform{display:grid;grid-template-columns:minmax(140px,1fr) minmax(200px,2fr) auto minmax(140px,1.4fr) auto;gap:8px;margin:8px 0}
+.lform{display:grid;grid-template-columns:minmax(140px,1fr) minmax(min(200px,100%),2fr) auto minmax(140px,1.4fr) auto;gap:8px;margin:8px 0}
 @media(max-width:800px){.lform{grid-template-columns:1fr}}
 #lList .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
 .trk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}

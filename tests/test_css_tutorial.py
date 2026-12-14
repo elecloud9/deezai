@@ -12,7 +12,7 @@ import css_tutorial  # noqa: E402
 
 from deezai import indexkinds  # noqa: E402
 
-CODE = (ROOT / "deezai" / "web" / "code.html").read_text(encoding="utf-8")
+CODE = (ROOT / "deezai" / "web" / "tutorials.html").read_text(encoding="utf-8")
 INDEX = (ROOT / "deezai" / "web" / "index.html").read_text(encoding="utf-8")
 STEPS = {s["id"]: s for s in css_tutorial.STEPS}
 
@@ -64,6 +64,6 @@ def test_recognise_and_defend_only():
 
 
 def test_the_index_has_the_snippets_and_the_whole_tutorial_window():
-    c = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/code#htmlcss"]
+    c = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/tutorials#htmlcss"]
     assert len(c) >= 10 and {"HTML", "CSS"} <= {e["lang"] for e in c}
-    assert "'/code#htmlcss': ['/code', 'htmlcss', 'HTML and CSS tutorial']" in INDEX
+    assert "'/tutorials#htmlcss': ['/tutorials', 'htmlcss', 'HTML and CSS tutorial']" in INDEX

@@ -11,7 +11,7 @@ import cs_tutorial  # noqa: E402
 
 from deezai import indexkinds, sitemap  # noqa: E402
 
-CODE = (ROOT / "deezai" / "web" / "code.html").read_text(encoding="utf-8")
+CODE = (ROOT / "deezai" / "web" / "tutorials.html").read_text(encoding="utf-8")
 INDEX = (ROOT / "deezai" / "web" / "index.html").read_text(encoding="utf-8")
 ALL_CS = "\n".join(list(cs_tutorial.FILES.values()) + list(cs_tutorial.PROGRAMS.values()))
 
@@ -58,8 +58,8 @@ def test_the_final_output_matches_the_made_up_log():
 
 
 def test_search_menu_and_index():
-    assert "/code#csharp" in json.dumps(sitemap.__dict__.get("PAGES") or sitemap.__dict__.get("SITEMAP") or (ROOT / "deezai" / "sitemap.py").read_text(encoding="utf-8"))
-    assert "['C# security tutorial', '/code#csharp']" in (ROOT / "deezai" / "web" / "common.js").read_text(encoding="utf-8")
-    c = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/code#csharp"]
+    assert "/tutorials#csharp" in json.dumps(sitemap.__dict__.get("PAGES") or sitemap.__dict__.get("SITEMAP") or (ROOT / "deezai" / "sitemap.py").read_text(encoding="utf-8"))
+    assert "['C# security tutorial', '/tutorials#csharp']" in (ROOT / "deezai" / "web" / "common.js").read_text(encoding="utf-8")
+    c = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/tutorials#csharp"]
     assert len(c) >= 10 and "C#" in {e["lang"] for e in c}
-    assert "'/code#csharp': ['/code', 'csharp', 'C# tutorial']" in INDEX
+    assert "'/tutorials#csharp': ['/tutorials', 'csharp', 'C# tutorial']" in INDEX

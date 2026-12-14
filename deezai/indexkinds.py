@@ -20,18 +20,18 @@ WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 # Glossary: the short forms and terms DeezAI's pages use, in plain English, each pointing to where DeezAI covers it.
 # Add a line to add a word. Keep meanings to one or two short sentences, in DeezAI's own words.
 GLOSSARY = [
-    ("Access control list (ACL)", "A list on a file, folder or network port saying who may do what with it.", "/code#orgs"),
-    ("Active Directory (AD)", "Microsoft's directory of a company's users, computers and groups, and the rules for them.", "/code#orgs"),
+    ("Access control list (ACL)", "A list on a file, folder or network port saying who may do what with it.", "/tutorials#orgs"),
+    ("Active Directory (AD)", "Microsoft's directory of a company's users, computers and groups, and the rules for them.", "/tutorials#orgs"),
     ("AES", "The standard way to scramble data with a secret key. AES-256 uses a 256-bit key and is the usual strong choice.", "/crypto#keys"),
-    ("AGDLP", "A Microsoft rule for permissions: Accounts go in Global groups, those go in Domain Local groups, which get the Permissions.", "/code#orgs"),
+    ("AGDLP", "A Microsoft rule for permissions: Accounts go in Global groups, those go in Domain Local groups, which get the Permissions.", "/tutorials#orgs"),
     ("Agent (AI agent)", "An AI program that does tasks on its own, such as opening files, running commands or browsing, not only chatting.", "/#agents"),
     ("Airplane mode", "In DeezAI, one switch that stops everything that could reach the internet until you turn it off.", "/#airplane"),
     ("API", "A doorway one program offers so other programs can ask it for things. AI services are usually reached through an API with a key.", "/#brain"),
     ("API key", "A long secret code that lets a program use a paid service in your name. Treat it like a password.", "/#brain"),
     ("ARM", "A family of power-saving processors used in phones, Raspberry Pis and newer laptops.", "/hardware#silicon"),
     ("Augmented reality (AR)", "Pictures laid over your real view, through glasses or a phone camera.", "/hardware#xr"),
-    ("Backup", "A second copy of your files kept somewhere else, so one mistake or attack does not lose them.", "/code#orgadmin"),
-    ("Bash", "The program that reads commands typed into a Linux terminal. A Bash script is a file of those commands.", "/code#bash"),
+    ("Backup", "A second copy of your files kept somewhere else, so one mistake or attack does not lose them.", "/tutorials#orgadmin"),
+    ("Bash", "The program that reads commands typed into a Linux terminal. A Bash script is a file of those commands.", "/tutorials#bash"),
     ("BIOS / UEFI", "The small program that starts a computer before the operating system loads.", "/hardware#silicon"),
     ("Bluetooth Low Energy (BLE)", "A low-power kind of Bluetooth used by trackers, watches and smart-home sensors.", "/hardware#iot"),
     ("Botnet", "Many hacked computers or gadgets controlled together, often to flood websites with traffic.", "/hardware#iothack"),
@@ -40,7 +40,7 @@ GLOSSARY = [
     ("Container", "A program packed with everything it needs, run apart from the rest of the computer. Lighter than a virtual machine.", "/cloud#containers"),
     ("Cookie", "A small note a website stores in your browser, to remember a sign-in, a setting or you.", "/#cookies"),
     ("CPU", "The main processor: the part of the computer that runs programs one instruction at a time, very fast.", "/stats"),
-    ("Cron", "The Linux timer that runs a command on a schedule, for example a backup every night.", "/code#bash"),
+    ("Cron", "The Linux timer that runs a command on a schedule, for example a backup every night.", "/tutorials#bash"),
     ("CSV", "A plain text table: one row per line, with commas between the columns. Spreadsheets open it.", "/lab"),
     ("CUDA", "NVIDIA's way for programs to use its graphics cards for maths, which most AI tools rely on.", "/hardware#silicon"),
     ("CVE", "A public ID number for a known security flaw, such as CVE-2024-1234, so everyone means the same one.", "/security"),
@@ -62,7 +62,7 @@ GLOSSARY = [
     ("GDPR", "The UK and EU law on personal data: what organisations may collect, keep and share about you.", "/trust"),
     ("GPIO", "The rows of pins on a Raspberry Pi or Pico that switch lights, read buttons and talk to sensors.", "/hardware#boards"),
     ("GPU", "The graphics processor. It does many small sums at once, which is why AI models run fast on it.", "/hardware#silicon"),
-    ("Group Policy", "Windows rules set once for many computers or users, such as password length or screen lock time.", "/code#orgs"),
+    ("Group Policy", "Windows rules set once for many computers or users, such as password length or screen lock time.", "/tutorials#orgs"),
     ("Guard rails", "Rules wrapped around an AI model so it refuses or redirects unsafe requests.", "/hardware#slm"),
     ("Hash", "A short fingerprint of a file or text. Change one letter and the hash changes completely.", "/cloud#verify"),
     ("HAT", "An add-on board that sits on top of a Raspberry Pi's pins, such as a sensor or display board.", "/hardware#boards"),
@@ -80,8 +80,8 @@ GLOSSARY = [
     ("Kubernetes", "A system that runs and looks after many containers across many machines.", "/cloud#cloud"),
     ("LAN / WAN", "Local area network (your home or office) and wide area network (the internet side of your router).", "/router"),
     ("Large language model (LLM)", "An AI model trained on huge amounts of text that writes and answers in words.", "/#paid"),
-    ("Least privilege", "Giving each person or program only the access it needs, and no more.", "/code#orgs"),
-    ("Linux", "A free operating system family. Ubuntu, Debian and Kali are kinds of Linux.", "/code#bash"),
+    ("Least privilege", "Giving each person or program only the access it needs, and no more.", "/tutorials#orgs"),
+    ("Linux", "A free operating system family. Ubuntu, Debian and Kali are kinds of Linux.", "/tutorials#bash"),
     ("Local model", "An AI model that runs on your own computer, so your words do not leave it.", "/#brain"),
     ("Log", "A running record a program or system keeps of what happened and when.", "/ctf#soc"),
     ("LoRA", "Long Range radio: slow but reaches kilometres on little power, used by sensors. (Also, in AI, a small add-on that adjusts a model.)", "/hardware#iot"),
@@ -101,19 +101,19 @@ GLOSSARY = [
     ("NPU", "A neural processing unit: a chip part made to run AI models using little power.", "/hardware#silicon"),
     ("Online lookups (in DeezAI)", "The switch that allows DeezAI to use free online services when you ask. Off by default.", "/trust"),
     ("Open source", "Software whose code anyone may read, and usually change and share.", "/trust"),
-    ("Organisational unit (OU)", "A folder in Active Directory for grouping users and computers so rules can apply to them.", "/code#orgs"),
+    ("Organisational unit (OU)", "A folder in Active Directory for grouping users and computers so rules can apply to them.", "/tutorials#orgs"),
     ("OSINT", "Open-source intelligence: what can be learned from public sources.", "/ctf#people"),
     ("OT", "Operational technology: the machines and controllers in industry, as opposed to office IT.", "/hardware#ics"),
     ("OWASP", "A charity that publishes free guides on web and AI security, such as the Top 10 risks.", "/security#cyberai"),
     ("Packet capture (PCAP)", "A recording of network traffic that can be studied later.", "/ctf#start"),
     ("Password manager", "An app that makes and remembers a different strong password for every site.", "/hosting"),
     ("Penetration test (pentest)", "A permitted attack on your own systems to find weaknesses before others do.", "/ctf#hak5"),
-    ("Permissions (file)", "Who may read, write or run a file. On Linux: read (r), write (w) and execute (x).", "/code#bash"),
+    ("Permissions (file)", "Who may read, write or run a file. On Linux: read (r), write (w) and execute (x).", "/tutorials#bash"),
     ("Phishing", "A message pretending to be someone trusted, to trick you into a click, a password or a payment.", "/ctf#people"),
     ("PLC", "Programmable logic controller: the small rugged computer that runs a machine in a factory or plant.", "/hardware#ics"),
     ("Port", "A numbered door on a computer for one kind of network service, such as 443 for secure web pages.", "/router"),
     ("Post-quantum cryptography", "New kinds of encryption designed to stay safe even against future quantum computers.", "/crypto"),
-    ("PowerShell", "Windows' command language and terminal, used to manage computers and Active Directory.", "/code#orgs"),
+    ("PowerShell", "Windows' command language and terminal, used to manage computers and Active Directory.", "/tutorials#orgs"),
     ("Prompt injection", "Hidden instructions in a page, file or message that try to make an AI do something its user did not ask.", "/security#cyberai"),
     ("Proxmox VE", "A free system for running many virtual machines and containers on your own servers.", "/cloud#proxmox"),
     ("Quantisation", "Shrinking an AI model by storing its numbers with fewer bits, so it needs less memory.", "/hardware#calc"),
@@ -127,9 +127,9 @@ GLOSSARY = [
     ("RSS", "A feed a website publishes so a reader app can collect its new articles. DeezAI's Reading list uses them.", "/reading"),
     ("Sandbox", "A sealed space where a program can run without touching the rest of the computer.", "/ctf#start"),
     ("SCADA", "The control and monitoring software for spread-out industrial sites, such as pipelines and power grids.", "/hardware#ics"),
-    ("Script", "A text file of commands a program runs from top to bottom.", "/code#bash"),
+    ("Script", "A text file of commands a program runs from top to bottom.", "/tutorials#bash"),
     ("SDR", "Software-defined radio: a cheap receiver that, with software, can listen across many radio bands.", "/hardware#iot"),
-    ("Shebang", "The first line of a script, such as #!/bin/bash, that says which program should run it.", "/code#bash"),
+    ("Shebang", "The first line of a script, such as #!/bin/bash, that says which program should run it.", "/tutorials#bash"),
     ("SHA-256", "A widely used hash. Download pages often list it so you can check a file arrived unchanged.", "/cloud#verify"),
     ("SIEM", "Security information and event management: one place that gathers logs and raises alerts.", "/ctf#soc"),
     ("Sigma rule", "A shared, plain-text way to describe what a suspicious log entry looks like, for any SIEM.", "/ctf#soc"),
@@ -139,14 +139,14 @@ GLOSSARY = [
     ("Software as a service (SaaS)", "Using a finished program over the internet, such as webmail, instead of installing it.", "/cloud#cloud"),
     ("SSH", "A secure way to log in to and control another computer over the network, by typing commands.", "/cloud#proxmox"),
     ("Stasis (in DeezAI)", "An AI agent that is waiting and will wake on its own. It keeps its permissions.", "/#agents"),
-    ("sudo", "Run one Linux command as the administrator (root). It asks for your password.", "/code#bash"),
+    ("sudo", "Run one Linux command as the administrator (root). It asks for your password.", "/tutorials#bash"),
     ("Threat intelligence", "Shared knowledge about current attackers, their tools and the signs they leave.", "/secmine"),
     ("TLS", "The encryption behind the padlock in your browser (https).", "/crypto#keys"),
     ("Token (AI)", "A piece of a word that an AI model reads or writes. Limits and prices are counted in tokens.", "/#paid"),
     ("TOPS", "Trillions of operations per second: a rough measure of how much AI work a chip can do.", "/hardware#silicon"),
     ("Tripwire (in DeezAI)", "A decoy file or address that should never be touched. If something touches it, DeezAI tells you.", "/#board"),
     ("Two-factor authentication (2FA)", "See MFA: a password plus a second proof.", "/hosting"),
-    ("Ubuntu", "A popular, friendly Linux. The Bash tutorial uses it.", "/code#bash"),
+    ("Ubuntu", "A popular, friendly Linux. The Bash tutorial uses it.", "/tutorials#bash"),
     ("USB", "The common plug for devices. A strange USB stick can pretend to be a keyboard and type commands.", "/hardware#hak5"),
     ("Virtual machine (VM)", "A whole pretend computer running inside your real one, safe to break and reset.", "/cloud#hypervisors"),
     ("VLAN", "A way to split one physical network into separate networks, such as one for cameras and one for laptops.", "/hardware#fw"),
@@ -159,31 +159,31 @@ GLOSSARY = [
     ("XR / VR", "Extended reality covers virtual reality (a whole made-up world) and mixed or augmented reality.", "/hardware#xr"),
     ("YARA rule", "A pattern that describes what a piece of malware looks like, so tools can find it.", "/ctf#soc"),
     ("Zero-day", "A flaw attackers use before the maker has a fix.", "/security"),
-    ("Context window", "How much text an AI model can see at once: your question, the conversation so far and any documents, counted in tokens.", "/code#ai"),
-    ("Cosine similarity", "A score for how alike two embeddings are: 1 means the same direction (same meaning), 0 means unrelated.", "/code#ai"),
-    ("Data poisoning", "Slipping wrong or mislabelled examples into training data so a model learns to miss an attack or misbehave.", "/code#ai"),
-    ("Embedding", "Text turned into a list of numbers that captures its meaning, so similar texts get similar numbers. Used to search notes (RAG).", "/code#ai"),
-    ("Epoch", "One pass through all the training data while training a model.", "/code#ai"),
-    ("Evaluation set (AI)", "Made-up cases with known right answers, run after every change to measure an AI app instead of guessing.", "/code#ai"),
-    ("Fine-tuning", "Training an existing model a little more on your own examples, so it gets better at one job.", "/code#ai"),
-    ("GGUF", "A file format for AI models used by llama.cpp and Ollama, often in a smaller (quantised) form.", "/code#ai"),
-    ("Gradient", "In training, which way and how much to nudge each weight to make the model less wrong.", "/code#ai"),
-    ("Guard rail (AI)", "A check in code around an AI model: on what goes in, what comes out, which tools it may use and how much it may spend.", "/code#ai"),
-    ("Hallucination (AI)", "When a model states something false with confidence, such as a made-up name, fact or command.", "/code#ai"),
-    ("Human in the loop", "A person must approve before an AI agent takes an action that changes something.", "/code#ai"),
-    ("Indirect prompt injection", "Instructions hidden in a document, web page or email that an AI reads, trying to make it act for the attacker.", "/code#ai"),
-    ("LLM (large language model)", "An AI model trained on huge amounts of text to predict the next token; the engine behind chat assistants.", "/code#ai"),
-    ("Loss (training)", "One number for how wrong a model's answers are; training tries to make it smaller.", "/code#ai"),
-    ("Low-rank adaptation (LoRA)", "A cheap way to fine-tune: the model stays frozen and a small add-on (about 0.1% of the weights) is trained.", "/code#ai"),
-    ("MCP (Model Context Protocol)", "A standard way to offer tools and data to AI apps. An MCP server runs with your rights, so install only trusted ones.", "/code#ai"),
-    ("Multi-agent system", "Several AI agents with different roles, such as a planner, workers and a checker, handing work to each other.", "/code#ai"),
-    ("Ollama", "A free program that downloads and runs AI models on your own computer, with a local API on port 11434.", "/code#ai"),
-    ("Overfitting", "When a model learns its training examples by heart instead of the pattern, so it does badly on new ones.", "/code#ai"),
-    ("RAG (retrieval-augmented generation)", "Finding the notes closest to a question and giving only those to an AI model, so it answers from them with sources.", "/code#ai"),
-    ("Safetensors", "A safe file format for model weights: it holds only numbers, unlike pickle files, which can run code when loaded.", "/code#ai"),
-    ("Temperature (AI)", "A setting for how adventurous a model's answers are: 0 is the most predictable, higher is more varied.", "/code#ai"),
-    ("Token", "A piece of a word. AI models read and write tokens, and limits and costs are counted in them.", "/code#ai"),
-    ("Tool calling", "When an AI model asks your program to run a named function with arguments; your program decides whether to.", "/code#ai"),
+    ("Context window", "How much text an AI model can see at once: your question, the conversation so far and any documents, counted in tokens.", "/tutorials#ai"),
+    ("Cosine similarity", "A score for how alike two embeddings are: 1 means the same direction (same meaning), 0 means unrelated.", "/tutorials#ai"),
+    ("Data poisoning", "Slipping wrong or mislabelled examples into training data so a model learns to miss an attack or misbehave.", "/tutorials#ai"),
+    ("Embedding", "Text turned into a list of numbers that captures its meaning, so similar texts get similar numbers. Used to search notes (RAG).", "/tutorials#ai"),
+    ("Epoch", "One pass through all the training data while training a model.", "/tutorials#ai"),
+    ("Evaluation set (AI)", "Made-up cases with known right answers, run after every change to measure an AI app instead of guessing.", "/tutorials#ai"),
+    ("Fine-tuning", "Training an existing model a little more on your own examples, so it gets better at one job.", "/tutorials#ai"),
+    ("GGUF", "A file format for AI models used by llama.cpp and Ollama, often in a smaller (quantised) form.", "/tutorials#ai"),
+    ("Gradient", "In training, which way and how much to nudge each weight to make the model less wrong.", "/tutorials#ai"),
+    ("Guard rail (AI)", "A check in code around an AI model: on what goes in, what comes out, which tools it may use and how much it may spend.", "/tutorials#ai"),
+    ("Hallucination (AI)", "When a model states something false with confidence, such as a made-up name, fact or command.", "/tutorials#ai"),
+    ("Human in the loop", "A person must approve before an AI agent takes an action that changes something.", "/tutorials#ai"),
+    ("Indirect prompt injection", "Instructions hidden in a document, web page or email that an AI reads, trying to make it act for the attacker.", "/tutorials#ai"),
+    ("LLM (large language model)", "An AI model trained on huge amounts of text to predict the next token; the engine behind chat assistants.", "/tutorials#ai"),
+    ("Loss (training)", "One number for how wrong a model's answers are; training tries to make it smaller.", "/tutorials#ai"),
+    ("Low-rank adaptation (LoRA)", "A cheap way to fine-tune: the model stays frozen and a small add-on (about 0.1% of the weights) is trained.", "/tutorials#ai"),
+    ("MCP (Model Context Protocol)", "A standard way to offer tools and data to AI apps. An MCP server runs with your rights, so install only trusted ones.", "/tutorials#ai"),
+    ("Multi-agent system", "Several AI agents with different roles, such as a planner, workers and a checker, handing work to each other.", "/tutorials#ai"),
+    ("Ollama", "A free program that downloads and runs AI models on your own computer, with a local API on port 11434.", "/tutorials#ai"),
+    ("Overfitting", "When a model learns its training examples by heart instead of the pattern, so it does badly on new ones.", "/tutorials#ai"),
+    ("RAG (retrieval-augmented generation)", "Finding the notes closest to a question and giving only those to an AI model, so it answers from them with sources.", "/tutorials#ai"),
+    ("Safetensors", "A safe file format for model weights: it holds only numbers, unlike pickle files, which can run code when loaded.", "/tutorials#ai"),
+    ("Temperature (AI)", "A setting for how adventurous a model's answers are: 0 is the most predictable, higher is more varied.", "/tutorials#ai"),
+    ("Token", "A piece of a word. AI models read and write tokens, and limits and costs are counted in them.", "/tutorials#ai"),
+    ("Tool calling", "When an AI model asks your program to run a named function with arguments; your program decides whether to.", "/tutorials#ai"),
 ]
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -198,7 +198,7 @@ DIAGRAMS = [
     ("Router client sparklines", "/router#rt", "Upload and download for each device on the router, as tiny lines."),
     ("Explore two columns (scatter plot)", "/lab#analyse", "Data lab: each dot is a row of your data, placed by two columns you pick."),
     ("Correlation grid", "/lab#analyse", "Data lab: how each pair of columns moves together. Teal rise together, amber move opposite."),
-    ("Org chart", "/code#orgs", "The made-up company in the Bash and Active Directory tutorial: departments, teams and people."),
+    ("Org chart", "/tutorials#orgs", "The made-up company in the Bash and Active Directory tutorial: departments, teams and people."),
     ("Data-mining uses map", "/secmine#p-map", "Where each data-mining method is used in cyber security, and where it is in DeezAI."),
     ("Proxmox words and public cloud words", "/cloud#k-map", "A two-column map from what you call something in your Proxmox lab to its name in a public cloud."),
     ("Container cheat sheet", "/cloud#c-cheat", "The everyday Docker and Podman commands on one card."),
@@ -238,7 +238,7 @@ def _lang(code):
 
 
 # The tutorials on the Code editors page (#73): (JSON block id, section, language). Add a line for each new tutorial.
-TUTORIALS = [("btData", "/code#bash", "Bash"), ("pyData", "/code#python", "Python"), ("cssData", "/code#htmlcss", "HTML and CSS"), ("scadaData", "/code#scada", "SCADA"), ("csData", "/code#csharp", "C#"), ("jsData", "/code#javascript", "JavaScript"), ("aiData", "/code#ai", "Python (AI)")]
+TUTORIALS = [("btData", "/tutorials#bash", "Bash"), ("pyData", "/tutorials#python", "Python"), ("cssData", "/tutorials#htmlcss", "HTML and CSS"), ("scadaData", "/tutorials#scada", "SCADA"), ("csData", "/tutorials#csharp", "C#"), ("jsData", "/tutorials#javascript", "JavaScript"), ("aiData", "/tutorials#ai", "Python (AI)")]
 
 
 def _tutorials():
@@ -281,7 +281,7 @@ def _block_lang(label, lang):
 
 def _tutorial(block, url, lang):
     """Every code block in one tutorial on the Code editors page."""
-    m = re.search(r'<script type="application/json" id="%s">(.*?)</script>' % re.escape(block), _page("code"), re.S)
+    m = re.search(r'<script type="application/json" id="%s">(.*?)</script>' % re.escape(block), _page("tutorials"), re.S)
     try:
         steps = json.loads(m.group(1)) if m else []
     except ValueError:
@@ -335,7 +335,7 @@ def _commands(x, url, ctx, out):
         cmd = x.get("cmd")
         if isinstance(cmd, str) and cmd.strip():
             if isinstance(x.get("args"), str):                 # the org tool: a sub-command with its arguments
-                out.append({"term": f"manage_org.sh {cmd}", "kind": "code", "url": "/code#orgadmin",
+                out.append({"term": f"manage_org.sh {cmd}", "kind": "code", "url": "/tutorials#orgadmin",
                             "what": str(x.get("what", ""))[:200] + (f" Active Directory: {x['ad']}." if x.get("ad") else ""),
                             "code": f"sudo manage_org.sh {cmd} {x['args']}".strip(), "lang": "Bash"})
             else:

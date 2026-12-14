@@ -11,7 +11,7 @@ import js_tutorial  # noqa: E402
 
 from deezai import indexkinds  # noqa: E402
 
-CODE = (ROOT / "deezai" / "web" / "code.html").read_text(encoding="utf-8")
+CODE = (ROOT / "deezai" / "web" / "tutorials.html").read_text(encoding="utf-8")
 INDEX = (ROOT / "deezai" / "web" / "index.html").read_text(encoding="utf-8")
 SOURCES = [src for src, _ in js_tutorial.PROGRAMS.values()] + list(js_tutorial.FILES.values())
 ALL_JS = "\n".join(SOURCES)
@@ -53,8 +53,8 @@ def test_the_link_output_names_the_real_host():
 
 
 def test_search_menu_and_index():
-    assert "/code#javascript" in (ROOT / "deezai" / "sitemap.py").read_text(encoding="utf-8")
-    assert "['JavaScript security tutorial', '/code#javascript']" in (ROOT / "deezai" / "web" / "common.js").read_text(encoding="utf-8")
-    c = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/code#javascript"]
+    assert "/tutorials#javascript" in (ROOT / "deezai" / "sitemap.py").read_text(encoding="utf-8")
+    assert "['JavaScript security tutorial', '/tutorials#javascript']" in (ROOT / "deezai" / "web" / "common.js").read_text(encoding="utf-8")
+    c = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/tutorials#javascript"]
     assert len(c) >= 9 and "JavaScript (Node.js)" in {e["lang"] for e in c}
-    assert "'/code#javascript': ['/code', 'javascript', 'JavaScript tutorial']" in INDEX
+    assert "'/tutorials#javascript': ['/tutorials', 'javascript', 'JavaScript tutorial']" in INDEX

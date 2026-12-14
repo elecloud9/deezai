@@ -12,7 +12,7 @@ import scada_tutorial as sc  # noqa: E402
 
 from deezai import indexkinds  # noqa: E402
 
-CODE = (ROOT / "deezai" / "web" / "code.html").read_text(encoding="utf-8")
+CODE = (ROOT / "deezai" / "web" / "tutorials.html").read_text(encoding="utf-8")
 HW = (ROOT / "deezai" / "web" / "hardware.html").read_text(encoding="utf-8")
 ITEMS = [b for s in sc.STEPS for b in s["body"]]
 
@@ -65,6 +65,6 @@ def test_step_references_point_at_the_right_steps():
 
 
 def test_hardware_lab_links_here_and_the_index_has_the_code():
-    assert HW.count('href="/code#scada"') >= 2
-    c = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/code#scada"]
+    assert HW.count('href="/tutorials#scada"') >= 2
+    c = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/tutorials#scada"]
     assert len(c) >= 8 and "Structured text (IEC 61131-3)" in {e["lang"] for e in c}
