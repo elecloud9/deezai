@@ -99,6 +99,28 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 .newtag{margin-left:6px;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:#22703F;color:#fff}
 .omgrow[aria-pressed=true]{background:var(--teal,#16606B);color:#fff;border-color:var(--teal,#16606B)}
 .labout{max-height:520px;overflow:auto;white-space:pre-wrap}.labout b{color:#3FB4C2}
+/* the left margin menu (#108): the tutorials (types of code) with progress, and the tools. A column on wide screens, buttons on narrow */
+#codeMenu{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 12px}
+.cm-h{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--quiet);margin:0 6px 6px}.cm-h2{margin-top:14px}
+.cm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.cm-list a{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:7px 9px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.3}
+.cm-list a:hover{background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.cm-list a[aria-current="true"]{background:color-mix(in srgb,var(--teal) 16%,transparent);font-weight:700;box-shadow:inset 3px 0 0 var(--teal)}
+.cm-list a:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.cm-n{font-size:12px;color:var(--quiet);font-weight:600;white-space:nowrap}.cm-n.all{color:var(--teal)}
+.cm-parts{list-style:none;margin:2px 0 6px 12px;padding:0 0 0 8px;border-left:2px solid var(--line)}
+.cm-parts a{font-size:13px;padding:5px 8px;font-weight:400}
+.cm-soon li{padding:6px 9px;font-size:13.5px;color:var(--quiet)}
+@media (min-width:1240px){
+  body .wrap{margin-left:max(272px,calc((100vw - 1180px) / 2));max-width:min(1180px,calc(100vw - 300px))}
+  #codeMenu{position:fixed;left:max(18px,calc((100vw - 1180px) / 2 - 254px));top:calc(var(--dz-labs-h,56px) + 14px);width:226px;max-height:calc(100vh - var(--dz-labs-h,56px) - 110px);overflow:auto;z-index:5}
+}
+@media (max-width:1239px){
+  #codeMenu{padding:10px}#codeMenu .cm-h{display:none}#cmSoon,#codeMenu .cm-parts{display:none}
+  #codeMenu .cm-list{flex-direction:row;flex-wrap:wrap;gap:6px}#codeMenu .cm-list a{border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+  #cmTools{margin-top:6px}
+}
+@media print{#codeMenu{display:none}}
 </style>
 </head>
 <body>
@@ -107,6 +129,15 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div><div class="sub">Tools</div><h1>Code editors and agent managers</h1></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="#bash">Bash tutorial</a><a class="btn" href="#orgs">Organisation builder</a><a class="btn" href="/notes">Notepad</a><a class="btn" href="/stats">Statistics</a></div>
 </header>
+
+<nav id="codeMenu" aria-labelledby="cmTitle">
+  <h2 id="cmTitle" class="cm-h">Learn to code</h2>
+  <ul class="cm-list" id="cmTuts"></ul>
+  <h2 class="cm-h cm-h2">Coming next</h2>
+  <ul class="cm-list cm-soon" id="cmSoon"></ul>
+  <h2 class="cm-h cm-h2">Tools</h2>
+  <ul class="cm-list" id="cmTools"></ul>
+</nav>
 
 <section class="card" id="editors" aria-labelledby="h-ed">
   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center"><h2 id="h-ed" style="margin:0">Code editors</h2>
@@ -372,6 +403,7 @@ fetch('/api/editors', {headers: H}).then(r => r.json()).then(d => {
 /* The tutorials (#73): each one's steps live in tools/<lang>_tutorial.py and arrive as JSON in the page. One renderer draws them all.
    Ticks and the open step stay on this computer, under each tutorial's own key (Bash keeps aiw-bash-*, so nobody loses their ticks). */
 function tutorial(cfg) {
+  const told = () => document.dispatchEvent(new CustomEvent('dz-tut', {detail: cfg.section}));   // the menu redraws its counts (#108)
   const src = document.getElementById(cfg.data); if (!src) return;
   const S = JSON.parse(src.textContent);
   const box = $(cfg.step), nav = $(cfg.nav);
@@ -421,7 +453,7 @@ function tutorial(cfg) {
       kids.push(el('button', {type: 'button', 'aria-current': i === cur ? 'step' : null, onclick: () => go(i)},
         el('span', {class: 'n' + (done.has(s.id) ? ' done' : '')}, done.has(s.id) ? '✓' : num), el('span', {}, s.title)));
     });
-    nav.replaceChildren(...kids);
+    nav.replaceChildren(...kids); told();
   }
   function draw() {
     const s = S[cur];
@@ -443,11 +475,52 @@ function tutorial(cfg) {
     drawNav(); draw();
     const top = $(cfg.section).getBoundingClientRect().top; if (top < 0) $(cfg.section).scrollIntoView({block: 'start'});
   }
+  (window.DZTUT = window.DZTUT || {})[cfg.section] = {S, learn, ref, go, done: () => done, cur: () => cur};   // for the left margin menu (#108)
   drawNav(); draw();
 }
 tutorial({data: 'btData', step: 'btStep', nav: 'btNav', section: 'bash', key: 'aiw-bash', tick: 'btDone', ref: /^D\./});
 tutorial({data: 'pyData', step: 'pyStep', nav: 'pyNav', section: 'python', key: 'aiw-py', tick: 'pyDone', ref: /^Quick/});
 tutorial({data: 'cssData', step: 'cssStep', nav: 'cssNav', section: 'htmlcss', key: 'aiw-css', tick: 'cssDone', ref: /^Quick/});
+
+/* ---------- the left margin menu (#108): each tutorial with its steps done and its parts; coming next; the tools ----------
+   To add a tutorial: one line in CM_TUTS (and take it out of CM_SOON). */
+const CM_TUTS = [['bash', 'Bash', [['orgs', 'Part D: an organisation like Active Directory'], ['orgadmin', 'Part E: joiners, movers and leavers']]],
+                 ['python', 'Python: LabWatch', []], ['htmlcss', 'HTML and CSS: the report page', []]];
+const CM_SOON = ['SCADA and ladder logic', 'C#', 'JavaScript'];
+const CM_TOOLS = [['editors', 'Code editors'], ['learn', 'Learn with the agent in VS Code'], ['webeditors', 'Editors in the browser'], ['managers', 'AI agent managers']];
+let CM_AT = '';
+function cmLink(id, label, count, onclick, current) {
+  const on = current === undefined ? CM_AT === id : current;
+  const a = el('a', {href: '#' + id, 'data-cm': id, 'aria-current': on ? 'true' : null}, el('span', {}, label));
+  if (count) a.append(count);
+  if (onclick) a.addEventListener('click', onclick);
+  return a;
+}
+function cmDraw() {
+  $('cmTuts').replaceChildren(...CM_TUTS.map(([id, name, more]) => {
+    const T = (window.DZTUT || {})[id], li = el('li', {});
+    const n = T ? T.learn.filter(s => T.done().has(s.id)).length : 0, of = T ? T.learn.length : 0;
+    li.append(cmLink(id, name, el('span', {class: 'cm-n' + (of && n === of ? ' all' : '')}, of ? `${n} / ${of}` : '')));
+    const open = CM_AT === id || more.some(([m]) => m === CM_AT);
+    if (T && open) {                                                            // the tutorial you are in shows its parts
+      const parts = []; T.S.forEach((s, i) => { if (!parts.some(p => p[0] === s.part)) parts.push([s.part, i]); });
+      li.append(el('ul', {class: 'cm-parts'}, ...parts.map(([p, i]) => el('li', {}, cmLink(id, p, null, e => { e.preventDefault(); T.go(i); $(id).scrollIntoView({block: 'start'}); }, CM_AT === id && T.S[T.cur()].part === p))),   // only the part you are in
+        ...more.map(([m, label]) => el('li', {}, cmLink(m, label)))));
+    }
+    return li;
+  }));
+  $('cmSoon').replaceChildren(...CM_SOON.map(x => el('li', {}, x)));
+  $('cmTools').replaceChildren(...CM_TOOLS.map(([id, label]) => el('li', {}, cmLink(id, label))));
+}
+(function () {                                                                  // highlight the section being read
+  const ids = [...CM_TUTS.flatMap(([id, , more]) => [id, ...more.map(m => m[0])]), ...CM_TOOLS.map(t => t[0])], seen = new Map();
+  const io = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target.id, e.isIntersecting ? e.intersectionRect.height : 0));
+    const best = [...seen].sort((a, b) => b[1] - a[1])[0]; const at = best && best[1] > 0 ? best[0] : CM_AT;
+    if (at !== CM_AT) { CM_AT = at; cmDraw(); } }, {threshold: [0, .1, .25, .5, .75, 1]});
+  ids.forEach(id => { const s = $(id); if (s) io.observe(s); });
+  document.addEventListener('dz-tut', cmDraw);
+  cmDraw();
+})();
 
 /* ---------- Part D: organisation builder ---------- */
 const OM_COL = ['#16606B', '#006AA7', '#8A4471', '#B26B00', '#22703F', '#4A4F8C', '#BA0C2F', '#00205B', '#7A5C00', '#3B6E8F'];

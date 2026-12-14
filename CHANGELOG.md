@@ -4,6 +4,9 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Added
+- **A learning menu on Code editors**: a left margin with every tutorial and how many steps you have done, the parts of the one you are in, what is coming next and the tools; buttons at the top on narrow screens (#108).
+
 ### Removed
 - **Phone apps parked**: the Android app and its APK build are off main and kept whole on the `android-app` branch; no Android or iOS work for now. The Reading list's phone sharing in the browser still works (#97).
 
