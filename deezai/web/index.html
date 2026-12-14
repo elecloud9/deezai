@@ -62,6 +62,16 @@ body.idx-universe #dzDock,body.idx-universe #dzLive,body.idx-universe #dzHelp,bo
 .empty{color:var(--quiet);font-size:14px;padding:10px 0;line-height:1.5}
 /* #90: glossary meanings, code snippets, diagram guides and examples in the list */
 .drawer.wide{width:min(760px,calc(100vw - 20px))}
+/* own windows (owner, 14 Dec): one entry, or a whole list, in a window of its own, larger */
+.dacts{display:flex;gap:8px;align-items:center}
+.ownwin{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:12.5px;font-weight:600;cursor:pointer}
+.ownwin:hover{border-color:#FFC878}.ownwin:focus-visible{outline:2px solid #FFC878;outline-offset:2px}
+.iacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.iacts .ownwin{height:26px;font-size:12px;padding:0 10px}
+body.idx-view .stage,body.idx-view .drawer{display:none!important}
+.view{max-width:1100px;margin:0 auto;padding:22px 24px 40px;min-height:100vh;background:rgba(10,15,34,.96)}
+.vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:8px}
+.vhead h1{font-size:22px;margin:0}.view .item{font-size:15px}.view .item b{font-size:17px}.view .mean{font-size:15px}
+.view .code pre{max-height:none;font-size:13px}.view .dg{padding:14px}.view .parts,.view .how{font-size:14px}
 .mean{font-size:13.5px;line-height:1.5;color:var(--ink2);margin-top:4px}
 .item details{margin-top:6px}.item summary{cursor:pointer;font-size:12.5px;color:var(--teal);font-weight:600}
 .item summary:focus-visible{outline:2px solid #FFC878;outline-offset:2px}
@@ -93,7 +103,7 @@ body.idx-universe #dzDock,body.idx-universe #dzLive,body.idx-universe #dzHelp,bo
   <div class="vh" id="say" aria-live="polite"></div>
 </main>
 <div class="drawer" id="drawer" hidden role="dialog" aria-labelledby="dTitle">
-  <div class="dhead"><b id="dTitle"></b><button type="button" class="dclose" id="dClose" aria-label="Close this list">✕ Close</button></div>
+  <div class="dhead"><b id="dTitle"></b><span class="dacts"><button type="button" class="ownwin" id="dOwn" title="Open this list in its own window, larger">⧉ Own window</button><button type="button" class="dclose" id="dClose" aria-label="Close this list">✕ Close</button></span></div>
   <div class="dbody" id="dBody"></div>
 </div>
 <script>
@@ -125,6 +135,8 @@ const SECTIONS = [
 const SOON = 'Nothing under this letter yet.';
 const C = 300, R_TICK = 288, R_OUT = 262, R_IN = 92, R_HUB = 86;
 let level = 'az', at = 0, secAt = 0, turn = 0, letter = null, query = '', AZN = {};
+const QS = new URLSearchParams(location.search), VIEW = QS.get('entry') || QS.get('view');   // an own window: one entry or one list
+if (VIEW) document.body.classList.add('dz-win', 'idx-view');                    // no lab bar or bottom bar in an own window
 const items = () => level === 'az' ? LETTERS : SECTIONS;
 const entriesOf = L => (DATA.az || []).filter(e => e.letter === L);
 const countOf = i => level === 'az' ? (AZN[LETTERS[i]] || 0) : SECTIONS[i].pick(entriesOf(letter)).length;
@@ -215,6 +227,9 @@ function back() {
 /* ---------- the lists ---------- */
 const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['glossary', 'Glossary'], ['diagram', 'Diagrams'], ['code', 'Code snippets'], ['example', 'Examples'], ['link', 'Web links']];
 const LABEL = {link: 'Web link', subject: 'Subject', place: 'In DeezAI', glossary: 'Glossary', diagram: 'Diagram', code: 'Code', example: 'Example'};
+const TUTORIALS = {'/code#bash': ['/code', 'bash', 'Bash tutorial']};      // add the C# and JavaScript tutorials here when they exist (#73)
+const keyOf = e => e.key;                                                     // set once the data arrives: kind:name, numbered if a name repeats
+function ownWin(url, name) { const w = window.open(go(url), name, 'popup,width=1120,height=840'); if (w) w.focus(); }
 function azItem(e) {                                                          // a place in DeezAI opens here; a web link in a new tab
   const head = h('b', {}, e.kind === 'link' ? ext(e.url, e.term + ' ↗') : h('a', {href: go(e.url)}, e.term));
   const where = h('div', {class: 'w'}, h('span', {class: 'kind'}, e.guide ? e.guide.group : e.lang ? `${LABEL[e.kind]} · ${e.lang}` : LABEL[e.kind] || 'In DeezAI'), 'in ' + e.in);
@@ -222,6 +237,14 @@ function azItem(e) {                                                          //
   if (e.what && e.kind !== 'link') kids.push(h('div', {class: 'mean'}, e.what));
   if (e.code) { const d = h('details', {}, h('summary', {}, `Show the code (${e.code.split('\n').length} ${e.code.includes('\n') ? 'lines' : 'line'})`), codeBox(e.code)); kids.push(d); }
   if (e.guide) kids.push(guideBox(e));
+  if (!VIEW && ['glossary', 'diagram', 'code', 'example'].includes(e.kind)) {
+    const acts = h('div', {class: 'iacts'}), b = h('button', {type: 'button', class: 'ownwin', title: 'Open this in its own window, larger'}, '⧉ Own window');
+    b.addEventListener('click', () => ownWin('/index?entry=' + encodeURIComponent(e.key), 'deezai-index-' + e.key.replace(/\W/g, '-'))); acts.append(b);
+    const tut = TUTORIALS[e.url];
+    if (tut) { const tb = h('button', {type: 'button', class: 'ownwin', title: 'Open the whole ' + tut[2] + ' in its own window'}, '⧉ Whole ' + tut[2]);
+      tb.addEventListener('click', () => ownWin(tut[0] + '?win=' + tut[1], 'deezai-tutorial-' + tut[1])); acts.append(tb); }
+    kids.push(acts);
+  }
   return h('div', {class: 'item'}, ...kids);
 }
 function codeBox(text, label) {                                               // a code block with a Copy button; nothing is run
@@ -255,13 +278,13 @@ function txt(x, y, s, cls, anchor) { const t = sv('text', {x, y, 'text-anchor': 
 function drawBoxes(spec) {
   const W = 620, gap = 54, at = {}; let y = 10; const svg = sv('svg', {});
   const rows = spec.rows.map(r => r.map(n => Object.assign({n}, boxSize(n))));
-  rows.forEach(r => { const total = r.reduce((a, b) => a + b.w, 0), sp = Math.max(14, (W - total) / (r.length + 1)); let x = sp; const hh = Math.max(...r.map(b => b.h));
+  rows.forEach((r, ri) => { r.forEach(b => { b.r = ri; }); const total = r.reduce((a, b) => a + b.w, 0), sp = Math.max(14, (W - total) / (r.length + 1)); let x = sp; const hh = Math.max(...r.map(b => b.h));
     r.forEach(b => { b.x = x; b.y = y + (hh - b.h) / 2; x += b.w + sp; at[b.n.id] = b; }); y += hh + gap; });
   const H = y - gap + 14; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); arrowDefs(svg);
   const lines = sv('g'), boxes = sv('g');
   (spec.edges || []).forEach(([f, to, label, style]) => { const a = at[f], b = at[to]; if (!a || !b) return;
     let x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y;
-    if (Math.abs(a.y - b.y) < 2) { y1 = a.y + a.h / 2; y2 = y1; if (a.x < b.x) { x1 = a.x + a.w; x2 = b.x; } else { x1 = a.x; x2 = b.x + b.w; } }
+    if (a.r === b.r) {   /* same row: side to side */ y1 = a.y + a.h / 2; y2 = y1; if (a.x < b.x) { x1 = a.x + a.w; x2 = b.x; } else { x1 = a.x; x2 = b.x + b.w; } }
     else if (a.y > b.y) { y1 = a.y; y2 = b.y + b.h; }
     const ln = sv('line', {x1, y1, x2, y2, stroke: '#33406B', 'stroke-width': '1.4'});
     if (style === 'dash' || style === 'open') ln.setAttribute('stroke-dasharray', '5 4');
@@ -295,6 +318,22 @@ let lastFocus = null;
 function openDrawer(title, kids) { lastFocus = document.activeElement; $('dTitle').textContent = title; $('dBody').replaceChildren(...kids); $('drawer').hidden = false; $('dClose').focus(); }
 function closeDrawer() { $('drawer').hidden = true; $('drawer').classList.remove('wide'); (lastFocus && lastFocus.isConnected ? lastFocus : $('wheel')).focus(); }
 $('dClose').addEventListener('click', closeDrawer);
+$('dOwn').addEventListener('click', () => {                                    // the list you are looking at, in its own window
+  const u = query ? '/index?view=list&q=' + encodeURIComponent(query) : level === 'letter' ? `/index?view=list&letter=${letter}&sec=${SECTIONS[secAt].id}` : '/index?view=list&links=1';
+  ownWin(u, 'deezai-index-list'); });
+function showView() {                                                          // ?entry=<key> or ?view=list&...: a page of its own, larger, guides open
+  document.body.classList.add('idx-view'); let title, items;
+  if (QS.get('entry')) { const e = (DATA.az || []).find(x => x.key === QS.get('entry')); title = e ? e.term : 'Not found'; items = e ? [e] : []; }
+  else if (QS.get('q')) { const q = QS.get('q').slice(0, 80); items = matches(q); title = `“${q}” · ${items.length} ${items.length === 1 ? 'match' : 'matches'}`; }
+  else if (QS.get('letter')) { const s = SECTIONS.find(x => x.id === QS.get('sec')) || SECTIONS[SECTIONS.length - 1], L = QS.get('letter').slice(0, 1).toUpperCase();
+    items = s.pick(entriesOf(L)); title = `${L} · ${s.name}`; }
+  else { items = (DATA.az || []).filter(x => x.kind === 'link'); title = 'Web links from every page'; }
+  const close = h('button', {type: 'button', class: 'dclose'}, '✕ Close window'); close.addEventListener('click', () => window.close());
+  const body = items.length ? (items.length > 1 ? grouped(items) : items.map(azItem)) : [h('div', {class: 'empty'}, 'Nothing here. It may have been renamed: open the Index and search for it.')];
+  const v = h('div', {class: 'view', role: 'main'}, h('div', {class: 'vhead'}, h('h1', {}, title), close), ...body);
+  if (items.length === 1) v.querySelectorAll('details').forEach(d => { d.open = true; });                // one entry: show everything
+  document.body.append(v); document.title = title + ' · Index · DeezAI';
+}
 /* ---------- search, in the hub; on this page only, nothing typed is sent anywhere ---------- */
 let FIND = null;
 function findText() {                                                          // what each entry can be found by: its name, where it is, what it says it is, and its search words
@@ -339,6 +378,9 @@ function allLinks() {                                                          /
     const r = await fetch('/api/infoindex', {headers: hdr()}); DATA = await r.json();
     Object.entries((DATA.palette || {}).space || {}).forEach(([k, v]) => document.body.style.setProperty('--' + k, v));   // the sky's colours, from the colour book
   } catch (e) { $('hubCap').textContent = 'DeezAI did not answer'; return; }
+  const seen = {}; (DATA.az || []).forEach(e => { const k = e.kind + ':' + e.term.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    seen[k] = (seen[k] || 0) + 1; e.key = seen[k] > 1 ? k + '~' + seen[k] : k; });
+  if (VIEW) { showView(); return; }
   AZN = {}; (DATA.az || []).forEach(e => { AZN[e.letter] = (AZN[e.letter] || 0) + 1; });
   at = Math.max(0, LETTERS.findIndex(L => AZN[L])); turn = at; draw(); status();
   if (location.hash === '#links') allLinks();

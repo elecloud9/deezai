@@ -105,3 +105,13 @@ def test_helper_offers_the_index():
     assert 'id="hindex" href="/index"' in dash and "Look it up in the Index" in dash
     assert "withK('/index?q=' + encodeURIComponent(" in js and "Look it up in the Index" in js
     assert "new URLSearchParams(location.search).get('q')" in PAGE
+
+
+def test_own_windows_for_an_entry_a_list_and_a_whole_tutorial():
+    """Owner, 14 Dec: open a diagram or entry, the list, or the whole tutorial in a window of its own."""
+    assert "ownWin('/index?entry=' + encodeURIComponent(e.key)" in PAGE and 'id="dOwn"' in PAGE
+    assert "const TUTORIALS = {'/code#bash': ['/code', 'bash', 'Bash tutorial']}" in PAGE      # /code?win=bash: the whole tutorial
+    assert "function showView()" in PAGE and "d.open = true" in PAGE                         # one entry: everything open, larger
+    assert "if (VIEW) document.body.classList.add('dz-win', 'idx-view')" in PAGE
+    code = (WEB / "code.html").read_text(encoding="utf-8")
+    assert '<section class="card" id="bash"' in code                                       # the id the tutorial window opens
