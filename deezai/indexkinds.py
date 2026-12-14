@@ -213,7 +213,7 @@ def _lang(code):
 
 
 # The tutorials on the Code editors page (#73): (JSON block id, section, language). Add a line for each new tutorial.
-TUTORIALS = [("btData", "/code#bash", "Bash"), ("pyData", "/code#python", "Python")]
+TUTORIALS = [("btData", "/code#bash", "Bash"), ("pyData", "/code#python", "Python"), ("cssData", "/code#htmlcss", "HTML and CSS")]
 
 
 def _tutorials():
@@ -229,6 +229,14 @@ def _block_lang(label, lang):
         return "PowerShell"
     if label.startswith("File: ") and re.search(r"\.(log|txt|csv|json)\b", label):
         return "Text"
+    if ".css" in label:
+        return "CSS"
+    if ".html" in label:
+        return "HTML"
+    if "Console" in label:
+        return "JavaScript (browser console)"
+    if "developer tools" in label:
+        return "Developer tools"
     return lang
 
 
