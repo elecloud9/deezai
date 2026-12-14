@@ -610,7 +610,7 @@
   /* ---------------- the lab bar: Dashboard, Security lab and Hardware lab on every page ---------------- */
   const LABS = [
     {id: 'dash', name: 'Dashboard', href: '/', on: p => p === '/', items: [['Dashboard', '/'], ['Outputs', '/outputs'], ['Data lab', '/lab'], ['Computer statistics', '/stats'],
-      ['Code editors & Bash (Active Directory)', '/code#orgs'], ['Python security tutorial', '/code#python'], ['HTML and CSS security tutorial', '/code#htmlcss'], ['C# security tutorial', '/code#csharp'], ['Router, provider & VPN', '/router'], ['Cryptography & encryption standards', '/crypto'], ['VMs, containers & cloud', '/cloud'], ['Host & accounts', '/hosting'], ['Is DeezAI safe?', '/trust']]},
+      ['Code editors & Bash (Active Directory)', '/code#orgs'], ['Python security tutorial', '/code#python'], ['HTML and CSS security tutorial', '/code#htmlcss'], ['SCADA and ladder logic tutorial', '/code#scada'], ['C# security tutorial', '/code#csharp'], ['Router, provider & VPN', '/router'], ['Cryptography & encryption standards', '/crypto'], ['VMs, containers & cloud', '/cloud'], ['Host & accounts', '/hosting'], ['Is DeezAI safe?', '/trust']]},
     {id: 'sec', name: 'Security lab', href: '/security', on: p => ['/security', '/secmine', '/ctf'].includes(p), items: [['Security lab', '/security'], ['Security analytics', '/secmine'],
       ['CTF corner', '/ctf#start'], ['Red, blue & SOC (Wazuh dashboards)', '/ctf#soc'], ['Pentest hardware: how it works & defences', '/ctf#hak5'], ['Kali Linux & VMs', '/ctf#kali'],
       ['Firewall lab (OPNsense, pfSense, Suricata, Wazuh)', '/hardware#fw'], ['IoT & ICS: how they get hacked', '/hardware#iothack']]},
@@ -634,7 +634,7 @@
       const more = mk('button', {type: 'button', class: 'dz-lmore dz-' + L.id, 'aria-expanded': 'false', 'aria-label': L.name + ' menu', title: L.name + ': every section'}, '▾');
       more.onclick = e => { e.stopPropagation(); const open = menu.hidden; bar.querySelectorAll('.dz-lmenu').forEach(m => m.hidden = true); bar.querySelectorAll('.dz-lmore').forEach(b => b.setAttribute('aria-expanded', 'false'));
         menu.hidden = !open; more.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('a').focus(); };
-      bar.append(mk('div', {class: 'dz-lgrp'}, main, more, menu));
+      bar.append(mk('div', {class: 'dz-lgrp', 'data-lab': L.id}, main, more, menu));   // data-lab: each button's speckle colour (#104)
     });
     bar.append(onlineSwitch());
     bar.classList.toggle('dz-has-on', LABS.some(L => L.on(PAGE)));

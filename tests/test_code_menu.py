@@ -9,10 +9,10 @@ CODE = (pathlib.Path(__file__).resolve().parent.parent / "deezai" / "web" / "cod
 def test_menu_lists_every_tutorial_coming_next_and_tools():
     assert '<nav id="codeMenu" aria-labelledby="cmTitle">' in CODE
     tuts = re.findall(r"\['(\w+)', '[^']+', \[", CODE[CODE.index("const CM_TUTS"):CODE.index("const CM_SOON")])
-    assert tuts == ["bash", "python", "htmlcss"]
+    assert tuts == ["bash", "python", "htmlcss", "scada", "csharp"]
     for sec in tuts:
         assert f"section: '{sec}'" in CODE and f'id="{sec}"' in CODE                # each one is a real tutorial on the page
-    assert "const CM_SOON = ['SCADA and ladder logic', 'C#', 'JavaScript'];" in CODE
+    assert "const CM_SOON = ['JavaScript'];" in CODE                            # a tutorial moves out of here when it exists
     for sec in ("editors", "learn", "webeditors", "managers", "orgs", "orgadmin"):
         assert f"'{sec}'" in CODE and f'id="{sec}"' in CODE
 
