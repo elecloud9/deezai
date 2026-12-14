@@ -204,6 +204,9 @@ a menu of its sections; the page you are on lights up.
 | **Compute silicon and AI limits** | GPU, CPU and NPU reference cards, a calculator for which AI models fit and how fast they write |
 | **Small models: guard rails and teaching** | Why small AI models make mistakes, ten guard rails, from better context to LoRA fine-tuning, guard models; three DeezAI specialist helpers (Dashboard, Security, Hardware) built in Ollama |
 | **Raspberry Pi, Pico, Arduino and HATs** | Boards and add-ons, and their security |
+| **Power supplies and PoE** | What phones, laptops, PCs and lab boards need, Power over Ethernet classes, and finding a fault safely from the outside |
+| **Connectors and cables** | 50 plugs and sockets with DeezAI's own drawings, what each carries, and links to free photos |
+| **Cabinets and racks** | Rack units and 19-inch sizes, what goes in a cabinet (switches, servers, KVM, console servers, serial to network, radio and satellite, PDUs, UPS), dual A and B power, planning, security, and a drawn 42U example |
 | **Node-RED on a Raspberry Pi** | Install Node-RED 5, flows, Dashboard 2.0, securing it, remote access; a tested example dashboard to download |
 | **RF and everyday IoT; How IoT and ICS get hacked** | Who, what, why, where, when and how; real incidents (Mirai, Stuxnet, Triton, FrostyGoop…) and the defences; a ten-minute home check |
 | **ICS, SCADA and PLCs** | Industrial controllers and how to harden them |
