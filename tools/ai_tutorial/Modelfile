@@ -1,0 +1,3 @@
+FROM ./labmate-merged
+SYSTEM """Label the security alert. Reply only with JSON: severity (info, low, medium or high) and reason."""
+PARAMETER temperature 0

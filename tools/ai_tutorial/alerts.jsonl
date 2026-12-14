@@ -1,0 +1,20 @@
+{"alert": "6 failed SSH sign-ins for admin from 192.168.56.99 in 10 seconds", "label": {"severity": "high", "reason": "password guessing against admin"}}
+{"alert": "40 failed sign-ins for root from 192.168.56.98 in one minute", "label": {"severity": "high", "reason": "fast password guessing against root"}}
+{"alert": "usera signed in from 192.168.56.10 at 09:20 after one typo", "label": {"severity": "info", "reason": "normal sign-in after a typo"}}
+{"alert": "backup signed in from 192.168.56.40 at 02:00", "label": {"severity": "info", "reason": "the nightly backup job"}}
+{"alert": "GET /wp-login.php from 192.168.56.77 returned 404", "label": {"severity": "low", "reason": "a scanner; we don't run WordPress"}}
+{"alert": "GET /../../etc/passwd from 192.168.56.77 returned 200", "label": {"severity": "high", "reason": "path traversal that succeeded"}}
+{"alert": "GET /../../etc/passwd from 192.168.56.77 returned 404", "label": {"severity": "low", "reason": "path traversal that failed"}}
+{"alert": "new admin account helpdesk2 created on the lab server at 03:12", "label": {"severity": "high", "reason": "unexpected admin account at night"}}
+{"alert": "antivirus definitions updated on my-laptop", "label": {"severity": "info", "reason": "routine update"}}
+{"alert": "12 failed sign-ins for userb from 192.168.56.21 over a day", "label": {"severity": "medium", "reason": "repeated failures; maybe a forgotten password"}}
+{"alert": "firewall blocked 192.168.56.99 on port 22", "label": {"severity": "low", "reason": "the firewall worked"}}
+{"alert": "outbound connection from the printer 192.168.56.60 to an unknown address on port 4444", "label": {"severity": "high", "reason": "the printer should not talk out on 4444"}}
+{"alert": "TLS certificate for the lab web server expires in 5 days", "label": {"severity": "medium", "reason": "renew it soon"}}
+{"alert": "disk 91% full on the NAS 192.168.56.40", "label": {"severity": "medium", "reason": "clear space before backups fail"}}
+{"alert": "userb signed in from 192.168.56.21 at 09:01", "label": {"severity": "info", "reason": "normal working-hours sign-in"}}
+{"alert": "GET /search?q=' OR 1=1-- from 192.168.56.77 returned 500", "label": {"severity": "medium", "reason": "SQL injection attempt caused an error"}}
+{"alert": "PowerShell started by Word on my-laptop", "label": {"severity": "high", "reason": "Office starting PowerShell is a common attack step"}}
+{"alert": "SSH key sign-in for usera from 192.168.56.10", "label": {"severity": "info", "reason": "normal key sign-in"}}
+{"alert": "3 failed sign-ins for usera from 192.168.56.10", "label": {"severity": "low", "reason": "a few typos"}}
+{"alert": "a USB drive was connected to my-laptop", "label": {"severity": "low", "reason": "check it was yours"}}

@@ -159,6 +159,31 @@ GLOSSARY = [
     ("XR / VR", "Extended reality covers virtual reality (a whole made-up world) and mixed or augmented reality.", "/hardware#xr"),
     ("YARA rule", "A pattern that describes what a piece of malware looks like, so tools can find it.", "/ctf#soc"),
     ("Zero-day", "A flaw attackers use before the maker has a fix.", "/security"),
+    ("Context window", "How much text an AI model can see at once: your question, the conversation so far and any documents, counted in tokens.", "/code#ai"),
+    ("Cosine similarity", "A score for how alike two embeddings are: 1 means the same direction (same meaning), 0 means unrelated.", "/code#ai"),
+    ("Data poisoning", "Slipping wrong or mislabelled examples into training data so a model learns to miss an attack or misbehave.", "/code#ai"),
+    ("Embedding", "Text turned into a list of numbers that captures its meaning, so similar texts get similar numbers. Used to search notes (RAG).", "/code#ai"),
+    ("Epoch", "One pass through all the training data while training a model.", "/code#ai"),
+    ("Evaluation set (AI)", "Made-up cases with known right answers, run after every change to measure an AI app instead of guessing.", "/code#ai"),
+    ("Fine-tuning", "Training an existing model a little more on your own examples, so it gets better at one job.", "/code#ai"),
+    ("GGUF", "A file format for AI models used by llama.cpp and Ollama, often in a smaller (quantised) form.", "/code#ai"),
+    ("Gradient", "In training, which way and how much to nudge each weight to make the model less wrong.", "/code#ai"),
+    ("Guard rail (AI)", "A check in code around an AI model: on what goes in, what comes out, which tools it may use and how much it may spend.", "/code#ai"),
+    ("Hallucination (AI)", "When a model states something false with confidence, such as a made-up name, fact or command.", "/code#ai"),
+    ("Human in the loop", "A person must approve before an AI agent takes an action that changes something.", "/code#ai"),
+    ("Indirect prompt injection", "Instructions hidden in a document, web page or email that an AI reads, trying to make it act for the attacker.", "/code#ai"),
+    ("LLM (large language model)", "An AI model trained on huge amounts of text to predict the next token; the engine behind chat assistants.", "/code#ai"),
+    ("Loss (training)", "One number for how wrong a model's answers are; training tries to make it smaller.", "/code#ai"),
+    ("Low-rank adaptation (LoRA)", "A cheap way to fine-tune: the model stays frozen and a small add-on (about 0.1% of the weights) is trained.", "/code#ai"),
+    ("MCP (Model Context Protocol)", "A standard way to offer tools and data to AI apps. An MCP server runs with your rights, so install only trusted ones.", "/code#ai"),
+    ("Multi-agent system", "Several AI agents with different roles, such as a planner, workers and a checker, handing work to each other.", "/code#ai"),
+    ("Ollama", "A free program that downloads and runs AI models on your own computer, with a local API on port 11434.", "/code#ai"),
+    ("Overfitting", "When a model learns its training examples by heart instead of the pattern, so it does badly on new ones.", "/code#ai"),
+    ("RAG (retrieval-augmented generation)", "Finding the notes closest to a question and giving only those to an AI model, so it answers from them with sources.", "/code#ai"),
+    ("Safetensors", "A safe file format for model weights: it holds only numbers, unlike pickle files, which can run code when loaded.", "/code#ai"),
+    ("Temperature (AI)", "A setting for how adventurous a model's answers are: 0 is the most predictable, higher is more varied.", "/code#ai"),
+    ("Token", "A piece of a word. AI models read and write tokens, and limits and costs are counted in them.", "/code#ai"),
+    ("Tool calling", "When an AI model asks your program to run a named function with arguments; your program decides whether to.", "/code#ai"),
 ]
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -213,7 +238,7 @@ def _lang(code):
 
 
 # The tutorials on the Code editors page (#73): (JSON block id, section, language). Add a line for each new tutorial.
-TUTORIALS = [("btData", "/code#bash", "Bash"), ("pyData", "/code#python", "Python"), ("cssData", "/code#htmlcss", "HTML and CSS"), ("scadaData", "/code#scada", "SCADA"), ("csData", "/code#csharp", "C#")]
+TUTORIALS = [("btData", "/code#bash", "Bash"), ("pyData", "/code#python", "Python"), ("cssData", "/code#htmlcss", "HTML and CSS"), ("scadaData", "/code#scada", "SCADA"), ("csData", "/code#csharp", "C#"), ("aiData", "/code#ai", "Python (AI)")]
 
 
 def _tutorials():
@@ -227,7 +252,9 @@ def _block_lang(label, lang):
     """The language of one tutorial block, from its heading: PowerShell commands, a made-up data file, or the tutorial's own language."""
     if "PowerShell" in label:
         return "PowerShell"
-    if label.startswith("File: ") and re.search(r"\.(log|txt|csv|json)\b", label):
+    if "Modelfile" in label:
+        return "Ollama Modelfile"
+    if label.startswith("File: ") and re.search(r"\.(log|txt|csv|jsonl?|md)\b", label):
         return "Text"
     if ".cs " in label or label.endswith(".cs") or ".cs (" in label:
         return "C#"
