@@ -5,28 +5,20 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- **Code tutorials lab**: a new top button with ultraviolet speckles opens all seven tutorials on their own page, folded away on first look. Code editors is back to just the editors and agent managers. Old links still work (#118).
+- **Text size slider** in the ⏻ menu (90% to 150%): the page reflows to fit your screen, and the bars stay the same. Every page was checked at four sizes and four widths (#118).
+- **Hide the top menu** (▴, then the ▾ Menu tab or Alt+Shift+B to bring it back), and **hide the tutorials' left menu** (#118).
+- A tutorial in its own window shows only "← Code tutorials" (#118).
 - **Cabinets and racks** in the Hardware lab: rack units (1U, 2U, 5U…), 19-inch sizes, wall and floor cabinets, everything that goes in one (switches, routers, servers, KVM, console servers, serial-to-network converters, media converters, radio and satellite units, a time server, PDUs, UPS, ATS), dual A and B power, planning, security, makers such as Rittal, and a drawn 42U example. 21 rack words in the Index (#122).
 - **AI security tutorial (LabMate)**: on the Code editors page, nine levels in Python with models on your own computer (Ollama): talk to a model, reliable JSON answers, your notes as knowledge (RAG), tools and agents, agents working together and over MCP, prompt injection attacked and defended, guard rails, sandboxes for model-written code and for the whole agent, training a tiny model from scratch (with data poisoning), and fine-tuning a small model with LoRA. Linked from the Dashboard's AI panels, the Hardware lab, the Security lab and the agent-in-a-box guide. Its code is in the Index, which also gains 25 AI words (#116).
 - **JavaScript security tutorial**: on the Code editors page, learn JavaScript on Windows with VS Code and Node.js by building a password and link checker: password rules, lockouts, common and reused passwords, safe random passphrases, who can reach which folder, and spotting risky links without opening them. No packages needed. Its code is in the Index, and it opens in its own window (#73).
 - **C# security tutorial**: on the Code editors page, learn C# on Windows with VS Code and .NET 10 by building LogonCheck: plan it with object-oriented analysis and a class diagram, then classes, lists and dictionaries, a family of alerts, safe file reading and safe password storage, spotting password guessing and odd-hour sign-ins in a made-up log. Its code is in the Index, and it opens in its own window (#73).
 - **SCADA and ladder logic tutorial**: how PLCs, operator screens and SCADA work and how to defend them, with live traffic-light and water-tank demos, ladder rungs that light up, the main and control circuits, PLC makers, and a lab of throwaway VMs (OpenPLC, Node-RED, a monitor) for segmentation, hardening and an incident drill (#112).
-
-### Added
 - **Charts and plots in the Index**: a new section with guides to the charts data mining uses (bar, line, scatter, histogram, box plot, heat map, pie, network graph): when to use each, how to read it, how it can mislead, a drawn example with made-up security data, and how to make it in Python or Excel (#100).
 - **A learning menu on Code editors**: a left margin with every tutorial and how many steps you have done, the parts of the one you are in, what is coming next and the tools; buttons at the top on narrow screens (#108).
-### Changed
-- **Lab bar speckles in four colours**: Dashboard yellow, Security lab red, Hardware lab green, Index purple (#104).
 - **Connectors and cables**: 50 plugs and sockets (USB-A, B and C, RJ45, RJ11, fibre, coax, HDMI, VGA, serial, kettle leads, the UK plug and more), each with a drawing, what it's for, its plug and socket, what it carries and a safety or security note; in the Hardware lab and in the Index (#110).
 - **The Index opens at once**: its data is ready when DeezAI starts, and Chrome and Edge get the page ready while your mouse rests on the Index button. The **AI helper** is now on the Index too (#102).
 - **Units in the Index and a Power supplies section**: volts, amps, ohms, watts, coulombs and more in plain words with formulas; and in the Hardware lab, what phones, laptops, PCs and lab boards need (USB-C Power Delivery up to 240 W, ATX rails, Raspberry Pi), Power over Ethernet, and how to find a power fault safely from the outside (#106).
-
-### Removed
-- **Phone apps parked**: the Android app and its APK build are off main and kept whole on the `android-app` branch; no Android or iOS work for now. The Reading list's phone sharing in the browser still works (#97).
-
-### Fixed
-- **Clear this list in Worth knowing**: the records the holding area writes when you press Freeze or Keep ("frozen by you") were left behind, and when they were the only ones the Clear button did not show. Now only a program still waiting for your decision stays in the holding area's hands (#91).
-
-### Added
 - **Python security tutorial**: on the Code editors page, learn Python on Windows with VS Code by building LabWatch: read a log for suspicious requests, notice changed files with SHA-256, keep secrets safe and write safe CSV and HTML reports, checking only your own lab. Its code is in the Index, and it opens in its own window (#73).
 - **The Index is filled**: the wheel's Glossary (about 140 plain-English meanings), Code snippets (every Bash tutorial block and every command in the lab guides, with Copy), Diagrams (every chart DeezAI shows, plus 13 diagram guides for UML visual modelling and design analysis, each with an example and Mermaid text for draw.io) and Examples sections now have entries. Search also finds words inside code. Both helpers have **Look it up in the Index**. **⧉ Own window** opens any entry (diagram guides fully open and larger), or the whole list, in a window of its own, and a Bash snippet can open the whole Bash tutorial in its own window (#90).
 - **Speckled lab bar**: tiny yellow speckles on the top menu buttons (Dashboard, Security lab, Hardware lab, Index), in dark and light (#94).
@@ -42,6 +34,8 @@ All notable changes to DeezAI. Dates are UK time.
 - **Letter wheel and search in the Index**: inside the sphere, in place of the galaxy picture, a wheel with a spoke for each letter A to Z and a small galaxy at its hub. Scroll over the sphere or use the up and down arrow keys to turn it (or type a letter, or click one); the letter at the top lists everything filed under it beside the sphere. A search box above the sphere finds anything in the Index on the page itself. The rolodex panel below the sphere is gone (#71).
 
 ### Changed
+- Web links are no longer in the Index button's drop-down; they are in the wheel (#118).
+- **Lab bar speckles in four colours**: Dashboard yellow, Security lab red, Hardware lab green, Index purple (#104).
 - **Quieter design, step 1**: a plain lab bar with one clear active tab; one solid main action per page and quiet secondary buttons; one ⋯ menu per window instead of four corner icons; room for the bottom bar. On the Dashboard, Check now sits beside the last check, Download data and Make a report are under More ▾, the four counters look alike, and on wide screens the AI dial and news web snap full size to the right beside a slim rail with show/hide buttons, never over the cards. The side menu has Workspace and Explore headings, with sub-pages indented left behind a ⌄ (#88, from the Figma side panels).
 - **The Index is now one full-screen wheel** (from the Figma "Index-wheel" prototype, in the night-sky look): a wedge for each letter, then a wheel of sections for the letter (Glossary, Diagrams, Code snippets, Web links, Examples, All entries), with search in the middle. The sphere and the lists under it are gone (#86).
 - The Holding area is in DashAI, with the rest of the AI information (#82).
@@ -50,6 +44,12 @@ All notable changes to DeezAI. Dates are UK time.
 - The words in the lab bar's drop-down lists (Hardware lab, Security lab and the rest) are centred (#67).
 - The small labels under Hardware lab and VMs, containers & cloud in the Dashboard's side menu (Node-RED, Firewall lab, Proxmox lab and the rest) sit hard right in the margin, with their stripe on the right (#69).
 - The yellow plus dot on the shrunk news web and the shrunk AI dial is lighter and more see-through, so it sits more quietly on the icon (#56).
+
+### Removed
+- **Phone apps parked**: the Android app and its APK build are off main and kept whole on the `android-app` branch; no Android or iOS work for now. The Reading list's phone sharing in the browser still works (#97).
+
+### Fixed
+- **Clear this list in Worth knowing**: the records the holding area writes when you press Freeze or Keep ("frozen by you") were left behind, and when they were the only ones the Clear button did not show. Now only a program still waiting for your decision stays in the holding area's hands (#91).
 
 ## 1.2.1 (9 December 2026)
 

@@ -15,7 +15,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 h1{margin:0;font-size:26px}h2{margin:0 0 12px;font-size:17px}
 .sub{font-size:13px;color:var(--quiet)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px}
 .btn{height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#1D2B2F;color:var(--ink);cursor:pointer}
 .btn.p{background:var(--teal);border-color:var(--teal);color:#06242A;font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--quiet);font-weight:500;padding:6px}
@@ -55,13 +55,13 @@ details.sum summary:focus-visible{outline:2px solid var(--teal);outline-offset:2
 .side nav a:hover,.side nav a:focus-visible{background:color-mix(in srgb,var(--g) 34%,transparent)!important}
 .side nav a.on{background:color-mix(in srgb,var(--g) 48%,#0B0F14)!important;color:#fff!important}
 @media (max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);gap:12px}.side nav{display:flex;flex-wrap:wrap;gap:6px}.side nav a{border:1px solid var(--line);border-radius:999px;font-size:13px;padding:4px 10px}}
-.cai-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.cai-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
 .cai{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .cai .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.cai b{font-size:15px}
 .cai .law{font-size:13px;padding:6px 8px;border-radius:8px;background:#132428;color:#C8D8D8}
 .chipf{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chipf button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#1D2B2F;color:var(--ink);font-size:13px;cursor:pointer}
 .chipf button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#06242A;font-weight:700}
-.lawgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.lawgrid div{border-left:3px solid var(--amb);padding:6px 10px;background:#1A2224;border-radius:6px;font-size:13.5px;line-height:1.5}
+.lawgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}.lawgrid div{border-left:3px solid var(--amb);padding:6px 10px;background:#1A2224;border-radius:6px;font-size:13.5px;line-height:1.5}
 .aichip{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;border-radius:999px;vertical-align:middle;font:800 10.5px/1 Inter,system-ui;letter-spacing:.08em;color:#FECC02;background:#0B0C0E;box-shadow:0 0 0 1px #3A3F47}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:560px}
 dialog::backdrop{background:rgba(0,0,0,.55)}
@@ -189,7 +189,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
     <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Event</th><th>Handshake details</th></tr></thead><tbody id="probes"></tbody></table></div></section>
 
   <div class="grid">
-    <section class="card" id="s-owasp"><h2>OWASP Top 10 for LLM Applications</h2><table><tbody id="owasp"></tbody></table><p class="sub">See each risk attacked and defended in a small assistant of your own: <a href="/code#ai">AI security tutorial</a>, levels 6 and 7.</p></section>
+    <section class="card" id="s-owasp"><h2>OWASP Top 10 for LLM Applications</h2><table><tbody id="owasp"></tbody></table><p class="sub">See each risk attacked and defended in a small assistant of your own: <a href="/tutorials#ai">AI security tutorial</a>, levels 6 and 7.</p></section>
     <section class="card" id="s-links"><h2>Agency and standards resources</h2><div id="links"></div></section>
   </div>
 </div>

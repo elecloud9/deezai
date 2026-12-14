@@ -13,10 +13,10 @@ from html.parser import HTMLParser
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 PAGES = {"dashboard": "/", "security": "/security", "secmine": "/secmine", "ctf": "/ctf", "hardware": "/hardware",
-         "crypto": "/crypto", "code": "/code", "lab": "/lab", "stats": "/stats", "router": "/router", "notes": "/notes", "reading": "/reading",
+         "crypto": "/crypto", "code": "/code", "tutorials": "/tutorials", "lab": "/lab", "stats": "/stats", "router": "/router", "notes": "/notes", "reading": "/reading",
          "hosting": "/hosting", "trust": "/trust", "outputs": "/outputs", "cloud": "/cloud"}
 NAMES = {"/": "Dashboard", "/security": "Security lab", "/secmine": "Security analytics", "/ctf": "CTF corner",
-         "/hardware": "Hardware lab", "/crypto": "Cryptography", "/code": "Code editors & Bash", "/lab": "Data lab",
+         "/hardware": "Hardware lab", "/crypto": "Cryptography", "/code": "Code editors", "/tutorials": "Code tutorials", "/lab": "Data lab",
          "/stats": "Computer statistics", "/router": "Router & VPN", "/notes": "Notepad", "/reading": "Reading list", "/hosting": "Host & accounts",
          "/trust": "Is DeezAI safe?", "/outputs": "Outputs", "/cloud": "VMs, containers & cloud", "/index": "Index"}
 # reference data behind the lab pages: (module, function, args, {data key: page address}, keys to leave out)
@@ -35,7 +35,7 @@ DATA = [
                                 "containers": "/cloud#c-tasks", "cloud": "/cloud#k-tasks"}, ("proxmox", "updated")),
     ("cryptocheck", "report", (), {"keysizes": "/crypto#keys", "suites": "/crypto#keys", "std_links": "/crypto#keys", "*": "/crypto"}, ("system", "deezai")),
     ("cyberai", "catalogue", (), {"*": "/security#cyberai"}, ()),
-    ("orgmodels", "catalogue", (), {"*": "/code#orgs"}, ()),
+    ("orgmodels", "catalogue", (), {"*": "/tutorials#orgs"}, ()),
     ("editors", "report", (), {"*": "/code"}, ("installed", "found")),
     ("brains", "key_guides", (), {"*": "/#brain"}, ()),
 ]

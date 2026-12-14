@@ -2,7 +2,7 @@
 """The Python security tutorial on the Code editors page (/code, section #python), issue #73.
 
 Edit the steps here, then run:  python tools/py_tutorial.py
-It writes the steps as JSON into deezai/web/code.html, between the PY-TUTORIAL markers.
+It writes the steps as JSON into deezai/web/tutorials.html, between the PY-TUTORIAL markers.
 Same body items as tools/bash_tutorial.py: p, code (one row per line with its meaning), out, tip, warn, q, table.
 
 Windows + VS Code + Python 3. The learner types and runs everything in their own VS Code; DeezAI never runs it.
@@ -334,13 +334,13 @@ STEPS = [
 
 def main():
     root = pathlib.Path(__file__).resolve().parent.parent
-    page = root / "deezai" / "web" / "code.html"
+    page = root / "deezai" / "web" / "tutorials.html"
     data = json.dumps(STEPS, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")   # no <script or <!-- can end the block early
     block = f'<!-- PY-TUTORIAL (made by tools/py_tutorial.py: edit the steps there) -->\n<script type="application/json" id="pyData">{data}</script>\n<!-- /PY-TUTORIAL -->'
     html = page.read_text(encoding="utf-8")
     new, n = re.subn(r"<!-- PY-TUTORIAL .*?<!-- /PY-TUTORIAL -->", lambda m: block, html, flags=re.S)
     if n != 1:
-        raise SystemExit("PY-TUTORIAL markers not found in code.html")
+        raise SystemExit("PY-TUTORIAL markers not found in tutorials.html")
     page.write_text(new, encoding="utf-8")
     print(f"{len(STEPS)} steps written to {page.relative_to(root)}")
 

@@ -20,6 +20,18 @@
     for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c))); return n; };
   DZ.mk = mk;
 
+  /* ---------------- text size (#118): a slider in the ⏻ menu, 90% to 150%, kept in this browser. Only the page's content
+     (its .wrap or <main>) grows, and it reflows to the window's width, so text always fits the screen; the bars stay put. */
+  const SIZE_KEY = 'deezai-text-size';
+  DZ.textSizeNow = () => { let n = 100; try { n = +localStorage.getItem(SIZE_KEY) || 100; } catch (e) {} return Math.max(90, Math.min(150, n)); };
+  DZ.textSize = v => {
+    const n = Math.max(90, Math.min(150, Math.round((+v || 100) / 5) * 5)), root = document.documentElement;
+    root.style.setProperty('--dz-size', String(n / 100)); root.toggleAttribute('data-dz-size', n !== 100);
+    try { localStorage.setItem(SIZE_KEY, String(n)); } catch (e) {}
+    return n;
+  };
+  DZ.textSize(DZ.textSizeNow());
+
   /* ---------------- the run log ---------------- */
   const STORE = 'deezai-runs', DURS = 'deezai-durations', SECS = 'deezai-runs-sec', MAXRUNS = 150, MAXRES = 60000;
   // never kept: polling, passcodes, vault, keys, notes and chats
@@ -262,11 +274,21 @@
       kids.push(mk('small', {class: 'dz-note'}, 'Not a lock: anyone can press Esc to come back.'));
       return mk('div', {class: 'dz-saverset', role: 'group', 'aria-label': 'Screensaver'}, ...kids);
     }
+    function sizeSlider() {                                   // #118: text size, live as you slide
+      const n = DZ.textSizeNow(), out = mk('output', {id: 'dzSizeOut', for: 'dzSize'}, n + '%');
+      const range = mk('input', {type: 'range', id: 'dzSize', min: '90', max: '150', step: '5', value: String(n), 'aria-valuetext': n + '%',
+        oninput: e => { const v = DZ.textSize(e.target.value); out.textContent = v + '%'; e.target.setAttribute('aria-valuetext', v + '%'); }});
+      return mk('div', {class: 'dz-sizeset', role: 'group', 'aria-label': 'Text size'},
+        mk('label', {for: 'dzSize'}, mk('span', {class: 'dz-pi', 'aria-hidden': 'true'}, 'Aa'), mk('span', {}, 'Text size ', out,
+          mk('small', {}, 'The page reflows to fit your screen; the bars stay the same'))),
+        range, mk('button', {type: 'button', class: 'dz-sizereset', onclick: () => { DZ.textSize(100); show(true, 'dzSize'); }}, 'Back to 100%'));
+    }
     function show(on, keep) {
       box.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (!on) return;
       box.replaceChildren(
         ...(window.DZSaver ? [item('🎾', 'Screensaver: tennis', 'Start it now · scroll on it to choose 1 or 2 players', () => window.DZSaver.start()), saverSwitch()] : []),
         item('⛶', DZ.isFull() ? 'Leave full screen' : 'Full screen', FS_OK ? 'Hide the browser bars · Alt+Shift+F · Esc leaves' : 'This browser cannot: add DeezAI to the Home Screen or install the app', () => DZ.fullScreen()),
+        sizeSlider(),
         item('⏻', 'Sign out', 'Off: sign out of DeezAI in this browser', () => DZ.signOut()));
       const r = b.getBoundingClientRect();                       // just above the bottom bar, lined up with the button
       box.style.bottom = (innerHeight - r.top + 8) + 'px';
@@ -276,9 +298,9 @@
     b.onclick = e => { e.stopPropagation(); show(box.hidden); };
     box.addEventListener('click', e => e.stopPropagation());
     box.addEventListener('keydown', e => {
-      const items = [...box.querySelectorAll('button, select')], i = items.indexOf(document.activeElement);
+      const items = [...box.querySelectorAll('button, select, input')], i = items.indexOf(document.activeElement);
       if (e.key === 'Escape') { e.preventDefault(); show(false); b.focus(); }
-      else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && document.activeElement.tagName !== 'SELECT') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+      else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !/^(SELECT|INPUT)$/.test(document.activeElement.tagName)) { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
     });
     document.addEventListener('click', () => { if (!box.hidden) show(false); });
     document.body.append(box);
@@ -425,6 +447,11 @@
     tgt.removeAttribute('hidden');
     const t = headText(tgt) || id;
     document.title = t + ' · DeezAI';
+    if (PAGE === '/tutorials') {                                  // #118: a tutorial in its own window shows only the way back
+      document.body.classList.add('dz-win-bare');
+      document.body.prepend(mk('div', {id: 'dzWinBar', class: 'dz-winback'}, mk('a', {href: withK('/tutorials') + '#' + id}, '← Code tutorials')));
+      return;
+    }
     const barEl = mk('div', {id: 'dzWinBar'}, mk('span', {}, mk('small', {}, PAGES[PAGE] || ''), mk('b', {}, t)),
       mk('button', {type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(tgt.innerText); DZ.toast('Copied the text of this window.'); } catch (e) { DZ.toast('Select the text and press Ctrl+C.'); } }}, 'Copy text'),
       mk('button', {type: 'button', onclick: () => DZ.snap(tgt, t)}, '📷 Screenshot'),
@@ -569,6 +596,7 @@
   const shutList = () => ls.get(SHUT, {})[PAGE] || [];
   function setShut(id, on) { const all = ls.get(SHUT, {}); const l = new Set(all[PAGE] || []); on ? l.add(id) : l.delete(id); all[PAGE] = [...l]; ls.set(SHUT, all); }
   function shutters() {
+    if (document.body.classList.contains('dz-win')) return;               // a window of its own shows its one window open
     document.querySelectorAll('section[id][data-dz-nofold], .card[id][data-dz-nofold]').forEach(s => {
       if (s.parentElement.closest('section[id], .card[id]') || s.closest('dialog') || s.querySelector(':scope > .dz-shut-btn')) return;
       const h = s.querySelector(':scope > h2'); if (!h) return;
@@ -580,6 +608,9 @@
         btn.setAttribute('aria-expanded', String(!on)); btn.setAttribute('aria-label', (on ? 'Open ' : 'Fold away ') + h.textContent.trim()); };
       btn.onclick = () => { const on = !s.classList.contains('dz-shut'); s.classList.toggle('dz-shut', on); setShut(s.id, on); paint(); if (on) s.scrollIntoView({block: 'nearest'}); };
       const pop = s.querySelector(':scope > .dz-pop'); if (pop) btn.style.marginRight = (pop.offsetWidth + 8) + 'px';   // clear of the window's corner buttons
+      if (s.hasAttribute('data-dz-shut-first')) {                            // #118: folded the first time it is seen; after that, your choice
+        const seen = ls.get(SHUT + '-seen', {}), l = seen[PAGE] || [];
+        if (!l.includes(s.id)) { l.push(s.id); seen[PAGE] = l; ls.set(SHUT + '-seen', seen); setShut(s.id, true); } }
       h.before(btn); if (shutList().includes(s.id)) s.classList.add('dz-shut'); paint();
     });
     if (shutters.done) return; shutters.done = true;                     // the link handler once, however often the windows are checked
@@ -610,19 +641,24 @@
   /* ---------------- the lab bar: Dashboard, Security lab and Hardware lab on every page ---------------- */
   const LABS = [
     {id: 'dash', name: 'Dashboard', href: '/', on: p => p === '/', items: [['Dashboard', '/'], ['Outputs', '/outputs'], ['Data lab', '/lab'], ['Computer statistics', '/stats'],
-      ['Code editors & Bash (Active Directory)', '/code#orgs'], ['Python security tutorial', '/code#python'], ['HTML and CSS security tutorial', '/code#htmlcss'], ['SCADA and ladder logic tutorial', '/code#scada'], ['C# security tutorial', '/code#csharp'], ['JavaScript security tutorial', '/code#javascript'], ['AI security tutorial', '/code#ai'], ['Router, provider & VPN', '/router'], ['Cryptography & encryption standards', '/crypto'], ['VMs, containers & cloud', '/cloud'], ['Host & accounts', '/hosting'], ['Is DeezAI safe?', '/trust']]},
+      ['Code editors & AI agent managers', '/code'], ['Router, provider & VPN', '/router'], ['Cryptography & encryption standards', '/crypto'], ['VMs, containers & cloud', '/cloud'], ['Host & accounts', '/hosting'], ['Is DeezAI safe?', '/trust']]},
     {id: 'sec', name: 'Security lab', href: '/security', on: p => ['/security', '/secmine', '/ctf'].includes(p), items: [['Security lab', '/security'], ['Security analytics', '/secmine'],
       ['CTF corner', '/ctf#start'], ['Red, blue & SOC (Wazuh dashboards)', '/ctf#soc'], ['Pentest hardware: how it works & defences', '/ctf#hak5'], ['Kali Linux & VMs', '/ctf#kali'],
       ['Firewall lab (OPNsense, pfSense, Suricata, Wazuh)', '/hardware#fw'], ['IoT & ICS: how they get hacked', '/hardware#iothack']]},
     {id: 'hw', name: 'Hardware lab', href: '/hardware', on: p => p === '/hardware' || p === '/cloud', items: [['XR headsets', '/hardware#xr'], ['Compute silicon & AI limits', '/hardware#silicon'],
       ['AI limits calculator', '/hardware#calc'], ['Small models & guard rails', '/hardware#slm'], ['Pi, Pico & HATs', '/hardware#boards'], ['Power supplies & PoE', '/hardware#power'], ['Cabinets & racks', '/hardware#racks'], ['Connectors & cables', '/hardware#connectors'], ['Node-RED: flows, dashboards, remote', '/hardware#nodered'], ['RF & everyday IoT', '/hardware#iot'], ['IoT & ICS: who, what, why, how they get hacked', '/hardware#iothack'],
       ['ICS, SCADA & PLCs', '/hardware#ics'], ['VMs, ISOs & Proxmox lab', '/cloud#vm'], ['Containers (Docker) tutorial', '/cloud#containers'], ['Cloud computing tutorial', '/cloud#cloud'], ['Firewall lab', '/hardware#fw'], ['Pentest hardware field guide', '/hardware#hak5']]},
-    {id: 'idx', name: 'Index', href: '/index', on: p => p === '/index', items: [['Index: letter wheel and search', '/index'], ['Web links from every page', '/index#links']]}];
-  DZ.labOf = p => (LABS.find(L => L.on(p)) || {}).id || 'other';          // 'dash', 'sec', 'hw', 'idx' or 'other': the widgets' logo takes its colour from this (no Index colour yet, so teal)
+    {id: 'tut', name: 'Code tutorials', href: '/tutorials', on: p => p === '/tutorials', items: [['All code tutorials', '/tutorials'],
+      ['Bash, with an Active Directory-style organisation', '/tutorials#bash'], ['Python security tutorial', '/tutorials#python'], ['HTML and CSS security tutorial', '/tutorials#htmlcss'],
+      ['SCADA and ladder logic tutorial', '/tutorials#scada'], ['C# security tutorial', '/tutorials#csharp'], ['JavaScript security tutorial', '/tutorials#javascript'],
+      ['AI security tutorial', '/tutorials#ai'], ['Code editors (write and run the code)', '/code']]},
+    {id: 'idx', name: 'Index', href: '/index', on: p => p === '/index', items: [['Index: letter wheel and search', '/index']]}];   /* web links are in the wheel itself (#118) */
+  DZ.labOf = p => (LABS.find(L => L.on(p)) || {}).id || 'other';          // 'dash', 'sec', 'hw', 'tut', 'idx' or 'other': the widgets' logo takes its colour from this
   const ICON = {
     dash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
     sec: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11"/></svg>',
     hw: '<span class="dz-ram" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
+    tut: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>',
     idx: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>'};
   function labBar() {
     if (MINI || PAGE === '/signin' || document.getElementById('dzLabs') || document.body.classList.contains('dz-win')) return;
@@ -636,11 +672,23 @@
         menu.hidden = !open; more.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('a').focus(); };
       bar.append(mk('div', {class: 'dz-lgrp', 'data-lab': L.id}, main, more, menu));   // data-lab: each button's speckle colour (#104)
     });
-    bar.append(onlineSwitch());
+    const hide = mk('button', {type: 'button', id: 'dzLabsHide', class: 'dz-labshide', 'aria-label': 'Hide the top menu (Alt+Shift+B)', title: 'Hide the top menu. Alt+Shift+B or the ▾ Menu tab brings it back.',
+      onclick: () => DZ.labsOff(true, true)}, '▴');
+    const tab = mk('button', {type: 'button', id: 'dzLabsTab', hidden: '', 'aria-label': 'Show the top menu (Alt+Shift+B)', title: 'Show the top menu (Alt+Shift+B)',
+      onclick: () => DZ.labsOff(false, true)}, '▾ Menu');
+    bar.append(onlineSwitch(), hide);
+    DZ.labsOff = (off, user) => {                                 // #118: kept in this browser
+      document.body.classList.toggle('dz-labs-off', off); tab.hidden = !off;
+      try { localStorage.setItem('deezai-labs-off', off ? '1' : '0'); } catch (e) {}
+      if (user) (off ? tab : hide).focus();
+    };
+    addEventListener('keydown', e => { if (e.altKey && e.shiftKey && e.code === 'KeyB') { e.preventDefault(); DZ.labsOff(!document.body.classList.contains('dz-labs-off'), true); } });
     bar.classList.toggle('dz-has-on', LABS.some(L => L.on(PAGE)));
     document.addEventListener('click', () => { bar.querySelectorAll('.dz-lmenu').forEach(m => m.hidden = true); bar.querySelectorAll('.dz-lmore').forEach(b => b.setAttribute('aria-expanded', 'false')); });
     bar.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.click(); });
-    document.body.prepend(bar);
+    document.body.prepend(bar, tab);
+    let off = false; try { off = localStorage.getItem('deezai-labs-off') === '1'; } catch (e) {}
+    if (off) DZ.labsOff(true);
     // full-screen views (the dashboard's cube) start below the bar: they read its height from --dz-labs-h
     const setH = () => document.documentElement.style.setProperty('--dz-labs-h', bar.offsetHeight + 'px');
     setH(); if (window.ResizeObserver) new ResizeObserver(setH).observe(bar); else addEventListener('resize', setH);
@@ -714,7 +762,7 @@
   }
   function barSpeckles() {
     const b = document.getElementById('dzLabs'); if (!b) return;
-    [['.dz-dash', '#8A4418', 1], ['.dz-sec', '#FF6B76', 2], ['.dz-hw', '#F2C94C', 3], ['.dz-idx', '#9FB0FF', 4]].forEach(([q, c, k]) =>
+    [['.dz-dash', '#8A4418', 1], ['.dz-sec', '#FF6B76', 2], ['.dz-hw', '#F2C94C', 3], ['.dz-tut', '#A99BFF', 5], ['.dz-idx', '#9FB0FF', 4]].forEach(([q, c, k]) =>
       b.querySelectorAll(q).forEach(e => e.style.setProperty('--spk', speckle(c, 90, 40, 22, k))));
   }
 
