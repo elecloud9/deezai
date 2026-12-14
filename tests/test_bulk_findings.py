@@ -26,10 +26,10 @@ def test_acknowledge_many_needs_one_reason_and_a_valid_date(tmp_path):
 
 def test_acknowledge_many_acks_each_and_skips_the_holding_area(tmp_path):
     core.LOG_DIR = str(tmp_path)
-    items = _items(3) + [{"section": "holding", "title": "Example held item", "level": "Needs a look"}]
+    items = _items(3) + [{"section": "holding", "title": "Unsafe AI moved to holding area: Example held item", "level": "Needs a look"}]
     r = acks.acknowledge_many(items, "These are my own tools", 30, by="tester")
     assert r["ok"] and r["done"] == 3
-    assert [s["title"] for s in r["skipped"]] == ["Example held item"]               # holding has its own decisions
+    assert [s["title"] for s in r["skipped"]] == ["Unsafe AI moved to holding area: Example held item"]               # holding has its own decisions
     assert len(acks.load()) == 3
     assert len([h for h in acks.history() if h["action"] == "acknowledged"]) == 3    # every one is in the history
 

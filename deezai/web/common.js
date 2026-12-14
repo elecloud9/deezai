@@ -609,7 +609,7 @@
   /* ---------------- the lab bar: Dashboard, Security lab and Hardware lab on every page ---------------- */
   const LABS = [
     {id: 'dash', name: 'Dashboard', href: '/', on: p => p === '/', items: [['Dashboard', '/'], ['Outputs', '/outputs'], ['Data lab', '/lab'], ['Computer statistics', '/stats'],
-      ['Code editors & Bash (Active Directory)', '/code#orgs'], ['Router, provider & VPN', '/router'], ['Cryptography & encryption standards', '/crypto'], ['VMs, containers & cloud', '/cloud'], ['Host & accounts', '/hosting'], ['Is DeezAI safe?', '/trust']]},
+      ['Code editors & Bash (Active Directory)', '/code#orgs'], ['Python security tutorial', '/code#python'], ['Router, provider & VPN', '/router'], ['Cryptography & encryption standards', '/crypto'], ['VMs, containers & cloud', '/cloud'], ['Host & accounts', '/hosting'], ['Is DeezAI safe?', '/trust']]},
     {id: 'sec', name: 'Security lab', href: '/security', on: p => ['/security', '/secmine', '/ctf'].includes(p), items: [['Security lab', '/security'], ['Security analytics', '/secmine'],
       ['CTF corner', '/ctf#start'], ['Red, blue & SOC (Wazuh dashboards)', '/ctf#soc'], ['Pentest hardware: how it works & defences', '/ctf#hak5'], ['Kali Linux & VMs', '/ctf#kali'],
       ['Firewall lab (OPNsense, pfSense, Suricata, Wazuh)', '/hardware#fw'], ['IoT & ICS: how they get hacked', '/hardware#iothack']]},
@@ -803,6 +803,8 @@
         mk('button', {type: 'button', class: 'dzh-close', 'aria-label': 'Close the helper', onclick: () => toggle(false)}, '✕ Close')),
       who, chat, form,
       mk('div', {class: 'dzh-foot'}, mk('button', {type: 'button', onclick: () => { msgs = []; DZ.chatClear(); draw(); }}, 'Clear'),
+        mk('a', {href: withK('/index'), title: 'Look up a word, a diagram or a code snippet in the Index (A to Z)',
+          onclick: e => { const q = input.value.trim(); if (q) e.currentTarget.href = withK('/index?q=' + encodeURIComponent(q.slice(0, 80))); }}, 'Look it up in the Index'),
         mk('a', {href: withK('/#brain')}, "Change the helper's AI")));
     const btn = mk('button', {type: 'button', id: 'dzHelpBtn', 'aria-expanded': 'false', 'aria-controls': 'dzHelp', 'aria-label': 'Ask the helper', title: 'Ask the helper', onclick: () => toggle(panel.hidden)});
     btn.innerHTML = SPIRAL;
