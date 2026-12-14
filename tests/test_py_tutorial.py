@@ -12,7 +12,7 @@ import py_tutorial  # noqa: E402
 
 from deezai import indexkinds  # noqa: E402
 
-CODE = (ROOT / "deezai" / "web" / "code.html").read_text(encoding="utf-8")
+CODE = (ROOT / "deezai" / "web" / "tutorials.html").read_text(encoding="utf-8")
 INDEX = (ROOT / "deezai" / "web" / "index.html").read_text(encoding="utf-8")
 
 
@@ -50,6 +50,6 @@ def test_defensive_and_made_up_only():
 
 
 def test_the_index_has_the_python_snippets_and_the_whole_tutorial_window():
-    py = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/code#python"]
+    py = [e for e in indexkinds.entries() if e["kind"] == "code" and e["url"] == "/tutorials#python"]
     assert len(py) >= 14 and {e["lang"] for e in py} >= {"Python", "PowerShell"}
-    assert "'/code#python': ['/code', 'python', 'Python tutorial']" in INDEX
+    assert "'/tutorials#python': ['/tutorials', 'python', 'Python tutorial']" in INDEX

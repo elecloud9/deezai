@@ -245,7 +245,7 @@ def serve(aw, host="127.0.0.1", port=8765, public_url=None, ui_key=None):
     threading.Thread(target=_rss_loop, daemon=True).start()
     pages = {p: pkgutil.get_data("deezai", f"web/{f}").decode("utf-8")     # works from a folder or a .pyz
              for p, f in (("/", "dashboard.html"), ("/security", "security.html"), ("/mini", "mini.html"), ("/stats", "stats.html"), ("/crypto", "crypto.html"),
-                                ("/code", "code.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/cloud", "cloud.html"), ("/trust", "trust.html"),
+                                ("/code", "code.html"), ("/tutorials", "tutorials.html"), ("/notes", "notes.html"), ("/router", "router.html"), ("/ctf", "ctf.html"), ("/lab", "lab.html"), ("/secmine", "secmine.html"), ("/hardware", "hardware.html"), ("/cloud", "cloud.html"), ("/trust", "trust.html"),
                                 ("/outputs", "outputs.html"), ("/index", "index.html"), ("/hosting", "hosting.html"), ("/reading", "reading.html"), ("/read", "read.html"), ("/share", "share.html"))}
     # shared on every page: run log and Outputs, live progress with time, screenshots, pop-outs, colours
     _web = lambda f: pkgutil.get_data("deezai", "web/" + f).decode("utf-8")

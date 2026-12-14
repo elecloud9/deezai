@@ -2,7 +2,7 @@
 """The C# security tutorial on the Code editors page (/code, section #csharp), issue #73.
 
 Edit the steps here, then run:  python tools/cs_tutorial.py
-It writes the steps as JSON into deezai/web/code.html, between the CS-TUTORIAL markers.
+It writes the steps as JSON into deezai/web/tutorials.html, between the CS-TUTORIAL markers.
 
 Windows + VS Code + .NET 10 (LTS). The project, LogonCheck, reads a made-up export of Windows sign-in events (4624 success,
 4625 failure), spots repeated failures from one address and sign-ins at odd hours, and writes a report. Topic order follows
@@ -449,13 +449,13 @@ PROGRAMS = {"port": PORT, "kinds": KINDS, "event": TRY_EVENT, "account": TRY_ACC
 
 def main():
     root = pathlib.Path(__file__).resolve().parent.parent
-    page = root / "deezai" / "web" / "code.html"
+    page = root / "deezai" / "web" / "tutorials.html"
     data = json.dumps(STEPS, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")   # no <script or <!-- can end the block early
     block = f'<!-- CS-TUTORIAL (made by tools/cs_tutorial.py: edit the steps there) -->\n<script type="application/json" id="csData">{data}</script>\n<!-- /CS-TUTORIAL -->'
     html = page.read_text(encoding="utf-8")
     new, n = re.subn(r"<!-- CS-TUTORIAL .*?<!-- /CS-TUTORIAL -->", lambda m: block, html, flags=re.S)
     if n != 1:
-        raise SystemExit("CS-TUTORIAL markers not found in code.html")
+        raise SystemExit("CS-TUTORIAL markers not found in tutorials.html")
     page.write_text(new, encoding="utf-8")
     print(f"{len(STEPS)} steps written to {page.relative_to(root)}")
 

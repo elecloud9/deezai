@@ -3,7 +3,7 @@
 
 The programs live as real files in tools/ai_tutorial/ (so they can be run and tested); this file adds the steps around them.
 Edit either, then run:  python tools/ai_tutorial.py
-It writes the steps as JSON into deezai/web/code.html, between the AI-TUTORIAL markers.
+It writes the steps as JSON into deezai/web/tutorials.html, between the AI-TUTORIAL markers.
 
 Nine levels, Python only, local models first (Ollama). Security runs through every level: guard rails, sandboxes, prompt
 injection as recognise-and-defend, and training risks. All data is made up. DeezAI never runs this code.
@@ -339,13 +339,13 @@ STEPS = [
 
 def main():
     root = pathlib.Path(__file__).resolve().parent.parent
-    page = root / "deezai" / "web" / "code.html"
+    page = root / "deezai" / "web" / "tutorials.html"
     data = json.dumps(STEPS, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")   # no <script or <!-- can end the block early
     block = f'<!-- AI-TUTORIAL (made by tools/ai_tutorial.py: edit the steps there) -->\n<script type="application/json" id="aiData">{data}</script>\n<!-- /AI-TUTORIAL -->'
     html = page.read_text(encoding="utf-8")
     new, n = re.subn(r"<!-- AI-TUTORIAL .*?<!-- /AI-TUTORIAL -->", lambda m: block, html, flags=re.S)
     if n != 1:
-        raise SystemExit("AI-TUTORIAL markers not found in code.html")
+        raise SystemExit("AI-TUTORIAL markers not found in tutorials.html")
     page.write_text(new, encoding="utf-8")
     print(f"{len(STEPS)} steps written to {page.relative_to(root)}")
 
