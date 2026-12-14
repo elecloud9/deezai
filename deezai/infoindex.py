@@ -11,7 +11,7 @@ import threading
 from collections import Counter
 from urllib.parse import urlparse
 
-from . import appindex, colourbook, diagramguides, indexkinds, powerguide, sitemap
+from . import appindex, chartguides, colourbook, diagramguides, indexkinds, powerguide, sitemap
 
 # (type id, plain name, what it is). Diagrams and pictures join this list in a later change.
 TYPES = [("places", "Where it is", "The page or section in DeezAI that covers it"),
@@ -128,9 +128,9 @@ def _kinds(shown):
     """The glossary, diagrams, code snippets and examples (#90), with each entry's subject name. Glossary meanings and diagram
     guides are general learning text, so they stay even while the Security lab is locked; the lab's own code and pages do not."""
     out = []
-    for e in indexkinds.entries() + diagramguides.entries() + powerguide.unit_entries():
+    for e in indexkinds.entries() + diagramguides.entries() + chartguides.entries() + powerguide.unit_entries():
         page = e["url"].split("#")[0]
-        if shown(page) or e["kind"] in ("glossary", "unit") or "guide" in e:
+        if shown(page) or e["kind"] in ("glossary", "chart", "unit") or "guide" in e:
             out.append(dict(e, **{"in": appindex.NAMES.get(page, page)}))
     return out
 

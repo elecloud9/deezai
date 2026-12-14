@@ -141,7 +141,7 @@ def test_the_search_is_in_the_hub():
 def test_letters_then_sections_like_the_prototype():
     assert "const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');" in PAGE
     names = re.findall(r"\{id: '\w+',\s*name: '([^']+)'", PAGE)
-    assert names == ["Glossary", "Diagrams", "Units", "Code snippets", "Web links", "Examples", "All entries"]   # Units added (#106)
+    assert names == ["Glossary", "Diagrams", "Charts and plots", "Units", "Code snippets", "Web links", "Examples", "All entries"]   # Charts (#100) and Units (#106) added
     assert "const items = () => level === 'az' ? LETTERS : SECTIONS;" in PAGE
     assert "if (level === 'az') { if (!AZN[LETTERS[at]]) return; letter = LETTERS[at]; level = 'letter';" in PAGE
 

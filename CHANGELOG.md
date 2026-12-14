@@ -5,6 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- **Charts and plots in the Index**: a new section with guides to the charts data mining uses (bar, line, scatter, histogram, box plot, heat map, pie, network graph): when to use each, how to read it, how it can mislead, a drawn example with made-up security data, and how to make it in Python or Excel (#100).
 - **Units in the Index and a Power supplies section**: volts, amps, ohms, watts, coulombs and more in plain words with formulas; and in the Hardware lab, what phones, laptops, PCs and lab boards need (USB-C Power Delivery up to 240 W, ATX rails, Raspberry Pi), Power over Ethernet, and how to find a power fault safely from the outside (#106).
 
 ### Removed
