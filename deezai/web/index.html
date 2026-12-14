@@ -26,7 +26,8 @@ html body.idx-universe,html body.idx-universe.dz-deep,html body.idx-universe.dz-
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 a{color:var(--teal)}button{font:inherit;cursor:pointer}
 /* the shared bars and widgets stay off this page: only the lab bar, so you can leave */
-body.idx-universe #dzDock,body.idx-universe #dzLive,body.idx-universe #dzHelp,body.idx-universe #dzHelpBtn,body.idx-universe #dzWidgets,body.idx-universe #dzDialBtn{display:none!important}
+body.idx-universe #dzDock,body.idx-universe #dzLive,body.idx-universe #dzWidgets,body.idx-universe #dzDialBtn{display:none!important}   /* the AI helper stays (owner, 14 Dec, #102) */
+body.idx-view #dzHelpBtn,body.idx-view #dzHelp{display:none!important}   /* not in an own window */
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* the wheel fills what is left of the screen under the lab bar */
 .stage{position:fixed;left:0;right:0;bottom:0;top:var(--dz-labs-h,48px);display:grid;place-items:center}

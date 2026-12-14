@@ -7,6 +7,7 @@
   const DZ = window.DZ = {};
   const Q = new URLSearchParams(location.search), KEY = Q.get('k');
   const PAGE = location.pathname;
+  const NONCE = (document.currentScript && document.currentScript.nonce) || '';   // this page's CSP nonce, for the prerender rule below
   const PAGES = {'/': 'Dashboard', '/security': 'Security lab', '/secmine': 'Security analytics', '/lab': 'Data lab', '/stats': 'Computer statistics',
     '/crypto': 'Cryptography & quantum', '/hardware': 'Hardware lab', '/cloud': 'VMs, containers & cloud', '/trust': 'Is DeezAI safe?', '/index': 'Index', '/code': 'Code editors & agent managers', '/notes': 'Notepad & safe paste', '/reading': 'Reading list', '/router': 'Router, provider & VPN',
     '/ctf': 'CTF corner & cyber awareness', '/mini': 'Mini window', '/outputs': 'Outputs'};
@@ -828,6 +829,15 @@
     if (KEY) document.querySelectorAll('a[href^="/"]:not([href*="k="])').forEach(a => { if (!a.classList.contains('dz-nok')) a.setAttribute('href', withK(a.getAttribute('href').split('#')[0]) + (a.getAttribute('href').includes('#') ? '#' + a.getAttribute('href').split('#')[1] : '')); });
   }
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();
+  /* The Index opens at once (#102): when the mouse rests on a link to it (the lab bar's Index button, menus), Chrome and Edge
+     prerender it in the background. Only the Index: it changes nothing when loaded. Other browsers ignore the rule. */
+  try {
+    if (PAGE !== '/index' && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      const s = document.createElement('script'); s.type = 'speculationrules'; s.nonce = NONCE;
+      s.textContent = JSON.stringify({prerender: [{where: {href_matches: {pathname: '/index'}}, eagerness: 'moderate'}]});
+      document.head.append(s);
+    }
+  } catch (e) {}
 })();
 
 /* ---------------- screensaver: tennis from the old days ----------------
