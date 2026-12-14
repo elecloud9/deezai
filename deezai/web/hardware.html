@@ -70,6 +70,12 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
 [data-theme=dark] a.homebtn{color:#F3E2CC;border-color:#9C6A36;background:linear-gradient(135deg,#4E2A14,#6A3A1C 60%,#7E4A24);box-shadow:0 2px 8px #00000055,0 0 10px #C98A3A33}
 [data-theme=dark] a.homebtn svg{color:#E9BE86}
 .warnbox{margin-top:10px;padding:10px 14px;border:1px solid #BA0C2F;border-left:6px solid #BA0C2F;border-radius:10px;background:rgba(186,12,47,.07);line-height:1.5}
+.conn-find{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.conn-find input{flex:1;min-width:220px;max-width:420px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,transparent);color:inherit;font:inherit}
+.conn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 16px}
+.conn-card{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}.conn-card h4{margin:0;font-size:15px}
+.conn-svg{width:100%;max-width:180px;height:auto;align-self:center;background:#F4F7FA;border-radius:10px}
+.conn-svg .ln{fill:none;stroke:#1B2440;stroke-width:1.6}.conn-svg .fl{fill:#1B2440}.conn-svg .tx{font:8px Inter,system-ui;fill:#33406B}
+.conn-card p{margin:0;font-size:13.5px;line-height:1.45}.conn-card .k{font-weight:600}.conn-note{color:var(--ink2,inherit);font-size:13px}
 </style>
 </head>
 <body>
@@ -79,7 +85,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="homebtn" href="/" title="Back to the DeezAI dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a><a class="btn" href="/stats">Computer statistics</a></div>
 </header>
 <p class="lead" style="margin:0">Headsets, AI chips, small boards and industrial controllers: what they can run, what they can see, and how to keep them safe. Nothing on this page scans or changes anything.</p>
-<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#slm">Small models &amp; guard rails</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#power">Power supplies &amp; PoE</a><a href="#iot">RF &amp; IoT</a><a href="#nodered">Node-RED</a><a href="#ics">ICS &amp; PLCs</a><a href="#iothack">How IoT &amp; ICS get hacked</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a><a href="#hak5">Pentest hardware</a></nav>
+<nav class="tabs" aria-label="On this page"><a href="#xr" class="on">XR headsets</a><a href="#xrsec">XR security &amp; load</a><a href="#silicon">Compute silicon</a><a href="#calc">AI limits calculator</a><a href="#rules">Bottleneck rules</a><a href="#slm">Small models &amp; guard rails</a><a href="#boards">Pi, Pico &amp; HATs</a><a href="#power">Power supplies &amp; PoE</a><a href="#connectors">Connectors</a><a href="#iot">RF &amp; IoT</a><a href="#nodered">Node-RED</a><a href="#ics">ICS &amp; PLCs</a><a href="#iothack">How IoT &amp; ICS get hacked</a><a href="#lab">Proxmox lab</a><a href="#fw">Firewall lab</a><a href="#hak5">Pentest hardware</a></nav>
 
 <div class="group">A · Spatial computing</div>
 <section class="card" id="xr" aria-labelledby="h-xr">
@@ -181,6 +187,15 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <h3 style="margin-top:18px">What the symptom usually means</h3>
   <div style="overflow-x:auto"><table><thead><tr><th>Symptom</th><th>Usually</th></tr></thead><tbody id="pwSymptoms"></tbody></table></div>
   <div class="xlink">Units: <a href="/index?q=volt">volts, amps, watts, ohms and more in the Index</a> · Boards: <a href="#boards">Raspberry Pi, Pico, Arduino</a> · Cameras on their own VLAN: <a href="#fw">Firewall lab</a></div>
+</section>
+
+<section class="card" id="connectors" aria-labelledby="h-conn">
+  <h2 id="h-conn">Connectors and cables</h2>
+  <p class="lead">What each plug and socket is called, what it's for and what it can carry, with a simple drawing of its face. Plug means the male end, socket the female end. The drawings are DeezAI's own outlines, not to scale.</p>
+  <div class="conn-find"><label for="connFind">Find a connector</label><input id="connFind" type="search" autocomplete="off" placeholder="RJ45, kettle lead, USB-B, serial…"></div>
+  <div id="connList"></div>
+  <p class="sub">Photos ↗ opens freely licensed pictures on Wikimedia Commons; Read more ↗ opens Wikipedia. Both open in your browser when you click; DeezAI doesn't fetch them.</p>
+  <div class="xlink">Volts and watts: <a href="#power">Power supplies</a> · Units: <a href="/index?q=volt">the Index</a></div>
 </section>
 
 <section class="card" id="nodered" aria-labelledby="h-nodered">
@@ -324,6 +339,30 @@ function render() {
   const cards = (id, list) => $(id).replaceChildren(...list.map(([t, x]) => el('div', {class: 'ex'}, el('h3', {}, t), el('p', {}, x))));
   cards('pwPhoneRules', P.phone_rules); cards('pwPcNotes', P.pc_notes); cards('pwBoardRules', P.board_rules); cards('pwPoeNotes', P.poe_notes);
   $('pwFault').replaceChildren(...P.fault.map(([t, x]) => el('li', {}, el('b', {}, t + ': '), x)));
+function drawConnector(prims, label) {                                         // DeezAI's own outline of a connector's face (#110)
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 120 70'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label); svg.setAttribute('class', 'conn-svg');
+    const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    for (const [k, ...v] of prims) {
+      if (k === 'r' || k === 'f') svg.append(mk('rect', {x: v[0], y: v[1], width: v[2], height: v[3], rx: v[4] || 0, class: k === 'r' ? 'ln' : 'fl'}));
+      else if (k === 'o' || k === 'd') svg.append(mk('circle', {cx: v[0], cy: v[1], r: v[2], class: k === 'o' ? 'ln' : 'fl'}));
+      else if (k === 'p' || k === 'q') svg.append(mk('path', {d: v[0], class: k === 'p' ? 'ln' : 'fl'}));
+      else if (k === 't') { const t = mk('text', {x: v[0], y: v[1], 'text-anchor': 'middle', class: 'tx'}); t.textContent = v[2]; svg.append(t); }
+    }
+    return svg;
+  }
+  function connDraw(q) {                                                         // Connectors and cables (#110), filtered by the box
+    const C = D.connectors, words = (q || '').toLowerCase().trim();
+    const hit = x => !words || [x.name, x.also, x.use, x.group, x.plugs].join(' ').toLowerCase().includes(words);
+    $('connList').replaceChildren(...C.groups.map(g => { const items = C.items.filter(x => x.group === g && hit(x)); if (!items.length) return '';
+      return el('div', {}, el('h3', {}, g), el('div', {class: 'conn-grid'}, ...items.map(x => el('div', {class: 'conn-card', id: 'conn-' + x.id},
+        drawConnector(x.draw, 'Outline of ' + x.name), el('h4', {}, x.name), el('p', {class: 'sub'}, x.also),
+        el('p', {}, el('span', {class: 'k'}, 'For: '), x.use), el('p', {}, el('span', {class: 'k'}, 'Plug and socket: '), x.plugs),
+        el('p', {}, el('span', {class: 'k'}, 'Carries: '), x.rating), el('p', {class: 'conn-note'}, x.note), el('div', {class: 'links'}, ext(x.photos, 'Photos ↗'), ext(x.read, 'Read more ↗'))))),
+        el('p', {class: 'sub'}, ext(C.lists[g], 'All ' + g.toLowerCase() + ': a list ↗'))); }));
+    if (!$('connList').children.length || ![...$('connList').children].some(c => c.nodeType === 1)) $('connList').replaceChildren(el('p', {class: 'sub'}, 'No connector matches. Try a shorter word.'));
+  }
+  connDraw(''); $('connFind').addEventListener('input', e => connDraw(e.target.value));
   $('iotList').replaceChildren(...D.rf_iot.map(x => el('div', {class: 'ex'}, el('h3', {}, x.name), el('p', {}, x.text), el('div', {class: 'links'}, ext(x.url)))));
   $('icsList').replaceChildren(...D.ics.map(x => el('div', {class: 'ex'}, el('h3', {}, x.title), el('p', {}, x.text))));
   $('icsLinks').replaceChildren(...D.ics_links.map(x => ext(x.url, x.name + ' ↗')));

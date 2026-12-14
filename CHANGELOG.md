@@ -13,6 +13,7 @@ All notable changes to DeezAI. Dates are UK time.
 - **A learning menu on Code editors**: a left margin with every tutorial and how many steps you have done, the parts of the one you are in, what is coming next and the tools; buttons at the top on narrow screens (#108).
 ### Changed
 - **Lab bar speckles in four colours**: Dashboard yellow, Security lab red, Hardware lab green, Index purple (#104).
+- **Connectors and cables**: 50 plugs and sockets (USB-A, B and C, RJ45, RJ11, fibre, coax, HDMI, VGA, serial, kettle leads, the UK plug and more), each with a drawing, what it's for, its plug and socket, what it carries and a safety or security note; in the Hardware lab and in the Index (#110).
 - **Units in the Index and a Power supplies section**: volts, amps, ohms, watts, coulombs and more in plain words with formulas; and in the Hardware lab, what phones, laptops, PCs and lab boards need (USB-C Power Delivery up to 240 W, ATX rails, Raspberry Pi), Power over Ethernet, and how to find a power fault safely from the outside (#106).
 
 ### Removed
