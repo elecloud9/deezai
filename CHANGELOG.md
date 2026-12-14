@@ -4,6 +4,9 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Fixed
+- **Clear this list in Worth knowing**: the records the holding area writes when you press Freeze or Keep ("frozen by you") were left behind, and when they were the only ones the Clear button did not show. Now only a program still waiting for your decision stays in the holding area's hands (#91).
+
 ### Added
 - **Python security tutorial**: on the Code editors page, learn Python on Windows with VS Code by building LabWatch: read a log for suspicious requests, notice changed files with SHA-256, keep secrets safe and write safe CSV and HTML reports, checking only your own lab. Its code is in the Index, and it opens in its own window (#73).
 - **The Index is filled**: the wheel's Glossary (about 140 plain-English meanings), Code snippets (every Bash tutorial block and every command in the lab guides, with Copy), Diagrams (every chart DeezAI shows, plus 13 diagram guides for UML visual modelling and design analysis, each with an example and Mermaid text for draw.io) and Examples sections now have entries. Search also finds words inside code. Both helpers have **Look it up in the Index**. **⧉ Own window** opens any entry (diagram guides fully open and larger), or the whole list, in a window of its own, and a Bash snippet can open the whole Bash tutorial in its own window (#90).

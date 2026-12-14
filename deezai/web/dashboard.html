@@ -1061,7 +1061,7 @@ function showLevel(w) {
   const bar = () => { const n = sel.size; info.textContent = n ? `${n} selected` : `Select findings to act on them together`; allBox.checked = n > 0 && n === items.length;
     allBox.indeterminate = n > 0 && n < items.length; acts2.querySelectorAll('button').forEach(b => { b.disabled = !n; }); };
   allBox.onchange = () => { sel.clear(); if (allBox.checked) items.forEach(f => sel.add(fk(f))); $('lvBody').querySelectorAll('.fpick').forEach(c => { c.checked = allBox.checked; }); bar(); };
-  const ackable = () => pickedItems().filter(f => f.section !== 'holding' && f.level !== 'For info' && !f.ack);
+  const ackable = () => pickedItems().filter(f => !f.decide_in_holding && f.level !== 'For info' && !f.ack);
   const bulkAck = () => { const list = ackable(); if (out.querySelector('.ackform')) return;
     if (!list.length) { out.replaceChildren(el('div', {class: 'sub'}, 'None of the selected can be acknowledged (items already acknowledged, "For info" items and the holding area are left out).')); return; }
     const note = el('textarea', {'aria-label': 'Why these are expected', placeholder: 'Why are these expected? One reason is kept for all of them.'});
@@ -1092,7 +1092,7 @@ function showLevel(w) {
   const head = el('div', {class: 'bulkbar'}, el('label', {class: 'row', style: 'gap:8px;align-items:center'}, allBox, info), acts2);
   // Clear this list (#78): one press sets every finding here aside for 30 days. Nothing is deleted: each waits in
   // Acknowledgement history, where Take back returns it, and counts again after 30 days or sooner if it gets more serious.
-  const clearable = items.filter(f => f.section !== 'holding' && !f.ack);           // every list but Acknowledged; the holding area decides its own
+  const clearable = items.filter(f => !f.decide_in_holding && !f.ack);              // every list but Acknowledged; a program still waiting in the holding area is decided there (#91)
   if (w !== 'Acknowledged' && clearable.length) {
     const clr = el('button', {type: 'button', class: 'btn s clearall', title: 'Set every finding in this list aside for 30 days. Take back in Acknowledgement history.'}, `Clear this list (${clearable.length})`);
     clr.onclick = async () => { clr.disabled = true; let done = 0, skipped = 0;
@@ -1125,7 +1125,7 @@ function showLevel(w) {
         $('lvDlg').close(); if ($('fnDlg').open) $('fnClose').click(); openHelper(`What does this mean: ${f.title}`); }}, 'Ask the helper'));
     if (f.ack) acts.append(el('button', {class: 'btn s', onclick: async () => { if (!confirm('Take back this acknowledgement? It will count as ' + f.level + ' again.')) return;
         await post('/api/ack', {action: 'take-back', section: f.section, title: f.title}); $('lvDlg').close(); load(); }}, 'Take back'));
-    else if (f.section !== 'holding' && f.level !== 'For info') { const b = el('button', {class: 'btn s'}, f.ack_due ? 'Still expected…' : 'I know about this…'); b.onclick = () => ackForm(f, box, b); acts.append(b); }
+    else if (!f.decide_in_holding && f.level !== 'For info') { const b = el('button', {class: 'btn s'}, f.ack_due ? 'Still expected…' : 'I know about this…'); b.onclick = () => ackForm(f, box, b); acts.append(b); }
     box.append(acts);
     if (f.watched) box.querySelector('.m').append(el('span', {class: 'tag', style: 'margin-left:6px'}, 'Watching'));
     const pick = el('input', {type: 'checkbox', class: 'fpick', 'aria-label': 'Select: ' + f.title});

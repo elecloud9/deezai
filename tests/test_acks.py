@@ -18,7 +18,7 @@ def test_acknowledged_finding_stays_visible_but_stops_needing_a_look(tmp_path):
 
     assert not acks.acknowledge("processes", RECALL, "Needs a look", "", 30)["ok"]          # a reason is required
     assert not acks.acknowledge("processes", RECALL, "Needs a look", "my choice", 365)["ok"]  # only 7/30/90 days
-    assert not acks.acknowledge("holding", RECALL, "Needs a look", "my choice", 30)["ok"]    # holding has its own decisions
+    assert not acks.acknowledge("holding", "Unsafe AI moved to holding area: " + RECALL, "Needs a look", "my choice", 30)["ok"]   # waiting: decided there
     r = acks.acknowledge("processes", RECALL, "Needs a look", "Recall is my own choice", 30, by="tester")
     assert r["ok"] and r["ack"]["by"] == "tester"
 

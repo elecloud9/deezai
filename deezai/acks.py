@@ -20,6 +20,14 @@ from . import core
 REVIEW_DAYS = (7, 30, 90)
 RANK = {"For info": 0, "Worth knowing": 1, "Needs a look": 2}
 NOT_ACKABLE = {"holding"}          # the holding area has its own Freeze / Release / Keep decisions
+# ...but only for a program still waiting there. "Holding area: X frozen by you" records a decision already made,
+# so it can be cleared like any other finding (#91).
+WAITING = ("Unsafe AI moved to holding area",)
+
+
+def decided_in_holding(section, title):
+    """True for a holding-area item that still waits for Freeze, Release or Keep."""
+    return section in NOT_ACKABLE and str(title).startswith(WAITING)
 _lock = threading.Lock()
 
 
@@ -66,7 +74,7 @@ def acknowledge(section, title, level, note="", days=30, by=""):
     section, title = str(section)[:40], str(title)[:300]
     if not section or not title:
         return {"ok": False, "message": "Which finding?"}
-    if section in NOT_ACKABLE:
+    if decided_in_holding(section, title):
         return {"ok": False, "message": "Items in the holding area are decided there (Freeze, Release or Keep)."}
     try:
         days = int(days)
@@ -235,6 +243,8 @@ def apply(items, now=None):
     w = load_watch()
     now = time.time() if now is None else now
     for f in items:
+        if decided_in_holding(f.get("section"), f.get("title")):
+            f["decide_in_holding"] = True                       # the dashboard leaves it out of Clear and I know about these
         if w and key(f.get("section"), f.get("title")) in w:
             f["watched"] = w[key(f.get("section"), f.get("title"))].get("since", True)
         rec = d.get(key(f.get("section"), f.get("title")))
