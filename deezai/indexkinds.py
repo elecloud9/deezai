@@ -213,7 +213,7 @@ def _lang(code):
 
 
 # The tutorials on the Code editors page (#73): (JSON block id, section, language). Add a line for each new tutorial.
-TUTORIALS = [("btData", "/code#bash", "Bash"), ("pyData", "/code#python", "Python"), ("cssData", "/code#htmlcss", "HTML and CSS"), ("csData", "/code#csharp", "C#")]
+TUTORIALS = [("btData", "/code#bash", "Bash"), ("pyData", "/code#python", "Python"), ("cssData", "/code#htmlcss", "HTML and CSS"), ("scadaData", "/code#scada", "SCADA"), ("csData", "/code#csharp", "C#")]
 
 
 def _tutorials():
@@ -241,6 +241,12 @@ def _block_lang(label, lang):
         return "JavaScript (browser console)"
     if "developer tools" in label:
         return "Developer tools"
+    if "structured text" in label.lower() or label.endswith(".st (structured text)"):
+        return "Structured text (IEC 61131-3)"
+    if "PSM" in label or ".py" in label:
+        return "Python"
+    if "Ubuntu" in label:
+        return "Bash"
     return lang
 
 
