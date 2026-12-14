@@ -212,9 +212,29 @@ def _lang(code):
     return "Bash"
 
 
-def _bash_tutorial():
-    """Every code block in the Bash tutorial on the Code editors page."""
-    m = re.search(r'<script type="application/json" id="btData">(.*?)</script>', _page("code"), re.S)
+# The tutorials on the Code editors page (#73): (JSON block id, section, language). Add a line for each new tutorial.
+TUTORIALS = [("btData", "/code#bash", "Bash"), ("pyData", "/code#python", "Python")]
+
+
+def _tutorials():
+    out = []
+    for block, url, lang in TUTORIALS:
+        out += _tutorial(block, url, lang)
+    return out
+
+
+def _block_lang(label, lang):
+    """The language of one tutorial block, from its heading: PowerShell commands, a made-up data file, or the tutorial's own language."""
+    if "PowerShell" in label:
+        return "PowerShell"
+    if label.startswith("File: ") and re.search(r"\.(log|txt|csv|json)\b", label):
+        return "Text"
+    return lang
+
+
+def _tutorial(block, url, lang):
+    """Every code block in one tutorial on the Code editors page."""
+    m = re.search(r'<script type="application/json" id="%s">(.*?)</script>' % re.escape(block), _page("code"), re.S)
     try:
         steps = json.loads(m.group(1)) if m else []
     except ValueError:
@@ -229,8 +249,8 @@ def _bash_tutorial():
             if not code.strip():
                 continue
             name = s["title"] + (f": {label[6:]}" if label.startswith("File: ") else f" ({n})" if len(blocks) > 1 else "")
-            out.append({"term": name, "kind": "code", "url": "/code#bash", "what": f"{s.get('part', '')}. {s.get('goal', '')}".strip(". "),
-                        "code": code, "lang": "Bash"})
+            out.append({"term": name, "kind": "code", "url": url, "what": f"{s.get('part', '')}. {s.get('goal', '')}".strip(". "),
+                        "code": code, "lang": _block_lang(label, lang)})
     return out
 
 
@@ -325,7 +345,7 @@ def entries():
     out = [{"term": t, "kind": "glossary", "url": u, "what": w} for t, w, u in GLOSSARY]
     out += [{"term": t, "kind": "diagram", "url": u, "what": w} for t, u, w in DIAGRAMS]
     seen, code = set(), []
-    for e in _bash_tutorial() + _page_blocks() + _reference(_commands):
+    for e in _tutorials() + _page_blocks() + _reference(_commands):
         sig = " ".join(e["code"].split())
         if sig not in seen:                                     # the SOC guide appears twice in the data: keep one copy
             seen.add(sig)
