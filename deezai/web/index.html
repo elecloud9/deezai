@@ -85,6 +85,7 @@ body.idx-view .stage,body.idx-view .drawer{display:none!important}
 .how{font-size:12.5px;line-height:1.5;color:var(--ink2);margin:8px 0 0}
 .dlink{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#FFC878;color:#2A1A05;font-weight:700;font-size:12.5px;text-decoration:none;margin:8px 8px 0 0}
 .dlink.q{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.dg.conn{max-width:220px}.conn-svg{display:block;width:100%;height:auto}.conn-svg .ln{fill:none;stroke:#1B2440;stroke-width:1.6}.conn-svg .fl{fill:#1B2440}.conn-svg .tx{font:8px Inter,system-ui;fill:#33406B}
 </style>
 </head>
 <body class="idx-universe">
@@ -127,6 +128,7 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const SECTIONS = [
   {id: 'glossary', name: 'Glossary',      icon: 'M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z', pick: es => es.filter(e => e.kind === 'glossary')},
   {id: 'diagrams', name: 'Diagrams',      icon: 'M10 3h4v4h-4zM4 15h4v4H4zM16 15h4v4h-4zM12 7v4M6 15v-2h12v2', pick: es => es.filter(e => e.kind === 'diagram')},
+  {id: 'connectors', name: 'Connectors', icon: 'M7 3v5M17 3v5M5 8h14v4a7 7 0 0 1-14 0zM12 19v3', pick: es => es.filter(e => e.kind === 'connector')},
   {id: 'code',     name: 'Code snippets', icon: 'M9 8l-4 4 4 4M15 8l4 4-4 4M13 6l-2 12', pick: es => es.filter(e => e.kind === 'code')},
   {id: 'links',    name: 'Web links',     icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', pick: es => es.filter(e => e.kind === 'link')},
   {id: 'examples', name: 'Examples',      icon: 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 12h6M9.5 16h6', pick: es => es.filter(e => e.kind === 'example')},
@@ -225,19 +227,22 @@ function back() {
   return false;
 }
 /* ---------- the lists ---------- */
-const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['glossary', 'Glossary'], ['diagram', 'Diagrams'], ['code', 'Code snippets'], ['example', 'Examples'], ['link', 'Web links']];
-const LABEL = {link: 'Web link', subject: 'Subject', place: 'In DeezAI', glossary: 'Glossary', diagram: 'Diagram', code: 'Code', example: 'Example'};
+const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['glossary', 'Glossary'], ['diagram', 'Diagrams'], ['connector', 'Connectors'], ['code', 'Code snippets'], ['example', 'Examples'], ['link', 'Web links']];
+const LABEL = {link: 'Web link', subject: 'Subject', place: 'In DeezAI', glossary: 'Glossary', diagram: 'Diagram', connector: 'Connector', code: 'Code', example: 'Example'};
 const TUTORIALS = {'/code#bash': ['/code', 'bash', 'Bash tutorial'], '/code#python': ['/code', 'python', 'Python tutorial'], '/code#htmlcss': ['/code', 'htmlcss', 'HTML and CSS tutorial']};      // add the C# and JavaScript tutorials here when they exist (#73)
 const keyOf = e => e.key;                                                     // set once the data arrives: kind:name, numbered if a name repeats
 function ownWin(url, name) { const w = window.open(go(url), name, 'popup,width=1120,height=840'); if (w) w.focus(); }
 function azItem(e) {                                                          // a place in DeezAI opens here; a web link in a new tab
   const head = h('b', {}, e.kind === 'link' ? ext(e.url, e.term + ' ↗') : h('a', {href: go(e.url)}, e.term));
-  const where = h('div', {class: 'w'}, h('span', {class: 'kind'}, e.guide ? e.guide.group : e.lang ? `${LABEL[e.kind]} · ${e.lang}` : LABEL[e.kind] || 'In DeezAI'), 'in ' + e.in);
+  const where = h('div', {class: 'w'}, h('span', {class: 'kind'}, e.guide ? e.guide.group : e.conn ? e.conn.group : e.lang ? `${LABEL[e.kind]} · ${e.lang}` : LABEL[e.kind] || 'In DeezAI'), 'in ' + e.in);
   const kids = [head, where];
   if (e.what && e.kind !== 'link') kids.push(h('div', {class: 'mean'}, e.what));
   if (e.code) { const d = h('details', {}, h('summary', {}, `Show the code (${e.code.split('\n').length} ${e.code.includes('\n') ? 'lines' : 'line'})`), codeBox(e.code)); kids.push(d); }
   if (e.guide) kids.push(guideBox(e));
-  if (!VIEW && ['glossary', 'diagram', 'code', 'example'].includes(e.kind)) {
+  if (e.conn) { const c = e.conn, fig = h('div', {class: 'dg conn'}); fig.append(drawConnector(c.draw, 'Outline of ' + e.term));     // a connector (#110)
+    kids.push(fig, h('div', {class: 'how'}, h('b', {}, 'Also called: '), c.also), h('div', {class: 'how'}, h('b', {}, 'Plug and socket: '), c.plugs),
+      h('div', {class: 'how'}, h('b', {}, 'Carries: '), c.rating), h('div', {class: 'how'}, c.note)); }
+  if (!VIEW && ['glossary', 'diagram', 'connector', 'code', 'example'].includes(e.kind)) {
     const acts = h('div', {class: 'iacts'}), b = h('button', {type: 'button', class: 'ownwin', title: 'Open this in its own window, larger'}, '⧉ Own window');
     b.addEventListener('click', () => ownWin('/index?entry=' + encodeURIComponent(e.key), 'deezai-index-' + e.key.replace(/\W/g, '-'))); acts.append(b);
     const tut = TUTORIALS[e.url];
@@ -263,6 +268,18 @@ function guideBox(e) {                                                        //
   d.lastChild.classList.add('dlink', 'q'); d.lastChild.previousSibling.classList.add('dlink');
   d.addEventListener('toggle', () => $('drawer').classList.toggle('wide', !!$('dBody').querySelector('.item details[open] .dg')));
   return d;
+}
+function drawConnector(prims, label) {                                         // DeezAI's own outline of a connector's face (#110)
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 120 70'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label); svg.setAttribute('class', 'conn-svg');
+  const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  for (const [k, ...v] of prims) {
+    if (k === 'r' || k === 'f') svg.append(mk('rect', {x: v[0], y: v[1], width: v[2], height: v[3], rx: v[4] || 0, class: k === 'r' ? 'ln' : 'fl'}));
+    else if (k === 'o' || k === 'd') svg.append(mk('circle', {cx: v[0], cy: v[1], r: v[2], class: k === 'o' ? 'ln' : 'fl'}));
+    else if (k === 'p' || k === 'q') svg.append(mk('path', {d: v[0], class: k === 'p' ? 'ln' : 'fl'}));
+    else if (k === 't') { const t = mk('text', {x: v[0], y: v[1], 'text-anchor': 'middle', class: 'tx'}); t.textContent = v[2]; svg.append(t); }
+  }
+  return svg;
 }
 /* ---------- the example drawings: boxes in rows with arrows, or a sequence of messages ---------- */
 const CW = 6.3, LH = 14;                                                       // a rough character width and line height, in drawing units
