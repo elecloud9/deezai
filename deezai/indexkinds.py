@@ -238,7 +238,7 @@ def _lang(code):
 
 
 # The tutorials on the Code editors page (#73): (JSON block id, section, language). Add a line for each new tutorial.
-TUTORIALS = [("btData", "/code#bash", "Bash"), ("pyData", "/code#python", "Python"), ("cssData", "/code#htmlcss", "HTML and CSS"), ("scadaData", "/code#scada", "SCADA"), ("csData", "/code#csharp", "C#"), ("aiData", "/code#ai", "Python (AI)")]
+TUTORIALS = [("btData", "/code#bash", "Bash"), ("pyData", "/code#python", "Python"), ("cssData", "/code#htmlcss", "HTML and CSS"), ("scadaData", "/code#scada", "SCADA"), ("csData", "/code#csharp", "C#"), ("jsData", "/code#javascript", "JavaScript"), ("aiData", "/code#ai", "Python (AI)")]
 
 
 def _tutorials():
@@ -258,6 +258,8 @@ def _block_lang(label, lang):
         return "Text"
     if ".cs " in label or label.endswith(".cs") or ".cs (" in label:
         return "C#"
+    if ".mjs" in label:
+        return "JavaScript (Node.js)"
     if "Mermaid" in label:
         return "Mermaid (for draw.io)"
     if ".css" in label:
