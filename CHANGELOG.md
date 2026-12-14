@@ -4,6 +4,8 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Added
+- **Charts and plots in the Index**: a new section with guides to the charts data mining uses (bar, line, scatter, histogram, box plot, heat map, pie, network graph): when to use each, how to read it, how it can mislead, a drawn example with made-up security data, and how to make it in Python or Excel (#100).
 ### Changed
 - **Lab bar speckles in four colours**: Dashboard yellow, Security lab red, Hardware lab green, Index purple (#104).
 
