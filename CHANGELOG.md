@@ -4,6 +4,12 @@ All notable changes to DeezAI. Dates are UK time.
 
 ## Unreleased
 
+### Added
+- **SCADA and ladder logic tutorial**: how PLCs, operator screens and SCADA work and how to defend them, with live traffic-light and water-tank demos, ladder rungs that light up, the main and control circuits, PLC makers, and a lab of throwaway VMs (OpenPLC, Node-RED, a monitor) for segmentation, hardening and an incident drill (#112).
+
+### Added
+- **Charts and plots in the Index**: a new section with guides to the charts data mining uses (bar, line, scatter, histogram, box plot, heat map, pie, network graph): when to use each, how to read it, how it can mislead, a drawn example with made-up security data, and how to make it in Python or Excel (#100).
+
 ### Removed
 - **Phone apps parked**: the Android app and its APK build are off main and kept whole on the `android-app` branch; no Android or iOS work for now. The Reading list's phone sharing in the browser still works (#97).
 
