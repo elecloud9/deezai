@@ -238,13 +238,55 @@ CONNECTORS = [
 
 GROUPS = [G_USB, G_NET, G_RF, G_VIDEO, G_AUDIO, G_DATA, G_POWER, G_LAB]
 
+# Links to photos and lists (owner, 14 Dec): free sources only, opened in the browser when clicked; DeezAI fetches nothing.
+# Photos: a Wikimedia Commons image search (freely licensed pictures). Read more: Wikipedia (search goes straight to the article).
+from urllib.parse import quote_plus  # noqa: E402
+
+PHOTO_WORDS = {"usb-a": "USB Type-A connector", "usb-b": "USB Type-B connector", "usb-mini": "Mini-USB connector", "usb-micro": "Micro-USB connector",
+               "usb-c": "USB-C connector", "lightning": "Lightning connector", "thunderbolt": "Thunderbolt 3 port", "rj45": "8P8C RJ45 connector",
+               "rj11": "RJ11 connector", "bt-phone": "BS 6312 telephone plug", "fibre-lc": "LC fiber connector", "fibre-sc": "SC fiber connector",
+               "sfp": "SFP transceiver", "f-type": "F connector coaxial", "tv-aerial": "Belling-Lee connector", "bnc": "BNC connector",
+               "sma": "SMA connector", "n-type": "N connector coaxial", "hdmi": "HDMI connector", "displayport": "DisplayPort connector",
+               "dvi": "DVI connector", "vga": "VGA connector", "scart": "SCART connector", "jack35": "3.5 mm phone connector",
+               "jack635": "6.35 mm phone connector", "rca": "RCA connector", "xlr": "XLR connector", "toslink": "TOSLINK connector",
+               "serial": "DE-9 serial connector", "parallel": "DB-25 parallel port", "ps2": "PS/2 port", "firewire": "FireWire connector",
+               "sata": "SATA connector", "molex": "Molex connector 4 pin", "m2": "M.2 SSD", "sd": "SD card microSD", "uk-plug": "BS 1363 plug",
+               "eu-plug": "Schuko plug", "c13": "IEC 60320 C13 C14", "c5": "IEC 60320 C5", "c7": "IEC 60320 C7", "c19": "IEC 60320 C19",
+               "iec60309": "IEC 60309 connector", "barrel": "DC barrel connector", "atx": "ATX power connector", "header": "pin header 2.54 mm",
+               "jst": "JST connector", "terminal": "screw terminal block", "m12": "M12 connector", "rs485": "RS-485 terminal"}
+READ_WORDS = {"usb-a": "USB hardware", "usb-b": "USB hardware", "usb-mini": "USB hardware", "usb-micro": "USB hardware", "usb-c": "USB-C",
+              "lightning": "Lightning (connector)", "thunderbolt": "Thunderbolt (interface)", "rj45": "Modular connector", "rj11": "Registered jack",
+              "bt-phone": "British telephone socket", "fibre-lc": "Optical fiber connector", "fibre-sc": "Optical fiber connector",
+              "sfp": "Small Form-factor Pluggable", "f-type": "F connector", "tv-aerial": "Belling-Lee connector", "bnc": "BNC connector",
+              "sma": "SMA connector", "n-type": "N connector", "hdmi": "HDMI", "displayport": "DisplayPort", "dvi": "Digital Visual Interface",
+              "vga": "VGA connector", "scart": "SCART", "jack35": "Phone connector (audio)", "jack635": "Phone connector (audio)",
+              "rca": "RCA connector", "xlr": "XLR connector", "toslink": "TOSLINK", "serial": "D-subminiature", "parallel": "Parallel port",
+              "ps2": "PS/2 port", "firewire": "IEEE 1394", "sata": "Serial ATA", "molex": "Molex connector", "m2": "M.2", "sd": "SD card",
+              "uk-plug": "BS 1363", "eu-plug": "AC power plugs and sockets", "c13": "IEC 60320", "c5": "IEC 60320", "c7": "IEC 60320",
+              "c19": "IEC 60320", "iec60309": "IEC 60309", "barrel": "DC connector", "atx": "ATX", "header": "Pin header",
+              "jst": "JST connector", "terminal": "Terminal block", "m12": "Circular connector", "rs485": "RS-485"}
+GROUP_LISTS = {G_USB: "USB hardware", G_NET: "Modular connector", G_RF: "RF connector", G_VIDEO: "List of video connectors",
+               G_AUDIO: "Audio and video interfaces and connectors", G_DATA: "Computer port (hardware)", G_POWER: "AC power plugs and sockets",
+               G_LAB: "Electrical connector"}
+
+
+def photos_url(cid):
+    return "https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=" + quote_plus(PHOTO_WORDS[cid])
+
+
+def read_url(words):
+    return "https://en.wikipedia.org/w/index.php?go=Go&search=" + quote_plus(words)
+
 
 def report():
-    return {"groups": GROUPS, "items": [dict(zip(("id", "name", "group", "also", "use", "plugs", "rating", "note", "draw"), c)) for c in CONNECTORS]}
+    items = [dict(zip(("id", "name", "group", "also", "use", "plugs", "rating", "note", "draw"), c), photos=photos_url(c[0]), read=read_url(READ_WORDS[c[0]]))
+             for c in CONNECTORS]
+    return {"groups": GROUPS, "lists": {g: read_url(w) for g, w in GROUP_LISTS.items()}, "items": items}
 
 
 def entries():
     """The connectors as Index entries (kind "connector")."""
     return [{"term": c[1], "kind": "connector", "url": "/hardware#connectors", "what": c[4][:1].upper() + c[4][1:] + ".",
-             "conn": dict(zip(("group", "also", "plugs", "rating", "note", "draw"), (c[2], c[3], c[5], c[6], c[7], c[8])))}
+             "conn": dict(zip(("group", "also", "plugs", "rating", "note", "draw"), (c[2], c[3], c[5], c[6], c[7], c[8])),
+                          photos=photos_url(c[0]), read=read_url(READ_WORDS[c[0]]))}
             for c in CONNECTORS]

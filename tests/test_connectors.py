@@ -38,3 +38,15 @@ def test_safety_and_security_notes_where_they_matter():
     notes = {c[0]: c[7] for c in connectors.CONNECTORS}
     assert "BadUSB" in notes["usb-a"] and "DMA" in notes["thunderbolt"] and "console port" in notes["serial"]
     assert "never look into" in notes["fibre-lc"].lower() and "same rating" in notes["uk-plug"] and "C15/C16" in notes["c13"]
+
+
+def test_photo_and_read_more_links_go_only_to_free_sources():
+    """Owner, 14 Dec: links to photos and lists. Wikimedia Commons and Wikipedia only; nothing is fetched by DeezAI."""
+    r = connectors.report()
+    for x in r["items"]:
+        assert x["photos"].startswith("https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=")
+        assert x["read"].startswith("https://en.wikipedia.org/w/index.php?go=Go&search=")
+    assert set(r["lists"]) == set(connectors.GROUPS) and all(u.startswith("https://en.wikipedia.org/") for u in r["lists"].values())
+    assert "ext(x.photos, 'Photos ↗')" in HW and "ext(c.photos, 'Photos ↗')" in IDX
+    src = (pathlib.Path(connectors.__file__)).read_text(encoding="utf-8")
+    assert "urlopen" not in src and "requests" not in src

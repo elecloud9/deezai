@@ -170,6 +170,7 @@ a.homebtn:hover,a.homebtn:focus-visible{transform:translateY(-1px);outline:none;
   <p class="lead">What each plug and socket is called, what it's for and what it can carry, with a simple drawing of its face. Plug means the male end, socket the female end. The drawings are DeezAI's own outlines, not to scale.</p>
   <div class="conn-find"><label for="connFind">Find a connector</label><input id="connFind" type="search" autocomplete="off" placeholder="RJ45, kettle lead, USB-B, serial…"></div>
   <div id="connList"></div>
+  <p class="sub">Photos ↗ opens freely licensed pictures on Wikimedia Commons; Read more ↗ opens Wikipedia. Both open in your browser when you click; DeezAI doesn't fetch them.</p>
   <div class="xlink">Volts and watts: <a href="#power">Power supplies</a> · Units: <a href="/index?q=volt">the Index</a></div>
 </section>
 
@@ -324,7 +325,8 @@ function drawConnector(prims, label) {                                         /
       return el('div', {}, el('h3', {}, g), el('div', {class: 'conn-grid'}, ...items.map(x => el('div', {class: 'conn-card', id: 'conn-' + x.id},
         drawConnector(x.draw, 'Outline of ' + x.name), el('h4', {}, x.name), el('p', {class: 'sub'}, x.also),
         el('p', {}, el('span', {class: 'k'}, 'For: '), x.use), el('p', {}, el('span', {class: 'k'}, 'Plug and socket: '), x.plugs),
-        el('p', {}, el('span', {class: 'k'}, 'Carries: '), x.rating), el('p', {class: 'conn-note'}, x.note))))); }));
+        el('p', {}, el('span', {class: 'k'}, 'Carries: '), x.rating), el('p', {class: 'conn-note'}, x.note), el('div', {class: 'links'}, ext(x.photos, 'Photos ↗'), ext(x.read, 'Read more ↗'))))),
+        el('p', {class: 'sub'}, ext(C.lists[g], 'All ' + g.toLowerCase() + ': a list ↗'))); }));
     if (!$('connList').children.length || ![...$('connList').children].some(c => c.nodeType === 1)) $('connList').replaceChildren(el('p', {class: 'sub'}, 'No connector matches. Try a shorter word.'));
   }
   connDraw(''); $('connFind').addEventListener('input', e => connDraw(e.target.value));

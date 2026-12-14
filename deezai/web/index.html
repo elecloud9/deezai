@@ -241,7 +241,8 @@ function azItem(e) {                                                          //
   if (e.guide) kids.push(guideBox(e));
   if (e.conn) { const c = e.conn, fig = h('div', {class: 'dg conn'}); fig.append(drawConnector(c.draw, 'Outline of ' + e.term));     // a connector (#110)
     kids.push(fig, h('div', {class: 'how'}, h('b', {}, 'Also called: '), c.also), h('div', {class: 'how'}, h('b', {}, 'Plug and socket: '), c.plugs),
-      h('div', {class: 'how'}, h('b', {}, 'Carries: '), c.rating), h('div', {class: 'how'}, c.note)); }
+      h('div', {class: 'how'}, h('b', {}, 'Carries: '), c.rating), h('div', {class: 'how'}, c.note),
+      h('div', {class: 'iacts'}, ext(c.photos, 'Photos ↗'), ext(c.read, 'Read more ↗'))); }
   if (!VIEW && ['glossary', 'diagram', 'connector', 'code', 'example'].includes(e.kind)) {
     const acts = h('div', {class: 'iacts'}), b = h('button', {type: 'button', class: 'ownwin', title: 'Open this in its own window, larger'}, '⧉ Own window');
     b.addEventListener('click', () => ownWin('/index?entry=' + encodeURIComponent(e.key), 'deezai-index-' + e.key.replace(/\W/g, '-'))); acts.append(b);
