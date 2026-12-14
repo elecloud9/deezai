@@ -230,7 +230,7 @@ function back() {
 /* ---------- the lists ---------- */
 const KINDS = [['subject', 'Subjects'], ['place', 'In DeezAI'], ['glossary', 'Glossary'], ['diagram', 'Diagrams'], ['chart', 'Charts and plots'], ['connector', 'Connectors'], ['code', 'Code snippets'], ['example', 'Examples'], ['link', 'Web links']];
 const LABEL = {link: 'Web link', subject: 'Subject', place: 'In DeezAI', glossary: 'Glossary', diagram: 'Diagram', chart: 'Chart', connector: 'Connector', code: 'Code', example: 'Example'};
-const TUTORIALS = {'/code#bash': ['/code', 'bash', 'Bash tutorial'], '/code#python': ['/code', 'python', 'Python tutorial'], '/code#htmlcss': ['/code', 'htmlcss', 'HTML and CSS tutorial']};      // add the C# and JavaScript tutorials here when they exist (#73)
+const TUTORIALS = {'/code#bash': ['/code', 'bash', 'Bash tutorial'], '/code#python': ['/code', 'python', 'Python tutorial'], '/code#htmlcss': ['/code', 'htmlcss', 'HTML and CSS tutorial'], '/code#csharp': ['/code', 'csharp', 'C# tutorial']};      // add the JavaScript tutorial here when it exists (#73)
 const keyOf = e => e.key;                                                     // set once the data arrives: kind:name, numbered if a name repeats
 function ownWin(url, name) { const w = window.open(go(url), name, 'popup,width=1120,height=840'); if (w) w.focus(); }
 function azItem(e) {                                                          // a place in DeezAI opens here; a web link in a new tab
