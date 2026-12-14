@@ -5,6 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- **Charts and plots in the Index**: a new section with guides to the charts data mining uses (bar, line, scatter, histogram, box plot, heat map, pie, network graph): when to use each, how to read it, how it can mislead, a drawn example with made-up security data, and how to make it in Python or Excel (#100).
 - **Connectors and cables**: 50 plugs and sockets (USB-A, B and C, RJ45, RJ11, fibre, coax, HDMI, VGA, serial, kettle leads, the UK plug and more), each with a drawing, what it's for, its plug and socket, what it carries and a safety or security note; in the Hardware lab and in the Index (#110).
 
 ### Removed
