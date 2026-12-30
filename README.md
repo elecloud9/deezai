@@ -314,6 +314,7 @@ Brand files are in [`docs/brand/`](docs/brand/).
 Comments, ideas and problem reports are very welcome:
 
 - **Suggest an idea or report a problem:** open an issue on GitHub with the *Suggestion* or *Problem* form.
+- **Email the maker:** [elecloud09@gmail.com](mailto:elecloud09@gmail.com?subject=DeezAI), also in DeezAI under *Is DeezAI safe? › Contact the maker*.
 - **Want to change it?** Please don't edit the code by hand. DeezAI is changed by **AI coding agents**: open an
   issue describing what you want, give it to your agent (Claude Code, Codex, Copilot agent…), and the agent works on its
   own branch after reading [AGENTS.md](AGENTS.md), the agent notes. You review what it did; the owner reviews and

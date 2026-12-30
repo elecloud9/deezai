@@ -5,6 +5,7 @@ All notable changes to DeezAI. Dates are UK time.
 ## Unreleased
 
 ### Added
+- **Contact the maker**: an email address on the Is DeezAI safe? page, linked from the dashboard.
 - **Code tutorials lab**: a new top button with ultraviolet speckles opens all seven tutorials on their own page, folded away on first look. Code editors is back to just the editors and agent managers. Old links still work (#118).
 - **Text size slider** in the ⏻ menu (90% to 150%): the page reflows to fit your screen, and the bars stay the same. Every page was checked at four sizes and four widths (#118).
 - **Hide the top menu** (▴, then the ▾ Menu tab or Alt+Shift+B to bring it back), and **hide the tutorials' left menu** (#118).
